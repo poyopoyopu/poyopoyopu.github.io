@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<title>サトウ シュン｜夜の旅（試作）</title>
+<meta name="description" content="スクロールで夜を進む、サトウ シュンの名刺。">
+<link rel="icon" href="../img/favicon.ico">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#f4f1ea;--dim:rgba(244,241,234,.62);--gold:#ffd27a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#05070f;color:var(--fg);-webkit-text-size-adjust:100%}
+body{font-family:"Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#track{position:relative;height:2000svh;z-index:1;pointer-events:none}
+.ov{position:fixed;left:0;right:0;z-index:2;text-align:center;padding:0 24px;opacity:0;pointer-events:none;will-change:opacity,transform;text-shadow:0 2px 24px rgba(0,0,0,.65)}
+.ov.on a{pointer-events:auto}
+.mid{top:50%;transform:translateY(-50%)}
+.hi{top:16svh}
+.lo{bottom:calc(9svh + env(safe-area-inset-bottom))}
+.big{font-weight:900;font-size:clamp(34px,10.5vw,76px);line-height:1.18;letter-spacing:.02em}
+.huge{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(84px,30vw,220px);line-height:1;letter-spacing:-.02em}
+.lab{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.28em;color:var(--dim);margin-bottom:14px}
+.sub{font-size:clamp(16px,4.4vw,22px);font-weight:700;color:var(--dim);margin-top:14px;line-height:1.7}
+.name{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(40px,13vw,96px);letter-spacing:.04em;line-height:1}
+.kana{margin-top:14px;font-size:15px;letter-spacing:.5em;color:var(--dim)}
+.hint{margin-top:42svh;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.3em;color:var(--dim)}
+.hint i{display:block;width:1px;height:46px;margin:14px auto 0;background:linear-gradient(var(--fg),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.chip{display:inline-flex;align-items:center;gap:8px;margin:6px 4px;padding:12px 18px;border:1px solid rgba(244,241,234,.35);border-radius:999px;background:rgba(5,7,15,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-weight:700;font-size:15px;text-decoration:none;text-shadow:none}
+.chip small{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--dim);letter-spacing:.1em}
+.pr{font-family:"JetBrains Mono",monospace;font-size:9px;border:1px solid currentColor;border-radius:3px;padding:1px 4px;opacity:.75}
+/* HUD */
+#hud{position:fixed;z-index:3;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 18px 0;display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.22em;color:var(--dim);pointer-events:none;transition:opacity .6s}
+#hud b{color:var(--fg);font-weight:700}
+#bar{position:fixed;z-index:3;left:0;top:0;height:2px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#7aa2ff,#ff7ad9,#ffd27a)}
+/* works */
+#wk .no{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(46px,15vw,92px);line-height:1}
+#wk .no span{font-size:.32em;color:var(--dim);margin-left:6px}
+#wk .tt{font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(15px,4.6vw,22px);letter-spacing:.06em;margin-top:10px}
+#wk .ds{font-size:14px;color:var(--dim);margin:8px auto 0;max-width:22em;line-height:1.7;min-height:3.4em}
+/* records */
+.rec .rank{font-family:Unbounded,sans-serif;font-weight:800;font-size:13px;letter-spacing:.3em;color:var(--dim)}
+.rec .song{font-weight:900;font-size:clamp(30px,9vw,60px);line-height:1.15;margin-top:8px}
+.rec .art{font-family:Unbounded,sans-serif;font-weight:700;font-size:14px;letter-spacing:.12em;margin-top:8px;color:var(--dim)}
+.rec .links{margin-top:14px}
+.rec.one .rank{color:var(--gold)}
+.rec.one .song{font-size:clamp(44px,14vw,96px);color:#fff4d8}
+/* marquee */
+.mq{overflow:hidden;white-space:nowrap;font-family:Unbounded,sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;color:var(--dim);padding:0}
+.mq div{display:inline-block;animation:mq 38s linear infinite}
+.mq div+div{animation-duration:46s}
+@keyframes mq{to{transform:translateX(-50%)}}
+.count{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(64px,22vw,150px);line-height:1}
+.count small{font-size:.26em;color:var(--dim);margin-left:8px}
+/* end */
+#end{position:relative;z-index:4;min-height:100svh;padding:22svh 22px calc(60px + env(safe-area-inset-bottom));background:linear-gradient(rgba(5,7,15,0),rgba(5,7,15,.82) 30%,#05070f 70%)}
+.card{max-width:440px;margin:0 auto;padding:30px 24px;border-radius:22px;border:1px solid rgba(244,241,234,.18);background:rgba(10,12,22,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card .lab{margin-bottom:6px}
+.card h2{font-family:Unbounded,sans-serif;font-size:28px;letter-spacing:.04em}
+.card p{color:var(--dim);font-size:14px;margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:16px 2px;border-top:1px solid rgba(244,241,234,.12);text-decoration:none}
+.row span{font-size:12px;color:var(--dim)}
+.row b{font-family:"JetBrains Mono",monospace;font-size:15px}
+.save{display:block;text-align:center;margin:22px 0 10px;padding:15px;border-radius:14px;background:var(--fg);color:#05070f;font-weight:900;text-decoration:none}
+.fine{max-width:440px;margin:22px auto 0;font-size:11px;line-height:1.8;color:rgba(244,241,234,.45)}
+.fine a{color:rgba(244,241,234,.7)}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#05070f;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.3em;color:var(--dim);transition:opacity 1.2s}
+#load.gone{opacity:0;pointer-events:none}
+#nogl{display:none;position:fixed;inset:0;z-index:10;place-items:center;text-align:center;padding:30px;background:#05070f;line-height:2}
+</style>
+</head>
+<body>
+<div id="load">夜を準備しています</div>
+<div id="nogl">この端末では3D表示ができませんでした。<br><a href="../">通常版の名刺をひらく</a></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="bar"></div>
+<div id="hud"><b>SHUN SATO</b><span id="chap">01 / 08　夜の海</span></div>
+
+<main id="track" aria-label="スクロールで進む夜の旅">
+  <div class="ov mid" data-a="0" data-b="0.045" data-first>
+    <div class="name">SHUN SATO</div>
+    <div class="kana">サトウ シュン</div>
+    <div class="hint">スクロールで、夜を進む<i></i></div>
+  </div>
+  <div class="ov mid" data-a="0.052" data-b="0.115">
+    <div class="big">暇つぶしで<br>作ってたら、</div>
+    <div class="huge" style="margin-top:10px">79<span style="font-size:.3em;font-family:'Zen Kaku Gothic New';font-weight:900">作品。</span></div>
+  </div>
+  <div class="ov hi" data-a="0.13" data-b="0.175">
+    <div class="lab">ART PLAYGROUND</div>
+    <div class="big" style="font-size:clamp(26px,7.4vw,48px)">作品のトンネル</div>
+  </div>
+  <div class="ov lo" id="wk" data-a="0.15" data-b="0.30">
+    <div class="no"><b id="wkno">001</b><span>/ 079</span></div>
+    <div class="tt" id="wktt"></div>
+    <div class="ds" id="wkds"></div>
+    <a class="chip" id="wkln" href="https://art-playground.artplayground.workers.dev/" target="_blank" rel="noopener">さわってみる ↗</a>
+  </div>
+  <div class="ov hi" data-a="0.325" data-b="0.405">
+    <div class="lab">SITES</div>
+    <div class="big" style="font-size:clamp(28px,8vw,52px)">ぜんぶ、<br>ひとりで回してます。</div>
+  </div>
+  <div class="ov lo" data-a="0.335" data-b="0.405">
+    <a class="chip" href="https://odaibacrowdforecast.com" target="_blank" rel="noopener">お台場混雑予報 <small>毎日の混み具合</small> ↗</a><br>
+    <a class="chip" href="https://shikaku-drill.net" target="_blank" rel="noopener">資格ドリルシリーズ <small>無料で何問でも</small> ↗</a><br>
+    <a class="chip" href="https://art-playground.artplayground.workers.dev/" target="_blank" rel="noopener">ART PLAYGROUND <small>全79作品</small> ↗</a>
+  </div>
+  <div class="ov hi" data-a="0.425" data-b="0.565">
+    <div class="lab">2026年のライブ</div>
+    <div class="count"><b id="livec">0</b><small>/ 27本</small></div>
+  </div>
+  <div class="ov mid" data-a="0.44" data-b="0.485" style="top:56%">
+    <div class="big">静かに始まって、</div>
+  </div>
+  <div class="ov mid" data-a="0.495" data-b="0.56" style="top:56%">
+    <div class="big">最後は、<br>轟音。</div>
+  </div>
+  <div class="ov lo mq" data-a="0.43" data-b="0.565">
+    <div>Mogwai · MONO · Tortoise · toe · Caspian · American Football · Sigur Rós · Boards of Canada · rei harakami · Mogwai · MONO · Tortoise · toe · Caspian · American Football · Sigur Rós · Boards of Canada · rei harakami · </div><br>
+    <div>くるり · 羊文学 · きのこ帝国 · 君島大空 · Texas 3000 · Daft Punk · The Postal Service · Death Cab for Cutie · くるり · 羊文学 · きのこ帝国 · 君島大空 · Texas 3000 · Daft Punk · The Postal Service · Death Cab for Cutie · </div>
+  </div>
+  <div class="ov hi" data-a="0.585" data-b="0.715">
+    <div class="lab">人生のベスト5</div>
+  </div>
+  <div class="ov lo rec" data-r="0">
+    <div class="rank">No.5</div><div class="song">夏の日の午後</div><div class="art">eastern youth</div>
+    <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
+  </div>
+  <div class="ov lo rec" data-r="1">
+    <div class="rank">No.4</div><div class="song">One More Time</div><div class="art">Daft Punk</div>
+    <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Daft%20Punk%20One%20More%20Time" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Daft%20Punk%20One%20More%20Time&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
+  </div>
+  <div class="ov lo rec" data-r="2">
+    <div class="rank">No.3</div><div class="song">Say It Ain't So</div><div class="art">Weezer</div>
+    <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Weezer%20Say%20It%20Ain%27t%20So" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Weezer%20Say%20It%20Ain%27t%20So&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
+  </div>
+  <div class="ov lo rec" data-r="3">
+    <div class="rank">No.2</div><div class="song">Novocaine for the Soul</div><div class="art">Eels</div>
+    <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Eels%20Novocaine%20for%20the%20Soul" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Eels%20Novocaine%20for%20the%20Soul&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
+  </div>
+  <div class="ov lo rec one" data-r="4">
+    <div class="rank">人生のNo.1</div><div class="song">東京</div><div class="art">くるり</div>
+    <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
+  </div>
+  <div class="ov hi" data-a="0.74" data-b="0.79">
+    <div class="lab">CAMP</div>
+    <div class="big">ふもとっぱらで、<br>焚き火。</div>
+  </div>
+  <div class="ov hi" data-a="0.795" data-b="0.84">
+    <div class="lab">CAMP</div>
+    <div class="big" style="font-size:clamp(28px,8.4vw,56px)">人生最高は、<br>青森の621野営場。</div>
+  </div>
+  <div class="ov hi" data-a="0.855" data-b="0.93">
+    <div class="lab">KEIBA</div>
+    <div class="big" style="font-size:clamp(26px,7.6vw,50px)">データで予想して、<br>現地で観る。</div>
+  </div>
+  <div class="ov lo" data-a="0.87" data-b="0.93">
+    <div class="count"><b id="racec">0</b><small>/ 25場</small></div>
+    <div class="sub" style="margin-top:4px">全国25場のうち、14場で観た</div>
+  </div>
+  <div class="ov hi" data-a="0.94" data-b="0.975">
+    <div class="lab">FISHING</div>
+    <div class="big" style="font-size:clamp(28px,8vw,52px)">のんびり、<br>糸を垂らす。</div>
+    <div class="sub">陸っぱりで、鹿島から川崎までひと通り</div>
+  </div>
+  <div class="ov mid" data-a="0.98" data-b="1.2">
+    <div class="big">まあ、<br>また暇なときに。</div>
+  </div>
+</main>
+
+<section id="end" aria-labelledby="end-h">
+  <div class="card">
+    <div class="lab">MEISHI</div>
+    <h2 id="end-h">SHUN SATO</h2>
+    <p>暇つぶしで、作品とWebサイトを作っています。</p>
+    <a class="save" href="../kuro.vcf">＋ 連絡先に保存</a>
+    <a class="row" href="tel:+817091180935"><span>電話</span><b>070-9118-0935 →</b></a>
+    <a class="row" href="mailto:muuu@muse.ai"><span>メール</span><b>muuu@muse.ai →</b></a>
+    <a class="row" href="https://art-playground.artplayground.workers.dev/" target="_blank" rel="noopener"><span>作品</span><b>ART PLAYGROUND ↗</b></a>
+  </div>
+  <p class="fine">このページにはアフィリエイト広告（PR）を含みます。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br><a href="../">通常版の名刺はこちら</a></p>
+</section>
+
+<script type="module">
+import * as THREE from './three.module.min.js';
+
+const WORKS = [["art-v20","001","ALIVE","光の粒が軌跡を引きながら流れていく。指を置くと、逃げながら周りを渦巻く"],["art-v27","002","PARTICLE COSMOS II",""],["art-v28-living-order","003","LIVING ORDER","ステンドグラスの帯が折り重なってうごめく。触れると座標そのものが歪む"],["art-v30-standing-law","004","STANDING LAW","なぞった場所にだけ、対称とねじれのルールが書き込まれて残る"],["art-v31-divided-law","005","DIVIDED LAW","場所ごとに法則の違う光の領地。指を動かすと、そこの世界の尺度が変わる"],["art-v35-one-knot","006","ONE KNOT","画面全体が一つの流れで編まれている。なぞると渦ができ、結び目になる"],["art-v36-art-of-becoming","007","ART OF BECOMING","色の大陸がゆっくり呼吸する、生きたガラスの世界。触れると文法が変わる"],["art-v47-infection","008","INFECTION","点の海が同心円に波打つ。触れた場所からねじれと色が広がっていく"],["art-v49-feather-fold","009","FEATHER FOLD","羽の形が折りの中に折り重なって広がる。タップで押し、長押しで引く"],["void-field-ii","010","VOID FIELD II","点の海に、触れた場所から渦巻く空白が生まれる。ダブルタップで波が走る"],["art-v50-stratum","011","STRATUM","6層に折り重なる光の結晶。タップした層を、指でねじって歪められる"],["membrane-rgb","012","RGB MEMBRANE","細い線の膜が波打ちつづける。触るたび、うねりの法則が切り替わる"],["art-v64-chromatic-fold","013","CHROMATIC FOLD","色の線が折り重なる一枚の紙。触れると光が移り、折り目が光へ寄る"],["spiral-spectrum-200-v9","014","COLOR BREATH","虹色の渦がゆっくり呼吸している。触れると指の方へたわみ、色が流れる"],["art-v65-encircle","015","ENCIRCLE","薄い膜の球に、触れた場所を一周する帯が刻まれる。法は消えずに重なる"],["art-v66-holo-compass","016","HOLO COMPASS","ホログラム箔の面はバラバラを向いている。なでると揃って一斉に光る"],["art-v67-seven-slice","017","SEVEN SLICE","7方向の線の束が重なり、準結晶の模様になる。触れるとねじれが刻まれる"],["art-v68-tar-ceiling","018","TAR CEILING","天井の漏れ口から雫が育って落ちる。なぞると通り道に漏れ口が並ぶ"],["art-v69-opal-marble","019","OPAL MARBLE","オパールのような模様の膜。指で押すと沈み、模様が吸い寄せられる"],["art-v70-crystal-strain","020","FATIGUE LAW","結晶はなぞるたび歪みをため、限界で砕ける。割れ跡は次の結晶に残る"],["art-v71-tide-mark","021","TIDE MARK","なぎさの法則"],["art-v72-lumina","022","LUMINA","光の層は切れる"],["art-v73-mirror-pressure","023","MIRROR PRESSURE","8枚の鏡の万華鏡。触れた場所が、対称そのものを押し曲げる"],["art-v74-mirror-descent","024","MIRROR DESCENT","8枚の鏡が映す世界が、絶えず中心へ沈みつづける"],["art-v75-mirror-split","025","MIRROR FRACTURE","鏡が中心の裂け目から自己相似に割れていく。触れた場所が裂け方を決める"],["art-v76-chroma-drift","026","CHROMA DRIFT","淡いガラスの花が一面に回りつづける。指で回すと庭全体が回る"],["art-v77-kept-warmth","027","KEPT WARMTH","ぬくもり保存の法則"],["chroma-grid","028","COLOR LATTICE","色の街が歪む"],["art-v78-held-time","029","HELD TIME","押さえた線から、時間が流れ出す"],["art-v79-night-shift","030","NIGHT SHIFT","猫たちの星工場"],["art-v80-rainbow-walk","031","RAINBOW WALK","猫が渡るぶんだけ、虹になる"],["art-v81-rain-relay","032","RAIN RELAY","雨は、水面から降る"],["art-v82-inner-eye","033","INNER EYE","小さな目が、全体を決める"],["art-v83-palimpsest","034","PALIMPSEST","読んだ言葉は、紙に沁みる"],["art-v84-hamster-drop","035","HAMSTER DROP","ころがり落ちる家"],["art-v85-animal-mansion","036","ANIMAL MANSION","部屋は、住む子に似る"],["art-v86-twin-tide","037","TWIN TIDE","触った場所が第三の潮の生まれ故郷になる"],["art-v87-light-web","038","LIGHT WEB","触った所の水が深くなる"],["art-v88-birthmark","039","BIRTHMARK","輪は生まれた瞬間を覚えている"],["art-v89-lamp-fold","040","LAMP FOLD","鏡を立てるたび、光の穴が増える"],["art-v90-nest-law","041","NEST LAW","触った段から内側の法則が書き換わる"],["art-v91-bud-law","042","BUD LAW","触れた所に、枚数の違う花が咲く"],["art-v92-heliotrope","043","HELIOTROPE","選んだ一輪が、次の太陽になる"],["art-v93-living-reef","044","LIVING REEF","光の種が胞子を飛ばし、ひとりでに増える珊瑚礁"],["art-v94-attractor-veil","045","ATTRACTOR VEIL","指が式を歪め、光の雲が姿を変える"],["art-v95-droste-rain","046","DROSTE RAIN","光のしずくが、無限の入れ子へ落ちてゆく"],["art-v96-frost-cathedral","047","FROST CATHEDRAL","霜は風下へ伸び、色の違う結晶が混ざりあう"],["art-v97-mirror-pool","048","MIRROR POOL","なぞった線が六つに折り返され、曼荼羅になる"],["art-v98-swarm-cathedral","049","SWARM CATHEDRAL","光の群れが、自己相似のかたちを編み直す"],["art-v99-morphing-fern","050","MORPHING FERN","光の粒のシダが、ゆっくり別の生きものになる"],["art-v100-hairline","051","HAIRLINE","割りすぎると、足もとのガラスが抜ける"],["art-v101-waterline","052","WATERLINE","深い穴ほど、強く噴き出す水槽"],["art-v102-rosary","053","ROSARY","数えた珠の数が、次の世界の形になる"],["art-v103-snow-ledger","054","SNOW LEDGER","結晶は、育つあいだの空を書き残す"],["art-v104-prism-shell","055","PRISM SHELL","触れるたび、光の法則が変わる"],["art-v105-strata-sand","056","STRATA SAND","砂は、落ちた順に層を重ねて山を描く"],["art-v106-split-dew","057","SPLIT DEW","切った雫は、また手をつなぐ"],["art-v107-eye-loom","058","EYE LOOM","網目は、ひらいた目すべてに従う"],["art-v108-iron-bloom","059","IRON BLOOM","黒い液体は、磁石の通った道を覚えている"],["art-v109-next-spring","060","NEXT SPRING","綿毛の落ちた所に、次の春が咲く"],["art-v110-north-draw","061","NORTH DRAW","なぞった線に、オーロラの裾が寄ってくる"],["art-v111-sea-sparkle","062","SEA SPARKLE","光る波を切ると、渦が生まれる"],["art-v112-silver-turn","063","SILVER TURN","怯えは銀の閃きになって群れを渡る"],["art-v113-ring-dial","064","RING DIAL","輪にかかる影が、いまの時刻"],["art-v115-komorebi","065","KOMOREBI","木漏れ日は、太陽の形を映している"],["art-v116-foil-law","066","FOIL LAW","触れた場所が、箔の新しい法則になる"],["art-v117-gaze-law","067","GAZE LAW","見つめた場所だけが、結晶になる"],["art-v118-blink-law","068","BLINK LAW","見ていない間にだけ、世界は育つ"],["art-v119-window-fog","069","WINDOW FOG","消えた指の跡は、息でまた浮かぶ"],["art-v120-deep-hours","070","DEEP HOURS","奥をのぞくほど、過去の時計が見える"],["art-v121-campfire","071","CAMPFIRE","触れた所だけ、炎の「上」が変わる"],["art-v122-28-shells","072","28 SHELLS","触れた空が花火を吸い、ときに散らす"],["art-v123-fallen-minutes","073","FALLEN MINUTES","過ぎた一分は崩れて、砂の地層になる"],["art-v124-scalefall","074","SCALEFALL","鱗が降り、一分は泥に、一時間は石になる"],["art-v125-saiun","075","SAIUN","雲は、薄い縁だけが虹色に光る"],["art-v126-ink-rings","076","INK RINGS","インクは輪になり、分かれて、また輪になる"],["art-v128-rain-turns","077","RAIN TURNS","光の雨が毎分、降る向きを入れ替える"],["art-v129-bead-curtain","078","BEAD CURTAIN","光の玉が糸を伝って流れ落ちる"],["art-v127-glass-relay","079","GLASS RELAY","倒れきったドミノが、新しい時刻になる"]];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function rng(seed) { let a = seed | 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+/* ---------- renderer ---------- */
+const canvas = document.getElementById('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  document.getElementById('nogl').style.display = 'grid';
+  throw e;
+}
+const DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+renderer.setPixelRatio(DPR);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
+scene.fog = new THREE.Fog(0x0d1226, 60, 700);
+
+const U = {
+  uTime: { value: 0 },
+  uFogColor: { value: new THREE.Color() },
+  uFogNear: { value: 60 },
+  uFogFar: { value: 700 },
+};
+const FOG_V = `varying float vFogD;`;
+const FOG_F = `uniform vec3 uFogColor; uniform float uFogNear; uniform float uFogFar; varying float vFogD;
+vec3 applyFog(vec3 c){ return mix(c, uFogColor, smoothstep(uFogNear, uFogFar, vFogD)); }`;
+
+/* ---------- textures ---------- */
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.18, 'rgba(255,255,255,.75)');
+  gr.addColorStop(0.45, 'rgba(255,255,255,.18)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const GLOW = glowTexture();
+function lights(points, colors, size, opts = {}) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  if (colors) geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const m = new THREE.PointsMaterial({ size, map: GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: !!colors, color: opts.color || 0xffffff, sizeAttenuation: true, fog: opts.fog !== false, opacity: opts.opacity ?? 1 });
+  const p = new THREE.Points(geo, m); p.frustumCulled = false; return p;
+}
+
+/* ---------- sky ---------- */
+const skyU = {
+  uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() },
+  uSunDir: { value: new THREE.Vector3(0, 0.02, -1).normalize() }, uSunCol: { value: new THREE.Color(0xffb070) }, uSun: { value: 0 },
+};
+const sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), new THREE.ShaderMaterial({
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 uTop,uHor,uSunDir,uSunCol; uniform float uSun; varying vec3 vP;
+  void main(){ vec3 d = normalize(vP); float h = d.y;
+    vec3 c = mix(uHor, uTop, smoothstep(-0.02, 0.55, h));
+    c = mix(c, uHor*0.55, smoothstep(0.0, -0.25, h));
+    float s = max(dot(d, normalize(uSunDir)), 0.0);
+    c += uSunCol * (pow(s, 900.0)*3.0 + pow(s, 30.0)*0.35 + pow(s, 4.0)*0.12) * uSun;
+    gl_FragColor = vec4(c, 1.0); }`,
+}));
+sky.renderOrder = -10;
+scene.add(sky);
+
+const starGeo = new THREE.BufferGeometry();
+{
+  const r = rng(7), pos = [];
+  for (let i = 0; i < 2600; i++) {
+    const u = r(), v = r() * 0.95 + 0.03;
+    const th = u * Math.PI * 2, ph = Math.acos(1 - v);
+    const y = Math.cos(ph);
+    pos.push(Math.sin(ph) * Math.cos(th) * 2000, y * 2000, Math.sin(ph) * Math.sin(th) * 2000);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+}
+const starMat = new THREE.PointsMaterial({ size: 1.6 * DPR, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false, color: 0xdfe8ff, opacity: 0.4 });
+const stars = new THREE.Points(starGeo, starMat);
+stars.renderOrder = -9; stars.frustumCulled = false;
+scene.add(stars);
+
+/* ---------- water ---------- */
+const waterU = { uDeep: { value: new THREE.Color(0x03050c) }, uGlit: { value: new THREE.Color(0xffc98a) }, uGlitAmt: { value: 1 }, uSunRefl: { value: 0 }, uCamX: { value: 0 } };
+const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 3200, 1, 1), new THREE.ShaderMaterial({
+  uniforms: { ...U, ...waterU },
+  vertexShader: `${FOG_V} varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix*w; vFogD = -mv.z; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `${FOG_F} uniform float uTime,uGlitAmt,uSunRefl,uCamX; uniform vec3 uDeep,uGlit; varying vec3 vW;
+  void main(){
+    float t = uTime;
+    float w = sin(vW.x*0.9 + t*0.9)*sin(vW.z*1.7 - t*1.3) + 0.6*sin(vW.x*2.3 - vW.z*0.8 + t*1.9) + 0.4*sin(vW.z*3.1 + vW.x*0.4 - t*2.4);
+    float g = pow(max(w, 0.0)/2.0, 7.0) * 1.6;
+    float near = smoothstep(8.0, 45.0, vFogD) * (1.0 - smoothstep(60.0, 420.0, vFogD));
+    vec3 c = uDeep + uGlit * g * uGlitAmt * (0.15 + 0.85*near);
+    float streak = exp(-abs(vW.x - uCamX)*0.05) * smoothstep(0.0, 400.0, vFogD);
+    c += vec3(1.0,0.62,0.35) * uSunRefl * (0.25*streak + 1.4*streak*g);
+    gl_FragColor = vec4(applyFog(c), 1.0); }`,
+}));
+water.rotation.x = -Math.PI / 2;
+water.position.set(0, 0, -1000);
+scene.add(water);
+
+/* ---------- lit material (one point light, fog, optional instancing) ---------- */
+function litMat(base, lightPos, lightCol, range, extra = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...U, uBase: { value: new THREE.Color(base) }, uLP: { value: lightPos }, uLC: { value: new THREE.Color(lightCol) }, uLR: { value: range }, uLI: extra.uLI || { value: 1 } },
+    vertexShader: `${FOG_V} varying vec3 vW; varying vec3 vN;
+    void main(){ mat4 m = modelMatrix;
+      #ifdef USE_INSTANCING
+        m = modelMatrix * instanceMatrix;
+      #endif
+      vec4 w = m*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(m)*normal);
+      vec4 mv = viewMatrix*w; vFogD = -mv.z; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `${FOG_F} uniform vec3 uBase,uLP,uLC; uniform float uLR,uLI,uTime; varying vec3 vW; varying vec3 vN;
+    void main(){ vec3 L = uLP - vW; float d = length(L);
+      float fall = pow(clamp(1.0 - d/uLR, 0.0, 1.0), 2.0);
+      float lam = 0.35 + 0.65*max(dot(normalize(vN), L/d), 0.0);
+      float fl = 0.85 + 0.15*sin(uTime*13.0 + vW.x)*sin(uTime*7.3);
+      vec3 c = uBase + uLC * fall * lam * uLI * fl;
+      gl_FragColor = vec4(applyFog(c), 1.0); }`,
+    side: extra.side || THREE.FrontSide,
+  });
+}
+
+/* =========================================================
+   1) ODAIBA NIGHT — bridge + city banks
+   ========================================================= */
+const BUILD = new THREE.ShaderMaterial({
+  uniforms: { ...U },
+  vertexShader: `${FOG_V} varying vec3 vW; varying vec3 vN;
+    void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m*vec4(position,1.0); vW = w.xyz; vN = normal; vec4 mv = viewMatrix*w; vFogD = -mv.z; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `${FOG_F} varying vec3 vW; varying vec3 vN;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+    void main(){
+      vec3 base = vec3(0.012,0.016,0.03);
+      if (vN.y > 0.5) { gl_FragColor = vec4(applyFog(base*0.6),1.0); return; }
+      vec2 g = (abs(vN.x) > 0.5 ? vW.zy : vW.xy) * vec2(0.42, 0.3);
+      vec2 cell = floor(g); vec2 f = fract(g);
+      float win = step(0.18,f.x)*step(f.x,0.82)*step(0.22,f.y)*step(f.y,0.72);
+      float r = h(cell + vec2(abs(vN.x)*31.0, vN.z*17.0));
+      float lit = step(0.64, r);
+      vec3 wc = mix(vec3(1.0,0.78,0.48), vec3(0.62,0.78,1.0), step(0.86, r));
+      vec3 c = base + wc * win * lit * (0.55 + 0.45*h(cell*1.7));
+      gl_FragColor = vec4(applyFog(c), 1.0); }`,
+});
+{
+  const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
+  const r = rng(11), N = 300;
+  const im = new THREE.InstancedMesh(box, BUILD, N);
+  const m = new THREE.Matrix4();
+  let k = 0;
+  for (let i = 0; i < N; i++) {
+    const side = i % 2 ? 1 : -1;
+    const z = -150 - r() * 560;
+    const x = side * (42 + Math.pow(r(), 1.4) * 230);
+    const w = 8 + r() * 18, d = 8 + r() * 18;
+    const near = 1 - clamp((Math.abs(x) - 42) / 230, 0, 1);
+    const hgt = 12 + r() * 40 + (r() < 0.18 ? 60 + r() * 70 : 0) * (0.4 + near);
+    m.makeScale(w, hgt, d); m.setPosition(x, 0, z);
+    im.setMatrixAt(k++, m);
+  }
+  im.frustumCulled = false;
+  scene.add(im);
+  // distant skyline glow dots
+  const p = [], c = [];
+  for (let i = 0; i < 1400; i++) {
+    const side = r() < 0.5 ? -1 : 1;
+    p.push(side * (60 + r() * 600), r() * 26, -240 - r() * 900);
+    const warm = r() < 0.75; c.push(warm ? 1 : 0.6, warm ? 0.72 : 0.8, warm ? 0.42 : 1);
+  }
+  scene.add(lights(p, c, 2.4));
+}
+// suspension bridge at z=-120
+const bridgeLights = [];
+{
+  const z = -120, span = 260, tx = 62, th = 58, deck = 14;
+  const mat = new THREE.MeshBasicMaterial({ color: 0x1a1f2e });
+  for (const sx of [-tx, tx]) {
+    for (const dz of [-3, 3]) {
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(2.4, th, 2.4), mat);
+      tower.position.set(sx, th / 2, z + dz); scene.add(tower);
+    }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2, 8), mat); beam.position.set(sx, th - 6, z); scene.add(beam);
+  }
+  const deckM = new THREE.Mesh(new THREE.BoxGeometry(span * 2, 1.6, 10), mat); deckM.position.set(0, deck, z); scene.add(deckM);
+  const P = [], C = [];
+  const cable = (x) => {
+    const ax = Math.abs(x);
+    if (ax <= tx) return deck + 2 + (th - deck - 4) * Math.pow(ax / tx, 2);
+    return th - 2 - (th - deck - 6) * Math.pow((ax - tx) / (span - tx), 0.8);
+  };
+  for (let x = -span; x <= span; x += 3.2) {
+    for (const dz of [-3.2, 3.2]) { P.push(x, cable(x), z + dz); C.push(1, 1, 1); }
+    P.push(x, deck - 1.2, z + 5.2); C.push(1, 0.8, 0.5);
+  }
+  for (const sx of [-tx, tx]) for (let y = 6; y < th; y += 6) { P.push(sx, y, z + 1.6); C.push(1, 0.25, 0.25); }
+  const bl = lights(P, C, 2.0); scene.add(bl); bridgeLights.push(bl);
+  const red = lights([-tx, th + 1.5, z, tx, th + 1.5, z], null, 7, { color: 0xff3030 }); scene.add(red); bridgeLights.push(red);
+}
+
+/* =========================================================
+   2) WORKS TUNNEL — 79 panels from an atlas
+   ========================================================= */
+const COLS = 10, ROWS = 8, TW = 204, TH = 256;
+const atlasCanvas = document.createElement('canvas'); atlasCanvas.width = 2048; atlasCanvas.height = 2048;
+const atlas = new THREE.CanvasTexture(atlasCanvas); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4;
+function drawTile(g, i, x0, y0) {
+  const w = WORKS[i], r = rng(i * 977 + 13);
+  const hue = (i * 47 + 200) % 360;
+  g.save(); g.translate(x0, y0); g.beginPath(); g.rect(0, 0, TW, TH); g.clip();
+  const bg = g.createLinearGradient(0, 0, TW, TH);
+  bg.addColorStop(0, `hsl(${hue},55%,9%)`); bg.addColorStop(1, `hsl(${(hue + 60) % 360},60%,4%)`);
+  g.fillStyle = bg; g.fillRect(0, 0, TW, TH);
+  g.globalCompositeOperation = 'lighter';
+  const cx = TW / 2, cy = TH * 0.42, type = i % 6;
+  for (let k = 0; k < 60; k++) {
+    const hh = (hue + r() * 90) % 360, a = 0.08 + r() * 0.25;
+    g.strokeStyle = `hsla(${hh},90%,65%,${a})`; g.fillStyle = g.strokeStyle; g.lineWidth = 0.6 + r() * 1.6;
+    g.beginPath();
+    if (type === 0) { g.arc(cx + (r() - .5) * 30, cy + (r() - .5) * 30, 6 + k * 1.6, 0, Math.PI * 2); g.stroke(); }
+    else if (type === 1) { const a1 = r() * Math.PI * 2; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a1) * 160, cy + Math.sin(a1) * 160); g.stroke(); }
+    else if (type === 2) { g.arc(r() * TW, r() * TH * 0.8, 1 + r() * 7, 0, Math.PI * 2); g.fill(); }
+    else if (type === 3) { const yy = k * 4; g.moveTo(0, yy); for (let x = 0; x <= TW; x += 8) g.lineTo(x, yy + Math.sin(x * 0.05 + k * 0.4) * 12); g.stroke(); }
+    else if (type === 4) { const t = k * 0.35; g.arc(cx + Math.cos(t) * k * 1.5, cy + Math.sin(t) * k * 1.5, 2 + k * 0.15, 0, Math.PI * 2); g.fill(); }
+    else { g.moveTo(r() * TW, r() * TH * 0.8); g.lineTo(r() * TW, r() * TH * 0.8); g.lineTo(r() * TW, r() * TH * 0.8); g.closePath(); g.stroke(); }
+  }
+  g.globalCompositeOperation = 'source-over';
+  const fade = g.createLinearGradient(0, TH * 0.6, 0, TH); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,.85)');
+  g.fillStyle = fade; g.fillRect(0, 0, TW, TH);
+  g.fillStyle = 'rgba(255,255,255,.95)'; g.font = '800 30px Unbounded, sans-serif'; g.textBaseline = 'alphabetic';
+  g.fillText(w[1], 12, TH - 40);
+  g.font = '700 12px Unbounded, sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)';
+  let t = w[2]; while (g.measureText(t).width > TW - 24 && t.length > 3) t = t.slice(0, -2) + '…';
+  g.fillText(t, 12, TH - 18);
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.strokeRect(1, 1, TW - 2, TH - 2);
+  g.restore();
+}
+function drawAtlas() {
+  const g = atlasCanvas.getContext('2d');
+  g.clearRect(0, 0, 2048, 2048);
+  for (let i = 0; i < WORKS.length; i++) drawTile(g, i, (i % COLS) * 204.8, Math.floor(i / COLS) * 256);
+  atlas.needsUpdate = true;
+}
+drawAtlas();
+const panels = [];
+const W0 = -262, WSTEP = 3.55, AXY = 8;
+{
+  const mat = new THREE.MeshBasicMaterial({ map: atlas, side: THREE.DoubleSide, transparent: true, fog: true });
+  const glowMat = new THREE.SpriteMaterial({ map: GLOW, color: 0x9fb8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.35 });
+  for (let i = 0; i < WORKS.length; i++) {
+    const geo = new THREE.PlaneGeometry(4, 5);
+    const u0 = (i % COLS) * 204.8 / 2048, v1 = 1 - Math.floor(i / COLS) * 256 / 2048;
+    const u1 = u0 + TW / 2048, v0 = v1 - TH / 2048;
+    const uv = geo.attributes.uv; uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
+    const m = new THREE.Mesh(geo, mat);
+    const th = i * 0.62 + 0.4, R = 9.5;
+    const z = W0 - i * WSTEP;
+    m.position.set(Math.cos(th) * R, AXY + Math.sin(th) * R * 0.8, z);
+    m.lookAt(0, AXY, z + 16);
+    m.userData = { base: m.position.clone(), ph: i * 1.3 };
+    scene.add(m); panels.push(m);
+    const s = new THREE.Sprite(glowMat); s.scale.set(10, 10, 1); s.position.copy(m.position).multiplyScalar(1).setZ(z - 0.4);
+    scene.add(s); m.userData.glow = s;
+  }
+}
+// ring lights along the tunnel
+{
+  const P = [], C = [];
+  for (let k = 0; k < 18; k++) {
+    const z = W0 + 10 - k * 17;
+    for (let a = 0; a < 40; a++) { const t = a / 40 * Math.PI * 2; P.push(Math.cos(t) * 13, AXY + Math.sin(t) * 10.5, z); const h = (k / 18 + a / 120) % 1; const col = new THREE.Color().setHSL(0.6 + h * 0.35, 0.8, 0.65); C.push(col.r, col.g, col.b); }
+  }
+  scene.add(lights(P, C, 0.9));
+}
+
+/* =========================================================
+   3) SITES — three monoliths
+   ========================================================= */
+function labelTexture(lines, hue) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, 1024);
+  bg.addColorStop(0, `hsl(${hue},70%,14%)`); bg.addColorStop(1, `hsl(${(hue + 40) % 360},70%,5%)`);
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 1024);
+  g.strokeStyle = `hsla(${hue},90%,70%,.5)`; g.lineWidth = 6; g.strokeRect(10, 10, 492, 1004);
+  g.fillStyle = `hsl(${hue},90%,78%)`; g.font = '700 30px "JetBrains Mono", monospace'; g.fillText(lines[0], 40, 90);
+  g.fillStyle = '#fff'; g.font = '900 92px "Zen Kaku Gothic New", sans-serif';
+  lines.slice(1).forEach((l, i) => g.fillText(l, 40, 280 + i * 118));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const monoliths = [];
+function buildMonoliths() {
+  monoliths.forEach(m => { scene.remove(m); m.material.map.dispose(); });
+  monoliths.length = 0;
+  const defs = [[['01 · ODAIBA', 'お台場', '混雑', '予報'], 200, -15, -650], [['02 · DRILL', '資格', 'ドリル', 'シリーズ'], 150, 15, -672], [['03 · ART', 'ART', 'PLAY', 'GROUND'], 290, -14, -694]];
+  for (const [l, hue, x, z] of defs) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 18), new THREE.MeshBasicMaterial({ map: labelTexture(l, hue), side: THREE.DoubleSide }));
+    m.position.set(x, 12, z); m.lookAt(0, 11, z + 22);
+    scene.add(m); monoliths.push(m);
+  }
+}
+buildMonoliths();
+scene.add(lights([-15, 2, -650, 15, 2, -672, -14, 2, -694], [0.5, 0.7, 1, 0.4, 1, 0.6, 1, 0.5, 0.9], 26, { opacity: 0.6 }));
+
+/* =========================================================
+   4) LIVE HOUSE
+   ========================================================= */
+const LZ = -905; // stage front
+const liveI = { value: 0 };
+const stageLightPos = new THREE.Vector3(0, 9, LZ + 2);
+{
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 200), litMat(0x020204, stageLightPos, 0x7a48ff, 90, { uLI: liveI }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.06, -840); scene.add(floor);
+  const stage = new THREE.Mesh(new THREE.BoxGeometry(40, 1.6, 14), litMat(0x050508, stageLightPos, 0xff5ad0, 30, { uLI: liveI }));
+  stage.position.set(0, 0.8, LZ - 7); scene.add(stage);
+  // back walls
+  const wall = litMat(0x030305, stageLightPos, 0x5a3aff, 80, { uLI: liveI, side: THREE.DoubleSide });
+  const lw = new THREE.Mesh(new THREE.PlaneGeometry(200, 40), wall); lw.position.set(-34, 20, -840); lw.rotation.y = Math.PI / 2; scene.add(lw);
+  const rw = lw.clone(); rw.position.x = 34; scene.add(rw);
+}
+// LED screen
+const ledU = { uI: liveI };
+const led = new THREE.Mesh(new THREE.PlaneGeometry(36, 16), new THREE.ShaderMaterial({
+  uniforms: { ...U, ...ledU },
+  vertexShader: `${FOG_V} varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix*vec4(position,1.0); vFogD = -mv.z; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `${FOG_F} uniform float uTime,uI; varying vec2 vUv;
+  void main(){ vec2 g = floor(vUv*vec2(96.0,42.0)); vec2 f = fract(vUv*vec2(96.0,42.0));
+    float dot_ = smoothstep(0.5,0.2,length(f-0.5));
+    float x = g.x/96.0, t = uTime;
+    float bars = step(g.y/42.0, 0.15 + uI*0.75*(0.5+0.5*sin(x*18.0 + t*(1.0+uI*5.0))*(0.6+0.4*sin(x*5.0 - t*2.0))));
+    float wave = smoothstep(0.03,0.0,abs(g.y/42.0 - 0.5 - 0.25*sin(x*9.0 + t*1.4)*(1.0-uI)));
+    vec3 col = mix(vec3(0.2,0.35,1.0), vec3(1.0,0.3,0.8), x);
+    vec3 c = col * dot_ * (wave*(1.0-uI)*0.9 + bars*uI*1.2) ;
+    gl_FragColor = vec4(applyFog(c), 1.0); }`,
+}));
+led.position.set(0, 10, LZ - 13.5); scene.add(led);
+// 27 truss lights (count of shows)
+const trussLights = [];
+{
+  for (let i = 0; i < 27; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.08 }));
+    s.position.set(-19.5 + i * 1.5, 19.5, LZ - 6); s.scale.set(2.4, 2.4, 1); scene.add(s); trussLights.push(s);
+  }
+  const truss = new THREE.Mesh(new THREE.BoxGeometry(44, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: 0x0c0c12 })); truss.position.set(0, 20.2, LZ - 6); scene.add(truss);
+}
+// beams
+const beams = [];
+{
+  const geo = new THREE.ConeGeometry(4.2, 34, 24, 1, true); geo.translate(0, -17, 0);
+  for (let i = 0; i < 8; i++) {
+    const col = new THREE.Color().setHSL(0.7 + i * 0.05, 0.9, 0.6);
+    const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+      uniforms: { uC: { value: col }, uI: liveI, uK: { value: i } , ...U},
+      vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `uniform vec3 uC; uniform float uI,uK,uTime; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){ float edge = pow(1.0 - abs(dot(vN, vV)), 1.2); float a = pow(vUv.y, 1.6) * (0.25 + 0.75*edge) * uI * 0.55;
+        gl_FragColor = vec4(uC * a, a); }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    }));
+    m.position.set(-17.5 + i * 5, 19.8, LZ - 6);
+    scene.add(m); beams.push(m);
+  }
+}
+// crowd
+const crowd = (() => {
+  const geo = new THREE.CapsuleGeometry(0.32, 1.1, 3, 8); geo.translate(0, 0.9, 0);
+  const head = new THREE.SphereGeometry(0.24, 10, 8); head.translate(0, 1.95, 0);
+  const merged = mergeGeo([geo, head]);
+  const N = 380, im = new THREE.InstancedMesh(merged, litMat(0x010102, stageLightPos, 0x9a70ff, 70, { uLI: liveI }), N);
+  const r = rng(3), data = [];
+  for (let i = 0; i < N; i++) {
+    let x = (r() - 0.5) * 50, z = -785 - r() * 106;
+    if (Math.abs(x) < 1.6) x += Math.sign(x || 1) * 1.8; // aisle for the camera
+    data.push({ x, z, s: 0.9 + r() * 0.25, ph: r() * 6.28, sp: 0.8 + r() * 0.6 });
+  }
+  im.userData.data = data; im.frustumCulled = false; scene.add(im); return im;
+})();
+function mergeGeo(list) {
+  const pos = [], nor = [], idx = []; let off = 0;
+  for (const g of list) {
+    const gi = g.index ? g : g.toNonIndexed();
+    const p = gi.attributes.position.array, n = gi.attributes.normal.array;
+    for (let i = 0; i < p.length; i++) { pos.push(p[i]); nor.push(n[i]); }
+    if (gi.index) for (const v of gi.index.array) idx.push(v + off);
+    off += p.length / 3;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  out.setIndex(idx); return out;
+}
+
+/* =========================================================
+   5) BEST 5 — records in the void
+   ========================================================= */
+const RECS = [
+  ['eastern youth', '夏の日の午後', 28, -952],
+  ['Daft Punk', 'One More Time', 330, -990],
+  ['Weezer', "Say It Ain't So", 205, -1028],
+  ['Eels', 'Novocaine for the Soul', 12, -1066],
+  ['くるり', '東京', 45, -1108],
+];
+function recordTexture(artist, title, hue, gold) {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#060608'; g.beginPath(); g.arc(256, 256, 256, 0, Math.PI * 2); g.fill();
+  for (let r = 250; r > 92; r -= 2.2) { g.strokeStyle = `rgba(255,255,255,${0.025 + (Math.sin(r * 0.7) * 0.5 + 0.5) * 0.05})`; g.lineWidth = 1; g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); }
+  const sh = g.createLinearGradient(0, 0, 512, 512); sh.addColorStop(0.35, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,255,.12)'); sh.addColorStop(0.65, 'rgba(255,255,255,0)');
+  g.fillStyle = sh; g.beginPath(); g.arc(256, 256, 250, 0, Math.PI * 2); g.fill();
+  const lab = g.createRadialGradient(256, 256, 0, 256, 256, 90);
+  lab.addColorStop(0, gold ? '#ffe7a8' : `hsl(${hue},80%,62%)`); lab.addColorStop(1, gold ? '#d99a2b' : `hsl(${hue},75%,40%)`);
+  g.fillStyle = lab; g.beginPath(); g.arc(256, 256, 90, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#111'; g.textAlign = 'center';
+  g.font = '900 30px "Zen Kaku Gothic New", sans-serif';
+  let t = title; while (g.measureText(t).width > 150 && t.length > 3) t = t.slice(0, -2) + '…';
+  g.fillText(t, 256, 238);
+  g.font = '700 15px Unbounded, sans-serif'; g.fillText(artist, 256, 300);
+  g.fillStyle = '#060608'; g.beginPath(); g.arc(256, 256, 7, 0, Math.PI * 2); g.fill();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return tx;
+}
+const records = [];
+function buildRecords() {
+  records.forEach(r => scene.remove(r.g)); records.length = 0;
+  RECS.forEach(([a, t, hue, z], i) => {
+    const one = i === 4, R = one ? 7 : 5;
+    const g = new THREE.Group();
+    const side = new THREE.MeshBasicMaterial({ color: 0x0a0a0c });
+    const top = new THREE.MeshBasicMaterial({ map: recordTexture(a, t, hue, one) });
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.12, 64), [side, top, top]);
+    disc.rotation.x = Math.PI / 2;
+    const spin = new THREE.Group(); spin.add(disc); g.add(spin);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: one ? 0xffc560 : new THREE.Color().setHSL(hue / 360, 0.9, 0.6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.0 }));
+    glow.scale.set(R * 4.2, R * 4.2, 1); glow.position.z = -1; g.add(glow);
+    const x = one ? 0 : (i % 2 ? 6.5 : -6.5);
+    g.position.set(x, 12 + (one ? 0 : (i % 2 ? 1 : -1)), z);
+    g.rotation.y = one ? 0 : (i % 2 ? -0.35 : 0.35);
+    scene.add(g); records.push({ g, spin, glow, z, one });
+  });
+}
+buildRecords();
+// gold burst particles for No.1
+const burst = (() => {
+  const r = rng(9), P = [];
+  for (let i = 0; i < 700; i++) { const t = r() * Math.PI * 2, ph = Math.acos(2 * r() - 1), rr = 14 + r() * 60; P.push(Math.sin(ph) * Math.cos(t) * rr, 12 + Math.cos(ph) * rr * 0.6, -1108 + Math.sin(ph) * Math.sin(t) * rr - 30); }
+  const p = lights(P, null, 1.3, { color: 0xffcf7a, opacity: 0 }); scene.add(p); return p;
+})();
+
+/* =========================================================
+   6) CAMP — forest, tent, bonfire, photos
+   ========================================================= */
+const FIRE = new THREE.Vector3(0, 0.8, -1252);
+const fireI = { value: 1 };
+{
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 260), litMat(0x020503, FIRE, 0xb8501a, 17, { uLI: fireI }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0.08, -1250); scene.add(ground);
+  const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
+  const N = 420, im = new THREE.InstancedMesh(cone, litMat(0x010302, FIRE, 0xff8a3a, 38, { uLI: fireI }), N);
+  const r = rng(21), m = new THREE.Matrix4(); let k = 0;
+  while (k < N) {
+    const x = (r() - 0.5) * 300, z = -1140 - r() * 230;
+    const d = Math.hypot(x - FIRE.x, (z - FIRE.z) * 0.8);
+    if (d < 16 || (Math.abs(x) < 7 && z > -1250)) continue;
+    const h = 9 + r() * 16, w = h * (0.22 + r() * 0.08);
+    m.makeScale(w, h, w); m.setPosition(x, 0, z); im.setMatrixAt(k++, m);
+  }
+  im.frustumCulled = false; scene.add(im);
+  const tent = new THREE.Mesh(new THREE.ConeGeometry(3.2, 3.4, 4), litMat(0x0b0d10, FIRE, 0xff9a4a, 22, { uLI: fireI }));
+  tent.position.set(-6.5, 1.7, -1259); tent.rotation.y = 0.5; scene.add(tent);
+  const tentGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffa04a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.35 }));
+  tentGlow.position.set(-6.3, 1.3, -1257); tentGlow.scale.set(6, 5, 1); scene.add(tentGlow);
+  // logs
+  const logM = litMat(0x140a05, FIRE, 0xff8030, 6, { uLI: fireI });
+  for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.2, 6), logM); l.rotation.z = Math.PI / 2 - 0.25; l.rotation.y = i * Math.PI / 4; l.position.set(FIRE.x, 0.35, FIRE.z); scene.add(l); }
+}
+const fireSprites = [];
+for (let i = 0; i < 4; i++) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: i < 2 ? 0xff6a1a : 0xffc070, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9 }));
+  s.position.copy(FIRE); scene.add(s); fireSprites.push(s);
+}
+const sparks = (() => {
+  const N = 160, P = new Float32Array(N * 3), seed = [];
+  const r = rng(5);
+  for (let i = 0; i < N; i++) seed.push({ x: (r() - .5) * 0.8, z: (r() - .5) * 0.8, v: 1.2 + r() * 2.2, ph: r() * 4, w: r() * 6 });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  const m = new THREE.PointsMaterial({ size: 0.22, map: GLOW, color: 0xffa040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const p = new THREE.Points(geo, m); p.frustumCulled = false; p.userData.seed = seed; scene.add(p); return p;
+})();
+// photos as polaroids
+{
+  const loader = new THREE.TextureLoader();
+  const defs = [['../img/camp-fumoto.jpg', 'ふもとっぱら', -4.2, -1246, 0.75], ['../img/camp-621-1.jpg', '621野営場', 3.8, -1247, -0.7], ['../img/camp-621-2.jpg', '621野営場', 6.5, -1256, -0.35]];
+  for (const [src, cap, x, z, ry] of defs) {
+    const g = new THREE.Group();
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.75), litMat(0x2a2620, FIRE, 0xffb070, 14, { uLI: fireI, side: THREE.DoubleSide }));
+    g.add(frame);
+    const photoM = new THREE.MeshBasicMaterial({ color: 0x777777, side: THREE.DoubleSide });
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), photoM); photo.position.set(0, 0.2, 0.01); g.add(photo);
+    loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; const a = t.image.width / t.image.height; if (a > 1) { t.repeat.set(1 / a, 1); t.offset.set((1 - 1 / a) / 2, 0); } else { t.repeat.set(1, a); t.offset.set(0, (1 - a) / 2); } photoM.map = t; photoM.color.set(0xd8c4a8); photoM.needsUpdate = true; });
+    g.position.set(x, 1.7, z); g.rotation.y = ry; g.rotation.z = (x > 0 ? -1 : 1) * 0.05;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.7, 5), new THREE.MeshBasicMaterial({ color: 0x0a0806 })); post.position.set(x, 0.85, z - 0.05);
+    scene.add(g); scene.add(post);
+  }
+}
+
+/* =========================================================
+   7) RACECOURSE — 25 lanterns, 14 lit
+   ========================================================= */
+const RC = new THREE.Vector3(0, 0, -1432), RA = 74, RB = 40;
+const lanterns = [];
+{
+  const turf = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshBasicMaterial({ color: 0x041008 }));
+  turf.rotation.x = -Math.PI / 2; turf.scale.set(RA + 30, RB + 30, 1); turf.position.set(RC.x, 0.1, RC.z); scene.add(turf);
+  const shape = new THREE.Shape(); shape.absellipse(0, 0, RA + 6, RB + 6, 0, Math.PI * 2);
+  const hole = new THREE.Path(); hole.absellipse(0, 0, RA - 6, RB - 6, 0, Math.PI * 2, true); shape.holes.push(hole);
+  const track = new THREE.Mesh(new THREE.ShapeGeometry(shape, 96), new THREE.MeshBasicMaterial({ color: 0x0d1a0e }));
+  track.rotation.x = -Math.PI / 2; track.position.set(RC.x, 0.14, RC.z); scene.add(track);
+  const P = [];
+  for (let i = 0; i < 520; i++) { const t = i / 520 * Math.PI * 2; for (const rr of [-6, 6]) P.push(RC.x + Math.cos(t) * (RA + rr), 1, RC.z + Math.sin(t) * (RB + rr)); }
+  scene.add(lights(P, null, 0.7, { color: 0xeaf2ff, opacity: 0.8 }));
+  for (let i = 0; i < 25; i++) {
+    const t = -Math.PI / 2 + i / 25 * Math.PI * 2;
+    const x = RC.x + Math.cos(t) * (RA + 13), z = RC.z + Math.sin(t) * (RB + 13);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 7, 5), new THREE.MeshBasicMaterial({ color: 0x15181f })); post.position.set(x, 3.5, z); scene.add(post);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0x8892a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.25 }));
+    s.position.set(x, 7.4, z); s.scale.set(3, 3, 1); scene.add(s); lanterns.push(s);
+  }
+  // grandstand with windows
+  const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
+  const st = new THREE.InstancedMesh(box, BUILD, 1); st.setMatrixAt(0, new THREE.Matrix4().makeScale(110, 16, 10).setPosition(RC.x, 0, RC.z - RB - 34)); scene.add(st);
+}
+// 14 of 25 visited — light order (indices), spread around
+const LIT_ORDER = [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17, 19, 21, 23];
+
+/* =========================================================
+   8) DAWN — sun on the horizon
+   ========================================================= */
+const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffb070, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
+sunSprite.scale.set(380, 380, 1); scene.add(sunSprite);
+// fishing rod silhouette + line
+{
+  const m = new THREE.MeshBasicMaterial({ color: 0x050608 });
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 9, 6), m);
+  rod.position.set(3.2, 6.4, -1612); rod.rotation.z = -0.9; rod.rotation.x = -0.35; scene.add(rod);
+  const pts = [new THREE.Vector3(6.9, 9.0, -1614.6), new THREE.Vector3(9, 4, -1630), new THREE.Vector3(11, 0.1, -1660)];
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(...pts).getPoints(30)), new THREE.LineBasicMaterial({ color: 0x8a7d70, transparent: true, opacity: 0.6 }));
+  scene.add(line);
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 40), m); pier.position.set(0, 0.6, -1600); scene.add(pier);
+}
+
+/* =========================================================
+   CAMERA PATH + LOOKS
+   ========================================================= */
+const KEY = [
+  [0.00, [0, 4, 60], [0, 12, -150]],
+  [0.06, [0, 5, -30], [0, 14, -200]],
+  [0.11, [0, 7, -145], [0, 8, -300]],
+  [0.145, [0, AXY, -238], [0, AXY, -320]],
+  [0.30, [0, AXY, -548], [0, AXY, -640]],
+  [0.345, [0, 11, -618], [0, 12, -700]],
+  [0.395, [0, 9, -712], [0, 5, -790]],
+  [0.425, [0, 2.9, -768], [0, 3.5, -905]],
+  [0.555, [0, 2.7, -872], [0, 5, -915]],
+  [0.585, [0, 10, -905], [0, 12, -985]],
+  [0.705, [0, 12, -1080], [0, 12, -1160]],
+  [0.725, [0, 10, -1135], [0, 4, -1230]],
+  [0.775, [0, 3.2, -1214], [0, 1.6, -1252]],
+  [0.835, [2.5, 2.2, -1240], [-0.5, 1.4, -1256]],
+  [0.865, [0, 24, -1320], [0, 0, -1430]],
+  [0.925, [0, 30, -1452], [0, 2, -1520]],
+  [0.955, [0, 7, -1575], [0, 7, -1800]],
+  [1.00, [0, 5, -1640], [0, 9, -2500]],
+];
+const posCurve = new THREE.CatmullRomCurve3(KEY.map(k => new THREE.Vector3(...k[1])), false, 'centripetal');
+const lookCurve = new THREE.CatmullRomCurve3(KEY.map(k => new THREE.Vector3(...k[2])), false, 'centripetal');
+function keyU(p) {
+  for (let i = 0; i < KEY.length - 1; i++) {
+    if (p <= KEY[i + 1][0]) { const t = (p - KEY[i][0]) / (KEY[i + 1][0] - KEY[i][0]); return (i + t) / (KEY.length - 1); }
+  }
+  return 1;
+}
+
+/* ---------- mood keyframes ---------- */
+const C = (h) => new THREE.Color(h);
+const MOOD = [
+  // p, skyTop, skyHor, fog, near, far, stars, glitter, sun
+  [0.00, C(0x04060e), C(0x1b2242), C(0x0c1124), 80, 820, 0.35, 1.0, 0],
+  [0.13, C(0x060516), C(0x231a46), C(0x0e0b22), 60, 520, 0.35, 0.9, 0],
+  [0.31, C(0x04050d), C(0x131a34), C(0x0a0e1e), 50, 460, 0.3, 0.8, 0],
+  [0.40, C(0x010103), C(0x040309), C(0x030206), 30, 240, 0.0, 0.2, 0],
+  [0.56, C(0x010103), C(0x07040e), C(0x040209), 30, 260, 0.0, 0.0, 0],
+  [0.60, C(0x020208), C(0x0b0718), C(0x05040c), 30, 380, 0.25, 0.0, 0],
+  [0.675, C(0x020208), C(0x0d0816), C(0x06040c), 30, 380, 0.25, 0.0, 0],
+  [0.70, C(0x0b0602), C(0x4a2b08), C(0x1a1006), 30, 420, 0.1, 0.0, 0],
+  [0.735, C(0x01030a), C(0x0a1430), C(0x040814), 22, 300, 1.0, 0.0, 0],
+  [0.835, C(0x01030a), C(0x0a1430), C(0x040814), 22, 300, 1.0, 0.0, 0],
+  [0.88, C(0x02040c), C(0x101c36), C(0x070c1a), 50, 620, 0.65, 0.0, 0],
+  [0.925, C(0x050a1c), C(0x2a2a48), C(0x141428), 60, 800, 0.4, 0.3, 0.1],
+  [0.965, C(0x1a2a52), C(0xff9a55), C(0xb8775c), 90, 1400, 0.05, 0.6, 1.0],
+  [1.00, C(0x34548a), C(0xffc58a), C(0xd99d78), 110, 1700, 0.0, 0.5, 1.2],
+];
+const tmpA = new THREE.Color(), tmpB = new THREE.Color(), tmpC = new THREE.Color();
+function applyMood(p) {
+  let i = 0; while (i < MOOD.length - 2 && p > MOOD[i + 1][0]) i++;
+  const a = MOOD[i], b = MOOD[i + 1];
+  const t = sstep(a[0], b[0], p);
+  skyU.uTop.value.copy(a[1]).lerp(b[1], t);
+  skyU.uHor.value.copy(a[2]).lerp(b[2], t);
+  U.uFogColor.value.copy(a[3]).lerp(b[3], t);
+  U.uFogNear.value = lerp(a[4], b[4], t);
+  U.uFogFar.value = lerp(a[5], b[5], t);
+  scene.fog.color.copy(U.uFogColor.value); scene.fog.near = U.uFogNear.value; scene.fog.far = U.uFogFar.value;
+  starMat.opacity = lerp(a[6], b[6], t);
+  waterU.uGlitAmt.value = lerp(a[7], b[7], t);
+  const sun = lerp(a[8], b[8], t);
+  skyU.uSun.value = sun; waterU.uSunRefl.value = sun * 0.9;
+  renderer.setClearColor(skyU.uHor.value);
+}
+
+/* ---------- overlays ---------- */
+const ovs = [...document.querySelectorAll('.ov[data-a]')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b, first: el.hasAttribute('data-first') }));
+const recOvs = [...document.querySelectorAll('.rec')];
+function setOv(el, o) {
+  el.style.opacity = o.toFixed(3);
+  el.classList.toggle('on', o > 0.5);
+  const base = el.classList.contains('mid') ? 'translateY(-50%) ' : '';
+  el.style.transform = base + `translateY(${((1 - o) * 18).toFixed(1)}px)`;
+}
+function updateOverlays(p) {
+  const F = 0.012;
+  for (const o of ovs) {
+    const v = o.first ? 1 - sstep(o.b - F, o.b, p) : sstep(o.a, o.a + F, p) * (1 - sstep(o.b - F, o.b, p));
+    setOv(o.el, v);
+  }
+}
+const $ = (id) => document.getElementById(id);
+const CHAPS = [[0, '夜の海'], [0.13, '作品'], [0.31, 'サイト'], [0.41, 'ライブ'], [0.575, '人生のベスト5'], [0.725, 'キャンプ'], [0.85, '競馬'], [0.935, '釣り']];
+let lastChap = -1, lastWork = -1;
+
+/* ---------- loop ---------- */
+let target = 0, prog = 0, docH = 1;
+function measure() {
+  const tr = $('track');
+  docH = Math.max(1, tr.offsetHeight - innerHeight);
+}
+function onScroll() { target = clamp(scrollY / docH, 0, 1); }
+addEventListener('scroll', onScroll, { passive: true });
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w / h < 0.75 ? 68 : 58;
+  camera.updateProjectionMatrix();
+  measure(); onScroll();
+}
+addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Clock();
+const camPos = new THREE.Vector3(), look = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v3 = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  U.uTime.value = t;
+  prog += (target - prog) * (1 - Math.exp(-dt * (RM ? 20 : 5)));
+  const p = prog;
+
+  const u = keyU(p);
+  posCurve.getPoint(u, camPos); lookCurve.getPoint(u, look);
+  const sway = RM ? 0 : 1;
+  camPos.x += Math.sin(t * 0.37) * 0.35 * sway; camPos.y += Math.sin(t * 0.53) * 0.22 * sway;
+  camera.position.copy(camPos); camera.lookAt(look);
+  sky.position.copy(camPos); stars.position.copy(camPos);
+  waterU.uCamX.value = camPos.x;
+  applyMood(p);
+
+  // works tunnel
+  for (const m of panels) { const d = m.userData; m.position.y = d.base.y + Math.sin(t * 0.8 + d.ph) * 0.25; d.glow.position.y = m.position.y; }
+  if (camPos.z < -230 && camPos.z > -560) {
+    const zf = camPos.z - 18; const i = clamp(Math.round((W0 - zf) / WSTEP), 0, WORKS.length - 1);
+    if (i !== lastWork) {
+      lastWork = i; const w = WORKS[i];
+      $('wkno').textContent = w[1]; $('wktt').textContent = w[2]; $('wkds').textContent = w[3] || '';
+      $('wkln').href = `https://art-playground.artplayground.workers.dev/${w[0]}.html`;
+      panels.forEach((m, k) => { m.userData.glow.material === panels[0].userData.glow.material; });
+    }
+  }
+
+  // live intensity: quiet → roar
+  const li = sstep(0.40, 0.44, p) * (0.4 + 0.6 * sstep(0.485, 0.52, p)) * (1 - sstep(0.565, 0.6, p));
+  liveI.value = li;
+  const roar = sstep(0.49, 0.53, p) * (1 - sstep(0.565, 0.6, p));
+  const strobe = RM ? 0 : roar * Math.pow(Math.max(0, Math.sin(t * 9.4)), 24) * 0.6;
+  stageLightPos.x = Math.sin(t * (0.6 + roar * 1.6)) * 10;
+  beams.forEach((b, i) => {
+    const s = t * (0.4 + roar * 1.4) + i * 0.9;
+    b.rotation.z = Math.sin(s) * (0.35 + roar * 0.35); b.rotation.x = 0.55 + Math.cos(s * 0.7) * 0.25;
+    b.material.uniforms.uI.value = li * (0.6 + roar * 0.4 + strobe);
+  });
+  const shows = Math.round(27 * sstep(0.425, 0.555, p));
+  $('livec').textContent = shows;
+  trussLights.forEach((s, i) => { s.material.opacity = i < shows ? 0.75 + strobe : 0.06; s.material.color.setHSL(0.72 + i / 80, 0.7, 0.75); });
+  if (li > 0.001 || camPos.z < -740 && camPos.z > -920) {
+    const D = crowd.userData.data;
+    for (let i = 0; i < D.length; i++) {
+      const d = D[i]; const jump = Math.max(0, Math.sin(t * (2.2 + roar * 3.4) * d.sp + d.ph)) * (0.08 + roar * 0.55);
+      sc.set(d.s, d.s, d.s); v3.set(d.x, jump, d.z); q.identity(); mtx.compose(v3, q, sc); crowd.setMatrixAt(i, mtx);
+    }
+    crowd.instanceMatrix.needsUpdate = true;
+  }
+
+  // records
+  let active = -1, best = 1e9;
+  records.forEach((r, i) => {
+    r.spin.rotation.z = -t * (r.one ? 0.9 : 1.4);
+    const d = camPos.z - r.z;
+    const on = sstep(60, 30, d) * (1 - sstep(4, -6, d));
+    r.glow.material.opacity = on * (r.one ? 0.9 : 0.55);
+    const sc2 = Math.abs(d - 24); if (d > 6 && d < 58 && sc2 < best) { best = sc2; active = i; }
+  });
+  if (p < 0.58 || p > 0.712) active = -1;
+  recOvs.forEach((el, i) => setOv(el, i === active ? 1 : 0));
+  const gold = sstep(0.672, 0.7, p) * (1 - sstep(0.712, 0.73, p));
+  burst.material.opacity = gold;
+  burst.rotation.y = t * 0.05;
+
+  // camp fire
+  const fl = 0.75 + 0.25 * Math.sin(t * 11) * Math.sin(t * 6.3 + 1);
+  fireI.value = RM ? 1 : fl * 1.15;
+  fireSprites.forEach((s, i) => { const k = 1 + i * 0.6; s.scale.set((2.6 + Math.sin(t * 9 + i) * 0.3) * k, (3.4 + Math.sin(t * 7 + i * 2) * 0.5) * k, 1); s.position.y = FIRE.y + 0.4 + i * 0.25; s.material.opacity = (i < 2 ? 0.95 : 0.35) * fl; });
+  if (camPos.z < -1150 && camPos.z > -1330) {
+    const arr = sparks.geometry.attributes.position.array, S = sparks.userData.seed;
+    for (let i = 0; i < S.length; i++) { const s = S[i]; const life = ((t * 0.5 + s.ph) % 4) / 4; const y = life * s.v * 4; arr[i * 3] = FIRE.x + s.x * (1 + y * 0.4) + Math.sin(t * 2 + s.w) * 0.3 * life; arr[i * 3 + 1] = FIRE.y + 0.4 + y; arr[i * 3 + 2] = FIRE.z + s.z * (1 + y * 0.4); }
+    sparks.geometry.attributes.position.needsUpdate = true;
+    sparks.material.opacity = 0.9;
+  }
+
+  // race lanterns
+  const lit = Math.round(14 * sstep(0.872, 0.918, p));
+  $('racec').textContent = lit;
+  lanterns.forEach((s, i) => { const k = LIT_ORDER.indexOf(i); const on = k >= 0 && k < lit; s.material.color.set(on ? 0xffc46a : 0x5a6274); s.material.opacity = on ? 0.95 : 0.22; s.scale.setScalar(on ? 10 + Math.sin(t * 3 + i) * 0.6 : 3); });
+
+  // dawn sun
+  const sun = skyU.uSun.value;
+  sunSprite.position.set(camPos.x, 18, camPos.z - 1500); sunSprite.material.opacity = sun * 0.55;
+  skyU.uSunDir.value.set(0, 0.012, -1);
+
+  // HUD
+  let c = 0; for (let i = 0; i < CHAPS.length; i++) if (p >= CHAPS[i][0]) c = i;
+  if (c !== lastChap) { lastChap = c; $('chap').textContent = `${String(c + 1).padStart(2, '0')} / 08　${CHAPS[c][1]}`; }
+  $('bar').style.transform = `scaleX(${target.toFixed(4)})`;
+  $('hud').style.opacity = scrollY > docH + innerHeight * 0.3 ? 0 : 1;
+  updateOverlays(p);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- start ---------- */
+const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]);
+Promise.all([
+  fontsReady,
+  document.fonts ? Promise.all(['800 30px Unbounded', '900 92px "Zen Kaku Gothic New"', '700 30px "JetBrains Mono"'].map(f => document.fonts.load(f).catch(() => {}))) : null,
+]).then(() => { drawAtlas(); buildMonoliths(); buildRecords(); });
+renderer.compile(scene, camera);
+requestAnimationFrame(frame);
+setTimeout(() => $('load').classList.add('gone'), 400);
+</script>
+</body>
+</html>
