@@ -52,21 +52,17 @@ a{color:inherit}
 .go{font:900 17px "Zen Kaku Gothic New",sans-serif;letter-spacing:.06em;color:#03050b;background:var(--fg);border:0;border-radius:999px;padding:16px 34px;box-shadow:0 0 40px rgba(143,227,255,.45);text-shadow:none}
 .go.ghost{font-size:13px;color:var(--dim);background:transparent;border:1px solid rgba(244,241,234,.3);padding:10px 22px;box-shadow:none}
 #bar{position:fixed;z-index:5;left:0;top:0;height:2px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#8fe3ff,#ff7ad9,#ffd27a)}
-#wk .no{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(44px,14vw,90px);line-height:1}
-#wk .no span{font-size:.32em;color:var(--dim);margin-left:6px}
-#wk .tt{font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(15px,4.6vw,22px);letter-spacing:.06em;margin-top:8px}
-#wk .ds{font-size:14px;color:var(--dim);margin:8px auto 0;max-width:22em;line-height:1.7;min-height:3.4em}
-.rec{top:0;left:0;right:auto;width:min(80vw,320px);padding:0;text-shadow:0 0 14px rgba(3,5,11,.95),0 0 4px rgba(3,5,11,.9)}
-.rec::before{content:"";display:block;width:1px;height:26px;margin:0 auto 8px;background:linear-gradient(rgba(255,255,255,0),var(--hc,#fff));opacity:0;transition:opacity .4s}
-.rec.anch::before{opacity:1}
-.rec .rank{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:10px;letter-spacing:.32em;color:var(--hc,var(--dim))}
-.rec .song{font-weight:700;font-size:clamp(19px,5.6vw,26px);line-height:1.25;margin-top:5px;letter-spacing:.05em}
-.rec .art{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:10px;letter-spacing:.24em;margin-top:5px;color:var(--dim);text-transform:lowercase}
-.rec .links{margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em}
-.rec .chip{display:inline;margin:0 7px;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:inherit;color:rgba(244,241,234,.55);text-decoration:underline;text-decoration-color:rgba(244,241,234,.25);text-underline-offset:4px;text-shadow:inherit}
+#wk .wkrow{display:flex;gap:14px;align-items:flex-start;justify-content:center;text-align:left;max-width:340px;margin:0 auto}
+#wkth{flex:none;width:54px;height:72px;border-radius:3px;background:url(works-atlas.jpg) 0 0/576px 576px no-repeat;box-shadow:0 0 0 1px rgba(244,241,234,.25),0 0 24px var(--wc,rgba(143,227,255,.4))}
+#wk .no{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.28em;color:var(--dim)}
+#wk .tt{font-family:Unbounded,sans-serif;font-weight:700;font-size:15px;letter-spacing:.06em;margin-top:4px}
+#wk .ds{font-size:12px;color:var(--dim);margin-top:5px;line-height:1.6;min-height:2.4em}
+#wk .wkln{display:inline-block;margin-top:6px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;color:rgba(244,241,234,.6);text-underline-offset:4px}
+.rec{bottom:calc(10svh + env(safe-area-inset-bottom))}
+.rec .rank,.rec .song,.rec .art{display:none}
+.rec .links{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em}
+.rec .chip{display:inline;margin:0 8px;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:inherit;color:rgba(244,241,234,.6);text-decoration:underline;text-decoration-color:rgba(244,241,234,.25);text-underline-offset:4px}
 .rec .pr{font-size:8px;padding:0 3px}
-.rec.one .rank{color:var(--gold)}
-.rec.one .song{font-size:clamp(26px,8vw,38px);color:#fff4d8;text-shadow:0 0 22px rgba(255,197,96,.55),0 0 6px rgba(3,5,11,.9)}
 #names{position:fixed;left:0;right:0;bottom:calc(9svh + env(safe-area-inset-bottom));z-index:2;text-align:center;font-family:Unbounded,"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--fg);pointer-events:none;height:1.6em;opacity:0;text-shadow:0 0 16px rgba(160,120,255,.9)}
 .lbl{position:fixed;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 7px;border-radius:6px;background:rgba(3,5,11,.55);border:1px solid rgba(244,241,234,.2);opacity:0;transform:translate(-50%,-140%);transition:opacity .35s}
 .lbl.gold{color:var(--gold);border-color:rgba(255,210,122,.5)}
@@ -110,17 +106,13 @@ a{color:inherit}
     <div class="hint">曲に合わせて自動で進みます（約4分）<br>自分でスクロールしてもOK<i></i></div>
   </div>
   <div class="ov mid" data-a="0.045" data-b="0.1">
-    <div class="big">暇つぶしで<br>作ってたら、</div>
-    <div class="huge" style="margin-top:10px">79<span style="font-size:.3em;font-family:'Zen Kaku Gothic New';font-weight:900">作品。</span></div>
+    <div class="big">暇つぶしで<br>作ってたら、<br>作品がたまってた。</div>
   </div>
   <div class="ov hi" data-a="0.13" data-b="0.17">
-    <div class="lab">ART PLAYGROUND · 79 WORKS</div>
+    <div class="lab">ART PLAYGROUND</div>
   </div>
   <div class="ov lo" id="wk" data-a="0.145" data-b="0.262">
-    <div class="no"><b id="wkno">001</b><span>/ 079</span></div>
-    <div class="tt" id="wktt"></div>
-    <div class="ds" id="wkds"></div>
-    <a class="chip" id="wkln" href="https://art-playground.artplayground.workers.dev/" target="_blank" rel="noopener">さわってみる ↗</a>
+    <div class="wkrow"><div id="wkth"></div><div class="wktx"><div class="no" id="wkno">001</div><div class="tt" id="wktt"></div><div class="ds" id="wkds"></div><a class="wkln" id="wkln" href="https://art-playground.artplayground.workers.dev/" target="_blank" rel="noopener">さわってみる ↗</a></div></div>
   </div>
   <div class="ov hi" data-a="0.272" data-b="0.33">
     <div class="lab">SITES</div>
@@ -144,23 +136,23 @@ a{color:inherit}
   <div class="ov hi" data-a="0.505" data-b="0.61">
     <div class="lab">人生のベスト5</div>
   </div>
-  <div class="ov rec" data-r="0">
+  <div class="ov lo rec" data-r="0">
     <div class="rank">No.5</div><div class="song">夏の日の午後</div><div class="art">eastern youth</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov rec" data-r="1">
+  <div class="ov lo rec" data-r="1">
     <div class="rank">No.4</div><div class="song">One More Time</div><div class="art">Daft Punk</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Daft%20Punk%20One%20More%20Time" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Daft%20Punk%20One%20More%20Time&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov rec" data-r="2">
+  <div class="ov lo rec" data-r="2">
     <div class="rank">No.3</div><div class="song">Say It Ain't So</div><div class="art">Weezer</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Weezer%20Say%20It%20Ain%27t%20So" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Weezer%20Say%20It%20Ain%27t%20So&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov rec" data-r="3">
+  <div class="ov lo rec" data-r="3">
     <div class="rank">No.2</div><div class="song">Novocaine for the Soul</div><div class="art">Eels</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Eels%20Novocaine%20for%20the%20Soul" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Eels%20Novocaine%20for%20the%20Soul&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov rec one" data-r="4">
+  <div class="ov lo rec one" data-r="4">
     <div class="rank">人生のNo.1</div><div class="song">東京</div><div class="art">くるり</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
@@ -536,18 +528,51 @@ const fishDots = FISH_EXTRA.map(([n, la, lo]) => { const pos = P(lo, la, 0.3); c
 const fishLabels = [addLabel('鹿島', P(140.64, 36.0, 0.3), 'sea', (p) => p > 0.865 && p < 0.94), addLabel('銚子', P(140.86, 35.72, 0.3), 'sea', (p) => p > 0.875 && p < 0.94), addLabel('川崎', P(139.75, 35.51, 0.3), 'sea', (p) => p > 0.905 && p < 0.94)];
 const tokyoLabel = addLabel('東京', TOKYO.clone().setY(0.3), 'big', (p) => p > 0.09 && p < 0.125);
 const fishHead = sprite(0xbff4ff, 0); scene.add(fishHead); keepScreen(fishHead, 26);
+/* works: 79 small lights that drift out of Tokyo over the map */
+const workDots = WORKS.map((w, i) => {
+  const a = i * 2.39996, r = 2.2 + Math.sqrt(i / 78) * 17;
+  const pos = TOKYO.clone().add(new THREE.Vector3(Math.cos(a) * r, 0.5, Math.sin(a) * r * 0.85));
+  const s = sprite(parseInt(WCOL[i], 16), 0); s.position.copy(TOKYO); scene.add(s); keepScreen(s, 14);
+  return { s, pos, work: i, v: 0 };
+});
+const wkLabel = addLabel('', TOKYO.clone(), 'big', () => false);
+/* best 5: ripples of sound over the map, song names written in light on the ground */
+const SONG_CENTER = P(139.72, 35.62, 0.3);
+const songTexts = [];
+function songTexture(rank, title, artist, hue, one) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 320; const g = c.getContext('2d');
+  const col = one ? '#ffd27a' : `hsl(${hue},90%,70%)`;
+  const bg = g.createRadialGradient(512, 170, 40, 512, 170, 520); bg.addColorStop(0, 'rgba(3,5,11,.75)'); bg.addColorStop(1, 'rgba(3,5,11,0)'); g.fillStyle = bg; g.fillRect(0, 0, 1024, 320);
+  g.textAlign = 'center'; g.shadowColor = col; g.shadowBlur = 18;
+  g.fillStyle = col; g.font = '700 30px "JetBrains Mono", monospace'; g.fillText(rank.split('').join(' '), 512, 58);
+  g.fillStyle = one ? '#fff4d8' : '#f4f1ea'; g.font = `900 ${one ? 132 : 104}px "Zen Kaku Gothic New", sans-serif`; g.fillText(title, 512, one ? 200 : 186, 980);
+  g.shadowBlur = 12; g.fillStyle = 'rgba(244,241,234,.7)'; g.font = '500 34px "JetBrains Mono", monospace'; g.fillText(artist.toLowerCase().split('').join(' '), 512, 272, 980);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function buildSongTexts() {
+  songTexts.forEach(m => scene.remove(m)); songTexts.length = 0;
+  RECS.forEach(([a, t, hue], i) => {
+    const one = i === 4;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(one ? 30 : 26, one ? 9.4 : 8.1), new THREE.MeshBasicMaterial({ map: songTexture(one ? '人生のNo.1' : 'No.' + (5 - i), t, a, hue, one), transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    m.rotation.x = -Math.PI / 2; m.position.copy(SONG_CENTER).add(new THREE.Vector3(0, 0.4, 16.5)); scene.add(m); songTexts.push(m);
+  });
+}
+const SONG_A = 0.508, SONG_W = 0.0205;
+const songIdx = (p) => (p < SONG_A || p > 0.612) ? -1 : Math.min(4, Math.floor((p - SONG_A) / SONG_W));
+let lastRip = -9, lastSong = -1;
 
 /* ---------- camera path ---------- */
 const KEY = [
   [0.00, P(138.6, 28.6, 200), P(138.2, 37.3, 0)],
   [0.08, P(139.3, 32.0, 95), P(139.6, 35.7, 0)],
   [0.125, P(139.70, 35.15, 9), P(139.70, 35.69, 4)],
+  [0.195, P(139.72, 34.85, 34), P(139.70, 35.62, 0)],
   [0.265, TOKYO.clone().add(new THREE.Vector3(0, 96, 6)), TOKYO.clone().setY(0)],
   [0.335, P(139.95, 34.95, 46), P(139.75, 35.62, 0)],
   [0.37, P(139.70, 34.98, 12), P(139.70, 35.69, 7)],
   [0.485, P(139.70, 35.06, 10), P(139.70, 35.69, 10)],
-  [0.515, P(139.95, 35.53, 30), P(141.0, 35.55, 31)],
-  [0.6, P(142.05, 35.55, 30), P(143.2, 35.55, 30)],
+  [0.515, P(139.8, 33.95, 62), P(139.72, 35.5, 0)],
+  [0.6, P(139.66, 33.85, 70), P(139.72, 35.58, 0)],
   [0.64, P(139.6, 32.9, 82), P(139.3, 35.75, 0)],
   [0.685, P(139.7, 33.3, 74), P(139.4, 35.9, 0)],
   [0.725, P(141.15, 40.15, 20), P(141.25, 41.07, 0)],
@@ -662,9 +687,9 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const TAPS = [new THREE.Vector4(0, 0, -99, 0), new THREE.Vector4(0, 0, -99, 0), new THREE.Vector4(0, 0, -99, 0), new THREE.Vector4(0, 0, -99, 0)]; let tapI = 0;
 let tapWork = -1, tapWorkUntil = 0, shake = 0;
 function groundAt(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObject(ocean)[0]; return h ? h.point : null; }
-function shock(pt, big = 1) {
+function shock(pt, big = 1, col = 0xbfefff) {
   TAPS[tapI].set(pt.x, pt.z, U.uTime.value, big); tapI = (tapI + 1) % 4;
-  const m = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), new THREE.MeshBasicMaterial({ color: 0xbfefff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.x = -Math.PI / 2; m.position.copy(pt).setY(0.25); scene.add(m);
   const fl = sprite(0xdff6ff, 1); fl.position.copy(pt).setY(0.4); scene.add(fl);
   ripples.push({ m, fl, t: 0, s: Math.max(1, camera.position.distanceTo(pt) * 0.03) * big });
@@ -673,9 +698,10 @@ function tap(x, y) {
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(panels.filter(g => g.scale.x > 0.5).map(g => g.children[0]), false)[0];
   if (hit) { const i = hit.object.userData.work; tapWork = i; tapWorkUntil = performance.now() + 4000; showWork(i); bell(); panels[i].userData.kick = 1; panels[i].userData.spin = 1; return; }
-  const pts = [...fires, best, ...tracks, ...fishDots].filter(o => o.s1 ? o.s1.material.opacity > 0.2 : o.s.material.opacity > 0.15);
+  const pts = [...workDots, ...fires, best, ...tracks, ...fishDots].filter(o => o.s1 ? o.s1.material.opacity > 0.2 : o.s.material.opacity > 0.15);
   let bestD = 44, pick = null;
   for (const o of pts) { v3.copy(o.pos).project(camera); if (v3.z > 1) continue; const d = Math.hypot((v3.x * 0.5 + 0.5) * innerWidth - x, (-v3.y * 0.5 + 0.5) * innerHeight - y); if (d < bestD) { bestD = d; pick = o; } }
+  if (pick && pick.work !== undefined) { tapWork = pick.work; tapWorkUntil = performance.now() + 4000; pick.kick = 1.5; shock(pick.pos, 0.5, parseInt(WCOL[pick.work], 16)); return; }
   if (pick) { pick.lab && (pick.lab.pulse = 2.5); pick.kick = 1.2; bell(); shock(pick.pos, 0.7); return; }
   const pt = groundAt(x, y); if (pt) { shock(pt, 1); bell(); shake = 0.25; }
 }
@@ -721,7 +747,8 @@ addEventListener('mouseup', (e) => { if (pointerDown) endHold(e.clientX, e.clien
 const ripples = [];
 function showWork(i) {
   const w = WORKS[i];
-  $('wkno').textContent = w[1]; $('wktt').textContent = w[2]; $('wkds').textContent = w[3] || '';
+  $('wkno').textContent = 'No.' + w[1]; $('wktt').textContent = w[2]; $('wkds').textContent = w[3] || '';
+  $('wkth').style.backgroundPosition = `${-(i % 10) * 54}px ${-Math.floor(i / 10) * 72}px`; $('wkth').style.setProperty('--wc', '#' + WCOL[i] + '99');
   $('wkln').href = `https://art-playground.artplayground.workers.dev/${w[0]}.html`;
 }
 
@@ -756,7 +783,7 @@ function frame() {
   // camera
   const u = keyU(p);
   posCurve.getPoint(u, camPos); lookCurve.getPoint(u, look);
-  const vw = sstep(0.122, 0.138, p) * (1 - sstep(0.255, 0.27, p));
+  const vw = 0;
   let fi = -1;
   if (vw > 0) { fi = vortexCam(p, vp, vl); camPos.lerp(vp, vw); look.lerp(vl, vw); }
   shake *= Math.pow(0.02, dt);
@@ -776,7 +803,7 @@ function frame() {
   tokyoLabel.pulse = 0;
 
   // works vortex
-  const wv = sstep(0.1, 0.13, p) * (1 - sstep(0.275, 0.31, p));
+  const wv = 0;
   vortexDust.material.opacity = wv * 0.8; vortexDust.rotation.y = t * 0.25;
   panels.forEach((g, i) => {
     const d = g.userData; const show = wv * sstep(-6, 0, (fi < 0 ? (p < 0.2 ? -10 : 200) : fi + 12) - i);
@@ -786,6 +813,23 @@ function frame() {
     if (d.spin > 0.001) { d.spin *= Math.pow(0.15, dt); g.children[0].rotation.y = (1 - d.spin) * Math.PI * 2; g.children[1].rotation.y = g.children[0].rotation.y; }
   });
   if (fi >= 0 && performance.now() > tapWorkUntil) { const i = clamp(Math.round(fi), 0, WORKS.length - 1); if (i !== lastWork) { lastWork = i; showWork(i); } }
+
+  // works as drifting lights
+  const wk = sstep(0.128, 0.258, p) * 79, wvis = win(p, 0.11, 0.3, 0.02);
+  let feat = -1;
+  workDots.forEach((d, i) => {
+    const on = clamp(wk - i, 0, 1); d.v += (on - d.v) * (1 - Math.exp(-dt * 4));
+    const e = 1 - Math.pow(1 - d.v, 3);
+    d.s.position.lerpVectors(TOKYO, d.pos, e); d.s.position.y = 0.5 + Math.sin(e * Math.PI) * 2.5;
+    const k = d.kick || 0; d.kick = k * 0.94;
+    const isF = i === Math.floor(wk) - 1 || i === tapWork && performance.now() < tapWorkUntil;
+    if (isF && feat < 0) feat = i;
+    d.s.userData.k = (isF ? 1.2 : 0) + k;
+    d.s.material.opacity = wvis * Math.min(1, d.v * 1.5) * (isF ? 1 : 0.75) * (0.85 + 0.15 * Math.sin(t * 2 + i));
+  });
+  if (performance.now() < tapWorkUntil && tapWork >= 0) feat = tapWork;
+  if (feat >= 0 && wvis > 0.3) { wkLabel.pos.copy(workDots[feat].s.position); if (feat !== lastWork) { lastWork = feat; showWork(feat); wkLabel.el.textContent = WORKS[feat][2]; } wkLabel.show = () => false; }
+  else wkLabel.show = () => false;
 
   // live
   const live = sstep(0.345, 0.37, p) * (1 - sstep(0.49, 0.52, p));
@@ -805,31 +849,16 @@ function frame() {
   if (si !== lastShow) { lastShow = si; $('names').textContent = si >= 0 ? SHOWS[si] : ''; }
   $('names').style.opacity = (live * (1 - roar * 0.3)).toFixed(2);
 
-  // records
-  let active = -1, bestR = 1e9;
-  records.forEach((r, i) => {
-    r.spin.rotation.x = -t * (r.one ? 0.9 : 1.4);
-    const d = r.x - camPos.x;
-    r.glow.material.opacity = win(p, 0.505, 0.615) * sstep(14, 6, d) * (1 - sstep(1, -2, d)) * (r.one ? 0.45 : 0.5);
-    const sc = Math.abs(d - 4.5); if (d > 1.2 && d < 11 && sc < bestR) { bestR = sc; active = i; }
-  });
-  if (p < 0.505 || p > 0.612) active = -1;
-  recOvs.forEach((el, i) => {
-    const r = records[i]; if (!r) return;
-    r.o = (r.o || 0) + ((i === active ? 1 : 0) - (r.o || 0)) * (1 - Math.exp(-dt * 7));
-    v3.copy(r.g.position); v3.y -= (r.one ? 1.25 : 0.85) + 0.15; v3.project(camera);
-    let tx = (v3.x * 0.5 + 0.5) * innerWidth, ty = (-v3.y * 0.5 + 0.5) * innerHeight;
-    const onScr = v3.z < 1 && tx > innerWidth * 0.12 && tx < innerWidth * 0.88 && ty > innerHeight * 0.2 && ty < innerHeight - 170;
-    if (!onScr) { tx = innerWidth / 2; ty = innerHeight * 0.64; } // 盤が画面外の時は下の定位置
-    tx = clamp(tx, innerWidth * 0.34, innerWidth * 0.66);
-    if (r.sx === undefined || r.o < 0.02) { r.sx = tx; r.sy = ty; }
-    const k = 1 - Math.exp(-dt * 5); r.sx += (tx - r.sx) * k; r.sy += (ty - r.sy) * k;
-    const sx = r.sx, sy = r.sy;
-    el.classList.toggle('anch', onScr);
-    el.style.opacity = r.o.toFixed(3); el.classList.toggle('on', r.o > 0.5);
-    el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translateX(-50%) translateY(${((1 - r.o) * 10).toFixed(1)}px)`;
-  });
-  burst.material.opacity = sstep(0.585, 0.6, p) * (1 - sstep(0.61, 0.625, p)); burst.rotation.x = t * 0.05;
+  // best 5 — sound ripples
+  const si5 = songIdx(p);
+  songTexts.forEach((m, i) => { const a = SONG_A + i * SONG_W, b = i === 4 ? 0.614 : a + SONG_W; const tgt = 0.82 * win(p, a + 0.002, b, 0.004); m.material.opacity += (tgt - m.material.opacity) * (1 - Math.exp(-dt * 6)); m.position.y = 0.4 + (1 - tgt) * 1.5; });
+  if (si5 >= 0) {
+    const col = si5 === 4 ? 0xffd27a : new THREE.Color().setHSL(RECS[si5][2] / 360, 0.85, 0.65).getHex();
+    if (si5 !== lastSong || t - lastRip > (si5 === 4 ? 1.4 : 1.8) || (bp !== null && bp > 0.85 && t - lastRip > 0.55)) { lastRip = t; shock(SONG_CENTER, si5 === 4 ? 1.5 : 1.15, col); ripples[ripples.length - 1].fl.visible = false; }
+  }
+  lastSong = si5;
+  recOvs.forEach((el, i) => setOv(el, i === si5 ? 1 : 0));
+  burst.material.opacity = 0;
 
   // camp
   campLit = Math.round(CAMPS.length * sstep(0.632, 0.675, p));
@@ -892,7 +921,7 @@ function frame() {
 }
 
 const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]);
-fontsReady.then(() => buildRecords());
+fontsReady.then(() => buildSongTexts());
 buildGeo().catch(e => console.error(e)).finally(() => { requestAnimationFrame(frame); setTimeout(() => $('load').classList.add('gone'), 300); });
 </script>
 </body>
