@@ -56,12 +56,17 @@ a{color:inherit}
 #wk .no span{font-size:.32em;color:var(--dim);margin-left:6px}
 #wk .tt{font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(15px,4.6vw,22px);letter-spacing:.06em;margin-top:8px}
 #wk .ds{font-size:14px;color:var(--dim);margin:8px auto 0;max-width:22em;line-height:1.7;min-height:3.4em}
-.rec .rank{font-family:Unbounded,sans-serif;font-weight:800;font-size:13px;letter-spacing:.3em;color:var(--dim)}
-.rec .song{font-weight:900;font-size:clamp(30px,9vw,60px);line-height:1.15;margin-top:8px}
-.rec .art{font-family:Unbounded,sans-serif;font-weight:700;font-size:14px;letter-spacing:.12em;margin-top:8px;color:var(--dim)}
-.rec .links{margin-top:12px}
+.rec{top:0;left:0;right:auto;width:min(80vw,320px);padding:0;text-shadow:0 0 14px rgba(3,5,11,.95),0 0 4px rgba(3,5,11,.9)}
+.rec::before{content:"";display:block;width:1px;height:26px;margin:0 auto 8px;background:linear-gradient(rgba(255,255,255,0),var(--hc,#fff));opacity:0;transition:opacity .4s}
+.rec.anch::before{opacity:1}
+.rec .rank{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:10px;letter-spacing:.32em;color:var(--hc,var(--dim))}
+.rec .song{font-weight:700;font-size:clamp(19px,5.6vw,26px);line-height:1.25;margin-top:5px;letter-spacing:.05em}
+.rec .art{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:10px;letter-spacing:.24em;margin-top:5px;color:var(--dim);text-transform:lowercase}
+.rec .links{margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em}
+.rec .chip{display:inline;margin:0 7px;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:inherit;color:rgba(244,241,234,.55);text-decoration:underline;text-decoration-color:rgba(244,241,234,.25);text-underline-offset:4px;text-shadow:inherit}
+.rec .pr{font-size:8px;padding:0 3px}
 .rec.one .rank{color:var(--gold)}
-.rec.one .song{font-size:clamp(44px,14vw,96px);color:#fff4d8}
+.rec.one .song{font-size:clamp(26px,8vw,38px);color:#fff4d8;text-shadow:0 0 22px rgba(255,197,96,.55),0 0 6px rgba(3,5,11,.9)}
 #names{position:fixed;left:0;right:0;bottom:calc(9svh + env(safe-area-inset-bottom));z-index:2;text-align:center;font-family:Unbounded,"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--fg);pointer-events:none;height:1.6em;opacity:0;text-shadow:0 0 16px rgba(160,120,255,.9)}
 .lbl{position:fixed;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 7px;border-radius:6px;background:rgba(3,5,11,.55);border:1px solid rgba(244,241,234,.2);opacity:0;transform:translate(-50%,-140%);transition:opacity .35s}
 .lbl.gold{color:var(--gold);border-color:rgba(255,210,122,.5)}
@@ -109,8 +114,7 @@ a{color:inherit}
     <div class="huge" style="margin-top:10px">79<span style="font-size:.3em;font-family:'Zen Kaku Gothic New';font-weight:900">作品。</span></div>
   </div>
   <div class="ov hi" data-a="0.13" data-b="0.17">
-    <div class="lab">ART PLAYGROUND</div>
-    <div class="big" style="font-size:clamp(26px,7.4vw,48px)">東京から、<br>作品の竜巻。</div>
+    <div class="lab">ART PLAYGROUND · 79 WORKS</div>
   </div>
   <div class="ov lo" id="wk" data-a="0.145" data-b="0.262">
     <div class="no"><b id="wkno">001</b><span>/ 079</span></div>
@@ -140,23 +144,23 @@ a{color:inherit}
   <div class="ov hi" data-a="0.505" data-b="0.61">
     <div class="lab">人生のベスト5</div>
   </div>
-  <div class="ov lo rec" data-r="0">
+  <div class="ov rec" data-r="0">
     <div class="rank">No.5</div><div class="song">夏の日の午後</div><div class="art">eastern youth</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov lo rec" data-r="1">
+  <div class="ov rec" data-r="1">
     <div class="rank">No.4</div><div class="song">One More Time</div><div class="art">Daft Punk</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Daft%20Punk%20One%20More%20Time" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Daft%20Punk%20One%20More%20Time&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov lo rec" data-r="2">
+  <div class="ov rec" data-r="2">
     <div class="rank">No.3</div><div class="song">Say It Ain't So</div><div class="art">Weezer</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Weezer%20Say%20It%20Ain%27t%20So" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Weezer%20Say%20It%20Ain%27t%20So&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov lo rec" data-r="3">
+  <div class="ov rec" data-r="3">
     <div class="rank">No.2</div><div class="song">Novocaine for the Soul</div><div class="art">Eels</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=Eels%20Novocaine%20for%20the%20Soul" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=Eels%20Novocaine%20for%20the%20Soul&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
-  <div class="ov lo rec one" data-r="4">
+  <div class="ov rec one" data-r="4">
     <div class="rank">人生のNo.1</div><div class="song">東京</div><div class="art">くるり</div>
     <div class="links"><a class="chip" href="https://www.youtube.com/results?search_query=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="chip" href="https://www.amazon.co.jp/s?k=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC&amp;tag=unkokanri-22" target="_blank" rel="noopener sponsored">Amazonで見る <span class="pr">PR</span> ↗</a></div>
   </div>
@@ -570,6 +574,7 @@ function vortexCam(p, pos, look) {
 /* ---------- overlays ---------- */
 const ovs = [...document.querySelectorAll('.ov[data-a]')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b, first: el.hasAttribute('data-first') }));
 const recOvs = [...document.querySelectorAll('.rec')];
+recOvs.forEach((el, i) => { const h = [28, 330, 205, 12, 45][i]; if (i < 4) el.style.setProperty('--hc', `hsl(${h} 90% 68%)`); });
 function setOv(el, o) { el.style.opacity = o.toFixed(3); el.classList.toggle('on', o > 0.5); const base = el.classList.contains('mid') ? 'translateY(-50%) ' : ''; el.style.transform = base + `translateY(${((1 - o) * 16).toFixed(1)}px)`; }
 const CHAPS = [[0, '夜の日本'], [0.125, '作品'], [0.27, 'サイト'], [0.34, 'ライブ'], [0.5, '人生のベスト5'], [0.615, 'キャンプ'], [0.75, '競馬'], [0.855, '釣り']];
 
@@ -809,7 +814,21 @@ function frame() {
     const sc = Math.abs(d - 4.5); if (d > 1.2 && d < 11 && sc < bestR) { bestR = sc; active = i; }
   });
   if (p < 0.505 || p > 0.612) active = -1;
-  recOvs.forEach((el, i) => setOv(el, i === active ? 1 : 0));
+  recOvs.forEach((el, i) => {
+    const r = records[i]; if (!r) return;
+    r.o = (r.o || 0) + ((i === active ? 1 : 0) - (r.o || 0)) * (1 - Math.exp(-dt * 7));
+    v3.copy(r.g.position); v3.y -= (r.one ? 1.25 : 0.85) + 0.15; v3.project(camera);
+    let tx = (v3.x * 0.5 + 0.5) * innerWidth, ty = (-v3.y * 0.5 + 0.5) * innerHeight;
+    const onScr = v3.z < 1 && tx > innerWidth * 0.12 && tx < innerWidth * 0.88 && ty > innerHeight * 0.2 && ty < innerHeight - 170;
+    if (!onScr) { tx = innerWidth / 2; ty = innerHeight * 0.64; } // 盤が画面外の時は下の定位置
+    tx = clamp(tx, innerWidth * 0.34, innerWidth * 0.66);
+    if (r.sx === undefined || r.o < 0.02) { r.sx = tx; r.sy = ty; }
+    const k = 1 - Math.exp(-dt * 5); r.sx += (tx - r.sx) * k; r.sy += (ty - r.sy) * k;
+    const sx = r.sx, sy = r.sy;
+    el.classList.toggle('anch', onScr);
+    el.style.opacity = r.o.toFixed(3); el.classList.toggle('on', r.o > 0.5);
+    el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translateX(-50%) translateY(${((1 - r.o) * 10).toFixed(1)}px)`;
+  });
   burst.material.opacity = sstep(0.585, 0.6, p) * (1 - sstep(0.61, 0.625, p)); burst.rotation.x = t * 0.05;
 
   // camp
