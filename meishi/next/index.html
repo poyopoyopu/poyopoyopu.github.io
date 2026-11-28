@@ -190,10 +190,13 @@ a{color:inherit}
   <p class="fine">このページにはアフィリエイト広告（PR）を含みます。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br><a href="../">通常版の名刺はこちら</a></p>
 </section>
 
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module">
-import * as THREE from './three.module.min.js';
+import * as THREE from 'three';
+import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from './fx.module.js';
 
-const WORKS = [["art-v20","001","ALIVE","光の粒が軌跡を引きながら流れていく。指を置くと、逃げながら周りを渦巻く"],["art-v27","002","PARTICLE COSMOS II",""],["art-v28-living-order","003","LIVING ORDER","ステンドグラスの帯が折り重なってうごめく。触れると座標そのものが歪む"],["art-v30-standing-law","004","STANDING LAW","なぞった場所にだけ、対称とねじれのルールが書き込まれて残る"],["art-v31-divided-law","005","DIVIDED LAW","場所ごとに法則の違う光の領地。指を動かすと、そこの世界の尺度が変わる"],["art-v35-one-knot","006","ONE KNOT","画面全体が一つの流れで編まれている。なぞると渦ができ、結び目になる"],["art-v36-art-of-becoming","007","ART OF BECOMING","色の大陸がゆっくり呼吸する、生きたガラスの世界。触れると文法が変わる"],["art-v47-infection","008","INFECTION","点の海が同心円に波打つ。触れた場所からねじれと色が広がっていく"],["art-v49-feather-fold","009","FEATHER FOLD","羽の形が折りの中に折り重なって広がる。タップで押し、長押しで引く"],["void-field-ii","010","VOID FIELD II","点の海に、触れた場所から渦巻く空白が生まれる。ダブルタップで波が走る"],["art-v50-stratum","011","STRATUM","6層に折り重なる光の結晶。タップした層を、指でねじって歪められる"],["membrane-rgb","012","RGB MEMBRANE","細い線の膜が波打ちつづける。触るたび、うねりの法則が切り替わる"],["art-v64-chromatic-fold","013","CHROMATIC FOLD","色の線が折り重なる一枚の紙。触れると光が移り、折り目が光へ寄る"],["spiral-spectrum-200-v9","014","COLOR BREATH","虹色の渦がゆっくり呼吸している。触れると指の方へたわみ、色が流れる"],["art-v65-encircle","015","ENCIRCLE","薄い膜の球に、触れた場所を一周する帯が刻まれる。法は消えずに重なる"],["art-v66-holo-compass","016","HOLO COMPASS","ホログラム箔の面はバラバラを向いている。なでると揃って一斉に光る"],["art-v67-seven-slice","017","SEVEN SLICE","7方向の線の束が重なり、準結晶の模様になる。触れるとねじれが刻まれる"],["art-v68-tar-ceiling","018","TAR CEILING","天井の漏れ口から雫が育って落ちる。なぞると通り道に漏れ口が並ぶ"],["art-v69-opal-marble","019","OPAL MARBLE","オパールのような模様の膜。指で押すと沈み、模様が吸い寄せられる"],["art-v70-crystal-strain","020","FATIGUE LAW","結晶はなぞるたび歪みをため、限界で砕ける。割れ跡は次の結晶に残る"],["art-v71-tide-mark","021","TIDE MARK","なぎさの法則"],["art-v72-lumina","022","LUMINA","光の層は切れる"],["art-v73-mirror-pressure","023","MIRROR PRESSURE","8枚の鏡の万華鏡。触れた場所が、対称そのものを押し曲げる"],["art-v74-mirror-descent","024","MIRROR DESCENT","8枚の鏡が映す世界が、絶えず中心へ沈みつづける"],["art-v75-mirror-split","025","MIRROR FRACTURE","鏡が中心の裂け目から自己相似に割れていく。触れた場所が裂け方を決める"],["art-v76-chroma-drift","026","CHROMA DRIFT","淡いガラスの花が一面に回りつづける。指で回すと庭全体が回る"],["art-v77-kept-warmth","027","KEPT WARMTH","ぬくもり保存の法則"],["chroma-grid","028","COLOR LATTICE","色の街が歪む"],["art-v78-held-time","029","HELD TIME","押さえた線から、時間が流れ出す"],["art-v79-night-shift","030","NIGHT SHIFT","猫たちの星工場"],["art-v80-rainbow-walk","031","RAINBOW WALK","猫が渡るぶんだけ、虹になる"],["art-v81-rain-relay","032","RAIN RELAY","雨は、水面から降る"],["art-v82-inner-eye","033","INNER EYE","小さな目が、全体を決める"],["art-v83-palimpsest","034","PALIMPSEST","読んだ言葉は、紙に沁みる"],["art-v84-hamster-drop","035","HAMSTER DROP","ころがり落ちる家"],["art-v85-animal-mansion","036","ANIMAL MANSION","部屋は、住む子に似る"],["art-v86-twin-tide","037","TWIN TIDE","触った場所が第三の潮の生まれ故郷になる"],["art-v87-light-web","038","LIGHT WEB","触った所の水が深くなる"],["art-v88-birthmark","039","BIRTHMARK","輪は生まれた瞬間を覚えている"],["art-v89-lamp-fold","040","LAMP FOLD","鏡を立てるたび、光の穴が増える"],["art-v90-nest-law","041","NEST LAW","触った段から内側の法則が書き換わる"],["art-v91-bud-law","042","BUD LAW","触れた所に、枚数の違う花が咲く"],["art-v92-heliotrope","043","HELIOTROPE","選んだ一輪が、次の太陽になる"],["art-v93-living-reef","044","LIVING REEF","光の種が胞子を飛ばし、ひとりでに増える珊瑚礁"],["art-v94-attractor-veil","045","ATTRACTOR VEIL","指が式を歪め、光の雲が姿を変える"],["art-v95-droste-rain","046","DROSTE RAIN","光のしずくが、無限の入れ子へ落ちてゆく"],["art-v96-frost-cathedral","047","FROST CATHEDRAL","霜は風下へ伸び、色の違う結晶が混ざりあう"],["art-v97-mirror-pool","048","MIRROR POOL","なぞった線が六つに折り返され、曼荼羅になる"],["art-v98-swarm-cathedral","049","SWARM CATHEDRAL","光の群れが、自己相似のかたちを編み直す"],["art-v99-morphing-fern","050","MORPHING FERN","光の粒のシダが、ゆっくり別の生きものになる"],["art-v100-hairline","051","HAIRLINE","割りすぎると、足もとのガラスが抜ける"],["art-v101-waterline","052","WATERLINE","深い穴ほど、強く噴き出す水槽"],["art-v102-rosary","053","ROSARY","数えた珠の数が、次の世界の形になる"],["art-v103-snow-ledger","054","SNOW LEDGER","結晶は、育つあいだの空を書き残す"],["art-v104-prism-shell","055","PRISM SHELL","触れるたび、光の法則が変わる"],["art-v105-strata-sand","056","STRATA SAND","砂は、落ちた順に層を重ねて山を描く"],["art-v106-split-dew","057","SPLIT DEW","切った雫は、また手をつなぐ"],["art-v107-eye-loom","058","EYE LOOM","網目は、ひらいた目すべてに従う"],["art-v108-iron-bloom","059","IRON BLOOM","黒い液体は、磁石の通った道を覚えている"],["art-v109-next-spring","060","NEXT SPRING","綿毛の落ちた所に、次の春が咲く"],["art-v110-north-draw","061","NORTH DRAW","なぞった線に、オーロラの裾が寄ってくる"],["art-v111-sea-sparkle","062","SEA SPARKLE","光る波を切ると、渦が生まれる"],["art-v112-silver-turn","063","SILVER TURN","怯えは銀の閃きになって群れを渡る"],["art-v113-ring-dial","064","RING DIAL","輪にかかる影が、いまの時刻"],["art-v115-komorebi","065","KOMOREBI","木漏れ日は、太陽の形を映している"],["art-v116-foil-law","066","FOIL LAW","触れた場所が、箔の新しい法則になる"],["art-v117-gaze-law","067","GAZE LAW","見つめた場所だけが、結晶になる"],["art-v118-blink-law","068","BLINK LAW","見ていない間にだけ、世界は育つ"],["art-v119-window-fog","069","WINDOW FOG","消えた指の跡は、息でまた浮かぶ"],["art-v120-deep-hours","070","DEEP HOURS","奥をのぞくほど、過去の時計が見える"],["art-v121-campfire","071","CAMPFIRE","触れた所だけ、炎の「上」が変わる"],["art-v122-28-shells","072","28 SHELLS","触れた空が花火を吸い、ときに散らす"],["art-v123-fallen-minutes","073","FALLEN MINUTES","過ぎた一分は崩れて、砂の地層になる"],["art-v124-scalefall","074","SCALEFALL","鱗が降り、一分は泥に、一時間は石になる"],["art-v125-saiun","075","SAIUN","雲は、薄い縁だけが虹色に光る"],["art-v126-ink-rings","076","INK RINGS","インクは輪になり、分かれて、また輪になる"],["art-v128-rain-turns","077","RAIN TURNS","光の雨が毎分、降る向きを入れ替える"],["art-v129-bead-curtain","078","BEAD CURTAIN","光の玉が糸を伝って流れ落ちる"],["art-v127-glass-relay","079","GLASS RELAY","倒れきったドミノが、新しい時刻になる"]];
+const WORKS = [["art-v20","001","ALIVE","光の粒が軌跡を引きながら流れていく。指を置くと、逃げながら周りを渦巻く"],["art-v27","002","PARTICLE COSMOS II",""],["art-v28-living-order","003","LIVING ORDER","ステンドグラスの帯が折り重なってうごめく。触れると座標そのものが歪む"],["art-v30-standing-law","004","STANDING LAW","なぞった場所にだけ、対称とねじれのルールが書き込まれて残る"],["art-v31-divided-law","005","DIVIDED LAW","場所ごとに法則の違う光の領地。指を動かすと、そこの世界の尺度が変わる"],["art-v35-one-knot","006","ONE KNOT","画面全体が一つの流れで編まれている。なぞると渦ができ、結び目になる"],["art-v36-art-of-becoming","007","ART OF BECOMING","色の大陸がゆっくり呼吸する、生きたガラスの世界。触れると文法が変わる"],["art-v47-infection","008","INFECTION","点の海が同心円に波打つ。触れた場所からねじれと色が広がっていく"],["art-v49-feather-fold","009","FEATHER FOLD","羽の形が折りの中に折り重なって広がる。タップで押し、長押しで引く"],["void-field-ii","010","VOID FIELD II","点の海に、触れた場所から渦巻く空白が生まれる。ダブルタップで波が走る"],["art-v50-stratum","011","STRATUM","6層に折り重なる光の結晶。タップした層を、指でねじって歪められる"],["prototypes/membrane-rgb","012","RGB MEMBRANE","細い線の膜が波打ちつづける。触るたび、うねりの法則が切り替わる"],["art-v64-chromatic-fold","013","CHROMATIC FOLD","色の線が折り重なる一枚の紙。触れると光が移り、折り目が光へ寄る"],["prototypes/spiral-spectrum-200-v9","014","COLOR BREATH","虹色の渦がゆっくり呼吸している。触れると指の方へたわみ、色が流れる"],["art-v65-encircle","015","ENCIRCLE","薄い膜の球に、触れた場所を一周する帯が刻まれる。法は消えずに重なる"],["art-v66-holo-compass","016","HOLO COMPASS","ホログラム箔の面はバラバラを向いている。なでると揃って一斉に光る"],["art-v67-seven-slice","017","SEVEN SLICE","7方向の線の束が重なり、準結晶の模様になる。触れるとねじれが刻まれる"],["art-v68-tar-ceiling","018","TAR CEILING","天井の漏れ口から雫が育って落ちる。なぞると通り道に漏れ口が並ぶ"],["art-v69-opal-marble","019","OPAL MARBLE","オパールのような模様の膜。指で押すと沈み、模様が吸い寄せられる"],["art-v70-crystal-strain","020","FATIGUE LAW","結晶はなぞるたび歪みをため、限界で砕ける。割れ跡は次の結晶に残る"],["art-v71-tide-mark","021","TIDE MARK","なぎさの法則"],["art-v72-lumina","022","LUMINA","光の層は切れる"],["art-v73-mirror-pressure","023","MIRROR PRESSURE","8枚の鏡の万華鏡。触れた場所が、対称そのものを押し曲げる"],["art-v74-mirror-descent","024","MIRROR DESCENT","8枚の鏡が映す世界が、絶えず中心へ沈みつづける"],["art-v75-mirror-split","025","MIRROR FRACTURE","鏡が中心の裂け目から自己相似に割れていく。触れた場所が裂け方を決める"],["art-v76-chroma-drift","026","CHROMA DRIFT","淡いガラスの花が一面に回りつづける。指で回すと庭全体が回る"],["art-v77-kept-warmth","027","KEPT WARMTH","ぬくもり保存の法則"],["prototypes/chroma-grid","028","COLOR LATTICE","色の街が歪む"],["art-v78-held-time","029","HELD TIME","押さえた線から、時間が流れ出す"],["art-v79-night-shift","030","NIGHT SHIFT","猫たちの星工場"],["art-v80-rainbow-walk","031","RAINBOW WALK","猫が渡るぶんだけ、虹になる"],["art-v81-rain-relay","032","RAIN RELAY","雨は、水面から降る"],["art-v82-inner-eye","033","INNER EYE","小さな目が、全体を決める"],["art-v83-palimpsest","034","PALIMPSEST","読んだ言葉は、紙に沁みる"],["art-v84-hamster-drop","035","HAMSTER DROP","ころがり落ちる家"],["art-v85-animal-mansion","036","ANIMAL MANSION","部屋は、住む子に似る"],["art-v86-twin-tide","037","TWIN TIDE","触った場所が第三の潮の生まれ故郷になる"],["art-v87-light-web","038","LIGHT WEB","触った所の水が深くなる"],["art-v88-birthmark","039","BIRTHMARK","輪は生まれた瞬間を覚えている"],["art-v89-lamp-fold","040","LAMP FOLD","鏡を立てるたび、光の穴が増える"],["art-v90-nest-law","041","NEST LAW","触った段から内側の法則が書き換わる"],["art-v91-bud-law","042","BUD LAW","触れた所に、枚数の違う花が咲く"],["art-v92-heliotrope","043","HELIOTROPE","選んだ一輪が、次の太陽になる"],["art-v93-living-reef","044","LIVING REEF","光の種が胞子を飛ばし、ひとりでに増える珊瑚礁"],["art-v94-attractor-veil","045","ATTRACTOR VEIL","指が式を歪め、光の雲が姿を変える"],["art-v95-droste-rain","046","DROSTE RAIN","光のしずくが、無限の入れ子へ落ちてゆく"],["art-v96-frost-cathedral","047","FROST CATHEDRAL","霜は風下へ伸び、色の違う結晶が混ざりあう"],["art-v97-mirror-pool","048","MIRROR POOL","なぞった線が六つに折り返され、曼荼羅になる"],["art-v98-swarm-cathedral","049","SWARM CATHEDRAL","光の群れが、自己相似のかたちを編み直す"],["art-v99-morphing-fern","050","MORPHING FERN","光の粒のシダが、ゆっくり別の生きものになる"],["art-v100-hairline","051","HAIRLINE","割りすぎると、足もとのガラスが抜ける"],["art-v101-waterline","052","WATERLINE","深い穴ほど、強く噴き出す水槽"],["art-v102-rosary","053","ROSARY","数えた珠の数が、次の世界の形になる"],["art-v103-snow-ledger","054","SNOW LEDGER","結晶は、育つあいだの空を書き残す"],["art-v104-prism-shell","055","PRISM SHELL","触れるたび、光の法則が変わる"],["art-v105-strata-sand","056","STRATA SAND","砂は、落ちた順に層を重ねて山を描く"],["art-v106-split-dew","057","SPLIT DEW","切った雫は、また手をつなぐ"],["art-v107-eye-loom","058","EYE LOOM","網目は、ひらいた目すべてに従う"],["art-v108-iron-bloom","059","IRON BLOOM","黒い液体は、磁石の通った道を覚えている"],["art-v109-next-spring","060","NEXT SPRING","綿毛の落ちた所に、次の春が咲く"],["art-v110-north-draw","061","NORTH DRAW","なぞった線に、オーロラの裾が寄ってくる"],["art-v111-sea-sparkle","062","SEA SPARKLE","光る波を切ると、渦が生まれる"],["art-v112-silver-turn","063","SILVER TURN","怯えは銀の閃きになって群れを渡る"],["art-v113-ring-dial","064","RING DIAL","輪にかかる影が、いまの時刻"],["art-v115-komorebi","065","KOMOREBI","木漏れ日は、太陽の形を映している"],["art-v116-foil-law","066","FOIL LAW","触れた場所が、箔の新しい法則になる"],["art-v117-gaze-law","067","GAZE LAW","見つめた場所だけが、結晶になる"],["art-v118-blink-law","068","BLINK LAW","見ていない間にだけ、世界は育つ"],["art-v119-window-fog","069","WINDOW FOG","消えた指の跡は、息でまた浮かぶ"],["art-v120-deep-hours","070","DEEP HOURS","奥をのぞくほど、過去の時計が見える"],["art-v121-campfire","071","CAMPFIRE","触れた所だけ、炎の「上」が変わる"],["art-v122-28-shells","072","28 SHELLS","触れた空が花火を吸い、ときに散らす"],["art-v123-fallen-minutes","073","FALLEN MINUTES","過ぎた一分は崩れて、砂の地層になる"],["art-v124-scalefall","074","SCALEFALL","鱗が降り、一分は泥に、一時間は石になる"],["art-v125-saiun","075","SAIUN","雲は、薄い縁だけが虹色に光る"],["art-v126-ink-rings","076","INK RINGS","インクは輪になり、分かれて、また輪になる"],["art-v128-rain-turns","077","RAIN TURNS","光の雨が毎分、降る向きを入れ替える"],["art-v129-bead-curtain","078","BEAD CURTAIN","光の玉が糸を伝って流れ落ちる"],["art-v127-glass-relay","079","GLASS RELAY","倒れきったドミノが、新しい時刻になる"]];
+const WCOL = ["475eea", "7777ba", "6a72c7", "408af1", "32d3ff", "896bc6", "ff5a32", "74bd91", "c46d7d", "6c98c5", "e64bb6", "b4ff32", "f19f40", "70a6c1", "3ebaf3", "6775ca", "cd6464", "ad8484", "7a8bb7", "ff3262", "ee6743", "b77a9b", "7cb58a", "b9b478", "bc9975", "e34e4e", "975ad7", "a0b081", "d061a4", "8c61d0", "7654dd", "788eb9", "636cce", "4d7fe4", "bb7693", "39c2f8", "405cf1", "e24f89", "d061b4", "e150e1", "c9aa68", "ff7d32", "ced55c", "c76ac7", "c7c76a", "4ea7e3", "d2d25f", "ea4747", "ea4747", "55afdc", "7497bd", "32cfff", "678cca", "5b7ad6", "de5381", "3686fb", "7c7cb5", "bd8274", "8b75bc", "c76a74", "9367ca", "32d4ff", "7744ed", "6961d0", "d4f43d", "b7c46d", "6584cc", "3259ff", "6a6ac7", "d65b66", "bd7489", "b078b9", "bc7575", "5770da", "3c75f5", "3298ff", "b3b37e", "573df4", "628dcf"];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -211,6 +214,7 @@ try {
 }
 const DPR = Math.min(window.devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(DPR);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
 scene.fog = new THREE.Fog(0x0d1226, 60, 700);
@@ -289,14 +293,17 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 3200, 1, 1), new THRE
   fragmentShader: `${FOG_F} uniform float uTime,uGlitAmt,uSunRefl,uCamX; uniform vec3 uDeep,uGlit; varying vec3 vW;
   void main(){
     float t = uTime;
-    float w = sin(vW.x*0.9 + t*0.9)*sin(vW.z*1.7 - t*1.3) + 0.6*sin(vW.x*2.3 - vW.z*0.8 + t*1.9) + 0.4*sin(vW.z*3.1 + vW.x*0.4 - t*2.4);
-    float g = pow(max(w, 0.0)/2.0, 7.0) * 1.6;
+    float w = sin(vW.z*5.3 + sin(vW.x*0.35 + t*0.7)*2.0 - t*1.6) * sin(vW.x*0.9 + vW.z*0.6 + t*0.8) + 0.5*sin(vW.z*11.0 - vW.x*0.7 + t*2.6);
+    float g = pow(max(w, 0.0)/1.5, 9.0) * 1.4;
     float near = smoothstep(8.0, 45.0, vFogD) * (1.0 - smoothstep(60.0, 420.0, vFogD));
     vec3 c = uDeep + uGlit * g * uGlitAmt * (0.15 + 0.85*near);
     float streak = exp(-abs(vW.x - uCamX)*0.05) * smoothstep(0.0, 400.0, vFogD);
     c += vec3(1.0,0.62,0.35) * uSunRefl * (0.25*streak + 1.4*streak*g);
-    gl_FragColor = vec4(applyFog(c), 1.0); }`,
+    float a = mix(0.78, 0.97, smoothstep(0.0, 300.0, vFogD));
+    gl_FragColor = vec4(applyFog(c), a); }`,
+  transparent: true, depthWrite: true,
 }));
+water.renderOrder = 1;
 water.rotation.x = -Math.PI / 2;
 water.position.set(0, 0, -1000);
 scene.add(water);
@@ -362,6 +369,7 @@ const BUILD = new THREE.ShaderMaterial({
   }
   im.frustumCulled = false;
   scene.add(im);
+  const refl = new THREE.InstancedMesh(box, BUILD, N); refl.instanceMatrix = im.instanceMatrix; refl.scale.y = -1; refl.frustumCulled = false; scene.add(refl);
   // distant skyline glow dots
   const p = [], c = [];
   for (let i = 0; i < 1400; i++) {
@@ -370,6 +378,7 @@ const BUILD = new THREE.ShaderMaterial({
     const warm = r() < 0.75; c.push(warm ? 1 : 0.6, warm ? 0.72 : 0.8, warm ? 0.42 : 1);
   }
   scene.add(lights(p, c, 2.4));
+  const pr = p.slice(); for (let i = 1; i < pr.length; i += 3) pr[i] = -pr[i]; scene.add(lights(pr, c, 2.4, { opacity: 0.5 }));
 }
 // suspension bridge at z=-120
 const bridgeLights = [];
@@ -396,72 +405,41 @@ const bridgeLights = [];
   }
   for (const sx of [-tx, tx]) for (let y = 6; y < th; y += 6) { P.push(sx, y, z + 1.6); C.push(1, 0.25, 0.25); }
   const bl = lights(P, C, 2.0); scene.add(bl); bridgeLights.push(bl);
+  const PR = P.slice(); for (let i = 1; i < PR.length; i += 3) PR[i] = -PR[i]; scene.add(lights(PR, C, 2.2, { opacity: 0.45 }));
   const red = lights([-tx, th + 1.5, z, tx, th + 1.5, z], null, 7, { color: 0xff3030 }); scene.add(red); bridgeLights.push(red);
 }
 
 /* =========================================================
    2) WORKS TUNNEL — 79 panels from an atlas
    ========================================================= */
-const COLS = 10, ROWS = 8, TW = 204, TH = 256;
-const atlasCanvas = document.createElement('canvas'); atlasCanvas.width = 2048; atlasCanvas.height = 2048;
-const atlas = new THREE.CanvasTexture(atlasCanvas); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4;
-function drawTile(g, i, x0, y0) {
-  const w = WORKS[i], r = rng(i * 977 + 13);
-  const hue = (i * 47 + 200) % 360;
-  g.save(); g.translate(x0, y0); g.beginPath(); g.rect(0, 0, TW, TH); g.clip();
-  const bg = g.createLinearGradient(0, 0, TW, TH);
-  bg.addColorStop(0, `hsl(${hue},55%,9%)`); bg.addColorStop(1, `hsl(${(hue + 60) % 360},60%,4%)`);
-  g.fillStyle = bg; g.fillRect(0, 0, TW, TH);
-  g.globalCompositeOperation = 'lighter';
-  const cx = TW / 2, cy = TH * 0.42, type = i % 6;
-  for (let k = 0; k < 60; k++) {
-    const hh = (hue + r() * 90) % 360, a = 0.08 + r() * 0.25;
-    g.strokeStyle = `hsla(${hh},90%,65%,${a})`; g.fillStyle = g.strokeStyle; g.lineWidth = 0.6 + r() * 1.6;
-    g.beginPath();
-    if (type === 0) { g.arc(cx + (r() - .5) * 30, cy + (r() - .5) * 30, 6 + k * 1.6, 0, Math.PI * 2); g.stroke(); }
-    else if (type === 1) { const a1 = r() * Math.PI * 2; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a1) * 160, cy + Math.sin(a1) * 160); g.stroke(); }
-    else if (type === 2) { g.arc(r() * TW, r() * TH * 0.8, 1 + r() * 7, 0, Math.PI * 2); g.fill(); }
-    else if (type === 3) { const yy = k * 4; g.moveTo(0, yy); for (let x = 0; x <= TW; x += 8) g.lineTo(x, yy + Math.sin(x * 0.05 + k * 0.4) * 12); g.stroke(); }
-    else if (type === 4) { const t = k * 0.35; g.arc(cx + Math.cos(t) * k * 1.5, cy + Math.sin(t) * k * 1.5, 2 + k * 0.15, 0, Math.PI * 2); g.fill(); }
-    else { g.moveTo(r() * TW, r() * TH * 0.8); g.lineTo(r() * TW, r() * TH * 0.8); g.lineTo(r() * TW, r() * TH * 0.8); g.closePath(); g.stroke(); }
-  }
-  g.globalCompositeOperation = 'source-over';
-  const fade = g.createLinearGradient(0, TH * 0.6, 0, TH); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,.85)');
-  g.fillStyle = fade; g.fillRect(0, 0, TW, TH);
-  g.fillStyle = 'rgba(255,255,255,.95)'; g.font = '800 30px Unbounded, sans-serif'; g.textBaseline = 'alphabetic';
-  g.fillText(w[1], 12, TH - 40);
-  g.font = '700 12px Unbounded, sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)';
-  let t = w[2]; while (g.measureText(t).width > TW - 24 && t.length > 3) t = t.slice(0, -2) + '…';
-  g.fillText(t, 12, TH - 18);
-  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.strokeRect(1, 1, TW - 2, TH - 2);
-  g.restore();
-}
-function drawAtlas() {
-  const g = atlasCanvas.getContext('2d');
-  g.clearRect(0, 0, 2048, 2048);
-  for (let i = 0; i < WORKS.length; i++) drawTile(g, i, (i % COLS) * 204.8, Math.floor(i / COLS) * 256);
-  atlas.needsUpdate = true;
-}
-drawAtlas();
+const COLS = 10, TW = 288, TH = 384, AS = 3072;
+const atlas = new THREE.TextureLoader().load('works-atlas.jpg', (t) => { t.needsUpdate = true; });
+atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4; atlas.generateMipmaps = true;
+function drawAtlas() {}
 const panels = [];
 const W0 = -262, WSTEP = 3.55, AXY = 8;
 {
-  const mat = new THREE.MeshBasicMaterial({ map: atlas, side: THREE.DoubleSide, transparent: true, fog: true });
-  const glowMat = new THREE.SpriteMaterial({ map: GLOW, color: 0x9fb8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.35 });
+  const mat = new THREE.MeshBasicMaterial({ map: atlas, side: THREE.DoubleSide, fog: true, color: 0xa8a8a8 });
   for (let i = 0; i < WORKS.length; i++) {
-    const geo = new THREE.PlaneGeometry(4, 5);
-    const u0 = (i % COLS) * 204.8 / 2048, v1 = 1 - Math.floor(i / COLS) * 256 / 2048;
-    const u1 = u0 + TW / 2048, v0 = v1 - TH / 2048;
+    const geo = new THREE.PlaneGeometry(4.2, 5.6);
+    const u0 = (i % COLS) * TW / AS, v1 = 1 - Math.floor(i / COLS) * TH / AS;
+    const u1 = u0 + TW / AS, v0 = v1 - TH / AS;
     const uv = geo.attributes.uv; uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
-    const m = new THREE.Mesh(geo, mat);
-    const th = i * 0.62 + 0.4, R = 9.5;
+    const col = new THREE.Color('#' + WCOL[i]);
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(geo, mat); g.add(m);
+    // thin luminous frame in the art's own colour
+    const fr = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 5.9), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    fr.position.z = -0.03; g.add(fr);
+    const th = i * 0.62 + 0.4, R = 10.5;
     const z = W0 - i * WSTEP;
-    m.position.set(Math.cos(th) * R, AXY + Math.sin(th) * R * 0.8, z);
-    m.lookAt(0, AXY, z + 16);
-    m.userData = { base: m.position.clone(), ph: i * 1.3 };
-    scene.add(m); panels.push(m);
-    const s = new THREE.Sprite(glowMat); s.scale.set(10, 10, 1); s.position.copy(m.position).multiplyScalar(1).setZ(z - 0.4);
-    scene.add(s); m.userData.glow = s;
+    g.position.set(Math.cos(th) * R, AXY + Math.sin(th) * R * 0.78, z);
+    g.lookAt(0, AXY, z + 26);
+    g.userData = { base: g.position.clone(), ph: i * 1.3 };
+    scene.add(g); panels.push(g);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.3 }));
+    s.scale.set(13, 13, 1); s.position.set(g.position.x * 1.08, g.position.y, z - 0.6);
+    scene.add(s); g.userData.glow = s;
   }
 }
 // ring lights along the tunnel
@@ -655,7 +633,7 @@ const fireI = { value: 1 };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 260), litMat(0x020503, FIRE, 0xb8501a, 17, { uLI: fireI }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0.08, -1250); scene.add(ground);
   const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
-  const N = 420, im = new THREE.InstancedMesh(cone, litMat(0x010302, FIRE, 0xff8a3a, 38, { uLI: fireI }), N);
+  const N = 420, im = new THREE.InstancedMesh(cone, litMat(0x010302, FIRE, 0xc06a2a, 22, { uLI: fireI }), N);
   const r = rng(21), m = new THREE.Matrix4(); let k = 0;
   while (k < N) {
     const x = (r() - 0.5) * 300, z = -1140 - r() * 230;
@@ -745,7 +723,7 @@ sunSprite.scale.set(380, 380, 1); scene.add(sunSprite);
   const pts = [new THREE.Vector3(6.9, 9.0, -1614.6), new THREE.Vector3(9, 4, -1630), new THREE.Vector3(11, 0.1, -1660)];
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(...pts).getPoints(30)), new THREE.LineBasicMaterial({ color: 0x8a7d70, transparent: true, opacity: 0.6 }));
   scene.add(line);
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 40), m); pier.position.set(0, 0.6, -1600); scene.add(pier);
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.2, 40), new THREE.MeshBasicMaterial({ color: 0x3a2a1e })); pier.position.set(2.2, 0.6, -1598); scene.add(pier);
 }
 
 /* =========================================================
@@ -785,7 +763,8 @@ const C = (h) => new THREE.Color(h);
 const MOOD = [
   // p, skyTop, skyHor, fog, near, far, stars, glitter, sun
   [0.00, C(0x04060e), C(0x1b2242), C(0x0c1124), 80, 820, 0.35, 1.0, 0],
-  [0.13, C(0x060516), C(0x231a46), C(0x0e0b22), 60, 520, 0.35, 0.9, 0],
+  [0.145, C(0x060516), C(0x231a46), C(0x0b0920), 22, 190, 0.35, 0.9, 0],
+  [0.29, C(0x060516), C(0x231a46), C(0x0b0920), 22, 190, 0.35, 0.9, 0],
   [0.31, C(0x04050d), C(0x131a34), C(0x0a0e1e), 50, 460, 0.3, 0.8, 0],
   [0.40, C(0x010103), C(0x040309), C(0x030206), 30, 240, 0.0, 0.2, 0],
   [0.56, C(0x010103), C(0x07040e), C(0x040209), 30, 260, 0.0, 0.0, 0],
@@ -796,8 +775,8 @@ const MOOD = [
   [0.835, C(0x01030a), C(0x0a1430), C(0x040814), 22, 300, 1.0, 0.0, 0],
   [0.88, C(0x02040c), C(0x101c36), C(0x070c1a), 50, 620, 0.65, 0.0, 0],
   [0.925, C(0x050a1c), C(0x2a2a48), C(0x141428), 60, 800, 0.4, 0.3, 0.1],
-  [0.965, C(0x1a2a52), C(0xff9a55), C(0xb8775c), 90, 1400, 0.05, 0.6, 1.0],
-  [1.00, C(0x34548a), C(0xffc58a), C(0xd99d78), 110, 1700, 0.0, 0.5, 1.2],
+  [0.965, C(0x16244a), C(0xe8803e), C(0x8a5544), 90, 1400, 0.05, 0.6, 0.75],
+  [1.00, C(0x2a4678), C(0xf0a868), C(0xa87458), 110, 1700, 0.0, 0.5, 0.85],
 ];
 const tmpA = new THREE.Color(), tmpB = new THREE.Color(), tmpC = new THREE.Color();
 function applyMood(p) {
@@ -848,11 +827,17 @@ addEventListener('scroll', onScroll, { passive: true });
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
+  if (typeof composer !== 'undefined') { composer.setPixelRatio(DPR); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); }
   camera.aspect = w / h;
   camera.fov = w / h < 0.75 ? 68 : 58;
   camera.updateProjectionMatrix();
   measure(); onScroll();
 }
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.55, 0.62);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
 addEventListener('resize', resize);
 resize();
 
@@ -951,7 +936,8 @@ function frame() {
   $('hud').style.opacity = scrollY > docH + innerHeight * 0.3 ? 0 : 1;
   updateOverlays(p);
 
-  renderer.render(scene, camera);
+  bloom.strength = lerp(0.9, 0.55, sstep(0.13, 0.16, p)) + 0.35 * liveI.value - 0.25 * sstep(0.29, 0.33, p) * (1 - sstep(0.88, 0.95, p)) * 0 - 0.55 * sstep(0.93, 0.97, p);
+  composer.render();
   requestAnimationFrame(frame);
 }
 
@@ -960,7 +946,7 @@ const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise
 Promise.all([
   fontsReady,
   document.fonts ? Promise.all(['800 30px Unbounded', '900 92px "Zen Kaku Gothic New"', '700 30px "JetBrains Mono"'].map(f => document.fonts.load(f).catch(() => {}))) : null,
-]).then(() => { drawAtlas(); buildMonoliths(); buildRecords(); });
+]).then(() => { buildMonoliths(); buildRecords(); });
 renderer.compile(scene, camera);
 requestAnimationFrame(frame);
 setTimeout(() => $('load').classList.add('gone'), 400);
