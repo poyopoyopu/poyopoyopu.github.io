@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-11-28T13:27:27+09:00",
- "updated_label": "11/28 13:27",
- "date": "2026-11-28",
- "date_label": "11/28（土）",
+ "updated_at": "2026-11-29T06:27:04+09:00",
+ "updated_label": "11/29 06:27",
+ "date": "2026-11-29",
+ "date_label": "11/29（日）",
  "shift": {
   "today": {
    "kind": "off"
@@ -11,8 +11,8 @@
    "kind": "off"
   },
   "next_off": {
-   "date": "2026-11-28",
-   "label": "11/28（土）",
+   "date": "2026-11-29",
+   "label": "11/29（日）",
    "in_days": 0
   }
  },
@@ -24,7 +24,7 @@
    {
     "short": "トヨタアリーナ",
     "events": [
-     "GIFT 〜Girls Idol Festival Tokyo〜 Day2"
+     "GIFT 〜Girls Idol Festival Tokyo〜 Day3"
     ]
    },
    {
@@ -36,22 +36,22 @@
    {
     "short": "SGC",
     "events": [
-     "GIFT 〜Girls Idol Festival Tokyo〜 Day2"
+     "GIFT 〜Girls Idol Festival Tokyo〜 最終日"
     ]
    }
   ]
  },
  "weather": {
-  "text": "くもり夕方から晴れ所により昼前雨",
-  "tmax": 19,
-  "tmin": 9,
+  "text": "くもり昼前から晴れ所により昼前まで雨で雷を伴う",
+  "tmax": 15,
+  "tmin": 8,
   "pop": 20,
-  "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）（風が強い）"
+  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
  },
  "look": "off",
  "tomorrow": {
-  "date": "2026-11-29",
-  "date_label": "11/29（日）",
+  "date": "2026-11-30",
+  "date_label": "11/30（月）",
   "route": {
    "kind": "none"
   },
@@ -59,39 +59,43 @@
    "venues": [
     {
      "short": "トヨタアリーナ",
-     "events": [
-      "GIFT 〜Girls Idol Festival Tokyo〜 Day3"
-     ]
+     "events": []
     },
     {
      "short": "Zepp",
      "events": [
-      "宇都宮隆"
+      "つばきファクトリー&中島卓偉 激アツ2マンライヴ"
      ]
     },
     {
      "short": "SGC",
      "events": [
-      "GIFT 〜Girls Idol Festival Tokyo〜 最終日"
+      "トゥー・ドア・シネマ・クラブ"
      ]
     }
    ]
   },
   "weather": {
    "text": "晴れ",
-   "tmax": 14,
-   "tmin": 8,
-   "pop": 10,
-   "advice": "上着必須（ジャケット・コート）（風が強い）"
+   "tmax": 15,
+   "tmin": 6,
+   "pop": 0,
+   "advice": "上着必須（ジャケット・コート）（朝晩は冷える）（風が強い）"
   },
   "look": "off"
  },
- "event": null,
+ "event": {
+  "type": "postcard",
+  "image": "postcard_inubosaki",
+  "title": "犬吠埼灯台（千葉）",
+  "body": "家から一番近い灯台から。天気のいい日は水平線が丸く見えるんだよ",
+  "short": "一番近い灯台から。水平線が丸い"
+ },
  "room": {
-  "away": false,
-  "status": "おうちにいるよ",
-  "return_label": null,
-  "dest_name": null,
+  "away": true,
+  "status": "お出かけ中（犬吠埼灯台）",
+  "return_label": "12/1に帰る予定",
+  "dest_name": "犬吠埼灯台",
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
