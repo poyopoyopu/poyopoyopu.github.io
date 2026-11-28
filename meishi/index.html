@@ -367,16 +367,31 @@
       .rc { background: radial-gradient(80% 60% at 50% 45%, #18161c, var(--bg) 75%); }
       .rec-list { list-style: none; margin: 0; padding: 0; }
       .rec { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
-      .rec-art { --s: min(64vw, 290px); position: relative; width: var(--s); height: var(--s); }
-      .sleeve { position: absolute; inset: 0; z-index: 2; border-radius: 4px; overflow: hidden;
-        background: radial-gradient(circle at 72% 28%, hsl(var(--rh) 85% 62% / .9), transparent 46%), radial-gradient(circle at 20% 85%, hsl(calc(var(--rh) + 150) 80% 55% / .55), transparent 50%), linear-gradient(150deg, hsl(calc(var(--rh) + 30) 45% 20%), #0c0c0e 70%);
-        box-shadow: 0 30px 60px -18px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.1); }
-      .sleeve::after { content: ""; position: absolute; left: -20%; right: -20%; top: 54%; height: 7%; transform: rotate(-24deg); background: var(--foil); opacity: .85; mix-blend-mode: screen; }
-      .sleeve b { position: absolute; left: 8%; top: 6%; font-family: "Unbounded", sans-serif; font-weight: 800; font-size: calc(var(--s) * .26); line-height: 1; color: rgba(255,255,255,.92); letter-spacing: -.04em; }
-      .sleeve i { position: absolute; left: 8%; right: 8%; bottom: 7%; font-style: normal; font-family: var(--mono); font-size: calc(var(--s) * .042); letter-spacing: .2em; color: rgba(255,255,255,.75); text-transform: uppercase; }
-      .rec-t { margin: 2rem 0 0; max-width: 88vw; text-align: center; font-weight: 900; font-size: clamp(1.6rem, 7.4vw, 2.8rem); line-height: 1.25; letter-spacing: .02em; }
-      .rec-n { margin: 2rem 0 -1.4rem; font-weight: 900; font-size: .9rem; letter-spacing: .4em; }
-      .rec-top .sleeve b { font-size: calc(var(--s) * .22); }
+      .rec-art { position: relative; width: var(--s); height: var(--s); }
+      .rec-art { --s: min(54vw, 250px); }
+      .rec-rank { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 0; font-family: "Unbounded", sans-serif; font-weight: 800; font-size: min(78vw, 26rem); line-height: 1; letter-spacing: -.08em; color: transparent; -webkit-text-stroke: 1.5px hsl(var(--rh) 70% 70% / .22); pointer-events: none; }
+      .rec-top .rec-rank { display: none; }
+      .rec-art, .rec-n, .rec-t, .rec-a, .rec-links { position: relative; z-index: 1; }
+      .sleeve { position: absolute; inset: 0; z-index: 2; border-radius: 3px; overflow: hidden; padding: 9%; display: flex; flex-direction: column; justify-content: space-between;
+        background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px), radial-gradient(120% 90% at 85% 0%, hsl(var(--rh) 75% 45% / .75), transparent 60%), linear-gradient(170deg, hsl(var(--rh) 35% 16%), #0b0b0d 80%);
+        box-shadow: 0 30px 60px -18px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.12), inset -10px 0 18px -10px rgba(0,0,0,.8); }
+      .sleeve i { font-style: normal; font-family: var(--mono); font-size: calc(var(--s) * .045); letter-spacing: .22em; text-transform: uppercase; color: hsl(var(--rh) 80% 82%); }
+      .sleeve b { font-weight: 900; font-size: calc(var(--s) * var(--fs)); line-height: 1.02; letter-spacing: -.02em; color: #f4f3ef; overflow-wrap: anywhere; }
+      .sleeve small { font-family: var(--mono); font-size: calc(var(--s) * .036); letter-spacing: .2em; color: rgba(255,255,255,.45); }
+      .rec-top .sleeve b { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .disc-wrap { position: absolute; top: 4%; left: 4%; width: 92%; height: 92%; z-index: 1; will-change: transform; }
+      .disc { position: absolute; inset: 0; border-radius: 50%; will-change: transform;
+        background: radial-gradient(circle, #0b0b0d 0 2.2%, hsl(var(--rh) 75% 58%) 2.6% 16%, hsl(var(--rh) 60% 38%) 16.5% 17.5%, #0e0e10 18% 19%, transparent 19.5%), repeating-radial-gradient(circle, #0c0c0e 0 1px, #1c1c20 1.4px 2.4px);
+        box-shadow: 0 24px 40px -12px rgba(0,0,0,.85), inset 0 0 0 2px #050506; }
+      .disc b { position: absolute; left: 50%; top: 37%; transform: translateX(-50%); font-family: var(--mono); font-size: calc(var(--s) * .028); letter-spacing: .18em; color: rgba(0,0,0,.6); white-space: nowrap; text-transform: uppercase; }
+      .disc-sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+        background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.16) 13%, transparent 20% 50%, rgba(255,255,255,.12) 61%, transparent 68%); }
+      .rc-glow { position: absolute; inset: -10%; z-index: 0; pointer-events: none; opacity: 0; background: radial-gradient(50% 40% at 50% 40%, hsl(350 85% 55% / .35), transparent 70%), conic-gradient(from 0deg at 50% 40%, hsl(0 90% 60% / .12), hsl(120 90% 60% / .12), hsl(240 90% 60% / .12), hsl(360 90% 60% / .12)); }
+      .rec-buy .pr { margin-left: .2rem; padding: .05rem .3rem; border-radius: 3px; border: 1px solid rgba(255,255,255,.35); font-size: .58rem; letter-spacing: .08em; opacity: .7; }
+      .rm .disc-wrap { transform: translateX(46%); }
+      .rm .rec-art { transform: translateX(-20%); }
+      .rec-t { margin: 1.6rem 0 0; max-width: 88vw; text-align: center; font-weight: 900; font-size: clamp(1.6rem, 7.4vw, 2.8rem); line-height: 1.25; letter-spacing: .02em; }
+      .rec-n { margin: 1.6rem 0 -1.1rem; font-weight: 900; font-size: .9rem; letter-spacing: .4em; }
       .rec-a { margin: .5rem 0 0; font-family: var(--mono); font-size: .78rem; letter-spacing: .24em; color: var(--soft); text-transform: uppercase; }
       .rec { pointer-events: none; }
       .rec-buy { margin-top: 1.1rem; padding: .6rem 1.1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.06); color: var(--ink); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-decoration: none; }
@@ -640,15 +655,15 @@
       <!-- 演出6：人生のベスト盤 -->
       <section class="scene" id="sF" style="--len:360svh" aria-labelledby="rec-h">
         <div class="pin rc">
-          <h2 class="hb-head" id="rec-h"><span><span class="stamp" aria-hidden="true"></span>人生のベスト5</span><span class="hb-c" id="recC">01 / 05</span></h2>
+          <h2 class="hb-head" id="rec-h"><span><span class="stamp" aria-hidden="true"></span>人生のベスト5</span><span class="hb-c" id="recC">No.5</span></h2>
+          <i class="rc-glow" aria-hidden="true"></i>
           <ul class="rec-list">
-            <li class="rec rec-top" style="--rh:350"><div class="rec-art"><div class="sleeve"><b>No.1</b><i>くるり</i></div></div><p class="rec-n foil-text">人生のNo.1</p><p class="rec-t">東京</p><p class="rec-a">くるり</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る ↗</a></span></li>
-            <li class="rec" style="--rh:20"><div class="rec-art"><div class="sleeve"><b>02</b><i>Eels</i></div></div><p class="rec-t">Novocaine for the Soul</p><p class="rec-a">Eels</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=Eels%20Novocaine%20for%20the%20Soul" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=Eels%20Novocaine%20for%20the%20Soul&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る ↗</a></span></li>
-            <li class="rec" style="--rh:210"><div class="rec-art"><div class="sleeve"><b>03</b><i>Weezer</i></div></div><p class="rec-t">Say It Ain&#39;t So</p><p class="rec-a">Weezer</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=Weezer%20Say%20It%20Ain%27t%20So" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=Weezer%20Say%20It%20Ain%27t%20So&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る ↗</a></span></li>
-            <li class="rec" style="--rh:280"><div class="rec-art"><div class="sleeve"><b>04</b><i>Daft Punk</i></div></div><p class="rec-t">One More Time</p><p class="rec-a">Daft Punk</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=Daft%20Punk%20One%20More%20Time" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=Daft%20Punk%20One%20More%20Time&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る ↗</a></span></li>
-            <li class="rec" style="--rh:95"><div class="rec-art"><div class="sleeve"><b>05</b><i>eastern youth</i></div></div><p class="rec-t">夏の日の午後</p><p class="rec-a">eastern youth</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る ↗</a></span></li>
+            <li class="rec" style="--rh:95;--fs:.17"><span class="rec-rank" aria-hidden="true">05</span><div class="rec-art"><div class="disc-wrap"><div class="disc"><b>eastern youth</b></div><i class="disc-sheen"></i></div><div class="sleeve"><i>eastern youth</i><b>夏の日の午後</b><small>SIDE A · No.5</small></div></div><p class="rec-t">夏の日の午後</p><p class="rec-a">eastern youth</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=eastern%20youth%20%E5%A4%8F%E3%81%AE%E6%97%A5%E3%81%AE%E5%8D%88%E5%BE%8C&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る <small class="pr">PR</small> ↗</a></span></li>
+            <li class="rec" style="--rh:280;--fs:.15"><span class="rec-rank" aria-hidden="true">04</span><div class="rec-art"><div class="disc-wrap"><div class="disc"><b>Daft Punk</b></div><i class="disc-sheen"></i></div><div class="sleeve"><i>Daft Punk</i><b>One More Time</b><small>SIDE A · No.4</small></div></div><p class="rec-t">One More Time</p><p class="rec-a">Daft Punk</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=Daft%20Punk%20One%20More%20Time" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=Daft%20Punk%20One%20More%20Time&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る <small class="pr">PR</small> ↗</a></span></li>
+            <li class="rec" style="--rh:210;--fs:.14"><span class="rec-rank" aria-hidden="true">03</span><div class="rec-art"><div class="disc-wrap"><div class="disc"><b>Weezer</b></div><i class="disc-sheen"></i></div><div class="sleeve"><i>Weezer</i><b>Say It Ain&#39;t So</b><small>SIDE A · No.3</small></div></div><p class="rec-t">Say It Ain&#39;t So</p><p class="rec-a">Weezer</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=Weezer%20Say%20It%20Ain%27t%20So" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=Weezer%20Say%20It%20Ain%27t%20So&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る <small class="pr">PR</small> ↗</a></span></li>
+            <li class="rec" style="--rh:20;--fs:.12"><span class="rec-rank" aria-hidden="true">02</span><div class="rec-art"><div class="disc-wrap"><div class="disc"><b>Eels</b></div><i class="disc-sheen"></i></div><div class="sleeve"><i>Eels</i><b>Novocaine for the Soul</b><small>SIDE A · No.2</small></div></div><p class="rec-t">Novocaine for the Soul</p><p class="rec-a">Eels</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=Eels%20Novocaine%20for%20the%20Soul" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=Eels%20Novocaine%20for%20the%20Soul&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る <small class="pr">PR</small> ↗</a></span></li>
+            <li class="rec rec-top" style="--rh:350;--fs:.38"><span class="rec-rank" aria-hidden="true">1</span><div class="rec-art"><div class="disc-wrap"><div class="disc"><b>くるり</b></div><i class="disc-sheen"></i></div><div class="sleeve"><i>くるり</i><b>東京</b><small>SIDE A · No.1</small></div></div><p class="rec-n foil-text">人生のNo.1</p><p class="rec-t">東京</p><p class="rec-a">くるり</p><span class="rec-links"><a class="rec-buy" href="https://www.youtube.com/results?search_query=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC" target="_blank" rel="noopener">YouTubeで聴く ↗</a><a class="rec-buy" href="https://www.amazon.co.jp/s?k=%E3%81%8F%E3%82%8B%E3%82%8A%20%E6%9D%B1%E4%BA%AC&amp;tag=unkokanri-22" target="_blank" rel="sponsored noopener">Amazonで見る <small class="pr">PR</small> ↗</a></span></li>
           </ul>
-          <p class="rc-foot">ジャケットはこのページ用に描いた、オリジナルの絵です<br>「Amazonで見る」はアフィリエイトリンクです（PR）</p>
         </div>
       </section>
 
@@ -1236,7 +1251,8 @@ void main(){
         const loBars = [...loBarsEl.children];
         // ベスト盤
         const sF = $("#sF"), recC = $("#recC");
-        const recs = [...document.querySelectorAll(".rec")].map((el) => ({ el, art: el.querySelector(".rec-art") }));
+        const recs = [...document.querySelectorAll(".rec")].map((el) => ({ el, art: el.querySelector(".rec-art"), wrap: el.querySelector(".disc-wrap"), disc: el.querySelector(".disc"), rank: el.querySelector(".rec-rank") }));
+        const rcGlow = $(".rc-glow");
         if (RM) root.classList.add("rm");
         let lastY = -1, lastW = 0;
         function scenes(nowMs) {
@@ -1377,7 +1393,9 @@ void main(){
           const F1b = span(sF);
           if (F1b.on) {
             const n = recs.length, x = 0.1 + F1b.p * (n - 0.1) * 0.999;
-            recC.textContent = `${String(Math.min(n, Math.floor(x) + 1)).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+            const cur = Math.min(n, Math.floor(x) + 1);
+            recC.textContent = `No.${n + 1 - cur}`;
+            rcGlow.style.opacity = (ss(n - 1, n - 0.55, x) * (0.75 + 0.25 * Math.sin(t * 2))).toFixed(3);
             recs.forEach((r, i) => {
               const l = x - i; let o = 0, y = 60;
               if (l >= 0 && l < 0.25) { const k = ss(0, 1, l / 0.25); o = k; y = (1 - k) * 60; }
@@ -1387,8 +1405,12 @@ void main(){
               r.el.style.visibility = o > 0 ? "visible" : "hidden";
               r.el.style.pointerEvents = o > 0.6 ? "auto" : "none";
               if (o > 0) {
+                const k = ss(0.08, 0.45, l);
                 r.el.style.transform = `translateY(${y.toFixed(1)}px)`;
-                r.art.style.transform = `scale(${(0.94 + 0.06 * ss(0, 0.3, l)).toFixed(3)})`;
+                r.art.style.transform = `translateX(${(-k * 20).toFixed(2)}%) scale(${(0.94 + 0.06 * ss(0, 0.3, l)).toFixed(3)})`;
+                r.wrap.style.transform = `translateX(${(k * 46).toFixed(2)}%)`;
+                r.disc.style.transform = `rotate(${((l * 300 + t * 33 * k) % 360).toFixed(1)}deg)`;
+                r.rank.style.transform = `translate(-50%, calc(-50% + ${((0.5 - Math.min(l, 1)) * 80).toFixed(1)}px))`;
               }
             });
           }
