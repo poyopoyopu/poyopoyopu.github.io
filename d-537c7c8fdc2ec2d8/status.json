@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796012989,
+ "updated_at_epoch": 1796074272,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.36,
-  "load5": 0.34,
-  "load15": 0.19,
+  "load1": 0.13,
+  "load5": 0.29,
+  "load15": 0.21,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7416,
-   "available_mb": 519,
-   "used_pct": 93
+   "used_mb": 7291,
+   "available_mb": 644,
+   "used_pct": 92
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 18.6,
-   "free_gb": 141.7,
+   "used_gb": 18.7,
+   "free_gb": 141.6,
    "used_pct": 12
   },
-  "boot_epoch": 1796008261,
-  "uptime_hours": 1.3
+  "boot_epoch": 1796073714,
+  "uptime_hours": 0.2
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-11-29T06:26:59+09:00"
+  "ai_usage_updated_at": "2026-11-30T13:27:05+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,8 +46,8 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1795987612,
-    "last_status": "failed"
+    "last_run_epoch": 1796074012,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-collect-pm",
@@ -55,15 +55,23 @@
     "schedule": "毎日 13:26",
     "group": "基盤",
     "last_run_epoch": 1796012818,
-    "last_status": "running"
+    "last_status": "failed"
    },
    {
     "id": "ai-usage-stale-watch",
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1795949565,
+    "last_run_epoch": 1796035946,
     "last_status": "succeeded"
+   },
+   {
+    "id": "aoyama-catalog-monthly-check",
+    "title": "AOYAMAカタログ月1チェック",
+    "schedule": "毎月 15日 11:07",
+    "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "art-ab-review-20261224",
@@ -78,8 +86,8 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1795970021,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796051868,
+    "last_status": "failed"
    },
    {
     "id": "art-sns-seeding-eval-2026-12-09",
@@ -102,8 +110,16 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1795963603,
+    "last_run_epoch": 1796049892,
     "last_status": "succeeded"
+   },
+   {
+    "id": "claude-duet-reset-remind-20261213",
+    "title": "Claude Duet リセット期限（12/15）のリマインド",
+    "schedule": "2026-12-13 09:52（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "cruise-expo-remind-20261201",
@@ -214,7 +230,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1795964669,
+    "last_run_epoch": 1796035946,
     "last_status": "succeeded"
    },
    {
@@ -235,7 +251,7 @@
    },
    {
     "id": "lottery-remind-30th-deck-pco-20261206",
-    "title": "ポケカ 30th プレミアムデッキセット／ポケモンセンターオンライン",
+    "title": "【締切前日】ポケカ 30th プレミアムデッキセット／ポケモンセンターオンライン",
     "schedule": "2026-12-06 20:00（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
@@ -243,7 +259,7 @@
    },
    {
     "id": "lottery-remind-30th-futuristic-pco-20261206",
-    "title": "ポケカ 30th FUTURISTIC BOX／ポケモンセンターオンライン",
+    "title": "【締切前日】ポケカ 30th FUTURISTIC BOX／ポケモンセンターオンライン",
     "schedule": "2026-12-06 20:00（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
@@ -251,7 +267,7 @@
    },
    {
     "id": "lottery-remind-30th-pco-20261206",
-    "title": "ポケカ 30th CELEBRATION BOX／ポケモンセンターオンライン",
+    "title": "【締切前日】ポケカ 30th CELEBRATION BOX／ポケモンセンターオンライン",
     "schedule": "2026-12-06 20:00（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
@@ -272,6 +288,14 @@
     "group": "基盤",
     "last_run_epoch": 1795956502,
     "last_status": "succeeded"
+   },
+   {
+    "id": "memory-backup-nightly",
+    "title": "記憶のGitHubバックアップ（毎晩）",
+    "schedule": "毎日 22:53",
+    "group": "基盤",
+    "last_run_epoch": 1796066723,
+    "last_status": "failed"
    },
    {
     "id": "monitor-patrol-twice-weekly",
@@ -366,7 +390,7 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1795985977,
+    "last_run_epoch": 1796072377,
     "last_status": "succeeded"
    },
    {
@@ -374,7 +398,7 @@
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1795963521,
+    "last_run_epoch": 1796059008,
     "last_status": "succeeded"
    },
    {
@@ -482,6 +506,14 @@
     "last_status": null
    },
    {
+    "id": "pikachu-result-check-20261204",
+    "title": "ピカチュウ抽選の当落確認（12/4 16:00・1回限り）",
+    "schedule": "2026-12-04 16:00（1回）",
+    "group": "見張り",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "prolific-invite-watch",
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
@@ -498,11 +530,19 @@
     "last_status": "succeeded"
    },
    {
+    "id": "sakura-ceremony-reply-remind-20261216",
+    "title": "さくら植樹式の出欠回答リマインド（締切12/18）",
+    "schedule": "2026-12-16 09:52（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "side-chat-daily-tidy",
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1795957612,
+    "last_run_epoch": 1796043735,
     "last_status": "succeeded"
    },
    {
@@ -554,7 +594,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 65,
-  "snapshot_epoch": 1796012985
+  "count": 70,
+  "snapshot_epoch": 1796074269
  }
 }

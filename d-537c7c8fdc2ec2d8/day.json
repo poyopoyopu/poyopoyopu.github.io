@@ -1,21 +1,23 @@
 {
- "updated_at": "2026-11-30T13:27:08+09:00",
- "updated_label": "11/30 13:27",
- "date": "2026-11-30",
- "date_label": "11/30（月）",
+ "updated_at": "2026-12-01T06:27:08+09:00",
+ "updated_label": "12/01 06:27",
+ "date": "2026-12-01",
+ "date_label": "12/1（火）",
  "shift": {
   "today": {
-   "kind": "off"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "10:00",
    "no": "3"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "9:00",
+   "no": "10"
+  },
   "next_off": {
-   "date": "2026-11-30",
-   "label": "11/30（月）",
-   "in_days": 0
+   "date": "2026-12-04",
+   "label": "12/4（金）",
+   "in_days": 3
   }
  },
  "route": {
@@ -29,29 +31,25 @@
    },
    {
     "short": "Zepp",
-    "events": [
-     "つばきファクトリー&中島卓偉 激アツ2マンライヴ"
-    ]
+    "events": []
    },
    {
     "short": "SGC",
-    "events": [
-     "トゥー・ドア・シネマ・クラブ"
-    ]
+    "events": []
    }
   ]
  },
  "weather": {
   "text": "晴れ",
-  "tmax": 14,
-  "tmin": 6,
+  "tmax": 21,
+  "tmin": 9,
   "pop": 0,
-  "advice": "上着必須（ジャケット・コート）（朝晩は冷える）（風が強い）"
+  "advice": "長袖シャツ1枚でOK（朝晩は冷える）（風が強い）"
  },
- "look": "off",
+ "look": "longsleeve",
  "tomorrow": {
-  "date": "2026-12-01",
-  "date_label": "12/1（火）",
+  "date": "2026-12-02",
+  "date_label": "12/2（水）",
   "route": {
    "kind": "none"
   },
@@ -72,20 +70,25 @@
    ]
   },
   "weather": {
-   "text": "晴れ",
-   "tmax": 21,
-   "tmin": 10,
-   "pop": 0,
-   "advice": "長袖シャツ1枚でOK（朝晩は冷える）（風が強い）"
+   "text": "晴れ昼過ぎからくもり",
+   "tmax": 17,
+   "tmin": 11,
+   "pop": 20,
+   "advice": "長袖＋薄手の上着"
   },
-  "look": "longsleeve"
+  "look": "jacket"
  },
- "event": null,
+ "event": {
+  "type": "mission",
+  "title": "今日のミッション",
+  "body": "今日買うものの中から1つだけ、いつもと違う銘柄・味を選ぶ",
+  "short": "今日買うものの中から1つだけ、いつもと違う銘柄・味を選ぶ"
+ },
  "room": {
-  "away": true,
-  "status": "お出かけ中（犬吠埼灯台）",
-  "return_label": "12/1に帰る予定",
-  "dest_name": "犬吠埼灯台",
+  "away": false,
+  "status": "ただいま！おみやげが増えたよ",
+  "return_label": null,
+  "dest_name": null,
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
@@ -98,8 +101,12 @@
    {
     "image": "postcard_inubosaki",
     "name": "灯台のポストカード"
+   },
+   {
+    "image": "postcard_inubosaki",
+    "name": "灯台のポストカード"
    }
   ],
-  "count": 3
+  "count": 4
  }
 }
