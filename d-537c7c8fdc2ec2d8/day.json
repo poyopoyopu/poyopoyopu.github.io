@@ -1,18 +1,20 @@
 {
- "updated_at": "2026-11-29T06:27:04+09:00",
- "updated_label": "11/29 06:27",
- "date": "2026-11-29",
- "date_label": "11/29（日）",
+ "updated_at": "2026-11-30T13:27:08+09:00",
+ "updated_label": "11/30 13:27",
+ "date": "2026-11-30",
+ "date_label": "11/30（月）",
  "shift": {
   "today": {
    "kind": "off"
   },
   "tomorrow": {
-   "kind": "off"
+   "kind": "work",
+   "start": "10:00",
+   "no": "3"
   },
   "next_off": {
-   "date": "2026-11-29",
-   "label": "11/29（日）",
+   "date": "2026-11-30",
+   "label": "11/30（月）",
    "in_days": 0
   }
  },
@@ -23,35 +25,33 @@
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": [
-     "GIFT 〜Girls Idol Festival Tokyo〜 Day3"
-    ]
+    "events": []
    },
    {
     "short": "Zepp",
     "events": [
-     "宇都宮隆"
+     "つばきファクトリー&中島卓偉 激アツ2マンライヴ"
     ]
    },
    {
     "short": "SGC",
     "events": [
-     "GIFT 〜Girls Idol Festival Tokyo〜 最終日"
+     "トゥー・ドア・シネマ・クラブ"
     ]
    }
   ]
  },
  "weather": {
-  "text": "くもり昼前から晴れ所により昼前まで雨で雷を伴う",
-  "tmax": 15,
-  "tmin": 8,
-  "pop": 20,
-  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
+  "text": "晴れ",
+  "tmax": 14,
+  "tmin": 6,
+  "pop": 0,
+  "advice": "上着必須（ジャケット・コート）（朝晩は冷える）（風が強い）"
  },
  "look": "off",
  "tomorrow": {
-  "date": "2026-11-30",
-  "date_label": "11/30（月）",
+  "date": "2026-12-01",
+  "date_label": "12/1（火）",
   "route": {
    "kind": "none"
   },
@@ -63,34 +63,24 @@
     },
     {
      "short": "Zepp",
-     "events": [
-      "つばきファクトリー&中島卓偉 激アツ2マンライヴ"
-     ]
+     "events": []
     },
     {
      "short": "SGC",
-     "events": [
-      "トゥー・ドア・シネマ・クラブ"
-     ]
+     "events": []
     }
    ]
   },
   "weather": {
    "text": "晴れ",
-   "tmax": 15,
-   "tmin": 6,
+   "tmax": 21,
+   "tmin": 10,
    "pop": 0,
-   "advice": "上着必須（ジャケット・コート）（朝晩は冷える）（風が強い）"
+   "advice": "長袖シャツ1枚でOK（朝晩は冷える）（風が強い）"
   },
-  "look": "off"
+  "look": "longsleeve"
  },
- "event": {
-  "type": "postcard",
-  "image": "postcard_inubosaki",
-  "title": "犬吠埼灯台（千葉）",
-  "body": "家から一番近い灯台から。天気のいい日は水平線が丸く見えるんだよ",
-  "short": "一番近い灯台から。水平線が丸い"
- },
+ "event": null,
  "room": {
   "away": true,
   "status": "お出かけ中（犬吠埼灯台）",
