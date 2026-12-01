@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796099410,
+ "updated_at_epoch": 1796160624,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 1.07,
-  "load5": 0.36,
-  "load15": 0.28,
+  "load1": 0.23,
+  "load5": 0.22,
+  "load15": 0.15,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7573,
-   "available_mb": 361,
-   "used_pct": 95
+   "used_mb": 7441,
+   "available_mb": 493,
+   "used_pct": 94
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 18.9,
-   "free_gb": 141.4,
-   "used_pct": 12
+   "used_gb": 21.2,
+   "free_gb": 139.0,
+   "used_pct": 13
   },
-  "boot_epoch": 1796096691,
-  "uptime_hours": 0.8
+  "boot_epoch": 1796153370,
+  "uptime_hours": 2.0
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-01T06:27:03+09:00"
+  "ai_usage_updated_at": "2026-12-01T13:27:08+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,7 +46,7 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796074012,
+    "last_run_epoch": 1796160412,
     "last_status": "running"
    },
    {
@@ -62,7 +62,7 @@
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796035946,
+    "last_run_epoch": 1796122346,
     "last_status": "succeeded"
    },
    {
@@ -86,8 +86,8 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796051868,
-    "last_status": "failed"
+    "last_run_epoch": 1796125472,
+    "last_status": "succeeded"
    },
    {
     "id": "art-sns-seeding-eval-2026-12-09",
@@ -110,21 +110,13 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1796049892,
+    "last_run_epoch": 1796136292,
     "last_status": "succeeded"
    },
    {
     "id": "claude-duet-reset-remind-20261213",
     "title": "Claude Duet リセット期限（12/15）のリマインド",
     "schedule": "2026-12-13 09:52（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "cruise-expo-remind-20261201",
-    "title": "クルーズEXPO事前予約のリマインド",
-    "schedule": "2026-12-01 20:43（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
@@ -230,7 +222,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796035946,
+    "last_run_epoch": 1796122782,
     "last_status": "succeeded"
    },
    {
@@ -286,8 +278,8 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1796066723,
-    "last_status": "failed"
+    "last_run_epoch": 1796133209,
+    "last_status": "succeeded"
    },
    {
     "id": "monitor-patrol-twice-weekly",
@@ -374,15 +366,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796072377,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796158777,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796059008,
+    "last_run_epoch": 1796121861,
     "last_status": "succeeded"
    },
    {
@@ -506,19 +498,11 @@
     "last_status": "succeeded"
    },
    {
-    "id": "sakura-ceremony-reply-remind-20261216",
-    "title": "さくら植樹式の出欠回答リマインド（締切12/18）",
-    "schedule": "2026-12-16 09:52（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "side-chat-daily-tidy",
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796043735,
+    "last_run_epoch": 1796130135,
     "last_status": "succeeded"
    },
    {
@@ -570,7 +554,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 67,
-  "snapshot_epoch": 1796099401
+  "count": 65,
+  "snapshot_epoch": 1796160614
  }
 }

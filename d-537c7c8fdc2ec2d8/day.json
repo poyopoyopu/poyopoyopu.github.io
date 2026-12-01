@@ -1,23 +1,23 @@
 {
- "updated_at": "2026-12-01T13:27:16+09:00",
- "updated_label": "12/01 13:27",
- "date": "2026-12-01",
- "date_label": "12/1（火）",
+ "updated_at": "2026-12-02T06:27:05+09:00",
+ "updated_label": "12/02 06:27",
+ "date": "2026-12-02",
+ "date_label": "12/2（水）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "10:00",
-   "no": "3"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "9:00",
    "no": "10"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "9:00",
+   "no": "2"
+  },
   "next_off": {
    "date": "2026-12-04",
    "label": "12/4（金）",
-   "in_days": 3
+   "in_days": 2
   }
  },
  "route": {
@@ -45,16 +45,16 @@
   ]
  },
  "weather": {
-  "text": "晴れ",
-  "tmax": 19,
-  "tmin": 8,
-  "pop": 0,
-  "advice": "長袖＋薄手の上着（朝晩は冷える）（風が強い）"
+  "text": "晴れ昼前からくもり",
+  "tmax": 17,
+  "tmin": 11,
+  "pop": 20,
+  "advice": "長袖＋薄手の上着"
  },
  "look": "jacket",
  "tomorrow": {
-  "date": "2026-12-02",
-  "date_label": "12/2（水）",
+  "date": "2026-12-03",
+  "date_label": "12/3（木）",
   "route": {
    "kind": "run",
    "code": "T01",
@@ -80,23 +80,18 @@
    ]
   },
   "weather": {
-   "text": "晴れ昼過ぎからくもり",
-   "tmax": 17,
+   "text": "晴れ時々くもり",
+   "tmax": 19,
    "tmin": 11,
-   "pop": 20,
-   "advice": "長袖＋薄手の上着"
+   "pop": 10,
+   "advice": "長袖＋薄手の上着（朝晩は冷える）（風が強い）"
   },
   "look": "jacket"
  },
- "event": {
-  "type": "mission",
-  "title": "今日のミッション",
-  "body": "今日買うものの中から1つだけ、いつもと違う銘柄・味を選ぶ",
-  "short": "今日買うものの中から1つだけ、いつもと違う銘柄・味を選ぶ"
- },
+ "event": null,
  "room": {
   "away": false,
-  "status": "ただいま！おみやげが増えたよ",
+  "status": "おうちにいるよ",
   "return_label": null,
   "dest_name": null,
   "souvenirs": [
