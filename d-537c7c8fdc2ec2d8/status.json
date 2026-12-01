@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796074272,
+ "updated_at_epoch": 1796099410,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.13,
-  "load5": 0.29,
-  "load15": 0.21,
+  "load1": 1.07,
+  "load5": 0.36,
+  "load15": 0.28,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7291,
-   "available_mb": 644,
-   "used_pct": 92
+   "used_mb": 7573,
+   "available_mb": 361,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 18.7,
-   "free_gb": 141.6,
+   "used_gb": 18.9,
+   "free_gb": 141.4,
    "used_pct": 12
   },
-  "boot_epoch": 1796073714,
-  "uptime_hours": 0.2
+  "boot_epoch": 1796096691,
+  "uptime_hours": 0.8
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-11-30T13:27:05+09:00"
+  "ai_usage_updated_at": "2026-12-01T06:27:03+09:00"
  },
  "jobs": {
   "jobs": [
@@ -54,8 +54,8 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1796012818,
-    "last_status": "failed"
+    "last_run_epoch": 1796099218,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-stale-watch",
@@ -182,7 +182,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1795991894,
+    "last_run_epoch": 1796078294,
     "last_status": "succeeded"
    },
    {
@@ -234,14 +234,6 @@
     "last_status": "succeeded"
    },
    {
-    "id": "iq-test-remind-20261201",
-    "title": "IQテスト 休憩中リマインド（12/1）",
-    "schedule": "2026-12-01 13:05（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "jma-inquiry-deadline-20261205",
     "title": "気象庁問い合わせ 12/5一次期限チェック",
     "schedule": "2026-12-05 09:58（1回）",
@@ -278,7 +270,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1795992277,
+    "last_run_epoch": 1796078677,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +294,7 @@
     "title": "モニター・懸賞 定期巡回（週2回・自動応募）",
     "schedule": "毎週火曜・金曜 10:33",
     "group": "暮らし",
-    "last_run_epoch": 1795747583,
+    "last_run_epoch": 1796088783,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +302,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1795992628,
+    "last_run_epoch": 1796079028,
     "last_status": "succeeded"
    },
    {
@@ -318,7 +310,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1795995886,
+    "last_run_epoch": 1796082286,
     "last_status": "succeeded"
    },
    {
@@ -326,7 +318,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1796003060,
+    "last_run_epoch": 1796089460,
     "last_status": "succeeded"
    },
    {
@@ -342,14 +334,6 @@
     "title": "お台場サイト A8判断ライン確認（12/2）",
     "schedule": "2026-12-02 09:44（1回）",
     "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "odaiba-confirmed-settle-20261201",
-    "title": "confirmed 51件の決着（12/1）",
-    "schedule": "2026-12-01 09:58（1回）",
-    "group": "お台場",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -414,7 +398,7 @@
     "title": "お台場サイト GA4週次数字チェック（Windsor経由）",
     "schedule": "毎週火曜 09:44",
     "group": "お台場",
-    "last_run_epoch": 1795481052,
+    "last_run_epoch": 1796085852,
     "last_status": "succeeded"
    },
    {
@@ -446,7 +430,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1795992277,
+    "last_run_epoch": 1796078677,
     "last_status": "succeeded"
    },
    {
@@ -490,14 +474,6 @@
     "last_status": "succeeded"
    },
    {
-    "id": "ouj-2027s1-application-reminder",
-    "title": "放送大学2027年度第1学期 出願リマインド",
-    "schedule": "2026-12-01 09:00（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "ouj-2027s1-deadline-recheck",
     "title": "放送大学2027年度第1学期 締切前の再確認（2/21）",
     "schedule": "2027-02-21 09:52（1回）",
@@ -518,7 +494,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1796000298,
+    "last_run_epoch": 1796086698,
     "last_status": "succeeded"
    },
    {
@@ -526,7 +502,7 @@
     "title": "楽天キャンペーン巡回・自動エントリー（毎月1・5・10・15・20・25・30日）",
     "schedule": "毎月 1・5・10・15・20・25・30日 09:44",
     "group": "暮らし",
-    "last_run_epoch": 1795999487,
+    "last_run_epoch": 1796085887,
     "last_status": "succeeded"
    },
    {
@@ -558,15 +534,15 @@
     "title": "運行ドリル法改正チェック（引き継ぎ）",
     "schedule": "毎月 1日 08:44",
     "group": "ドリル",
-    "last_run_epoch": null,
-    "last_status": null
+    "last_run_epoch": 1796082288,
+    "last_status": "succeeded"
    },
    {
     "id": "unko-drill-daily-post",
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1795989408,
+    "last_run_epoch": 1796075808,
     "last_status": "succeeded"
    },
    {
@@ -590,11 +566,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1795993801,
+    "last_run_epoch": 1796080201,
     "last_status": "succeeded"
    }
   ],
-  "count": 70,
-  "snapshot_epoch": 1796074269
+  "count": 67,
+  "snapshot_epoch": 1796099401
  }
 }

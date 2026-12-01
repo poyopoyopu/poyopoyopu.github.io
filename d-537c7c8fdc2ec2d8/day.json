@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-01T06:27:08+09:00",
- "updated_label": "12/01 06:27",
+ "updated_at": "2026-12-01T13:27:16+09:00",
+ "updated_label": "12/01 13:27",
  "date": "2026-12-01",
  "date_label": "12/1（火）",
  "shift": {
@@ -21,7 +21,12 @@
   }
  },
  "route": {
-  "kind": "none"
+  "kind": "run",
+  "code": "T01",
+  "name": "基本ルート",
+  "time": "12:00–18:00",
+  "shuttle": false,
+  "note": "アトラス特別便は運休"
  },
  "venues": {
   "venues": [
@@ -41,17 +46,22 @@
  },
  "weather": {
   "text": "晴れ",
-  "tmax": 21,
-  "tmin": 9,
+  "tmax": 19,
+  "tmin": 8,
   "pop": 0,
-  "advice": "長袖シャツ1枚でOK（朝晩は冷える）（風が強い）"
+  "advice": "長袖＋薄手の上着（朝晩は冷える）（風が強い）"
  },
- "look": "longsleeve",
+ "look": "jacket",
  "tomorrow": {
   "date": "2026-12-02",
   "date_label": "12/2（水）",
   "route": {
-   "kind": "none"
+   "kind": "run",
+   "code": "T01",
+   "name": "基本ルート",
+   "time": "12:00–18:00",
+   "shuttle": false,
+   "note": "アトラス特別便は運休"
   },
   "venues": {
    "venues": [
