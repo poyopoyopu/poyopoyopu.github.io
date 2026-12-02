@@ -1,23 +1,21 @@
 {
- "updated_at": "2026-12-02T15:16:18+09:00",
- "updated_label": "12/02 15:16",
- "date": "2026-12-02",
- "date_label": "12/2（水）",
+ "updated_at": "2026-12-03T06:27:03+09:00",
+ "updated_label": "12/03 06:27",
+ "date": "2026-12-03",
+ "date_label": "12/3（木）",
  "shift": {
   "today": {
    "kind": "work",
    "start": "9:00",
-   "no": "10"
+   "no": "2"
   },
   "tomorrow": {
-   "kind": "work",
-   "start": "9:00",
-   "no": "2"
+   "kind": "off"
   },
   "next_off": {
    "date": "2026-12-04",
    "label": "12/4（金）",
-   "in_days": 2
+   "in_days": 1
   }
  },
  "route": {
@@ -53,8 +51,8 @@
  },
  "look": "jacket",
  "tomorrow": {
-  "date": "2026-12-03",
-  "date_label": "12/3（木）",
+  "date": "2026-12-04",
+  "date_label": "12/4（金）",
   "route": {
    "kind": "run",
    "code": "T01",
@@ -80,13 +78,13 @@
    ]
   },
   "weather": {
-   "text": "晴れ時々くもり",
-   "tmax": 19,
-   "tmin": 11,
-   "pop": 10,
-   "advice": "長袖＋薄手の上着（朝晩は冷える）（風が強い）"
+   "text": "晴れ昼過ぎから夕方くもり",
+   "tmax": 16,
+   "tmin": 9,
+   "pop": 0,
+   "advice": "長袖＋薄手の上着（風が強い）"
   },
-  "look": "jacket"
+  "look": "off"
  },
  "event": null,
  "room": {
@@ -113,5 +111,11 @@
    }
   ],
   "count": 4
- }
+ },
+ "stale": [
+  "weather"
+ ],
+ "errors": [
+  "weather: temps unavailable for 2026-12-03"
+ ]
 }

@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796192643,
+ "updated_at_epoch": 1796246881,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.74,
-  "load5": 0.65,
-  "load15": 0.95,
+  "load1": 1.44,
+  "load5": 1.39,
+  "load15": 1.32,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 5969,
-   "available_mb": 1965,
-   "used_pct": 75
+   "used_mb": 7493,
+   "available_mb": 441,
+   "used_pct": 94
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 26.8,
-   "free_gb": 133.5,
-   "used_pct": 17
+   "used_gb": 33.8,
+   "free_gb": 126.6,
+   "used_pct": 21
   },
-  "boot_epoch": 1796188890,
-  "uptime_hours": 1.0
+  "boot_epoch": 1796240097,
+  "uptime_hours": 1.9
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-02T13:27:03+09:00"
+  "ai_usage_updated_at": "2026-12-02T15:16:11+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,8 +46,8 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796160917,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796246812,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-collect-pm",
@@ -62,7 +62,7 @@
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796122365,
+    "last_run_epoch": 1796208746,
     "last_status": "succeeded"
    },
    {
@@ -86,7 +86,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796125811,
+    "last_run_epoch": 1796211872,
     "last_status": "succeeded"
    },
    {
@@ -110,7 +110,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1796136595,
+    "last_run_epoch": 1796222692,
     "last_status": "succeeded"
    },
    {
@@ -222,7 +222,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796123950,
+    "last_run_epoch": 1796208746,
     "last_status": "succeeded"
    },
    {
@@ -278,7 +278,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1796133284,
+    "last_run_epoch": 1796219609,
     "last_status": "succeeded"
    },
    {
@@ -358,15 +358,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796161429,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796245177,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796122707,
+    "last_run_epoch": 1796208261,
     "last_status": "succeeded"
    },
    {
@@ -416,22 +416,6 @@
     "group": "見張り",
     "last_run_epoch": 1796165183,
     "last_status": "succeeded"
-   },
-   {
-    "id": "odaiba-parallel-check-20261202",
-    "title": "お台場週次更新 新方式の並走サイクル（12/2・1回限り）",
-    "schedule": "2026-12-02 11:54（1回）",
-    "group": "お台場",
-    "last_run_epoch": 1796181541,
-    "last_status": "succeeded"
-   },
-   {
-    "id": "odaiba-parallel-watchdog-20261202",
-    "title": "お台場週次更新 影並走の見張り（12/2・動かなかったら通知）",
-    "schedule": "2026-12-02 13:44（1回）",
-    "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "odaiba-pr-premerge-check-1044",
@@ -502,7 +486,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796130318,
+    "last_run_epoch": 1796216535,
     "last_status": "succeeded"
    },
    {
@@ -552,9 +536,41 @@
     "group": "暮らし",
     "last_run_epoch": 1796166602,
     "last_status": "succeeded"
+   },
+   {
+    "id": "codex-token-refresh-weekly",
+    "title": "Codexトークン週次リフレッシュ",
+    "schedule": "毎週月曜 09:58",
+    "group": "基盤",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "odaiba-affiliate-interim-check-20270224",
+    "title": "アフィリエイト中間チェック（2月末）",
+    "schedule": "2027-02-24 09:58（1回）",
+    "group": "お台場",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "odaiba-parallel-check-20261209",
+    "title": "並走2回目（12/9週次サイクル）",
+    "schedule": "2026-12-09 13:34（1回）",
+    "group": "お台場",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "odaiba3d-convert-watchdog",
+    "title": "お台場3D 変換ウォッチドッグ",
+    "schedule": "15分ごと",
+    "group": "お台場",
+    "last_run_epoch": 1796246214,
+    "last_status": "succeeded"
    }
   ],
-  "count": 65,
-  "snapshot_epoch": 1796185709
+  "count": 67,
+  "snapshot_epoch": 1796246877
  }
 }

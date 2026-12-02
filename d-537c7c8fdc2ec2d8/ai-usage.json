@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-02T15:16:11+09:00",
- "updated_label": "12/2 15:16",
+ "updated_at": "2026-12-03T06:27:01+09:00",
+ "updated_label": "12/3 06:27",
  "services": [
   {
    "id": "codex",
@@ -13,7 +13,7 @@
    "reset_credit_expires_epoch": 1797104497,
    "reset_credit_expires_label": "12/13 04:41",
    "sub": null,
-   "stale": false
+   "stale": true
   },
   {
    "id": "claude_code",
@@ -32,8 +32,8 @@
    ],
    "sub": {
     "label": "5時間枠",
-    "remaining_pct": 95,
-    "reset_epoch": 1796207399
+    "remaining_pct": 100,
+    "reset_epoch": null
    },
    "stale": false
   },
@@ -47,5 +47,8 @@
    "sub": null,
    "stale": false
   }
+ ],
+ "errors": [
+  "codex: RemoteDisconnected: Remote end closed connection without response"
  ]
 }
