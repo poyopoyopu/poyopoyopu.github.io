@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-02T13:27:06+09:00",
- "updated_label": "12/02 13:27",
+ "updated_at": "2026-12-02T15:16:18+09:00",
+ "updated_label": "12/02 15:16",
  "date": "2026-12-02",
  "date_label": "12/2（水）",
  "shift": {
@@ -45,7 +45,7 @@
   ]
  },
  "weather": {
-  "text": "晴れ昼前からくもり",
+  "text": "くもり",
   "tmax": 17,
   "tmin": 11,
   "pop": 20,
@@ -81,8 +81,8 @@
   },
   "weather": {
    "text": "晴れ時々くもり",
-   "tmax": 20,
-   "tmin": 9,
+   "tmax": 19,
+   "tmin": 11,
    "pop": 10,
    "advice": "長袖＋薄手の上着（朝晩は冷える）（風が強い）"
   },
@@ -113,11 +113,5 @@
    }
   ],
   "count": 4
- },
- "stale": [
-  "weather"
- ],
- "errors": [
-  "weather: temps unavailable for 2026-12-02"
- ]
+ }
 }
