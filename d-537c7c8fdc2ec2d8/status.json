@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796185714,
+ "updated_at_epoch": 1796192643,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.26,
-  "load5": 0.56,
-  "load15": 0.69,
+  "load1": 0.74,
+  "load5": 0.65,
+  "load15": 0.95,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 6888,
-   "available_mb": 1046,
-   "used_pct": 87
+   "used_mb": 5969,
+   "available_mb": 1965,
+   "used_pct": 75
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 24.9,
-   "free_gb": 135.4,
-   "used_pct": 15
+   "used_gb": 26.8,
+   "free_gb": 133.5,
+   "used_pct": 17
   },
-  "boot_epoch": 1796181872,
-  "uptime_hours": 1.1
+  "boot_epoch": 1796188890,
+  "uptime_hours": 1.0
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-02T06:26:59+09:00"
+  "ai_usage_updated_at": "2026-12-02T13:27:03+09:00"
  },
  "jobs": {
   "jobs": [
