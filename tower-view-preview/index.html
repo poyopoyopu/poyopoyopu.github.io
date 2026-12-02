@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お台場から東京タワーが見える場所</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --ink:#1c2430; --sub:#5b6572; --line:#e3e7ec;
+    --tower:#e03a1e; --water:#1d4ed8; --paper:#fbfaf7; --card:#ffffff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+       background:var(--paper); color:var(--ink); line-height:1.65}
+  .wrap{max-width:860px; margin:0 auto; padding:20px 16px 40px}
+  .kicker{font-size:11px; letter-spacing:.22em; color:var(--tower); font-weight:700; margin:0 0 6px}
+  h1{font-size:26px; line-height:1.35; margin:0 0 8px; font-weight:800}
+  h1 .accent{color:var(--tower)}
+  .lead{font-size:14.5px; color:var(--sub); margin:0 0 16px}
+  .lead strong{color:var(--ink)}
+  #map{height:52vh; min-height:320px; border-radius:14px; border:1px solid var(--line);
+       box-shadow:0 8px 24px rgba(28,36,48,.08); z-index:0}
+  .legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin:10px 2px 0; font-size:12.5px; color:var(--sub)}
+  .legend .dot{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:-1px}
+  .legend .band{display:inline-block; width:22px; height:8px; border-radius:4px; background:rgba(224,58,30,.35);
+       border:1px solid rgba(224,58,30,.55); margin-right:5px; vertical-align:0}
+  h2{font-size:17px; margin:26px 0 4px; font-weight:800; display:flex; align-items:baseline; gap:8px}
+  h2 .en{font-size:10.5px; letter-spacing:.18em; color:var(--sub); font-weight:700}
+  .group-note{font-size:13px; color:var(--sub); margin:0 0 10px}
+  ol.spots{list-style:none; margin:0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden}
+  ol.spots li{display:flex; gap:12px; padding:13px 14px; border-top:1px solid var(--line); cursor:pointer; align-items:flex-start}
+  ol.spots li:first-child{border-top:none}
+  ol.spots li:active{background:#f4f6f9}
+  .num{flex:0 0 auto; width:26px; height:26px; border-radius:50%; color:#fff; font-size:13.5px; font-weight:700;
+       display:flex; align-items:center; justify-content:center; margin-top:2px}
+  .num.w{background:var(--water)} .num.h{background:var(--tower)}
+  .spot-main{flex:1 1 auto; min-width:0}
+  .spot-name{font-size:15.5px; font-weight:700; line-height:1.4}
+  .spot-note{font-size:13px; color:var(--sub); margin-top:2px}
+  .tag{flex:0 0 auto; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-top:3px}
+  .tag.free{background:#e8f5ec; color:#177245}
+  .tag.paid{background:#fdf0e9; color:#b34a12}
+  .pin{width:28px; height:28px; border-radius:50%; border:2.5px solid #fff; color:#fff; font-weight:700; font-size:13px;
+       display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .pin.w{background:var(--water)} .pin.h{background:var(--tower)}
+  .towerpin{font-size:22px; line-height:1; text-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .leaflet-popup-content{font-family:inherit; font-size:13.5px; line-height:1.55; margin:10px 12px}
+  .leaflet-popup-content b{font-size:14.5px}
+  footer{margin-top:28px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; color:var(--sub)}
+  footer p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">TOKYO TOWER VIEW SPOTS</p>
+  <h1>お台場から<span class="accent">東京タワー</span>が見える場所</h1>
+  <p class="lead">結論：お台場で東京タワーが見えるのは、<strong>海沿いの水際の帯</strong>と<strong>高い建物の上</strong>だけ。
+  内陸の低い場所からは、建物に遮られて見えません。このページは、3Dの可視域データから「実際に立って見られる場所」だけを抜き出した一覧です。</p>
+
+  <div id="map"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--water)"></span>水際・地上のスポット</span>
+    <span><span class="dot" style="background:var(--tower)"></span>高い場所のスポット</span>
+    <span><span class="band"></span>見える水際の帯（目安）</span>
+    <span>🗼 東京タワー（北西）</span>
+  </div>
+
+  <h2>水際・地上 <span class="en">WATERFRONT</span></h2>
+  <p class="group-note">海に面した場所は遮る建物がないため、ほぼ全域から見えます。タワーは北西方向、レインボーブリッジの向こう側です。</p>
+  <ol class="spots" id="list-water"></ol>
+
+  <h2>高い場所 <span class="en">HIGH PLACES</span></h2>
+  <p class="group-note">展望施設や屋上など、高さで遮蔽を越える場所です。内陸でもここなら見えます。</p>
+  <ol class="spots" id="list-high"></ol>
+
+  <footer>
+    <p>出典：可視域は code不動産「東京タワーが見える場所 3D」（国土交通省 Project PLATEAU の3D都市モデルによる計算）をもとに、一般の人が実際に立てる場所だけを抜粋しました。元の3Dマップで建物が赤く塗られているのは「その建物の上からは見える」という意味で、屋上に入れるとは限りません。</p>
+    <p>地図：© OpenStreetMap contributors ／ スポットの位置は OpenStreetMap の登録座標で確認しています。水際の帯は目安です。</p>
+  </footer>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var TOWER = [35.65845, 139.74554];
+var SPOTS = [
+  // 水際・地上
+  {n:1, g:"w", name:"お台場海浜公園の水際", lat:35.63050, lng:139.77735, free:true,
+   note:"砂浜とプロムナードの全域。いちばん広く・長く見える本命エリア。夜はライトアップされたタワーが橋の向こうに見えます。"},
+  {n:2, g:"w", name:"自由の女神前（ウエストプロムナード）", lat:35.62786, lng:139.77185, free:true,
+   note:"アクアシティ前の広場。自由の女神と東京タワーを同じ画角に収められる場所。"},
+  {n:3, g:"w", name:"レインボーブリッジ遊歩道", lat:35.63638, lng:139.76393, free:true,
+   note:"橋の上は遮るものなし。北側のノースルートがタワー向き。遊歩道の開放時間内のみ通れます。"},
+  {n:4, g:"w", name:"デックス東京ビーチ・シーサイドデッキ", lat:35.62903, lng:139.77589, free:true,
+   note:"海側のウッドデッキ一帯。買い物ついでに立ち寄れる水際スポット。"},
+  {n:5, g:"w", name:"アクアシティお台場・海側デッキ", lat:35.62776, lng:139.77350, free:true,
+   note:"館内の海側デッキから。自由の女神前とあわせてどうぞ。"},
+  // 高い場所
+  {n:6, g:"h", name:"テレコムセンター展望室", lat:35.61757, lng:139.77944, free:false,
+   note:"青海の内陸側でも、21階の展望室なら遮蔽を越えてタワーまで見通せます。"},
+  {n:7, g:"h", name:"フジテレビ球体展望室「はちたま」", lat:35.62718, lng:139.77517, free:false,
+   note:"球体展望室から北西方向。レインボーブリッジ越しのタワーが見えます。"},
+  {n:8, g:"h", name:"東京国際クルーズターミナル展望デッキ", lat:35.62140, lng:139.77308, free:true,
+   note:"無料の展望デッキ。青海の水際＋高さで見通しが効きます。"},
+  {n:9, g:"h", name:"豊洲市場・屋上緑化広場", lat:35.64215, lng:139.78272, free:true,
+   note:"7街区の屋上広場。お台場からは少し離れますが、湾越しにタワーが見える無料スポット。"}
+];
+
+var map = L.map("map", {scrollWheelZoom:false});
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {maxZoom:19, attribution:"© OpenStreetMap contributors"}).addTo(map);
+
+// 見える水際の帯（目安）：お台場海浜公園の汀に沿ったライン
+L.polyline([[35.6348,139.7685],[35.6325,139.7735],[35.6305,139.7775],[35.6285,139.7815],[35.6268,139.7850]],
+  {color:"#e03a1e", weight:14, opacity:0.30, lineCap:"round"}).addTo(map)
+  .bindPopup("<b>見える水際の帯（目安）</b><br>お台場海浜公園の水際は、ほぼ全域から東京タワーが見えます。");
+
+// タワー本体と方角ライン
+L.marker(TOWER, {icon:L.divIcon({className:"", html:"<div class='towerpin'>🗼</div>", iconSize:[26,26], iconAnchor:[13,22]})})
+  .addTo(map).bindPopup("<b>東京タワー</b><br>お台場からは北西方向、約4.8km先。");
+L.polyline([[35.63050,139.77735], TOWER],
+  {color:"#e03a1e", weight:1.5, dashArray:"5 6", opacity:0.65}).addTo(map);
+
+var markers = {};
+SPOTS.forEach(function(s){
+  var icon = L.divIcon({className:"", html:"<div class='pin "+s.g+"'>"+s.n+"</div>", iconSize:[28,28], iconAnchor:[14,14]});
+  var m = L.marker([s.lat, s.lng], {icon:icon}).addTo(map)
+    .bindPopup("<b>"+s.n+". "+s.name+"</b>（"+(s.free?"無料":"有料")+"）<br>"+s.note);
+  markers[s.n] = m;
+});
+
+function buildList(id, group){
+  var ol = document.getElementById(id);
+  SPOTS.filter(function(s){return s.g===group}).forEach(function(s){
+    var li = document.createElement("li");
+    li.innerHTML = "<div class='num "+s.g+"'>"+s.n+"</div>"+
+      "<div class='spot-main'><div class='spot-name'>"+s.name+"</div>"+
+      "<div class='spot-note'>"+s.note+"</div></div>"+
+      "<span class='tag "+(s.free?"free":"paid")+"'>"+(s.free?"無料":"有料")+"</span>";
+    li.addEventListener("click", function(){
+      map.flyTo([s.lat, s.lng], 16, {duration:0.7});
+      setTimeout(function(){ markers[s.n].openPopup(); }, 750);
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    ol.appendChild(li);
+  });
+}
+buildList("list-water","w");
+buildList("list-high","h");
+
+map.fitBounds(L.latLngBounds(SPOTS.map(function(s){return [s.lat,s.lng]})).pad(0.12));
+</script>
+</body>
+</html>
