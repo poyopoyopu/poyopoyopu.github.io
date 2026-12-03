@@ -32,11 +32,11 @@ const backdrop = new THREE.Mesh(new THREE.SphereGeometry(48, 40, 28), new THREE.
   fragmentShader: `varying vec3 vP; void main(){ float h=normalize(vP).y; vec3 deep=vec3(.018,.09,.15); vec3 upper=vec3(.065,.24,.30); float t=smoothstep(-.35,.82,h); gl_FragColor=vec4(mix(deep,upper,t),1.); }`
 })); scene.add(backdrop);
 
-const floorMat = new THREE.MeshStandardMaterial({ map: loadTex("./assets/tex/sand_top.webp", 5), roughness: .96, color: 0xc9c3a8 });
+const floorMat = new THREE.MeshStandardMaterial({ map: loadTex("https://cda-social.github.io/aquarium/aquarium/sand_top.webp", 5), roughness: .96, color: 0xc9c3a8 });
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(48, 38, 1, 1), floorMat);
 floor.rotation.x = -Math.PI / 2; floor.position.set(0, -2.75, -4); scene.add(floor);
 // Sand-colored shallow side lip creates a quiet horizon at the bed edge.
-const bedEdge = new THREE.Mesh(new THREE.BoxGeometry(48, 1.6, .38), new THREE.MeshStandardMaterial({ map: loadTex("./assets/tex/sand_side.webp", 3), roughness: 1 }));
+const bedEdge = new THREE.Mesh(new THREE.BoxGeometry(48, 1.6, .38), new THREE.MeshStandardMaterial({ map: loadTex("https://cda-social.github.io/aquarium/aquarium/sand_side.webp", 3), roughness: 1 }));
 bedEdge.position.set(0, -3.5, -20.5); scene.add(bedEdge);
 
 // Soft surface beams: translucent planes with a hand-painted radial falloff.
@@ -56,7 +56,7 @@ for (let i=0;i<7;i++) {
 }
 
 // Low, irregular rock forms share a single stone material and geometry.
-const rockTop=loadTex("./assets/tex/rock_r0_top.webp",2), rockFront=loadTex("./assets/tex/rock_r0_front.webp",2);
+const rockTop=loadTex("https://cda-social.github.io/aquarium/aquarium/rock_r0_top.webp",2), rockFront=loadTex("https://cda-social.github.io/aquarium/aquarium/rock_r0_front.webp",2);
 const rockMat=new THREE.MeshStandardMaterial({map:rockFront,roughness:1,color:0xb8c3ba});
 const rockGeo=new THREE.IcosahedronGeometry(1,2);
 const rocks=[];
@@ -70,7 +70,7 @@ for(const [x,z,s] of [[-5.8,-5.1,1.1],[6.1,-6.3,1.2],[1,-10.7,.9]]){
 }
 
 // Cutout sword leaves on curved stems. Reused leaf mesh geometry and shared map.
-const leafMap=loadTex("./assets/tex/sword_leaf.webp");
+const leafMap=loadTex("https://cda-social.github.io/aquarium/plants/sword_leaf.webp");
 const leafMat=new THREE.MeshStandardMaterial({map:leafMap,transparent:true,alphaTest:.42,side:THREE.DoubleSide,roughness:.8,color:0x9cbe9d});
 const leafGeo=new THREE.PlaneGeometry(.7,2.65,1,1); const plants=[];
 for(const [x,z,n] of [[-7,-4,7],[-2.8,-7,5],[4.3,-5.7,7],[8,-8,5],[-1,-12,5]]){
@@ -93,7 +93,7 @@ const failed=[];
 FishActor.softFins=false;
 const loaded = new Set();
 for (const id of species) {
-  try { await loadFish("./assets/fish/", [id]); loaded.add(id); }
+  try { await loadFish("https://cda-social.github.io/aquarium/fish/v2/", [id]); loaded.add(id); }
   catch { failed.push(id); }
 }
 const actors=[];
