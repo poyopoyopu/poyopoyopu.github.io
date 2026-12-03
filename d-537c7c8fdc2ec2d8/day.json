@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-03T06:27:03+09:00",
- "updated_label": "12/03 06:27",
+ "updated_at": "2026-12-03T13:27:09+09:00",
+ "updated_label": "12/03 13:27",
  "date": "2026-12-03",
  "date_label": "12/3（木）",
  "shift": {
@@ -43,11 +43,11 @@
   ]
  },
  "weather": {
-  "text": "くもり",
-  "tmax": 17,
-  "tmin": 11,
-  "pop": 20,
-  "advice": "長袖＋薄手の上着"
+  "text": "くもり時々晴れ",
+  "tmax": 18,
+  "tmin": 10,
+  "pop": 10,
+  "advice": "長袖＋薄手の上着（朝晩は冷える）（風が強い）"
  },
  "look": "jacket",
  "tomorrow": {
@@ -79,10 +79,10 @@
   },
   "weather": {
    "text": "晴れ昼過ぎから夕方くもり",
-   "tmax": 16,
-   "tmin": 9,
+   "tmax": 15,
+   "tmin": 10,
    "pop": 0,
-   "advice": "長袖＋薄手の上着（風が強い）"
+   "advice": "上着必須（ジャケット・コート）（風が強い）"
   },
   "look": "off"
  },
@@ -111,11 +111,5 @@
    }
   ],
   "count": 4
- },
- "stale": [
-  "weather"
- ],
- "errors": [
-  "weather: temps unavailable for 2026-12-03"
- ]
+ }
 }
