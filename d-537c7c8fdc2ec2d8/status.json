@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796272129,
+ "updated_at_epoch": 1796333341,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 1.23,
-  "load5": 1.23,
-  "load15": 1.26,
+  "load1": 1.53,
+  "load5": 1.42,
+  "load15": 1.37,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7324,
-   "available_mb": 610,
-   "used_pct": 92
+   "used_mb": 7160,
+   "available_mb": 774,
+   "used_pct": 90
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 37.1,
-   "free_gb": 123.3,
-   "used_pct": 23
+   "used_gb": 38.0,
+   "free_gb": 122.4,
+   "used_pct": 24
   },
-  "boot_epoch": 1796261963,
-  "uptime_hours": 2.8
+  "boot_epoch": 1796328217,
+  "uptime_hours": 1.4
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-03T06:27:01+09:00"
+  "ai_usage_updated_at": "2026-12-03T13:27:07+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,23 +46,23 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796246812,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796333212,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-collect-pm",
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1796272018,
-    "last_status": "running"
+    "last_run_epoch": 1796273676,
+    "last_status": "failed"
    },
    {
     "id": "ai-usage-stale-watch",
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796208746,
+    "last_run_epoch": 1796295160,
     "last_status": "succeeded"
    },
    {
@@ -86,7 +86,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796211872,
+    "last_run_epoch": 1796298619,
     "last_status": "succeeded"
    },
    {
@@ -110,7 +110,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1796222692,
+    "last_run_epoch": 1796309697,
     "last_status": "succeeded"
    },
    {
@@ -174,7 +174,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1796251094,
+    "last_run_epoch": 1796251786,
     "last_status": "succeeded"
    },
    {
@@ -222,7 +222,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796208746,
+    "last_run_epoch": 1796296154,
     "last_status": "succeeded"
    },
    {
@@ -262,7 +262,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796251477,
+    "last_run_epoch": 1796251668,
     "last_status": "succeeded"
    },
    {
@@ -278,8 +278,8 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1796219609,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796306907,
+    "last_status": "failed"
    },
    {
     "id": "monitor-patrol-twice-weekly",
@@ -294,7 +294,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1796251828,
+    "last_run_epoch": 1796251966,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +302,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1796255086,
+    "last_run_epoch": 1796255147,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +310,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1796262260,
+    "last_run_epoch": 1796263323,
     "last_status": "succeeded"
    },
    {
@@ -358,15 +358,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796248086,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796331577,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796208261,
+    "last_run_epoch": 1796295277,
     "last_status": "succeeded"
    },
    {
@@ -414,7 +414,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796251477,
+    "last_run_epoch": 1796251619,
     "last_status": "succeeded"
    },
    {
@@ -462,7 +462,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1796259498,
+    "last_run_epoch": 1796259603,
     "last_status": "succeeded"
    },
    {
@@ -478,7 +478,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1796263639,
+    "last_run_epoch": 1796263735,
     "last_status": "succeeded"
    },
    {
@@ -486,7 +486,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796216535,
+    "last_run_epoch": 1796303238,
     "last_status": "succeeded"
    },
    {
@@ -494,7 +494,7 @@
     "title": "運行管理者試験（令和8年度第2回）案内チェック",
     "schedule": "毎週月曜・木曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1796258678,
+    "last_run_epoch": 1796258745,
     "last_status": "succeeded"
    },
    {
@@ -510,7 +510,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1796250189,
+    "last_run_epoch": 1796250269,
     "last_status": "succeeded"
    },
    {
@@ -534,7 +534,7 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1796253001,
+    "last_run_epoch": 1796253002,
     "last_status": "succeeded"
    },
    {
@@ -566,11 +566,43 @@
     "title": "お台場3D 変換ウォッチドッグ",
     "schedule": "15分ごと",
     "group": "お台場",
-    "last_run_epoch": 1796271414,
+    "last_run_epoch": 1796332640,
     "last_status": "succeeded"
+   },
+   {
+    "id": "art-tiktok-backfill",
+    "title": "ART TikTok転載バックフィル（12/5〜12/10・毎晩）",
+    "schedule": "毎日 20:44",
+    "group": "ART",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "ippo-campaign-apply-remind-20261226",
+    "title": "IPPOキャンペーン応募ボタンの声かけ",
+    "schedule": "2026-12-26 09:58（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "memory-backup-catchup",
+    "title": "記憶バックアップ安全網（深夜の再送チェック）",
+    "schedule": "毎日 01:23",
+    "group": "基盤",
+    "last_run_epoch": 1796328335,
+    "last_status": "failed"
+   },
+   {
+    "id": "tokyo-sleep-campaign-report-remind-20261210",
+    "title": "眠り方改革キャンペーン 達成報告リマインド",
+    "schedule": "2026-12-10 09:58（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    }
   ],
-  "count": 67,
-  "snapshot_epoch": 1796272123
+  "count": 71,
+  "snapshot_epoch": 1796333326
  }
 }
