@@ -6,7 +6,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x092538);
 scene.fog = new THREE.FogExp2(0x0b3040, 0.035);
 const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(0, 1.2, 6.5);
+camera.position.set(0, 0.9, 4.6);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -100,36 +100,43 @@ function addActor(id, position, options={}) {
     if(options.scale) fish.object.scale.setScalar(options.scale);
     if(options.eel) fish.object.rotation.x=-Math.PI/2;
     scene.add(fish.object);
-    const a={id,fish,home:new THREE.Vector3(...position),target:new THREE.Vector3(...position),phase:Math.random()*Math.PI*2,turnAt:0,kind:options.kind||"wander",heading:options.heading??0,seed:Math.random()*10,formation:options.formation};
+    const a={id,fish,home:new THREE.Vector3(...position),phase:Math.random()*Math.PI*2,kind:options.kind||"lane",heading:options.heading??0,seed:Math.random()*10,formation:options.formation,direction:options.direction??(Math.random()<.5?1:-1),speed:options.speed??.25};
     actors.push(a);return a;
   } catch { failed.push(id); return null; }
 }
-function cluster(id,count,center,radius,cm,kind="wander"){
-  for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*radius;addActor(id,[center[0]+Math.cos(angle)*r,center[1]+(Math.random()-.5)*.8,center[2]+Math.sin(angle)*r],{cm:cm*2.2,kind,heading:Math.random()*Math.PI*2});}
+function cluster(id,count,center,radius,cm,kind="lane"){
+  const speed=id.startsWith("discus")?.18:(id==="nanyouhagi"?.4:.25);
+  for(let i=0;i<count;i++){
+    const direction=Math.random()<.5?1:-1;
+    const x=THREE.MathUtils.clamp(center[0]+(Math.random()-.5)*radius*2,-6.6,6.6);
+    const y=THREE.MathUtils.clamp(center[1]+(Math.random()-.5)*Math.min(radius,1),-1.3,1.6);
+    const z=THREE.MathUtils.clamp(center[2]+(Math.random()-.5)*Math.min(radius,1),-2.6,.5);
+    addActor(id,[x,y,z],{cm:cm*2.2,kind,heading:direction>0?Math.PI/2:-Math.PI/2,direction,speed});
+  }
 }
 // Species assets load concurrently; each group is added as soon as its model is ready.
 const school=[];
 function addSpecies(id) {
   const groups={
     neontetra:[5,[-2,.2,-1.4],1.5,3.5], cardinal:[5,[1.5,.5,-1.2],1.5,4],
-    guppy:[3,[-4,.9,-3.8],1.3,5], angelfish:[2,[3,1.1,-4.3],1,13],
-    discus_blue:[2,[-1,.1,-4.8],.8,15], discus_red:[2,[1.5,.3,-5.2],.8,15],
+    guppy:[3,[-4,.9,-1.5],1.3,5], angelfish:[2,[3,1.1,-2],1,13],
+    discus_blue:[2,[-1,.1,-2.1],.8,15], discus_red:[2,[1.5,.3,-2.3],.8,15],
     ramynose:[4,[-5,.1,-1.1],1.2,4], zebradanio:[3,[4,.4,-1.8],1.3,5],
-    platy:[2,[-3,.8,-4.4],1,5], sumatra:[3,[5,.5,-3],1.2,6],
-    nanyouhagi:[2,[5.5,1,-5.4],.8,18], harisenbon:[1,[6,1.1,-1.5],0,28],
-    minokasago:[1,[-6,-.4,-4.8],0,23], aji:[2,[-1,1,-5.6],1,20]
+    platy:[2,[-3,.8,-2],1,5], sumatra:[3,[5,.5,-1.8],1.2,6],
+    nanyouhagi:[2,[5.5,1,-2.2],.8,18], harisenbon:[1,[6,1.1,-1.5],0,28],
+    minokasago:[1,[-6,-.4,-2.3],0,23], aji:[2,[-1,1,-2.4],1,20]
   };
   if(groups[id]) { const [count,center,radius,cm]=groups[id]; cluster(id,count,center,radius,cm); }
   if(id==="katakuchi") for(let i=0;i<13;i++){
-    const angle=i*2.399,rad=.28+Math.sqrt(i)*.2, ox=Math.cos(angle)*rad, oy=Math.sin(i*1.8)*.17, oz=Math.sin(angle)*rad;
-    const a=addActor(id,[ox,.7+oy,-2.5+oz],{cm:13*2.2,kind:"school",heading:.2,formation:[ox,oy,oz]});if(a)school.push(a);
+    const ox=((i%5)-2)*.22, oy=Math.sin(i*1.8)*.08, oz=(Math.floor(i/5)-1)*.34;
+    const a=addActor(id,[-6.55+ox,.7+oy,-1.6+oz],{cm:13*2.2,kind:"school",heading:Math.PI/2,direction:1,speed:.55,formation:[ox,oy,oz]});if(a)school.push(a);
   }
-  if(id==="chinanago") for(let i=0;i<7;i++){
-    const x=-3.5+i*(4/6),z=-3.5+(i%2)*.22;
-    addActor(id,[x,-2.42,z],{cm:70,eel:true,kind:"eel",heading:0});
+  if(id==="chinanago") for(let i=0;i<6;i++){
+    const x=-3+i*(3.5/5),z=-2.2;
+    addActor(id,[x,-2.36,z],{cm:70,eel:true,kind:"eel",heading:0});
   }
   if(id==="kakurekumanomi") for(let i=0;i<3;i++)
-    addActor(id,[-5.7+i*.55,-.65+Math.sin(i*2)*.3,-2.9-i*.3],{cm:9*2.2,kind:"clown",heading:Math.PI*.3});
+    addActor(id,[-5.7+i*.55,-.65+Math.sin(i*2)*.3,-1.8],{cm:9*2.2,kind:"clown",heading:Math.PI/2,direction:1,speed:.08});
 }
 const loading=Promise.allSettled(species.map(async id=>{
   try { await loadFish("https://cda-social.github.io/aquarium/fish/v2/",[id]); addSpecies(id); }
@@ -142,46 +149,35 @@ function animate(){
   for(const a of actors){
     const f=a.fish, obj=f.object;a.phase+=dt;
     if(a.kind==="eel"){
-      f.drive={speed:0,turnRate:0};f.update(dt);
-      obj.position.x=a.home.x+Math.sin(elapsed*.55+a.seed)*.045;
-      obj.position.y=a.home.y;obj.position.z=a.home.z+Math.sin(elapsed*.42+a.seed)*.035;
-      obj.rotation.x=-Math.PI/2+Math.sin(elapsed*.7+a.seed)*.035;continue;
+      f.update(dt);
+      obj.rotation.z=Math.sin(elapsed*.7+a.seed)*.035;continue;
     }
     if(a.kind==="clown"){
-      f.drive={speed:.035,turnRate:.2};f.update(dt);
-      obj.position.x=a.home.x+Math.sin(elapsed*.26+a.seed)*.32;
-      obj.position.y=a.home.y+Math.sin(elapsed*.7+a.seed)*.16;
-      obj.position.z=a.home.z+Math.cos(elapsed*.23+a.seed)*.28;
+      f.update(dt);
+      obj.position.x+=a.direction*a.speed*dt;
+      if(obj.position.x> -4.9 || obj.position.x< -6.5){a.direction*=-1;obj.rotation.y+=Math.PI;}
       continue;
     }
     if(a.kind==="school"){
-      const cx=-1.7+Math.sin(elapsed*.34)*4.4,cy=.75+Math.sin(elapsed*.62)*.35,cz=-2.5+Math.cos(elapsed*.28)*.75;
-      const [ox,oy,oz]=a.formation;
-      const wave=elapsed*.8;obj.position.set(cx+ox*Math.cos(wave)-oz*Math.sin(wave),cy+oy,cz+ox*Math.sin(wave)+oz*Math.cos(wave));
-      a.heading=Math.atan2(Math.cos(elapsed*.12)*-.15,Math.cos(elapsed*.13)*.3);
-      obj.rotation.y=a.heading;f.drive={speed:.2,turnRate:.08};f.update(dt);continue;
+      f.update(dt);
+      obj.position.x+=.55*dt;
+      obj.position.y=a.home.y+Math.sin(elapsed*1.4+a.seed)*.025;
+      if(school.length===13 && Math.max(...school.map(s=>s.fish.object.position.x))>7.4)
+        for(const s of school)s.fish.object.position.x-=14;
+      continue;
     }
-    if(elapsed>a.turnAt){
-      a.turnAt=elapsed+2.5+Math.random()*5;
-      a.target.set(a.home.x+(Math.random()-.5)*4,a.home.y+(Math.random()-.5)*2.2,a.home.z+(Math.random()-.5)*3.5);
-    }
-    // A calm orbiting path with slow heading changes and a soft home range.
-    const dx=a.target.x-obj.position.x,dy=a.target.y-obj.position.y,dz=a.target.z-obj.position.z;
-    const desired=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(desired-a.heading),Math.cos(desired-a.heading));
-    a.heading+=THREE.MathUtils.clamp(diff,-dt*.48,dt*.48);
-    const distance=Math.hypot(dx,dy,dz),speed=THREE.MathUtils.clamp(distance*.11,.025,.22);
-    f.drive={speed,turnRate:diff*.25};f.update(dt);
-    obj.rotation.y=a.heading;
-    const forward=speed*dt;
-    obj.position.x+=Math.sin(a.heading)*forward;obj.position.z+=Math.cos(a.heading)*forward;
-    obj.position.y+=THREE.MathUtils.clamp(dy,-.025,.025)*dt;
+    f.update(dt);
+    obj.position.x+=a.direction*a.speed*dt;
+    if(a.direction>0 && obj.position.x>7.5)obj.position.x=-7;
+    else if(a.direction<0 && obj.position.x< -7.5)obj.position.x=7;
+    obj.position.y=THREE.MathUtils.clamp(a.home.y+Math.sin(elapsed*.7+a.seed)*.04,-1.3,1.6);
   }
   plants.forEach((p,i)=>{p.rotation.z=Math.sin(elapsed*.48+i*1.7)*.035;p.rotation.x=Math.cos(elapsed*.36+i)*.018;});
   rays.forEach((r,i)=>{r.material.opacity=.15+.1*(.5+.5*Math.sin(elapsed*.21+i*1.9));r.rotation.z=Math.sin(elapsed*.12+i)*.025;});
   const positions=snow.geometry.attributes.position.array;
   for(let i=0;i<snowCount;i++){positions[i*3]+=Math.sin(elapsed*.3+i)*.0008;positions[i*3+1]-=snowVel[i*2+1]*dt;if(positions[i*3+1]<-2.7)positions[i*3+1]=16.5;positions[i*3+2]+=snowVel[i*2]*dt*.12;if(positions[i*3+2]>10)positions[i*3+2]=-8;}
   snow.geometry.attributes.position.needsUpdate=true;
-  const orbit=elapsed*.012;camera.position.x=Math.sin(orbit)*.25;camera.position.y=1.2+Math.sin(elapsed*.07)*.05;camera.position.z=6.5-Math.cos(orbit)*.08;camera.lookAt(0,0,-2);
+  camera.position.set(0,.9,4.6);camera.lookAt(0,0,-1.2);
   renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(animate);
