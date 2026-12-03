@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-04T06:27:07+09:00",
- "updated_label": "12/04 06:27",
+ "updated_at": "2026-12-04T08:25:58+09:00",
+ "updated_label": "12/04 08:25",
  "date": "2026-12-04",
  "date_label": "12/4（金）",
  "shift": {
@@ -47,6 +47,16 @@
   "pop": 0,
   "advice": "上着必須（ジャケット・コート）（風が強い）"
  },
+ "plans": [
+  {
+   "time": "10:00",
+   "title": "歯医者今関歯科"
+  },
+  {
+   "time": "17:30",
+   "title": "BESSHOW TIME 2026 (開場)"
+  }
+ ],
  "look": "off",
  "tomorrow": {
   "date": "2026-12-05",
@@ -76,11 +86,12 @@
   },
   "weather": {
    "text": "晴れ",
-   "tmax": 16,
+   "tmax": 15,
    "tmin": 7,
    "pop": 10,
-   "advice": "長袖＋薄手の上着（朝晩は冷える）"
+   "advice": "上着必須（ジャケット・コート）（朝晩は冷える）"
   },
+  "plans": [],
   "look": "off"
  },
  "event": null,
