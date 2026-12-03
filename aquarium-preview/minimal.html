@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>minimal fish test</title>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }</script>
+</head><body style="margin:0;background:#0a2e3f">
+<script type="module">
+import * as THREE from 'three';
+import { loadFish, createFish } from './ref/fish-kit.js';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a2e3f);
+const camera = new THREE.PerspectiveCamera(43, innerWidth/innerHeight, .1, 100);
+camera.position.set(0, 0, 1.6);
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.5); sun.position.set(2,3,2); scene.add(sun);
+await loadFish('https://cda-social.github.io/aquarium/fish/v2/', ['aji','discus_blue','neontetra']);
+const a = createFish('aji', 44); scene.add(a.object); a.setMotion('swim');
+const b = createFish('discus_blue', 33); b.object.position.set(-.55,-.25,-.6); scene.add(b.object); b.setMotion('swim');
+const c = createFish('neontetra', 8); c.object.position.set(.5,-.3,-.3); scene.add(c.object); c.setMotion('swim');
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { const dt = clock.getDelta(); a.update(dt); b.update(dt); c.update(dt); renderer.render(scene, camera); });
+</script></body></html>
