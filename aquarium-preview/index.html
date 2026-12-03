@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06131d">
+  <title>Pelagic — an aquarium in the deep</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <main id="aquarium" aria-label="A quiet underwater world">
+    <div class="caption"><span class="eyebrow">A STUDY IN BLUE</span><h1>Pelagic</h1><p>Where the water holds its breath</p></div>
+    <div class="signature" aria-hidden="true">° &nbsp; 34° 12′ N — 137° 03′ E</div>
+    <div id="load-note" aria-live="polite"></div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
