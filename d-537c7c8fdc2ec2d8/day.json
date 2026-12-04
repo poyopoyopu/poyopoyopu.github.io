@@ -1,28 +1,29 @@
 {
- "updated_at": "2026-12-04T13:27:15+09:00",
- "updated_label": "12/04 13:27",
- "date": "2026-12-04",
- "date_label": "12/4（金）",
+ "updated_at": "2026-12-05T06:27:03+09:00",
+ "updated_label": "12/05 06:27",
+ "date": "2026-12-05",
+ "date_label": "12/5（土）",
  "shift": {
   "today": {
    "kind": "off"
   },
   "tomorrow": {
-   "kind": "off"
+   "kind": "work",
+   "start": "10:00",
+   "no": "4"
   },
   "next_off": {
-   "date": "2026-12-04",
-   "label": "12/4（金）",
+   "date": "2026-12-05",
+   "label": "12/5（土）",
    "in_days": 0
   }
  },
  "route": {
   "kind": "run",
-  "code": "T01",
-  "name": "基本ルート",
-  "time": "12:00–18:00",
-  "shuttle": false,
-  "note": "アトラス特別便は運休"
+  "code": "ATLAS",
+  "name": "特別運航便",
+  "time": "",
+  "shuttle": false
  },
  "venues": {
   "venues": [
@@ -41,35 +42,27 @@
   ]
  },
  "weather": {
-  "text": "晴れ",
-  "tmax": 15,
-  "tmin": 10,
-  "pop": 0,
-  "advice": "上着必須（ジャケット・コート）（風が強い）"
+  "text": "晴れ夜くもり",
+  "tmax": 16,
+  "tmin": 7,
+  "pop": 10,
+  "advice": "長袖＋薄手の上着（朝晩は冷える）"
  },
  "plans": [
   {
-   "time": "10:00",
-   "title": "歯医者今関歯科"
-  },
-  {
-   "time": "17:00",
-   "title": "MOGWAI/30 オフィシャル先行開始（先着）e+で購入"
-  },
-  {
-   "time": "17:30",
-   "title": "BESSHOW TIME 2026 (開場)"
+   "time": "13:00",
+   "title": "Tokyo Immersive Film Festival 2026『KATABASIS』13:30回"
   }
  ],
  "look": "off",
  "tomorrow": {
-  "date": "2026-12-05",
-  "date_label": "12/5（土）",
+  "date": "2026-12-06",
+  "date_label": "12/6（日）",
   "route": {
    "kind": "run",
-   "code": "ATLAS",
-   "name": "特別運航便",
-   "time": "",
+   "code": "T03",
+   "name": "セントラル広場〜テレポート",
+   "time": "12:00–18:00",
    "shuttle": false
   },
   "venues": {
@@ -89,21 +82,32 @@
    ]
   },
   "weather": {
-   "text": "晴れ",
+   "text": "くもり朝から昼前雨",
    "tmax": 16,
-   "tmin": 7,
-   "pop": 10,
-   "advice": "長袖＋薄手の上着（朝晩は冷える）"
+   "tmin": 11,
+   "pop": 60,
+   "advice": "長袖＋薄手の上着（傘を忘れずに）"
   },
-  "plans": [],
-  "look": "off"
+  "plans": [
+   {
+    "time": "",
+    "title": "チャンピオンズカップ"
+   }
+  ],
+  "look": "rain"
  },
- "event": null,
+ "event": {
+  "type": "postcard",
+  "image": "postcard_shionomisaki",
+  "title": "潮岬灯台（和歌山）",
+  "body": "本州のいちばん南まで来ちゃった。おっちゃんが来る時の下見はバッチリ。灯台は9時から登れるよ",
+  "short": "本州のいちばん南から。下見バッチリ"
+ },
  "room": {
-  "away": false,
-  "status": "おうちにいるよ",
-  "return_label": null,
-  "dest_name": null,
+  "away": true,
+  "status": "お出かけ中（潮岬灯台）",
+  "return_label": "12/7に帰る予定",
+  "dest_name": "潮岬灯台",
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
