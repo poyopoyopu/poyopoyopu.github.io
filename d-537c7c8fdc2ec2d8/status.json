@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796333341,
+ "updated_at_epoch": 1796358645,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 1.53,
-  "load5": 1.42,
-  "load15": 1.37,
+  "load1": 1.44,
+  "load5": 1.62,
+  "load15": 1.53,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7160,
-   "available_mb": 774,
-   "used_pct": 90
+   "used_mb": 7223,
+   "available_mb": 711,
+   "used_pct": 91
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 38.0,
-   "free_gb": 122.4,
+   "used_gb": 38.4,
+   "free_gb": 122.1,
    "used_pct": 24
   },
-  "boot_epoch": 1796328217,
-  "uptime_hours": 1.4
+  "boot_epoch": 1796350614,
+  "uptime_hours": 2.2
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-03T13:27:07+09:00"
+  "ai_usage_updated_at": "2026-12-04T06:27:05+09:00"
  },
  "jobs": {
   "jobs": [
@@ -38,7 +38,7 @@
     "title": "アフィリエイトASP週次チェック（金曜）",
     "schedule": "毎週金曜 10:44",
     "group": "ASP",
-    "last_run_epoch": 1795744120,
+    "last_run_epoch": 1796349713,
     "last_status": "succeeded"
    },
    {
@@ -46,16 +46,16 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796333212,
-    "last_status": "running"
+    "last_run_epoch": 1796335483,
+    "last_status": "failed"
    },
    {
     "id": "ai-usage-collect-pm",
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1796273676,
-    "last_status": "failed"
+    "last_run_epoch": 1796358418,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-stale-watch",
@@ -174,7 +174,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1796251786,
+    "last_run_epoch": 1796338159,
     "last_status": "succeeded"
    },
    {
@@ -262,7 +262,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796251668,
+    "last_run_epoch": 1796337990,
     "last_status": "succeeded"
    },
    {
@@ -286,7 +286,7 @@
     "title": "モニター・懸賞 定期巡回（週2回・自動応募）",
     "schedule": "毎週火曜・金曜 10:33",
     "group": "暮らし",
-    "last_run_epoch": 1796090492,
+    "last_run_epoch": 1796353381,
     "last_status": "succeeded"
    },
    {
@@ -294,7 +294,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1796251966,
+    "last_run_epoch": 1796338378,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +302,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1796255147,
+    "last_run_epoch": 1796341586,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +310,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1796263323,
+    "last_run_epoch": 1796352163,
     "last_status": "succeeded"
    },
    {
@@ -358,8 +358,8 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796331577,
-    "last_status": "running"
+    "last_run_epoch": 1796336068,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -414,7 +414,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796251619,
+    "last_run_epoch": 1796337973,
     "last_status": "succeeded"
    },
    {
@@ -438,7 +438,7 @@
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1796172629,
+    "last_run_epoch": 1796345397,
     "last_status": "succeeded"
    },
    {
@@ -462,7 +462,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1796259603,
+    "last_run_epoch": 1796345993,
     "last_status": "succeeded"
    },
    {
@@ -478,7 +478,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1796263735,
+    "last_run_epoch": 1796350120,
     "last_status": "succeeded"
    },
    {
@@ -510,7 +510,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1796250269,
+    "last_run_epoch": 1796335684,
     "last_status": "succeeded"
    },
    {
@@ -534,7 +534,7 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1796253002,
+    "last_run_epoch": 1796339402,
     "last_status": "succeeded"
    },
    {
@@ -566,7 +566,7 @@
     "title": "お台場3D 変換ウォッチドッグ",
     "schedule": "15分ごと",
     "group": "お台場",
-    "last_run_epoch": 1796332640,
+    "last_run_epoch": 1796357824,
     "last_status": "succeeded"
    },
    {
@@ -600,9 +600,17 @@
     "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
+   },
+   {
+    "id": "mogwai-presale-remind-20261204",
+    "title": "MOGWAI/30 先行開始リマインド",
+    "schedule": "2026-12-04 16:55（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    }
   ],
-  "count": 71,
-  "snapshot_epoch": 1796333326
+  "count": 72,
+  "snapshot_epoch": 1796358629
  }
 }
