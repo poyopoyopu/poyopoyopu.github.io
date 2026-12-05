@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796419727,
+ "updated_at_epoch": 1796445009,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.04,
-  "load5": 0.09,
-  "load15": 0.13,
+  "load1": 0.17,
+  "load5": 0.25,
+  "load15": 0.26,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7568,
-   "available_mb": 366,
-   "used_pct": 95
+   "used_mb": 7584,
+   "available_mb": 350,
+   "used_pct": 96
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 41.1,
-   "free_gb": 119.4,
+   "used_gb": 41.3,
+   "free_gb": 119.2,
    "used_pct": 26
   },
-  "boot_epoch": 1796416580,
-  "uptime_hours": 0.9
+  "boot_epoch": 1796440793,
+  "uptime_hours": 1.2
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-04T13:27:11+09:00"
+  "ai_usage_updated_at": "2026-12-05T06:27:01+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,8 +46,8 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796419612,
-    "last_status": "running"
+    "last_run_epoch": 1796421062,
+    "last_status": "succeeded"
    },
    {
     "id": "ai-usage-collect-pm",
@@ -70,6 +70,14 @@
     "title": "AOYAMAカタログ月1チェック",
     "schedule": "毎月 15日 11:07",
     "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "arakoi-dubbing17-presale-reminder",
+    "title": "あら恋 Dubbing17 先行締切リマインド",
+    "schedule": "2026-12-13 11:30（1回）",
+    "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -98,6 +106,14 @@
     "last_status": null
    },
    {
+    "id": "art-tiktok-backfill",
+    "title": "ART TikTok転載バックフィル（12/5〜12/10・毎晩）",
+    "schedule": "毎日 20:44",
+    "group": "ART",
+    "last_run_epoch": 1796384722,
+    "last_status": "succeeded"
+   },
+   {
     "id": "bahamas-acts-live-watch",
     "title": "夕張工業団地・1inamillion・RAYバンドセット・Texas 3000・神々のゴライコーズ ライブ見張り（週1）",
     "schedule": "毎週月曜 09:58",
@@ -118,6 +134,14 @@
     "title": "Claude Duet リセット期限（12/15）のリマインド",
     "schedule": "2026-12-13 09:52（1回）",
     "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "codex-token-refresh-weekly",
+    "title": "Codexトークン週次リフレッシュ",
+    "schedule": "毎週月曜 09:58",
+    "group": "基盤",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -174,7 +198,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1796338159,
+    "last_run_epoch": 1796425055,
     "last_status": "succeeded"
    },
    {
@@ -226,10 +250,10 @@
     "last_status": "succeeded"
    },
    {
-    "id": "jma-inquiry-deadline-20261205",
-    "title": "気象庁問い合わせ 12/5一次期限チェック",
-    "schedule": "2026-12-05 09:58（1回）",
-    "group": "お台場",
+    "id": "ippo-campaign-apply-remind-20261226",
+    "title": "IPPOキャンペーン応募ボタンの声かけ",
+    "schedule": "2026-12-26 09:58（1回）",
+    "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -262,7 +286,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796337990,
+    "last_run_epoch": 1796424817,
     "last_status": "succeeded"
    },
    {
@@ -271,6 +295,14 @@
     "schedule": "毎週日曜 21:44",
     "group": "基盤",
     "last_run_epoch": 1795956502,
+    "last_status": "succeeded"
+   },
+   {
+    "id": "memory-backup-catchup",
+    "title": "記憶バックアップ安全網（深夜の再送チェック）",
+    "schedule": "毎日 01:23",
+    "group": "基盤",
+    "last_run_epoch": 1796401445,
     "last_status": "succeeded"
    },
    {
@@ -294,7 +326,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1796338378,
+    "last_run_epoch": 1796424792,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +334,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1796341586,
+    "last_run_epoch": 1796428016,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +342,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1796352163,
+    "last_run_epoch": 1796436278,
     "last_status": "succeeded"
    },
    {
@@ -320,6 +352,14 @@
     "group": "note",
     "last_run_epoch": 1795949470,
     "last_status": "succeeded"
+   },
+   {
+    "id": "odaiba-affiliate-interim-check-20270224",
+    "title": "アフィリエイト中間チェック（2月末）",
+    "schedule": "2027-02-24 09:58（1回）",
+    "group": "お台場",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "odaiba-fireworks-cancel-check-20261205",
@@ -358,8 +398,8 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796417977,
-    "last_status": "running"
+    "last_run_epoch": 1796422387,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -414,8 +454,16 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796337973,
+    "last_run_epoch": 1796424382,
     "last_status": "succeeded"
+   },
+   {
+    "id": "odaiba-parallel-check-20261209",
+    "title": "並走2回目（12/9週次サイクル）",
+    "schedule": "2026-12-09 13:34（1回）",
+    "group": "お台場",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "odaiba-pr-premerge-check-1044",
@@ -454,7 +502,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1796345993,
+    "last_run_epoch": 1796432439,
     "last_status": "succeeded"
    },
    {
@@ -462,7 +510,7 @@
     "title": "楽天キャンペーン巡回・自動エントリー（毎月1・5・10・15・20・25・30日）",
     "schedule": "毎月 1・5・10・15・20・25・30日 09:44",
     "group": "暮らし",
-    "last_run_epoch": 1796087170,
+    "last_run_epoch": 1796432053,
     "last_status": "succeeded"
    },
    {
@@ -470,7 +518,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1796350120,
+    "last_run_epoch": 1796436493,
     "last_status": "succeeded"
    },
    {
@@ -480,6 +528,14 @@
     "group": "基盤",
     "last_run_epoch": 1796389938,
     "last_status": "succeeded"
+   },
+   {
+    "id": "tokyo-sleep-campaign-report-remind-20261210",
+    "title": "眠り方改革キャンペーン 達成報告リマインド",
+    "schedule": "2026-12-10 09:58（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "unkan-2027-2nd-exam-watch",
@@ -502,16 +558,8 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1796335684,
+    "last_run_epoch": 1796421772,
     "last_status": "succeeded"
-   },
-   {
-    "id": "unko-drill-numbers-check-20261205",
-    "title": "運行ドリル 数字チェック（12月）",
-    "schedule": "2026-12-05 09:44（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "unko-drill-sns-weekly-check",
@@ -526,75 +574,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1796339402,
+    "last_run_epoch": 1796425801,
     "last_status": "succeeded"
-   },
-   {
-    "id": "codex-token-refresh-weekly",
-    "title": "Codexトークン週次リフレッシュ",
-    "schedule": "毎週月曜 09:58",
-    "group": "基盤",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "odaiba-affiliate-interim-check-20270224",
-    "title": "アフィリエイト中間チェック（2月末）",
-    "schedule": "2027-02-24 09:58（1回）",
-    "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "odaiba-parallel-check-20261209",
-    "title": "並走2回目（12/9週次サイクル）",
-    "schedule": "2026-12-09 13:34（1回）",
-    "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "art-tiktok-backfill",
-    "title": "ART TikTok転載バックフィル（12/5〜12/10・毎晩）",
-    "schedule": "毎日 20:44",
-    "group": "ART",
-    "last_run_epoch": 1796384722,
-    "last_status": "succeeded"
-   },
-   {
-    "id": "ippo-campaign-apply-remind-20261226",
-    "title": "IPPOキャンペーン応募ボタンの声かけ",
-    "schedule": "2026-12-26 09:58（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "memory-backup-catchup",
-    "title": "記憶バックアップ安全網（深夜の再送チェック）",
-    "schedule": "毎日 01:23",
-    "group": "基盤",
-    "last_run_epoch": 1796401445,
-    "last_status": "succeeded"
-   },
-   {
-    "id": "tokyo-sleep-campaign-report-remind-20261210",
-    "title": "眠り方改革キャンペーン 達成報告リマインド",
-    "schedule": "2026-12-10 09:58（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "arakoi-dubbing17-presale-reminder",
-    "title": "あら恋 Dubbing17 先行締切リマインド",
-    "schedule": "2026-12-13 11:30（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
    }
   ],
-  "count": 70,
-  "snapshot_epoch": 1796419722
+  "count": 68,
+  "snapshot_epoch": 1796444996
  }
 }
