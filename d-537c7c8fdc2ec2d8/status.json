@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796445009,
+ "updated_at_epoch": 1796506069,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.17,
-  "load5": 0.25,
-  "load15": 0.26,
+  "load1": 0.63,
+  "load5": 0.82,
+  "load15": 0.72,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7584,
-   "available_mb": 350,
-   "used_pct": 96
+   "used_mb": 7462,
+   "available_mb": 472,
+   "used_pct": 94
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 41.3,
-   "free_gb": 119.2,
+   "used_gb": 41.1,
+   "free_gb": 119.4,
    "used_pct": 26
   },
-  "boot_epoch": 1796440793,
-  "uptime_hours": 1.2
+  "boot_epoch": 1796500049,
+  "uptime_hours": 1.7
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-05T06:27:01+09:00"
+  "ai_usage_updated_at": "2026-12-05T13:27:11+09:00"
  },
  "jobs": {
   "jobs": [
@@ -54,15 +54,15 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1796358779,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796447282,
+    "last_status": "failed"
    },
    {
     "id": "ai-usage-stale-watch",
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796381562,
+    "last_run_epoch": 1796467964,
     "last_status": "succeeded"
    },
    {
@@ -94,7 +94,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796386200,
+    "last_run_epoch": 1796471303,
     "last_status": "succeeded"
    },
    {
@@ -107,10 +107,10 @@
    },
    {
     "id": "art-tiktok-backfill",
-    "title": "ART TikTok転載バックフィル（12/5〜12/10・毎晩）",
+    "title": "ART TikTok転載（新作優先・RAINBOW RIVER）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796384722,
+    "last_run_epoch": 1796471207,
     "last_status": "succeeded"
    },
    {
@@ -126,7 +126,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1796396215,
+    "last_run_epoch": 1796482498,
     "last_status": "succeeded"
    },
    {
@@ -242,12 +242,20 @@
     "last_status": null
    },
    {
+    "id": "hamarikyu-1207-weather-ticket-check",
+    "title": "12/8浜離宮 前日チェック（天気・空き）",
+    "schedule": "2026-12-07 19:06（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "hyogaki-seeding-daily",
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796382909,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796470727,
+    "last_status": "failed"
    },
    {
     "id": "ippo-campaign-apply-remind-20261226",
@@ -302,15 +310,15 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1796401445,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796500127,
+    "last_status": "failed"
    },
    {
     "id": "memory-backup-nightly",
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1796392732,
+    "last_run_epoch": 1796479049,
     "last_status": "succeeded"
    },
    {
@@ -362,14 +370,6 @@
     "last_status": null
    },
    {
-    "id": "odaiba-fireworks-cancel-check-20261205",
-    "title": "レインボー花火 中止チェック（12/5）",
-    "schedule": "2026-12-05 17:44（1回）",
-    "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "odaiba-fireworks-cancel-check-20261212",
     "title": "レインボー花火 中止チェック（12/12）",
     "schedule": "2026-12-12 17:44（1回）",
@@ -406,8 +406,8 @@
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796386663,
-    "last_status": "failed"
+    "last_run_epoch": 1796468495,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-weekly-outlook",
@@ -526,7 +526,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796389938,
+    "last_run_epoch": 1796475824,
     "last_status": "succeeded"
    },
    {
@@ -579,6 +579,6 @@
    }
   ],
   "count": 68,
-  "snapshot_epoch": 1796444996
+  "snapshot_epoch": 1796506067
  }
 }

@@ -1,28 +1,30 @@
 {
- "updated_at": "2026-12-05T13:27:20+09:00",
- "updated_label": "12/05 13:27",
- "date": "2026-12-05",
- "date_label": "12/5（土）",
+ "updated_at": "2026-12-06T06:27:04+09:00",
+ "updated_label": "12/06 06:27",
+ "date": "2026-12-06",
+ "date_label": "12/6（日）",
  "shift": {
   "today": {
-   "kind": "off"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "10:00",
    "no": "4"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "10:00",
+   "no": "3"
+  },
   "next_off": {
-   "date": "2026-12-05",
-   "label": "12/5（土）",
-   "in_days": 0
+   "date": "2026-12-10",
+   "label": "12/10（木）",
+   "in_days": 4
   }
  },
  "route": {
   "kind": "run",
-  "code": "ATLAS",
-  "name": "特別運航便",
-  "time": "",
+  "code": "T03",
+  "name": "セントラル広場〜テレポート",
+  "time": "12:00–18:00",
   "shuttle": false
  },
  "venues": {
@@ -42,22 +44,22 @@
   ]
  },
  "weather": {
-  "text": "晴れ夜くもり",
-  "tmax": 16,
-  "tmin": 7,
-  "pop": 10,
-  "advice": "長袖＋薄手の上着（朝晩は冷える）"
+  "text": "くもり朝から昼前雨",
+  "tmax": 15,
+  "tmin": 10,
+  "pop": 60,
+  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
  },
  "plans": [
   {
-   "time": "13:00",
-   "title": "Tokyo Immersive Film Festival 2026『KATABASIS』13:30回"
+   "time": "",
+   "title": "チャンピオンズカップ"
   }
  ],
- "look": "off",
+ "look": "rain",
  "tomorrow": {
-  "date": "2026-12-06",
-  "date_label": "12/6（日）",
+  "date": "2026-12-07",
+  "date_label": "12/7（月）",
   "route": {
    "kind": "run",
    "code": "T03",
@@ -82,27 +84,21 @@
    ]
   },
   "weather": {
-   "text": "くもり朝から昼前雨",
-   "tmax": 17,
-   "tmin": 10,
-   "pop": 60,
-   "advice": "長袖＋薄手の上着（傘を忘れずに）"
+   "text": "雨時々くもり",
+   "tmax": 13,
+   "tmin": 11,
+   "pop": 50,
+   "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
   },
   "plans": [
    {
-    "time": "",
-    "title": "チャンピオンズカップ"
+    "time": "19:05",
+    "title": "アルバルク東京 vs 千葉（バスケ）"
    }
   ],
   "look": "rain"
  },
- "event": {
-  "type": "postcard",
-  "image": "postcard_shionomisaki",
-  "title": "潮岬灯台（和歌山）",
-  "body": "本州のいちばん南まで来ちゃった。おっちゃんが来る時の下見はバッチリ。灯台は9時から登れるよ",
-  "short": "本州のいちばん南から。下見バッチリ"
- },
+ "event": null,
  "room": {
   "away": true,
   "status": "お出かけ中（潮岬灯台）",
