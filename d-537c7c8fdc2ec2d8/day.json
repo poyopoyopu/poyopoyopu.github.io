@@ -1,23 +1,23 @@
 {
- "updated_at": "2026-12-06T13:27:09+09:00",
- "updated_label": "12/06 13:27",
- "date": "2026-12-06",
- "date_label": "12/6（日）",
+ "updated_at": "2026-12-07T06:27:04+09:00",
+ "updated_label": "12/07 06:27",
+ "date": "2026-12-07",
+ "date_label": "12/7（月）",
  "shift": {
   "today": {
    "kind": "work",
    "start": "10:00",
-   "no": "4"
+   "no": "3"
   },
   "tomorrow": {
    "kind": "work",
-   "start": "10:00",
-   "no": "3"
+   "start": "9:00",
+   "no": "1"
   },
   "next_off": {
    "date": "2026-12-10",
    "label": "12/10（木）",
-   "in_days": 4
+   "in_days": 3
   }
  },
  "route": {
@@ -44,22 +44,22 @@
   ]
  },
  "weather": {
-  "text": "くもり所により雨",
-  "tmax": 20,
-  "tmin": 10,
-  "pop": 30,
-  "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）（風が強い）"
+  "text": "くもり時々雨",
+  "tmax": 13,
+  "tmin": 12,
+  "pop": 50,
+  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
  },
  "plans": [
   {
-   "time": "",
-   "title": "チャンピオンズカップ"
+   "time": "19:05",
+   "title": "アルバルク東京 vs 千葉（バスケ）"
   }
  ],
  "look": "rain",
  "tomorrow": {
-  "date": "2026-12-07",
-  "date_label": "12/7（月）",
+  "date": "2026-12-08",
+  "date_label": "12/8（火）",
   "route": {
    "kind": "run",
    "code": "T03",
@@ -84,26 +84,32 @@
    ]
   },
   "weather": {
-   "text": "雨時々くもり",
-   "tmax": 13,
+   "text": "くもり明け方まで雨",
+   "tmax": 20,
    "tmin": 11,
-   "pop": 50,
-   "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
+   "pop": 80,
+   "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）"
   },
   "plans": [
    {
-    "time": "19:05",
-    "title": "アルバルク東京 vs 千葉（バスケ）"
+    "time": "",
+    "title": "ヒコさん品川"
    }
   ],
   "look": "rain"
  },
- "event": null,
+ "event": {
+  "type": "drop",
+  "image": "drop_bridge",
+  "title": "レインボーブリッジの夜",
+  "body": "お台場の夜景は、やっぱり現場で見るのが一番",
+  "short": "お台場の夜景は現場が一番"
+ },
  "room": {
-  "away": true,
-  "status": "お出かけ中（潮岬灯台）",
-  "return_label": "12/7に帰る予定",
-  "dest_name": "潮岬灯台",
+  "away": false,
+  "status": "ただいま！おみやげが増えたよ",
+  "return_label": null,
+  "dest_name": null,
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
@@ -120,8 +126,12 @@
    {
     "image": "postcard_inubosaki",
     "name": "灯台のポストカード"
+   },
+   {
+    "image": "postcard_shionomisaki",
+    "name": "灯台の置物"
    }
   ],
-  "count": 4
+  "count": 5
  }
 }
