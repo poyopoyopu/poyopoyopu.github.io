@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-06T06:27:02+09:00",
- "updated_label": "12/6 06:27",
+ "updated_at": "2026-12-06T13:27:06+09:00",
+ "updated_label": "12/6 13:27",
  "services": [
   {
    "id": "codex",
@@ -13,7 +13,7 @@
    "reset_credit_expires_epoch": 1797104497,
    "reset_credit_expires_label": "12/13 04:41",
    "sub": null,
-   "stale": false
+   "stale": true
   },
   {
    "id": "claude_code",
@@ -41,7 +41,7 @@
    "id": "muse",
    "name": "ムーちゃん",
    "window_label": "週間",
-   "remaining_pct": 54,
+   "remaining_pct": 48,
    "reset_epoch": 1796967660,
    "reset_label": "12/11 14:41",
    "sub": null,
@@ -49,6 +49,7 @@
   }
  ],
  "errors": [
+  "codex: RemoteDisconnected: Remote end closed connection without response",
   "claude_code: HTTPError: HTTP Error 401: Unauthorized"
  ]
 }

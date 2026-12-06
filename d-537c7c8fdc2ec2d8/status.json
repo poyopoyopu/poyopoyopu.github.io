@@ -1,17 +1,17 @@
 {
- "updated_at_epoch": 1796506069,
+ "updated_at_epoch": 1796531495,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.63,
-  "load5": 0.82,
-  "load15": 0.72,
+  "load1": 0.41,
+  "load5": 0.19,
+  "load15": 0.12,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7462,
-   "available_mb": 472,
-   "used_pct": 94
+   "used_mb": 7537,
+   "available_mb": 397,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
@@ -19,8 +19,8 @@
    "free_gb": 119.4,
    "used_pct": 26
   },
-  "boot_epoch": 1796500049,
-  "uptime_hours": 1.7
+  "boot_epoch": 1796528739,
+  "uptime_hours": 0.8
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-05T13:27:11+09:00"
+  "ai_usage_updated_at": "2026-12-06T06:27:02+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,8 +46,8 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796421062,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796508356,
+    "last_status": "failed"
    },
    {
     "id": "ai-usage-collect-pm",
@@ -198,7 +198,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1796425055,
+    "last_run_epoch": 1796510695,
     "last_status": "succeeded"
    },
    {
@@ -258,6 +258,14 @@
     "last_status": "failed"
    },
    {
+    "id": "ikitai-map-new-items-notify",
+    "title": "行きたいマップ 新着候補の通知",
+    "schedule": "毎日 08:50",
+    "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "ippo-campaign-apply-remind-20261226",
     "title": "IPPOキャンペーン応募ボタンの声かけ",
     "schedule": "2026-12-26 09:58（1回）",
@@ -294,7 +302,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796424817,
+    "last_run_epoch": 1796510985,
     "last_status": "succeeded"
    },
    {
@@ -334,7 +342,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1796424792,
+    "last_run_epoch": 1796514408,
     "last_status": "succeeded"
    },
    {
@@ -342,7 +350,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1796428016,
+    "last_run_epoch": 1796514361,
     "last_status": "succeeded"
    },
    {
@@ -350,7 +358,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1796436278,
+    "last_run_epoch": 1796523160,
     "last_status": "succeeded"
    },
    {
@@ -398,7 +406,7 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796422387,
+    "last_run_epoch": 1796508410,
     "last_status": "succeeded"
    },
    {
@@ -454,7 +462,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796424382,
+    "last_run_epoch": 1796510719,
     "last_status": "succeeded"
    },
    {
@@ -502,7 +510,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1796432439,
+    "last_run_epoch": 1796518735,
     "last_status": "succeeded"
    },
    {
@@ -518,8 +526,8 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1796436493,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796522988,
+    "last_status": "failed"
    },
    {
     "id": "side-chat-daily-tidy",
@@ -558,7 +566,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1796421772,
+    "last_run_epoch": 1796508401,
     "last_status": "succeeded"
    },
    {
@@ -574,11 +582,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1796425801,
+    "last_run_epoch": 1796512202,
     "last_status": "succeeded"
    }
   ],
-  "count": 68,
-  "snapshot_epoch": 1796506067
+  "count": 69,
+  "snapshot_epoch": 1796531480
  }
 }
