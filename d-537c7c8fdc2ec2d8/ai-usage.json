@@ -1,17 +1,17 @@
 {
- "updated_at": "2026-12-07T06:27:00+09:00",
- "updated_label": "12/7 06:27",
+ "updated_at": "2026-12-07T13:27:09+09:00",
+ "updated_label": "12/7 13:27",
  "services": [
   {
    "id": "codex",
    "name": "チャッピー",
    "window_label": "30日枠",
    "remaining_pct": 100,
-   "reset_epoch": 1799184417,
-   "reset_label": "1/6 06:26",
+   "reset_epoch": 1799197119,
+   "reset_label": "1/6 09:58",
    "reset_credits": 2,
-   "reset_credit_expires_epoch": null,
-   "reset_credit_expires_label": null,
+   "reset_credit_expires_epoch": 1797104497,
+   "reset_credit_expires_label": "12/13 04:41",
    "sub": null,
    "stale": false
   },
@@ -41,7 +41,7 @@
    "id": "muse",
    "name": "ムーちゃん",
    "window_label": "週間",
-   "remaining_pct": 42,
+   "remaining_pct": 35,
    "reset_epoch": 1796967660,
    "reset_label": "12/11 14:41",
    "sub": null,

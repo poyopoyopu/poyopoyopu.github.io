@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796592519,
+ "updated_at_epoch": 1796617694,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.37,
-  "load5": 0.32,
-  "load15": 0.25,
+  "load1": 2.67,
+  "load5": 1.66,
+  "load15": 0.73,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7646,
-   "available_mb": 289,
-   "used_pct": 96
+   "used_mb": 7003,
+   "available_mb": 931,
+   "used_pct": 88
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 40.9,
-   "free_gb": 119.6,
+   "used_gb": 40.8,
+   "free_gb": 119.7,
    "used_pct": 25
   },
-  "boot_epoch": 1796586726,
-  "uptime_hours": 1.6
+  "boot_epoch": 1796617322,
+  "uptime_hours": 0.1
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-06T13:27:06+09:00"
+  "ai_usage_updated_at": "2026-12-07T06:27:00+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,8 +46,8 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796508356,
-    "last_status": "failed"
+    "last_run_epoch": 1796592783,
+    "last_status": "succeeded"
    },
    {
     "id": "ai-usage-collect-pm",
@@ -118,7 +118,7 @@
     "title": "夕張工業団地・1inamillion・RAYバンドセット・Texas 3000・神々のゴライコーズ ライブ見張り（週1）",
     "schedule": "毎週月曜 09:58",
     "group": "見張り",
-    "last_run_epoch": 1796000298,
+    "last_run_epoch": 1796605359,
     "last_status": "succeeded"
    },
    {
@@ -142,15 +142,15 @@
     "title": "Codexトークン週次リフレッシュ",
     "schedule": "毎週月曜 09:58",
     "group": "基盤",
-    "last_run_epoch": null,
-    "last_status": null
+    "last_run_epoch": 1796605198,
+    "last_status": "failed"
    },
    {
     "id": "daft-punk-lego-watch",
     "title": "ダフトパンク LEGO オンライン監視",
     "schedule": "毎週月曜 09:44",
     "group": "見張り",
-    "last_run_epoch": 1795999456,
+    "last_run_epoch": 1796604430,
     "last_status": "succeeded"
    },
    {
@@ -198,7 +198,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1796510695,
+    "last_run_epoch": 1796597307,
     "last_status": "succeeded"
    },
    {
@@ -262,8 +262,8 @@
     "title": "行きたいマップ 新着候補の通知",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
+    "last_run_epoch": 1796601087,
+    "last_status": "succeeded"
    },
    {
     "id": "ippo-campaign-apply-remind-20261226",
@@ -278,7 +278,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796510985,
+    "last_run_epoch": 1796597262,
     "last_status": "succeeded"
    },
    {
@@ -318,7 +318,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1796514408,
+    "last_run_epoch": 1796598431,
     "last_status": "succeeded"
    },
    {
@@ -326,7 +326,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1796514361,
+    "last_run_epoch": 1796600753,
     "last_status": "succeeded"
    },
    {
@@ -334,7 +334,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1796523160,
+    "last_run_epoch": 1796610388,
     "last_status": "succeeded"
    },
    {
@@ -382,7 +382,7 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796508410,
+    "last_run_epoch": 1796592936,
     "last_status": "succeeded"
    },
    {
@@ -398,7 +398,7 @@
     "title": "お台場混雑予報 今週の予報（月曜8:44）",
     "schedule": "毎週月曜 08:44",
     "group": "お台場",
-    "last_run_epoch": 1795995883,
+    "last_run_epoch": 1796601749,
     "last_status": "succeeded"
    },
    {
@@ -438,7 +438,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1796510719,
+    "last_run_epoch": 1796597186,
     "last_status": "succeeded"
    },
    {
@@ -470,7 +470,7 @@
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1796345397,
+    "last_run_epoch": 1796604464,
     "last_status": "succeeded"
    },
    {
@@ -486,7 +486,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1796518735,
+    "last_run_epoch": 1796605194,
     "last_status": "succeeded"
    },
    {
@@ -502,8 +502,8 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1796522988,
-    "last_status": "failed"
+    "last_run_epoch": 1796609310,
+    "last_status": "succeeded"
    },
    {
     "id": "side-chat-daily-tidy",
@@ -526,7 +526,7 @@
     "title": "運行管理者試験（令和8年度第2回）案内チェック",
     "schedule": "毎週月曜・木曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1796258745,
+    "last_run_epoch": 1796604292,
     "last_status": "succeeded"
    },
    {
@@ -542,7 +542,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1796508401,
+    "last_run_epoch": 1796594328,
     "last_status": "succeeded"
    },
    {
@@ -558,11 +558,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1796512202,
+    "last_run_epoch": 1796598602,
     "last_status": "succeeded"
    }
   ],
   "count": 66,
-  "snapshot_epoch": 1796592510
+  "snapshot_epoch": 1796617689
  }
 }
