@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796617694,
+ "updated_at_epoch": 1796678921,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 2.67,
-  "load5": 1.66,
-  "load15": 0.73,
+  "load1": 0.44,
+  "load5": 0.22,
+  "load15": 0.23,
   "memory": {
    "total_mb": 7934,
-   "used_mb": 7003,
-   "available_mb": 931,
-   "used_pct": 88
+   "used_mb": 7498,
+   "available_mb": 437,
+   "used_pct": 94
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 40.8,
-   "free_gb": 119.7,
+   "used_gb": 40.9,
+   "free_gb": 119.6,
    "used_pct": 25
   },
-  "boot_epoch": 1796617322,
-  "uptime_hours": 0.1
+  "boot_epoch": 1796672702,
+  "uptime_hours": 1.7
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-07T06:27:00+09:00"
+  "ai_usage_updated_at": "2026-12-07T14:00:24+09:00"
  },
  "jobs": {
   "jobs": [
@@ -54,15 +54,15 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1796531970,
-    "last_status": "failed"
+    "last_run_epoch": 1796617800,
+    "last_status": "succeeded"
    },
    {
     "id": "ai-usage-stale-watch",
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796554360,
+    "last_run_epoch": 1796640758,
     "last_status": "succeeded"
    },
    {
@@ -94,7 +94,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796557669,
+    "last_run_epoch": 1796645195,
     "last_status": "succeeded"
    },
    {
@@ -110,7 +110,7 @@
     "title": "ART TikTok転載（新作優先・RAINBOW RIVER）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796557564,
+    "last_run_epoch": 1796645065,
     "last_status": "succeeded"
    },
    {
@@ -126,7 +126,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1796568369,
+    "last_run_epoch": 1796654772,
     "last_status": "succeeded"
    },
    {
@@ -242,19 +242,11 @@
     "last_status": null
    },
    {
-    "id": "hamarikyu-1207-weather-ticket-check",
-    "title": "12/8浜離宮 前日チェック（天気・空き）",
-    "schedule": "2026-12-07 19:06（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "hyogaki-seeding-daily",
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796555379,
+    "last_run_epoch": 1796642199,
     "last_status": "succeeded"
    },
    {
@@ -302,8 +294,16 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1796586831,
-    "last_status": "failed"
+    "last_run_epoch": 1796651892,
+    "last_status": "succeeded"
+   },
+   {
+    "id": "meute-lottery-deadline-reminder",
+    "title": "MEUTE抽選申込 締切リマインド",
+    "schedule": "2026-12-27 11:30（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "monitor-patrol-twice-weekly",
@@ -390,7 +390,7 @@
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796554504,
+    "last_run_epoch": 1796641883,
     "last_status": "succeeded"
    },
    {
@@ -510,7 +510,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796562244,
+    "last_run_epoch": 1796648669,
     "last_status": "succeeded"
    },
    {
@@ -563,6 +563,6 @@
    }
   ],
   "count": 66,
-  "snapshot_epoch": 1796617689
+  "snapshot_epoch": 1796678908
  }
 }

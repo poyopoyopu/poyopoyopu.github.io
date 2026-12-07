@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-07T14:00:24+09:00",
- "updated_label": "12/7 14:00",
+ "updated_at": "2026-12-08T06:27:05+09:00",
+ "updated_label": "12/8 06:27",
  "services": [
   {
    "id": "codex",
@@ -13,15 +13,15 @@
    "reset_credit_expires_epoch": 1797104497,
    "reset_credit_expires_label": "12/13 04:41",
    "sub": null,
-   "stale": true
+   "stale": false
   },
   {
    "id": "claude_code",
    "name": "クロちゃん",
    "window_label": "週間",
    "remaining_pct": 43,
-   "reset_epoch": 1796936400,
-   "reset_label": "12/11 06:00",
+   "reset_epoch": 1796936399,
+   "reset_label": "12/11 05:59",
    "tickets": [
     {
      "label": "フル",
@@ -32,8 +32,8 @@
    ],
    "sub": {
     "label": "5時間枠",
-    "remaining_pct": 37,
-    "reset_epoch": 1796623200
+    "remaining_pct": 100,
+    "reset_epoch": null
    },
    "stale": false
   },
@@ -41,14 +41,11 @@
    "id": "muse",
    "name": "ムーちゃん",
    "window_label": "週間",
-   "remaining_pct": 34,
+   "remaining_pct": 23,
    "reset_epoch": 1796967660,
    "reset_label": "12/11 14:41",
    "sub": null,
    "stale": false
   }
- ],
- "errors": [
-  "codex: RemoteDisconnected: Remote end closed connection without response"
  ]
 }
