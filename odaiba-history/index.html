@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お台場 ― 過去・現在・未来</title>
+<meta name="description" content="砲台の島から、東京の未来実験場へ。公開資料の原文でたどる、台場の170年。">
+<style>
+:root{
+  --abyss:#0b2239; --indigo:#16305a; --sepia:#d9b98a; --sepia-d:#8a6a3d;
+  --day:#eaf6fb; --navy:#0b2239; --sea:#1f7fa8;
+  --dawn:#f2a65a; --night:#14163a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  overflow-x:hidden; max-width:100%;
+  background:#0b2239; color:#e8eef5;
+  font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif;
+  line-height:1.8; font-size:16px; -webkit-text-size-adjust:100%;
+}
+h1,h2,h3,p,ul,ol,li{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+.serif{font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif}
+img,svg{max-width:100%}
+
+/* sticky header */
+.hd{position:sticky;top:0;z-index:50;background:#071626;color:#f1f6fb;border-bottom:1px solid #27425f}
+.hd-in{display:flex;align-items:center;gap:12px;padding:8px 14px;max-width:1000px;margin:0 auto}
+.hd-t{font-size:13px;font-weight:700;white-space:nowrap}
+.hd nav{display:flex;gap:4px;margin-left:auto}
+.hd nav a{
+  text-decoration:none;font-size:13px;padding:3px 12px;border-radius:999px;
+  background:#16304b;color:#cfe0ee;border:1px solid #2c4968;
+}
+.hd nav a.on{background:#f1f6fb;color:#0b2239;border-color:#f1f6fb;font-weight:700}
+.bar{height:4px;background:#16304b}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9b98a,#5ec2e6,#f2a65a)}
+
+/* hero */
+.hero{
+  background:linear-gradient(180deg,#0b2239 0%,#102c4c 100%);
+  color:#f1f6fb;text-align:center;padding:72px 20px 110px;position:relative;
+}
+.hero h1{font-size:clamp(30px,7vw,56px);line-height:1.35;letter-spacing:.04em;font-weight:700}
+.hero p{margin:20px auto 0;max-width:34em;font-size:clamp(15px,3.6vw,19px);color:#d6e4f0}
+.badge{
+  display:inline-block;margin-top:26px;padding:6px 18px;border-radius:999px;
+  background:#d9b98a;color:#0b2239;font-weight:700;font-size:14px;
+}
+
+/* waves */
+.wave{display:block;width:100%;height:60px;position:absolute;left:0;bottom:-1px}
+.sec{position:relative}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+.sec-h{padding-top:20px;margin-bottom:34px}
+.num{display:block;font-size:14px;letter-spacing:.3em;font-weight:700}
+.sec-h h2{font-size:clamp(24px,5.4vw,38px);line-height:1.4;margin-top:4px}
+
+/* PAST */
+#past{background:linear-gradient(180deg,#102c4c 0%,#0b2239 40%,#071a2c 100%);color:#e8eef5;padding:30px 0 130px}
+#past .num{color:#d9b98a}
+#past h2{color:#f4ead9}
+.tl{position:relative;padding-left:34px}
+.tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:3px;background:linear-gradient(180deg,#d9b98a,#3a6a9a);border-radius:2px}
+.tl li{position:relative;margin-bottom:16px}
+.tl li::before{
+  content:"";position:absolute;left:-33px;top:18px;width:15px;height:15px;border-radius:50%;
+  background:#0b2239;border:3px solid #d9b98a;
+}
+.card-p{
+  background:#12304f;color:#eef3f8;border:1px solid #2a5078;border-left:4px solid #d9b98a;
+  border-radius:10px;padding:14px 16px;
+}
+.yr{display:block;font-size:20px;font-weight:700;color:#f0d3a2;margin-bottom:2px}
+.card-p .tx{color:#eef3f8;overflow-wrap:anywhere}
+.note{color:#f0d3a2}
+
+/* PRESENT */
+#present{background:linear-gradient(180deg,#071a2c 0,#2c7ea6 120px,#eaf6fb 260px,#eaf6fb 100%);color:#0b2239;padding:130px 0 140px;margin-top:-1px}
+#present .num{color:#116089}
+#present h2{color:#0b2239}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:22px}
+.nc{background:#ffffff;color:#0b2239;border:1px solid #b9dcec;border-radius:14px;padding:18px 18px 16px;box-shadow:0 4px 14px rgba(11,34,57,.08)}
+.nc .big{font-size:clamp(34px,8vw,48px);font-weight:800;line-height:1.2;color:#0b4f78;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nc .big small{font-size:.5em;font-weight:700;margin-left:2px;color:#0b2239}
+.nc p{margin-top:6px;font-size:14.5px;color:#0b2239;overflow-wrap:anywhere}
+.nc.wide{grid-column:1/-1;background:#0b2239;color:#f1f6fb;border-color:#0b2239}
+.nc.wide .big{color:#8fd8f5}
+.nc.wide .big small,.nc.wide p{color:#f1f6fb}
+.blk{background:#ffffff;color:#0b2239;border:1px solid #b9dcec;border-left:5px solid #1f7fa8;border-radius:12px;padding:16px 18px;margin-top:14px;overflow-wrap:anywhere}
+.blk h3{font-size:17px;color:#0b4f78;margin-bottom:4px}
+
+/* FUTURE */
+#future{background:linear-gradient(180deg,#eaf6fb 0,#2a4a86 130px,#1b1f4b 330px,#4a2f5e 62%,#c9744a 88%,#f2a65a 100%);color:#fff;padding:130px 0 150px;margin-top:-1px}
+#future .num{color:#ffd9a8}
+#future h2{color:#ffffff}
+.fl{display:grid;gap:14px}
+.fc{background:#14163a;color:#f6f4fb;border:1px solid #3a3d7a;border-radius:14px;padding:16px 18px;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 12px;border-radius:999px;margin-bottom:8px;letter-spacing:.04em}
+.c-ok{background:#7fe0b0;color:#06301d}
+.c-adj{background:#ffd27a;color:#3a2600}
+.c-pri{background:#9fc4ff;color:#0a1f4d}
+.c-ng{background:#ffb3a8;color:#4a0f06}
+.c-ex{background:#f2a65a;color:#2f1700}
+.c-no{background:#d6d8ee;color:#1c1e45}
+.fc p{color:#f6f4fb}
+
+/* footer */
+.ft{background:#0f1030;color:#f1ecf7;padding:34px 0 50px}
+.ft .wrap>p{font-size:14.5px;overflow-wrap:anywhere}
+.src{margin-top:26px;background:#1b1d4a;color:#f1ecf7;border:1px solid #3a3d7a;border-radius:12px;padding:16px 18px}
+.src h3{font-size:16px;color:#ffd9a8;margin-bottom:8px}
+.src ol{list-style:none;counter-reset:s}
+.src li{margin:7px 0;font-size:13.5px;line-height:1.6;overflow-wrap:anywhere;word-break:break-all}
+.src a{color:#bfe3ff}
+
+/* reveal */
+.rv{opacity:1;transform:none}
+.anim .rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.anim .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .anim .rv{opacity:1;transform:none;transition:none}
+}
+@media (min-width:760px){
+  .tl{padding-left:44px}
+  .tl li::before{left:-43px}
+  .tl::before{left:13px}
+  .hd-t{font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-in">
+    <span class="hd-t serif">お台場</span>
+    <nav aria-label="時代">
+      <a href="#past" data-s="past">過去</a>
+      <a href="#present" data-s="present">現在</a>
+      <a href="#future" data-s="future">未来</a>
+    </nav>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+</header>
+
+<section class="hero sec">
+  <h1 class="serif">お台場 ― 過去・現在・未来</h1>
+  <p>砲台の島から、東京の未来実験場へ。公開資料の原文でたどる、台場の170年。</p>
+  <span class="badge">原文17本で検証</span>
+  <svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#102c4c"/></svg>
+</section>
+
+<section id="past" class="sec">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="num">01 過去</span>
+      <h2 class="serif">砲台と埋立の島</h2>
+    </div>
+    <ul class="tl">
+      <li class="rv"><div class="card-p"><span class="yr serif">1853年</span><span class="tx">ペリー来航を受け、幕府が品川沖に砲台場（台場）を建設。江川英龍の指揮で11基計画・6基が完成</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">地名の由来</span><span class="tx">（港区公式）:「砲台場、つまり台場がそのまま地名になった地域です」</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">1926年</span><span class="tx">第三台場・第六台場が国史跡に指定。第三台場は1928年に台場公園として開園</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">埋立</span><span class="tx">浚渫土で造成された「13号埋立地」が現在の臨海副都心。全体442ha</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">1980年代〜</span><span class="tx">臨海副都心計画:「東京の第7番目の副都心」。人口フレームは就業70,000人・居住42,000人（台場地区は就業16,000人・居住5,500人）</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">1993年</span><span class="tx">レインボーブリッジ開通</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">1995年</span><span class="tx">世界都市博覧会の中止：1996年開催予定（204日間）だったが、バブル崩壊後の進出辞退を受け、青島都知事が1995年5月31日に中止を発表。損害保証金は約8億円<span class="note">（※この項目のみ二次資料に基づく）</span></span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">1996年</span><span class="tx">りんかい線の第一期（新木場〜東京テレポート）が開業。ゆりかもめも始動期の施設として整備された</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">1997年</span><span class="tx">フジテレビが台場二丁目の新社屋に本社を移転</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">2002年</span><span class="tx">りんかい線が全線開業し、埼京線との直通を開始</span></div></li>
+      <li class="rv"><div class="card-p"><span class="yr serif">2021年</span><span class="tx">東京2020大会：お台場海浜公園がトライアスロンとマラソンスイミングの会場に。潮風公園はビーチバレーボール会場</span></div></li>
+    </ul>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 Q200 5 400 35 T800 35 T1200 35 V60 H0Z" fill="#2c7ea6" opacity=".55"/><path d="M0 45 Q200 15 400 45 T800 45 T1200 45 V60 H0Z" fill="#2c7ea6"/></svg>
+</section>
+
+<section id="present" class="sec">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="num">02 現在</span>
+      <h2 class="serif">5,556人が暮らす観光の島</h2>
+    </div>
+    <div class="nums">
+      <div class="nc rv"><div class="big"><span data-count="5556">5,556</span><small>人</small></div><p>台場一・二丁目の居住人口（2026年1月1日現在、住民基本台帳）。計画フレームの5,500人にほぼ到達</p></div>
+      <div class="nc rv"><div class="big"><span data-count="2591">2,591</span><small>世帯</small></div><p>同上</p></div>
+      <div class="nc rv"><div class="big">約<span data-count="5600">5,600</span><small>万人</small></div><p>臨海副都心の年間来訪者等（2019年）</p></div>
+      <div class="nc rv"><div class="big">約<span data-count="57000">57,000</span><small>人</small></div><p>臨海副都心の就業人口（2019年）。フレームの70,000人には未達</p></div>
+      <div class="nc wide rv"><div class="big"><span data-count="442">442</span><small>ha</small></div><p>442ha のうち住宅系はわずか5ha（1%）。公共施設237ha（54%）、宅地189ha（42%）</p></div>
+    </div>
+    <div class="blk rv"><h3>主要施設</h3><p>（2025年4月現在・港湾局施設概要）：デックス東京ビーチ、アクアシティお台場、ダイバーシティ東京 プラザ、ヒルトン東京お台場、グランドニッコー東京 台場、フジテレビ本社ビル、有明アリーナ、東京ビッグサイト。青海S・T区画ではトヨタアリーナ東京、イマーシブ・フォート東京、シティサーキット東京ベイが「暫定利用」で営業中</p></div>
+    <div class="blk rv"><h3>交通</h3><p>ゆりかもめ、りんかい線（運営会社の東京都出資比率は91.32%）、バス、首都高。都の事業としてPALETTE RIDE（e-Palette、6ステーション、現在は無料）が2025年10月10日に運行開始。事業期間は5年で、令和8年度以降は有料化を予定</p></div>
+    <div class="blk rv"><h3>水辺</h3><p>港区がお台場海浜公園で水質調査を続け、「お台場海水浴」などのイベントを実施。「安心して泳げる海をめざし」と掲げるが、常設の海水浴場としての指定は未確認</p></div>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 55 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#2a4a86" opacity=".6"/><path d="M0 42 Q150 62 300 42 T600 42 T900 42 T1200 42 V60 H0Z" fill="#2a4a86"/></svg>
+</section>
+
+<section id="future" class="sec">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="num">03 未来</span>
+      <h2 class="serif">決定と構想を分けて見る</h2>
+    </div>
+    <ul class="fl">
+      <li class="fc rv"><span class="chip c-ok">策定済み</span><p>東京ベイeSGまちづくり戦略2022（2022年3月策定）：2040年代の将来像から逆算するビジョン型の計画で、5つの戦略を提示</p></li>
+      <li class="fc rv"><span class="chip c-ok">策定済み・目標</span><p>臨海副都心カーボンニュートラル戦略（2024年9月）：2019年のCO2排出量28.4万トン（約9割が業務部門）を基準に、2030年カーボンハーフ、2050年カーボンニュートラルが目標</p></li>
+      <li class="fc rv"><span class="chip c-adj">協議・調整中</span><p>東京都臨海部地域公共交通計画（2026年3月、計画期間2030年度まで）：東京BRTの東京駅方面延伸は「令和8年度の運行開始に向けて協議・調整中」。東京8号線延伸（豊洲〜住吉）と羽田アクセス線は「優先的に検討すべき路線」</p></li>
+      <li class="fc rv"><span class="chip c-ng">事業化未決定</span><p>都心部・臨海地域地下鉄：同計画では「位置付けもある」止まり。事業化は決まっていない</p></li>
+      <li class="fc rv"><span class="chip c-ex">検討段階</span><p>パレットタウン跡地の本格再開発：2022年の閉館後、跡地の一部は暫定利用（イマーシブ・フォート東京など）。本格計画は森ビルが「開発計画の検討を進めています」の段階で、内容・時期とも未決定</p></li>
+      <li class="fc rv"><span class="chip c-no">地区推計なし</span><p>人口の見通し：台場・臨海副都心の地区単位の公式将来推計は公表されていない（公式推計は区単位のみで、港区は2045年まで増加継続の見通し）。臨海部の昼間人口は常住人口の3.6倍</p></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="ft">
+  <div class="wrap">
+    <p>本ページは公開情報のみに基づく個人の調査メモです（2026年12月8日時点）。「未来」は公式計画の段階を明記し、決定事項と構想を区別しました。</p>
+    <div class="src">
+      <h3>出典一覧（16件）</h3>
+      <ol>
+        <li>1. 港区「地名の由来」 <a href="https://www.city.minato.tokyo.jp/kouhou/kuse/gaiyo/chimerekishi/index-shibaura.html">https://www.city.minato.tokyo.jp/kouhou/kuse/gaiyo/chimerekishi/index-shibaura.html</a></li>
+        <li>2. 東京港埠頭「台場公園の歴史」 <a href="https://www.tptc.co.jp/park/01_01/history">https://www.tptc.co.jp/park/01_01/history</a></li>
+        <li>3. 東京都港湾局「りんかいBOX・土地」 <a href="https://www.kouwan.metro.tokyo.lg.jp/yakuwari/kids/rinkai_box/tochi">https://www.kouwan.metro.tokyo.lg.jp/yakuwari/kids/rinkai_box/tochi</a></li>
+        <li>4. 東京都港湾局「臨海副都心推進計画」 <a href="https://www.kouwan.metro.tokyo.lg.jp/basic/plan/rinkai-plan/45292">https://www.kouwan.metro.tokyo.lg.jp/basic/plan/rinkai-plan/45292</a></li>
+        <li>5. 世界都市博覧会（Wikipedia） <a href="http://ja.wikipedia.org/wiki/世界都市博覧会">http://ja.wikipedia.org/wiki/世界都市博覧会</a></li>
+        <li>6. 東京臨海高速鉄道「会社情報」 <a href="https://www.twr.co.jp/enterprise/tabid/201/Default.aspx">https://www.twr.co.jp/enterprise/tabid/201/Default.aspx</a></li>
+        <li>7. フジテレビ「沿革」 <a href="https://www.fujitv.co.jp/company/info/history.html">https://www.fujitv.co.jp/company/info/history.html</a></li>
+        <li>8. 東京2020大会フォローアップ報告（お台場海浜公園） <a href="https://dc539ik41rpy9.cloudfront.net/followuphoukoku5_odaibaseasidepark_all.pdf">https://dc539ik41rpy9.cloudfront.net/followuphoukoku5_odaibaseasidepark_all.pdf</a></li>
+        <li>9. 東京都統計局「住民基本台帳による世帯と人口」 <a href="https://www.toukei.metro.tokyo.lg.jp/juukiy/2026/jy26q10501.htm">https://www.toukei.metro.tokyo.lg.jp/juukiy/2026/jy26q10501.htm</a></li>
+        <li>10. 臨海副都心カーボンニュートラル戦略（TWCA） <a href="https://www.twca.or.jp/upload/pdf/vhILpqnwwvUO.pdf">https://www.twca.or.jp/upload/pdf/vhILpqnwwvUO.pdf</a></li>
+        <li>11. 東京都港湾局「臨海副都心の施設概要」 <a href="https://www.kouwan.metro.tokyo.lg.jp/documents/d/kouwan/39488_rinkaimachi2025_1-1">https://www.kouwan.metro.tokyo.lg.jp/documents/d/kouwan/39488_rinkaimachi2025_1-1</a></li>
+        <li>12. 東京都報道発表「PALETTE RIDE」 <a href="https://www.metro.tokyo.lg.jp/information/press/2025/09/2025093008">https://www.metro.tokyo.lg.jp/information/press/2025/09/2025093008</a></li>
+        <li>13. 港区「お台場海水浴場水質調査」 <a href="http://www.city.minato.tokyo.jp/kankyoushidouasesutan/daibasuishituchousa.html">http://www.city.minato.tokyo.jp/kankyoushidouasesutan/daibasuishituchousa.html</a></li>
+        <li>14. 東京ベイeSGまちづくり戦略2022 <a href="https://www.toshiseibi.metro.tokyo.lg.jp/seisaku/esg/data/esg2022_00.pdf?2301">https://www.toshiseibi.metro.tokyo.lg.jp/seisaku/esg/data/esg2022_00.pdf?2301</a></li>
+        <li>15. 東京都臨海部地域公共交通計画 <a href="https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/2026-03-19-160239-713">https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/2026-03-19-160239-713</a></li>
+        <li>16. 森ビル プレスリリース <a href="https://www.mori.co.jp/press/release/ev/">https://www.mori.co.jp/press/release/ev/</a></li>
+      </ol>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var prog=document.getElementById("prog");
+  var links=document.querySelectorAll(".hd nav a");
+  var secs=["past","present","future"].map(function(i){return document.getElementById(i)});
+  function upd(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    prog.style.width=(h>0?Math.min(100,window.scrollY/h*100):0)+"%";
+    var cur="",y=window.scrollY+120;
+    secs.forEach(function(s){if(s.offsetTop<=y)cur=s.id});
+    links.forEach(function(a){a.classList.toggle("on",a.dataset.s===cur)});
+  }
+  window.addEventListener("scroll",upd,{passive:true});
+  window.addEventListener("resize",upd);
+  upd();
+
+  if(reduce||!("IntersectionObserver" in window))return;
+  document.documentElement.classList.add("anim");
+  var fmt=function(n){return n.toLocaleString("en-US")};
+  function count(el){
+    var to=+el.dataset.count,t0=null,d=1200;
+    function step(t){
+      if(!t0)t0=t;
+      var p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.round(to*e));
+      if(p<1)requestAnimationFrame(step);else el.textContent=fmt(to);
+    }
+    requestAnimationFrame(step);
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      e.target.classList.add("in");
+      e.target.querySelectorAll("[data-count]").forEach(count);
+      io.unobserve(e.target);
+    });
+  },{threshold:.15});
+  document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+})();
+</script>
+</body>
+</html>
