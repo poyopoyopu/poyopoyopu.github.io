@@ -47,7 +47,7 @@ def newpage():
     pages.append(Image.new('RGB',(PAGE,PAGE),(90,90,95)));return [0,0,0] # x,y,shelfh
 st=newpage()
 # reserve solid patches at top-left of page0: wall, roof
-SOLID={'wall':(150,148,142),'roof':(92,96,100)}
+SOLID={'wall':(78,82,90),'roof':(52,56,62)}
 for i,(k,c) in enumerate(SOLID.items()):
     pages[0].paste(Image.new('RGB',(16,16),c),(i*16,0))
 st=[32,0,16]
