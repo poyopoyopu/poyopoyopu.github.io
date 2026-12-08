@@ -31,6 +31,16 @@ p{margin:.55em 0}a{color:var(--aqua)}
 <style>
 #gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;opacity:0;transition:opacity 1.6s}
 #gl.on{opacity:1}
+.mapbtn{position:fixed;right:max(3vw,12px);bottom:62px;z-index:6;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.82);border:1px solid var(--aqua);border-radius:22px;padding:9px 16px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media(max-width:600px){.mapbtn{bottom:74px}}
+.mappanel{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;padding:12px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,12,22,0),rgba(4,12,22,.92) 35%)}
+.mappanel .row{display:flex;align-items:center;gap:12px}.mappanel .myr{font:800 30px "Inter Tight",sans-serif;color:#fff;min-width:3.2em}
+.mappanel input{flex:1;accent-color:#ff3d6e;height:32px}.mappanel .hint{font:500 12px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-top:4px}
+.mapclose{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:8;display:none;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.85);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 16px;cursor:pointer}
+body.mapmode main,body.mapmode nav.top,body.mapmode .hud,body.mapmode .rail,body.mapmode .mapbtn{opacity:0!important;pointer-events:none!important}
+body.mapmode .mappanel,body.mapmode .mapclose{display:block}body.mapmode #gl{z-index:6;touch-action:none}body.mapmode #lab{z-index:6}
+html.mapmode,html.mapmode body{overflow:hidden}
+
 #lab{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;z-index:1}
 .nogl body,.nogl{background:radial-gradient(120% 80% at 70% 30%,#0b2742,#040c16 70%) fixed}
 .tag3{font:700 12px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.8);border:1px solid var(--aqua);border-radius:12px;padding:3px 10px;white-space:nowrap;transform:translateY(-18px);transition:opacity .5s}
@@ -68,6 +78,9 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
 <div class="hud" aria-live="polite"><div class="yr num" id="yr">2026</div><div class="cap" id="cap">今のお台場</div></div>
 <div class="ld" id="ld" aria-live="polite"></div>
+<button class="mapbtn" id="mapbtn" type="button">地図を見る</button>
+<button class="mapclose" id="mapclose" type="button">ページに戻る</button>
+<div class="mappanel" id="mappanel"><div class="row"><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
 <div class="rail" aria-hidden="true"><i></i><span style="left:0">1850</span><span style="left:15%">1985</span><span style="left:57.5%">2010</span><span style="left:100%">2045</span><b id="dot"></b></div>
 
 <style>
@@ -326,6 +339,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','lod2'].filter(k=>Q.has(k));if(on.length){const b=document.createElement('div');b.textContent='テスト: '+on.join(' / ');b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
 const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
@@ -433,7 +447,7 @@ let tMat=null;
 async function loadLod2(tex,tex0,H){
  LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=17');
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=18');
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
  tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG}},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
@@ -592,12 +606,21 @@ let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e
 let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.8?55:40;cam.updateProjectionMatrix();const sc=h*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));PTS.forEach(m=>m.uniforms.uScale.value=sc)}
 addEventListener('resize',()=>size(false));size(true);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
+// 地図モード:文章を隠して、地図を自由に回して見る(2026-12-08)
+const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};
+{const c=MAP.ctl;c.enabled=false;c.enableDamping=true;c.dampingFactor=.08;c.minDistance=6;c.maxDistance=900;c.maxPolarAngle=1.48;c.screenSpacePanning=false;c.zoomSpeed=1.2;
+ const btn=document.getElementById('mapbtn'),cls=document.getElementById('mapclose'),sl=document.getElementById('mslider'),my=document.getElementById('myr');
+ const toY=v=>{const p=v/10;return p<15?1850+p/15*135:1985+(p-15)/85*60},toV=y=>{const p=y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;return Math.round(p*10)};
+ const setY=()=>{const y=toY(+sl.value);S.override=y;my.textContent=Math.floor(y)};
+ sl.addEventListener('input',setY);
+ btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();MAP.prevFocus=S.focus;S.focus=Object.keys(labels).join(',');document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
+ cls.addEventListener('click',()=>{MAP.on=false;c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
  if(!reduce&&!coarse){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
- const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);
+ if(MAP.on){MAP.ctl.update();cp.copy(cam.position);cl.copy(MAP.ctl.target)}else{const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);}
  if(S.focus!==lastFocus){lastFocus=S.focus;const f=new Set(S.focus.split(',').filter(Boolean));Object.entries(labels).forEach(([k,arr])=>arr.forEach(o=>{o.d.style.opacity=f.has(k)?1:0}))}
  Object.values(labels).forEach(arr=>arr.forEach(o=>o.d.classList.toggle('ghost',!!o.obj.userData.dead)));
  comp.render();L2.render(scene,cam);requestAnimationFrame(frame)}
