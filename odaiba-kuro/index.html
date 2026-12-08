@@ -50,6 +50,19 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 .rail span{position:absolute;top:-4px;font:500 11px "Inter Tight";color:var(--mute);transform:translateX(-50%)}
 @media(max-width:600px){.rail{display:none}.hud{bottom:10px}.hud .cap{max-width:90vw;font-size:13px}}
 </style>
+<style>
+#loader{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 40%,#0b2742,#040c16 70%);transition:opacity 1s,visibility 1s}
+#loader.out{opacity:0;visibility:hidden}
+.lw{width:min(420px,84vw);text-align:center}
+.lt{font-size:clamp(40px,10vw,64px);font-weight:900;line-height:1.1}
+.ls{color:var(--aqua);font-size:15px;margin:.3em 0 1.4em}
+.ly{font-size:clamp(64px,18vw,120px);line-height:1;color:var(--pink);text-shadow:0 0 30px rgba(255,61,110,.55)}
+.lbar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin:22px 0 10px}
+.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),#fff);box-shadow:0 0 12px var(--aqua);transition:width .3s}
+.lmsg{font-size:13px;color:var(--mute);min-height:1.4em}
+#lskip{margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+</style>
+<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">お台場</div><div class="ls">過去・現在・未来</div><div class="ly num" id="lyr">1853</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
 <nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
@@ -221,11 +234,16 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <h2><small>SOURCES</small>出典</h2>
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <ol class="src" id="src"></ol>
- <p class="note">3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGMLを加工して作成。2022年に取り壊されたパレットタウン東側(MEGA WEBなど)の建物だけ、23区(2022年度、2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
+ <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みと東京タワー・スカイツリーの位置と形はイメージ。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGMLを加工して作成。2022年に取り壊されたパレットタウン東側(MEGA WEBなど)の建物だけ、23区(2022年度、2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
 
 <script>
 {
+const LD=document.getElementById('loader'),lbar=document.getElementById('lbar'),lmsg=document.getElementById('lmsg'),lyr=document.getElementById('lyr'),lskip=document.getElementById('lskip');let lp=0,shownP=0;
+window.LOAD={set(p,m){lp=Math.max(lp,p);if(m)lmsg.textContent=m},done(){lp=1;setTimeout(()=>LD.classList.add('out'),500)}};
+(function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';lyr.textContent=Math.round(1853+(2026-1853)*shownP);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
+setTimeout(()=>{lskip.hidden=false},9000);lskip.addEventListener('click',()=>LD.classList.add('out'));
+if(document.documentElement.classList.contains('nogl'))window.LOAD.done();
 const S=window.ODB={year:2026.9,shown:2026.9,cam:'overview',focus:'bridge,wheel,arena',override:null};
 const yr=document.getElementById('yr'),cap=document.getElementById('cap'),dot=document.getElementById('dot');
 const pos=y=>y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;
@@ -306,8 +324,10 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
-const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld');
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';throw new Error('no webgl2')}
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const BG=new THREE.Color(0x040c16),FOG=.0021;
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
@@ -322,14 +342,18 @@ const things=[];
 // 空・星・海
 const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.09,.16,.26),vec3(.012,.03,.06),smoothstep(-.02,.35,h));c+=vec3(.35,.12,.2)*exp(-abs(h-.01)*40.)*.4;gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
 {const n=1200,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){const th=rnd()*6.283,ph=.06+rnd()*1.3,r=2400;a.set([r*Math.cos(th)*Math.cos(ph),r*Math.sin(ph),r*Math.sin(th)*Math.cos(ph)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe4ff,size:1.4,sizeAttenuation:false,fog:false,transparent:true,opacity:.75})))}
-const water=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-fragmentShader:`uniform float t;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+const coarse0=matchMedia('(pointer: coarse)').matches,rs=coarse0?.5:.6;
+const WS={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0}},
+vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform sampler2D tDiffuse;uniform float t;varying vec4 vUv;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 p=w.xz*.06;float v=n(p*2.+vec2(t*.12,t*.08))*.55+n(p*6.-vec2(t*.25,t*.05))*.45;float d=length(w.xz-cameraPosition.xz);
-vec3 c=mix(vec3(.008,.03,.06),vec3(.02,.08,.14),v);float g=smoothstep(.8,.97,v)*(1.-smoothstep(60.,420.,d));c+=vec3(.3,.6,.9)*g*.5;
-float s=smoothstep(.97,1.,n(w.xz*.12+t*.08))*(1.-smoothstep(30.,220.,d));c+=vec3(.8,.85,.95)*s*.25;
-c=mix(c,vec3(.016,.047,.086),smoothstep(200.,1400.,d));gl_FragColor=vec4(c,1.);}`}));
-water.rotation.x=-Math.PI/2;scene.add(water);
+vec2 off=vec2(n(w.xz*.35+vec2(t*.4,0.))-.5,n(w.xz*.35+vec2(7.,t*.35))-.5)*.035;vec4 uv=vUv;uv.xy+=off*uv.w;vec3 rf=texture2DProj(tDiffuse,uv).rgb;
+vec3 V=normalize(cameraPosition-w);float fr=.25+.75*pow(1.-max(V.y,0.),4.);
+vec3 c=mix(vec3(.008,.03,.06),vec3(.02,.08,.14),v);c+=rf*fr*.9;float g=smoothstep(.82,.97,v)*(1.-smoothstep(60.,420.,d));c+=vec3(.3,.6,.9)*g*.25;
+c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));gl_FragColor=vec4(c,1.);}`};
+const water=new Reflector(new THREE.PlaneGeometry(6000,6000),{clipBias:.003,textureWidth:Math.round(innerWidth*rs*Math.min(devicePixelRatio,2)),textureHeight:Math.round(innerHeight*rs*Math.min(devicePixelRatio,2)),color:0xffffff,shader:WS});
+water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);
 
 const tr=(m,o=1)=>{m.transparent=true;m.userData.base=o;m.opacity=o;return m};
 function setFade(o,v){o.visible=v>.005;o.traverse(c=>{const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{if(m.userData.base!=null)m.opacity=m.userData.base*v})})}
@@ -363,18 +387,23 @@ c+=mix(wc,vec3(.12,.085,.05),aa);}
 if(vK<.5&&up>.6)c+=vec3(.02,.05,.08);
 if(vK>1.5)c+=hsv(fract(vW.x*.004+uT*.04))*.08;
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));c=clamp(c,0.,4.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c=uFog;gl_FragColor=vec4(c,1.);}`;
-let bMat=null,MW=null;
+let bMat=null,hMat=null,MW=null;
 const lights=new THREE.Group();scene.add(lights);
 async function loadCity(){
  const meta=await (await fetch('city.json')).json();
  const res=await fetch('city.bin.gz');const total=meta.gz||+res.headers.get('content-length')||0;let got=0;
- const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;if(ld)ld.textContent=`本物の街を読み込み中 ${(got/1e6).toFixed(1)}${total?' / '+(total/1e6).toFixed(1):''} MB`;c.enqueue(ch)}});
+ const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.15+.75*(total?got/total:.5),`本物の街(PLATEAU)を読み込み中 ${(got/1e6).toFixed(1)}${total?' / '+(total/1e6).toFixed(1):''} MB`);c.enqueue(ch)}});
  const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const {nv,ni,nb,nl}=meta.h;let o=0;const P=new Int16Array(buf,o,nv*3);o+=nv*6;const B=new Uint16Array(buf,o,nv);o+=nv*2;const I=new Uint32Array(buf,o,ni);o+=ni*4;const BI=new Float32Array(buf,o,nb*4);o+=nb*16;const BL=new Float32Array(buf,o,nl*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
  const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;
  bMat=new THREE.ShaderMaterial({uniforms:{uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
+ hMat=new THREE.ShaderMaterial({uniforms:{uB:{value:dt},uY:bMat.uniforms.uY,uT:bMat.uniforms.uT,uH:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float bid;varying vec3 vW;varying float vG;void main(){int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.02;vG=smoothstep(d.x-.25,d.x+.85,uY)+step(d.y,uY);vW=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+ fragmentShader:`precision highp float;uniform float uT,uH;varying vec3 vW;varying float vG;void main(){if(vG>.97)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;vec3 V=normalize(cameraPosition-vW);float rim=pow(1.-abs(dot(n,V)),2.);
+ float sc=.55+.45*sin(vW.y*6.-uT*2.2);float a=uH*(1.-vG)*(.05+.3*rim)*sc;vec3 c=vec3(.25,.75,1.)*a;c=clamp(c,0.,2.);gl_FragColor=vec4(c,1.);}`});
+ const holo=new THREE.Mesh(g,hMat);holo.frustumCulled=false;holo.renderOrder=5;city.add(holo);
  // 陸地
  meta.land.forEach(l=>{const s=new THREE.Shape();l.p.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const geo=new THREE.ExtrudeGeometry(s,{depth:.45,bevelEnabled:false});geo.rotateX(-Math.PI/2);
   const grp=new THREE.Group();grp.add(new THREE.Mesh(geo,tr(new THREE.MeshStandardMaterial({color:0x0a1824,roughness:.95}))));grp.add(edges(geo,0x2c6e94,.55));city.add(grp);
@@ -387,9 +416,9 @@ async function loadCity(){
  const av=meta.av||[],ag=new THREE.BufferGeometry(),ap=new Float32Array(av.length*3),ac=new Float32Array(av.length*3);av.forEach((a,i)=>ap.set([a[0],a[1],a[2]],i*3));ag.setAttribute('position',new THREE.BufferAttribute(ap,3));ag.setAttribute('color',new THREE.BufferAttribute(ac,3));
  const am=new THREE.PointsMaterial({size:1.3,vertexColors:true,transparent:true,depthWrite:false});scene.add(new THREE.Points(ag,am));
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
- if(ld)ld.textContent='';
+ LOAD.set(.95,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
 }
-loadCity().catch(e=>{console.error(e);if(ld)ld.textContent='街のデータを読み込めませんでした'});
+LOAD.set(.14,'街のデータを取得中');loadCity().catch(e=>{console.error(e);if(ld)ld.textContent='街のデータを読み込めませんでした';LOAD.done()});
 
 // 名所のラベル(本物の建物の位置)
 label('bridge','レインボーブリッジ',anchor(-120,0,-75),16);
@@ -440,17 +469,48 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
  const cars=[0,.5].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.3,.25),tr(new THREE.MeshBasicMaterial({color:0x8ff0ff})));scene.add(m);return m});const a=anchor(42,0,22);label('pride','PALETTE RIDE',a,3);
  things.push({f:(y,t)=>{const v=on(y,2025.78,null);setFade(path,v);setFade(a,v);cars.forEach((m,i)=>{setFade(m,v);const u=(t*.012+i*.5)%1;m.position.copy(curve.getPointAt(u));m.lookAt(curve.getPointAt((u+.01)%1))})}})}
 
-const comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.9,.5,.6);comp.addPass(bloom);comp.addPass(new OutputPass());
+// 東京のスカイライン(地平線の街並み・位置はイメージ)
+const skyY={v:0};
+{const N=coarse0?1400:2600,g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);
+ const sm2=new THREE.ShaderMaterial({uniforms:{uS:skyY,uF:{value:FOG*.28},uFog:{value:BG}},vertexShader:`varying vec3 vW;uniform float uS;void main(){vec4 p=instanceMatrix*vec4(position,1.);p.y*=uS;vW=(modelMatrix*p).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+ fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;float up=abs(n.y);vec3 c=vec3(.05,.07,.1)*(.5+.5*up);
+ if(up<.6){float u0=(vW.x+vW.z)*1.2,v0=vW.y*1.5;float s=fwidth(u0)+fwidth(v0);float k=s<.3?1.:(s<1.?3.:9.);vec2 w=floor(vec2(u0,v0)/k);vec2 f=fract(vec2(u0,v0)/k);
+ float win=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75);float r=h(w+k);vec3 wc=win*step(.55,r)*mix(vec3(1.,.75,.45),vec3(.7,.85,1.),step(.8,r))*(.4+.8*h(w+2.));
+ c+=mix(wc,vec3(.13,.09,.05),smoothstep(.45,.9,fwidth(u0/k)+fwidth(v0/k)));}
+ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));c=clamp(c,0.,4.);gl_FragColor=vec4(c,1.);}`});
+ const im=new THREE.InstancedMesh(g,sm2,N);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),SC=new THREE.Vector3();let k=0;
+ while(k<N){const a=rnd()*Math.PI*2,deg=((a*180/Math.PI)+360)%360;if(deg>35&&deg<150)continue;const r=420+Math.pow(rnd(),.7)*1300;const x=Math.cos(a)*r+60,z=Math.sin(a)*r;
+  const core=Math.hypot(x+220,z+330)<260||Math.hypot(x+60,z+900)<300;const hh=(core?8+rnd()*22:2+Math.pow(rnd(),2.5)*14)*(r<600?.8:1);
+  Q.setFromAxisAngle(new THREE.Vector3(0,1,0),rnd()*.4);SC.set(3+rnd()*7,hh,3+rnd()*7);V.set(x,0,z);M.compose(V,Q,SC);im.setMatrixAt(k++,M)}
+ im.frustumCulled=false;scene.add(im);things.push({f:y=>{skyY.v=.02+.98*sm(1900,1990,y)}})}
+// 東京タワー(1958年〜)と東京スカイツリー(2012年〜)
+function tower(x,z,hgt,col,from,sides){const g=new THREE.Group(),pts=[];const lv=14;for(let i=0;i<=lv;i++){const yy=i/lv*hgt,rr=(1-Math.pow(i/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;for(let s=0;s<sides;s++){const a=s/sides*Math.PI*2+Math.PI/4,b=(s+1)/sides*Math.PI*2+Math.PI/4;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(b)*rr,yy,Math.sin(b)*rr));if(i<lv){const r2=(1-Math.pow((i+1)/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(a)*r2,yy+hgt/lv,Math.sin(a)*r2))}}}
+ g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),tr(new THREE.LineBasicMaterial({color:col}),1)));const tip=new THREE.Mesh(new THREE.SphereGeometry(hgt*.012,8,6),tr(new THREE.MeshBasicMaterial({color:0xff3030})));tip.position.y=hgt;g.add(tip);
+ g.position.set(x,0,z);scene.add(g);things.push({f:y=>setFade(g,sm(from-.3,from+.3,y))});return g}
+label('ttower','東京タワー',tower(-276,-319,33.3,0xff8a3d,1958.9,4),36);label('skytree','東京スカイツリー',tower(315,-892,63.4,0x9fd8ff,2012.4,3),66);
+// 車の光の流れ
+{const paths=[[[-230,4.8,-120],[-172,4.8,-100],[-140,5,-82],[-100,5,-68],[-40,4.6,-62],[-2,3.5,-50],[30,1.2,-30],[80,1,-40],[130,1,-70],[200,1,-110]],[[-30,1,10],[10,1,20],[60,1,0],[110,1,-20],[160,1,-30],[200,1,-40]],[[-40,1,60],[0,1,70],[40,1,80],[60,1,120],[50,1,160]]].map(p=>new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a))));
+ const LUT=paths.map(c=>c.getSpacedPoints(800));const N=coarse0?900:1600,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
+ for(let i=0;i<N;i++){const pi=i%3===0?0:(i%3===1?1:2),dir=rnd()<.5?1:-1;cars.push({pi,dir,u:rnd(),sp:(.012+rnd()*.01)*(pi?0.7:1),lane:dir*(.35+rnd()*.3)});const c=dir>0?[1,.92,.8]:[1,.15,.1];col.set(c,i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const pm=tr(new THREE.PointsMaterial({size:.45,vertexColors:true,depthWrite:false}));const P=new THREE.Points(g,pm);P.frustumCulled=false;scene.add(P);
+ const A=new THREE.Vector3(),B=new THREE.Vector3();
+ things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);setFade(P,v);if(v<=0)return;cars.forEach((c,i)=>{c.u=(c.u+c.dir*c.sp*(dt||.016)+1)%1;const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true}})}
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),1.05,.55,.58);comp.addPass(bloom);comp.addPass(new OutputPass());
+const fx=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform sampler2D tDiffuse;uniform float t;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 d=vUv-.5;float r2=dot(d,d);vec2 o=d*r2*.012;vec3 c=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);
+c*=1.-smoothstep(.18,.62,r2)*.55;c+=(h(vUv*vec2(913.,577.)+fract(t*7.))-.5)*.035;gl_FragColor=vec4(c,1.);}`});comp.addPass(fx);
 const CAM={overview:[[150,62,175],[20,4,-15]],forts:[[-18,26,-8],[-62,0,-46]],land:[[70,230,250],[20,0,-10]],bridge:[[-55,32,8],[-125,10,-76]],expo:[[170,100,190],[100,0,10]],ariake:[[230,80,80],[135,6,-40]],fuji:[[30,22,72],[-16,8,36]],wheel:[[95,22,88],[57,7,40]],aomi:[[120,55,140],[40,2,60]],daiba:[[-95,45,120],[-25,3,40]],far:[[20,320,430],[10,0,-10]]};
 const cp=new THREE.Vector3(...CAM.overview[0]).multiplyScalar(1.3),cl=new THREE.Vector3(...CAM.overview[1]),tp=new THREE.Vector3(),tl=new THREE.Vector3();
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
-let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.8?55:40;cam.updateProjectionMatrix()}
 addEventListener('resize',()=>size(false));size(true);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
- water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}things.forEach(o=>o.f(y,t));
+ water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
- const c=CAM[S.cam]||CAM.overview,k=lw/lh<.8?1.5:1;tl.set(...c[1]);tp.set(...c[0]).sub(tl).multiplyScalar(k).add(tl);
+ const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
  if(!reduce&&!coarse){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
  const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);
  if(S.focus!==lastFocus){lastFocus=S.focus;const f=new Set(S.focus.split(',').filter(Boolean));Object.entries(labels).forEach(([k,arr])=>arr.forEach(o=>{o.d.style.opacity=f.has(k)?1:0}))}
