@@ -367,8 +367,9 @@ function edges(geo,color=0x5fe1ff,o=.55){return new THREE.LineSegments(new THREE
 const labels={};function label(key,text,obj,y){const d=document.createElement('div');d.className='tag3';d.textContent=text;const l=new CSS2DObject(d);l.position.set(0,y,0);obj.add(l);labels[key]=(labels[key]||[]).concat({l,d,obj});return l}
 const anchor=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g};
 
-// 品川台場(位置はイメージ)
-[[-42,-33,1],[-80,-54,1],[-58,-44,0],[-70,-68,0],[-50,-60,0],[-92,-40,0]].forEach(([x,z,keep],i)=>{const g=new THREE.CylinderGeometry(6,7,1.4,5);g.translate(0,.4,0);const grp=new THREE.Group();grp.add(new THREE.Mesh(g,tr(new THREE.MeshStandardMaterial({color:0x2a3a2c,emissive:0x1d3a24,emissiveIntensity:.5}))));grp.add(edges(g,0x9fe8b0,.7));
+// 品川台場
+// 第三・第六はPLATEAU土地利用の島の重心に合わせた(2026-12-08)。ほかの4基は位置はイメージ
+[[-36.5,-40.5,1],[-85.7,-40.9,1],[-58,-44,0],[-70,-68,0],[-50,-60,0],[-110,-20,0]].forEach(([x,z,keep],i)=>{const r=keep?1.3:1,g=new THREE.CylinderGeometry(6*r,7*r,1.4,5);g.translate(0,.4,0);const grp=new THREE.Group();grp.add(new THREE.Mesh(g,tr(new THREE.MeshStandardMaterial({color:0x2a3a2c,emissive:0x1d3a24,emissiveIntensity:.5}))));grp.add(edges(g,0x9fe8b0,.7));
  for(let k=0;k<5;k++){const tree=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.6,6),tr(new THREE.MeshStandardMaterial({color:0x1d4a2c,emissive:0x0c2a16})));tree.position.set(Math.cos(k*1.3)*3,2,Math.sin(k*1.3)*3);grp.add(tree)}
  grp.position.set(x,0,z);grp.rotation.y=i;scene.add(grp);if(i===0)label('forts','第三台場',grp,5);if(i===1)label('forts','第六台場',grp,5);
  things.push({f:y=>setFade(grp,sm(1852,1854,y)*(keep?1:1-sm(1955,1975,y)))})});
