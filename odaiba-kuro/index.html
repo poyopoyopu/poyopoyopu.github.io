@@ -328,7 +328,7 @@ let inLife=false;const lifeIO=new IntersectionObserver(es=>{inLife=es[0].isInter
 sl.addEventListener('input',()=>{draw();if(inLife){S.override=+sl.value+.5;cap.textContent=sl.value+'年のお台場'}});draw();
 
 // 出典
-const SRC=['© OpenStreetMap contributors(ODbL)「ゆりかもめ」の線形','PALETTE RIDE公式サイト「ルート」(運行ルートの概略)','国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度:建物・橋・道路・土地利用)と東京都23区(2022年度:建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)'];
+const SRC=['© OpenStreetMap contributors(ODbL)「ゆりかもめ」の線形、TOYOTA ARENA TOKYOの敷地とTOKYO DREAM PARKの建物の輪郭','PALETTE RIDE公式サイト「ルート」(運行ルートの概略)','国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度:建物・橋・道路・土地利用)と東京都23区(2022年度:建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)'];
 document.getElementById('src').innerHTML=SRC.map(s=>`<li>${s.replace(/</g,'&lt;')}</li>`).join('');
 }
 </script>
@@ -520,7 +520,7 @@ function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.li
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
 // TOYOTA ARENA TOKYO(MEGA WEB跡地)。地下1階・地上6階、敷地約2.6万㎡、メインアリーナ+サブアリーナ+クラブハウス、屋上パーク(公開情報)。
-// 細かい輪郭と配置は推定。敷地はMEGA WEBの建物(PLATEAU 2016年)の範囲から取った
+// 敷地は© OpenStreetMap contributors(way 328162164、敷地の輪郭)に合わせた。敷地内の棟の形と配置は推定
 {const g=new THREE.Group(),glass=stdM(0x2a3440,0x3a2a1a,.35,.3,.4),lou=stdM(0xe9edf0,0x8fa4b8,.22,.45,.25),roof=stdM(0xc9ced3,0x22262b,.25,.5,.3),wing=stdM(0xb9bcc0,0x1c2026,.3,.8,.05),park=stdM(0x66755a,0x16301a,.35,.95,0),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
  const A=new THREE.Group();A.position.set(0,0,-2.9);g.add(A);const W=11.6,D=10.4,R=3.2;
  A.add(new THREE.Mesh(rrX(W-.5,D-.5,R-.25,3.3),glass));
@@ -529,14 +529,19 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  const B=new THREE.Group();B.position.set(0,0,5.7);g.add(B);
  B.add(new THREE.Mesh(rrX(9.2,5,.5,1.5),wing));B.add(new THREE.Mesh(rrX(8.8,4.6,.4,.08,1.5),park));
  for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),tree);t.scale.y=.8;t.position.set(-3.6+k*.9,1.78,(k%2?1.6:-1.6));B.add(t)}
- g.position.set(60.2,0,39.3);g.rotation.y=GRID;scene.add(g);label('arena','TOYOTA ARENA TOKYO',A,5);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
-// TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。地上9階・地下1階、建築面積約1.03万㎡(公開情報)。高さと形は推定
+ g.position.set(60.3,0,38.3);g.rotation.y=GRID;scene.add(g);label('arena','TOYOTA ARENA TOKYO',A,5);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
+// TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
+// 地上9階・地下1階、建築面積約1.03万㎡(公開情報)。高さ(約44m)と段の付き方は推定
 {const g=new THREE.Group(),pod=stdM(0xd7d3cb,0x2a2620,.3,.7,.05),band=stdM(0x2a333c,0x4a3420,.5,.25,.5),up=stdM(0xeef0f2,0x6f7f90,.18,.5,.15),park=stdM(0x66755a,0x16301a,.35,.95,0),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
- g.add(new THREE.Mesh(rrX(10.2,10,.3,2.2),pod));g.add(new THREE.Mesh(rrX(10,9.8,.3,.5,2.2),band));
- g.add(new THREE.Mesh(rrX(9.4,9.1,.3,1.6,2.7),up));for(let k=0;k<4;k++)g.add(new THREE.Mesh(rrX(9.5,9.2,.3,.07,2.95+k*.4,.12),band));
- g.add(new THREE.Mesh(rrX(9,8.7,.25,.08,4.3),park));const pv=new THREE.Mesh(rrX(3,2.4,.2,.6,4.38),up);pv.position.x=-2.4;g.add(pv);
- for(let k=0;k<6;k++){const t=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),tree);t.scale.y=.8;t.position.set(.8+(k%3)*1.2,4.55,k<3?-2.6:2.6);g.add(t)}
- g.position.set(106.6,0,6.8);g.rotation.y=GRID;scene.add(g);label('dream','TOKYO DREAM PARK',g,5.6);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
+ const C=[106.6,7.3],P0=[[100.2,3.6],[107.9,15.3],[112.6,12.3]],SP=[[113,11.1],[111.8,8.5],[109.7,5.9],[108.4,2.1],[106.5,-.7]];
+ const sc=(p,k)=>[C[0]+(p[0]-C[0])*k,-(C[1]+(p[1]-C[1])*k)];
+ const dpS=k=>{const s=new THREE.Shape();s.moveTo(...sc(P0[0],k));s.lineTo(...sc(P0[1],k));s.lineTo(...sc(P0[2],k));s.splineThru(SP.map(p=>new THREE.Vector2(...sc(p,k))));s.lineTo(...sc(P0[0],k));return s};
+ const dpX=(k,h,y,hole=0)=>{const s=dpS(k);if(hole)s.holes.push(dpS(k-hole));const e=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:16});e.rotateX(-Math.PI/2);e.translate(0,y,0);return e};
+ g.add(new THREE.Mesh(dpX(1,2.2,0),pod));g.add(new THREE.Mesh(dpX(.985,.5,2.2),band));
+ g.add(new THREE.Mesh(dpX(.93,1.6,2.7),up));for(let k=0;k<4;k++)g.add(new THREE.Mesh(dpX(.945,.07,2.95+k*.4,.03),band));
+ g.add(new THREE.Mesh(dpX(.9,.08,4.3),park));const pv=new THREE.Mesh(dpX(.32,.6,4.38),up);pv.position.set(-1.2,0,-1.6);g.add(pv);
+ [[1.5,-1],[2.6,.4],[.6,1.8],[-.8,3],[2.2,-2.6],[3.2,-1.4]].forEach(([dx,dz])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),tree);t.scale.y=.8;t.position.set(C[0]+dx,4.55,C[1]+dz);g.add(t)});
+ const an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,5.6);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
 
 // 幻の世界都市博(位置はイメージ)
 {const grp=new THREE.Group();scene.add(grp);[[85,30,20,6],[105,0,15,8],[80,-30,24,6],[125,30,18,4],[100,62,14,9],[140,-20,16,5]].forEach(([x,z,w,h])=>{const g=new THREE.BoxGeometry(w,h,w*.7);g.translate(0,h/2,0);const e=edges(g,0xff3d6e,.95);e.position.set(x,0,z);grp.add(e)});
