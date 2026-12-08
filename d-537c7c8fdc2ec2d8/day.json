@@ -1,23 +1,21 @@
 {
- "updated_at": "2026-12-08T13:27:11+09:00",
- "updated_label": "12/08 13:27",
- "date": "2026-12-08",
- "date_label": "12/8（火）",
+ "updated_at": "2026-12-09T06:27:07+09:00",
+ "updated_label": "12/09 06:27",
+ "date": "2026-12-09",
+ "date_label": "12/9（水）",
  "shift": {
   "today": {
    "kind": "work",
    "start": "9:00",
-   "no": "1"
+   "no": "4"
   },
   "tomorrow": {
-   "kind": "work",
-   "start": "9:00",
-   "no": "4"
+   "kind": "off"
   },
   "next_off": {
    "date": "2026-12-10",
    "label": "12/10（木）",
-   "in_days": 2
+   "in_days": 1
   }
  },
  "route": {
@@ -45,22 +43,17 @@
   ]
  },
  "weather": {
-  "text": "晴れ後くもり夜遅く雨",
-  "tmax": 20,
-  "tmin": 11,
-  "pop": 50,
-  "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）"
+  "text": "雨時々くもり",
+  "tmax": 14,
+  "tmin": 9,
+  "pop": 60,
+  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
  },
- "plans": [
-  {
-   "time": "",
-   "title": "ヒコさん品川"
-  }
- ],
+ "plans": [],
  "look": "rain",
  "tomorrow": {
-  "date": "2026-12-09",
-  "date_label": "12/9（水）",
+  "date": "2026-12-10",
+  "date_label": "12/10（木）",
   "route": {
    "kind": "run",
    "code": "T03",
@@ -73,27 +66,38 @@
    "venues": [
     {
      "short": "トヨタアリーナ",
-     "events": []
+     "events": [
+      "第一生命 D.LEAGUE 26-27 REGULAR SEASON ROUND5"
+     ]
     },
     {
      "short": "Zepp",
-     "events": []
+     "events": [
+      "虹のコンキスタドール ONE-MAN LIVE「DIVER de FEVER!? 〜夢見心地♡カーニバル〜」"
+     ]
     },
     {
      "short": "SGC",
-     "events": []
+     "events": [
+      "MAN WITH A MISSION Presents Firestarter Tour 2026"
+     ]
     }
    ]
   },
   "weather": {
-   "text": "くもり時々雨",
-   "tmax": 13,
-   "tmin": 9,
+   "text": "雨時々くもり",
+   "tmax": 9,
+   "tmin": 6,
    "pop": 60,
-   "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
+   "advice": "厚手のコート（傘を忘れずに）"
   },
-  "plans": [],
-  "look": "rain"
+  "plans": [
+   {
+    "time": "18:00",
+    "title": "J-WAVE『LISTEN. TO THE LIGHT』プレミアムビューイング＆トーク"
+   }
+  ],
+  "look": "off"
  },
  "event": null,
  "room": {

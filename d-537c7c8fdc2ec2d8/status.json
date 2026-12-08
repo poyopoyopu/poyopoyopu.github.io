@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796704096,
+ "updated_at_epoch": 1796765288,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.42,
-  "load5": 0.53,
-  "load15": 0.36,
+  "load1": 0.71,
+  "load5": 0.54,
+  "load15": 0.73,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7552,
-   "available_mb": 446,
-   "used_pct": 94
+   "used_mb": 7567,
+   "available_mb": 431,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 40.8,
-   "free_gb": 119.7,
-   "used_pct": 25
+   "used_gb": 41.5,
+   "free_gb": 119.0,
+   "used_pct": 26
   },
-  "boot_epoch": 1796702613,
-  "uptime_hours": 0.4
+  "boot_epoch": 1796761893,
+  "uptime_hours": 0.9
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-08T06:27:05+09:00"
+  "ai_usage_updated_at": "2026-12-08T13:27:08+09:00"
  },
  "jobs": {
   "jobs": [
@@ -54,7 +54,7 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1796617800,
+    "last_run_epoch": 1796704227,
     "last_status": "succeeded"
    },
    {
@@ -62,7 +62,7 @@
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796640758,
+    "last_run_epoch": 1796727154,
     "last_status": "succeeded"
    },
    {
@@ -94,7 +94,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796645195,
+    "last_run_epoch": 1796730399,
     "last_status": "succeeded"
    },
    {
@@ -104,14 +104,6 @@
     "group": "ART",
     "last_run_epoch": null,
     "last_status": null
-   },
-   {
-    "id": "art-tiktok-backfill",
-    "title": "ART TikTok転載（新作優先・RAINBOW RIVER）",
-    "schedule": "毎日 20:44",
-    "group": "ART",
-    "last_run_epoch": 1796645065,
-    "last_status": "succeeded"
    },
    {
     "id": "bahamas-acts-live-watch",
@@ -126,7 +118,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1796654772,
+    "last_run_epoch": 1796741177,
     "last_status": "succeeded"
    },
    {
@@ -246,7 +238,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796642199,
+    "last_run_epoch": 1796727809,
     "last_status": "succeeded"
    },
    {
@@ -261,22 +253,6 @@
     "id": "ippo-campaign-apply-remind-20261226",
     "title": "IPPOキャンペーン応募ボタンの声かけ",
     "schedule": "2026-12-26 09:58（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "lottery-remind-munikis-aeon-20261208",
-    "title": "ムニキスゼロ イオンスタイルオンライン 締切前日リマインド（12/8）",
-    "schedule": "2026-12-08 20:00（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "lottery-remind-ninjaspinner-aeon-20261208",
-    "title": "ニンジャスピナー イオンスタイルオンライン 締切前日リマインド（12/8）",
-    "schedule": "2026-12-08 20:00（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
@@ -302,15 +278,15 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1796681075,
-    "last_status": "succeeded"
+    "last_run_epoch": 1796760246,
+    "last_status": "failed"
    },
    {
     "id": "memory-backup-nightly",
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1796651892,
+    "last_run_epoch": 1796738038,
     "last_status": "succeeded"
    },
    {
@@ -406,7 +382,7 @@
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796641883,
+    "last_run_epoch": 1796728210,
     "last_status": "succeeded"
    },
    {
@@ -526,7 +502,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796648669,
+    "last_run_epoch": 1796734993,
     "last_status": "succeeded"
    },
    {
@@ -578,7 +554,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 68,
-  "snapshot_epoch": 1796704093
+  "count": 65,
+  "snapshot_epoch": 1796765279
  }
 }
