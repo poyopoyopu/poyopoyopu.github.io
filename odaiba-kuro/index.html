@@ -79,6 +79,7 @@ main{position:relative;z-index:2}
 @supports (animation-timeline:view()){.card,.panel{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}
 @keyframes rise{from{opacity:0;transform:translateY(48px) scale(.97)}}
 @media(max-width:700px){.step{align-items:flex-end;padding-bottom:22vh}.card{max-width:none;width:100%}}
+@media(pointer:coarse){.card,.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,13,24,.9)}}
 </style>
 <main>
 <header class="hero" data-year="2026.9" data-cam="overview" data-cap="今のお台場" data-focus="">
@@ -439,12 +440,12 @@ const cp=new THREE.Vector3(...CAM.overview[0]).multiplyScalar(1.3),cl=new THREE.
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
 let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',()=>size(false));size(true);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const clock=new THREE.Clock();let lastFocus=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}things.forEach(o=>o.f(y,t));
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview,k=lw/lh<.8?1.5:1;tl.set(...c[1]);tp.set(...c[0]).sub(tl).multiplyScalar(k).add(tl);
- if(!reduce){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
+ if(!reduce&&!coarse){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
  const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);
  if(S.focus!==lastFocus){lastFocus=S.focus;const f=new Set(S.focus.split(',').filter(Boolean));Object.entries(labels).forEach(([k,arr])=>arr.forEach(o=>{o.d.style.opacity=f.has(k)?1:0}))}
  Object.values(labels).forEach(arr=>arr.forEach(o=>o.d.classList.toggle('ghost',!!o.obj.userData.dead)));
