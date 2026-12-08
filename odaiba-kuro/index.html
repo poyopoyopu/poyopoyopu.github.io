@@ -353,7 +353,7 @@ const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x04
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 const cam=new THREE.PerspectiveCamera(40,1,4,6000);
 const L2=new CSS2DRenderer({element:document.getElementById('lab')});
-const HEMN=new THREE.Color(0x6a9cc8),HEMD=new THREE.Color(0xdfe5ea),MOONN=new THREE.Color(0xbfd8ff),SUND=new THREE.Color(0xfff0dc);const hemi=new THREE.HemisphereLight(0x6a9cc8,0x03070d,.6);scene.add(hemi);const moon=new THREE.DirectionalLight(0xbfd8ff,.7);moon.position.set(-60,90,40);scene.add(moon);
+const HEMN=new THREE.Color(0x6a9cc8),HEMD=new THREE.Color(0xdfe5ea),MOONN=new THREE.Color(0xbfd8ff),SUND=new THREE.Color(0xfff0dc),GRN=new THREE.Color(0x03070d),GRD=new THREE.Color(0x8a8780);const hemi=new THREE.HemisphereLight(0x6a9cc8,0x03070d,.6);scene.add(hemi);const moon=new THREE.DirectionalLight(0xbfd8ff,.7);moon.position.set(-60,90,40);scene.add(moon);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const on=(y,a,b)=>sm(a-.35,a+.1,y)*(b==null?1:1-sm(b-.03,b+.08,y));
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -531,16 +531,35 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),tree);t.scale.y=.8;t.position.set(-3.6+k*.9,1.78,(k%2?1.6:-1.6));B.add(t)}
  g.position.set(60.3,0,38.3);g.rotation.y=GRID;scene.add(g);label('arena','TOYOTA ARENA TOKYO',A,4.6);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
 // TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
-// 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。段の付き方と外壁は推定
-{const g=new THREE.Group(),pod=stdM(0xd7d3cb,0x2a2620,.3,.7,.05),band=stdM(0x2a333c,0x4a3420,.5,.25,.5),up=stdM(0xeef0f2,0x6f7f90,.18,.5,.15),park=stdM(0x66755a,0x16301a,.35,.95,0),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
+// 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。外観は実物の写真を見て寄せた(2026-12-08):
+// 銀色のパネルの層が外へ傾いて張り出しながら積み重なり、層の間は暗く引っ込む。2階はガラスのロビーと大きな庇、層の縁に青い光の線
+{const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;return m};
+ const pnl=D2(stdM(0xd3d7db,0x55606c,.22,.55,.05)),dark=D2(stdM(0x1b2129,0x0a0d12,.3,.7,.2)),gls=D2(stdM(0x2c3846,0x8a5a2a,.55,.15,.6)),blue=D2(stdM(0x3a63ff,0x2f5cff,1.6,.4,.1)),org=D2(stdM(0xf0a028,0xd08018,1.1,.4,.1)),park=D2(stdM(0x66755a,0x16301a,.35,.95,0)),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
  const C=[106.6,7.3],P0=[[100.2,3.6],[107.9,15.3],[112.6,12.3]],SP=[[113,11.1],[111.8,8.5],[109.7,5.9],[108.4,2.1],[106.5,-.7]];
  const sc=(p,k)=>[C[0]+(p[0]-C[0])*k,-(C[1]+(p[1]-C[1])*k)];
  const dpS=k=>{const s=new THREE.Shape();s.moveTo(...sc(P0[0],k));s.lineTo(...sc(P0[1],k));s.lineTo(...sc(P0[2],k));s.splineThru(SP.map(p=>new THREE.Vector2(...sc(p,k))));s.lineTo(...sc(P0[0],k));return s};
- const dpX=(k,h,y,hole=0)=>{const s=dpS(k);if(hole)s.holes.push(dpS(k-hole));const e=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:16});e.rotateX(-Math.PI/2);e.translate(0,y,0);return e};
- g.add(new THREE.Mesh(dpX(1,2.6,0),pod));g.add(new THREE.Mesh(dpX(.985,.5,2.6),band));
- g.add(new THREE.Mesh(dpX(.93,1.9,3.1),up));for(let k=0;k<5;k++)g.add(new THREE.Mesh(dpX(.945,.07,3.35+k*.38,.03),band));
- g.add(new THREE.Mesh(dpX(.9,.08,5),park));const pv=new THREE.Mesh(dpX(.32,.1,5.08),up);pv.position.set(-1.2,0,-1.6);g.add(pv);
- [[1.5,-1],[2.6,.4],[.6,1.8],[-.8,3],[2.2,-2.6],[3.2,-1.4]].forEach(([dx,dz])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),tree);t.scale.y=.8;t.position.set(C[0]+dx,5.25,C[1]+dz);g.add(t)});
+ let R1=dpS(1).getPoints(10);if(R1[0].distanceTo(R1[R1.length-1])<1e-4)R1.pop();
+ const cap=(k,y)=>{const e=new THREE.ShapeGeometry(dpS(k),10);e.rotateX(-Math.PI/2);e.translate(0,y,0);return e.toNonIndexed()};
+ // 下の縁(k0)から上の縁(k1)へ傾く層。k1>k0で外へ張り出す
+ const loft=(k0,k1,y0,y1,m,line=0)=>{const P=[],n=R1.length,at=(i,k,y)=>{const p=R1[i%n];return[C[0]+(p.x-C[0])*k,y,C[1]+(-p.y-C[1])*k]};
+  for(let i=0;i<n;i++){const a=at(i,k0,y0),b=at(i+1,k0,y0),c=at(i+1,k1,y1),d=at(i,k1,y1);P.push(...a,...b,...c,...a,...c,...d)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+  const geo=line?sg:mergeG([sg,cap(k1,y1),cap(k0,y0)]);geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m))};
+ const mergeG=gs=>{let n=0;gs.forEach(x=>n+=x.attributes.position.count);const a=new Float32Array(n*3);let o=0;gs.forEach(x=>{a.set(x.attributes.position.array,o);o+=x.attributes.position.array.length});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(a,3));return r};
+ loft(.95,.95,0,.62,gls);            // 1階のガラス
+ loft(.97,1.0,.62,.92,pnl);          // 2階の床(デッキ)
+ loft(.94,.94,.92,1.55,gls);         // 2階のガラスのロビー
+ loft(.96,1.07,1.55,2.08,pnl);       // 大きな庇
+ loft(1.07,1.072,2.06,2.1,org,1);     // 庇の縁のオレンジの線
+ loft(.9,.9,2.08,2.42,dark);         // 引っ込んだ暗い帯
+ loft(.92,1.0,2.42,2.98,pnl);loft(1.0,1.002,2.96,3.0,blue,1);
+ loft(.86,.86,2.98,3.28,dark);
+ loft(.85,.93,3.28,3.86,pnl);loft(.93,.932,3.84,3.88,blue,1);
+ loft(.8,.8,3.86,4.12,dark);
+ loft(.78,.86,4.12,4.92,pnl);loft(.86,.862,4.9,4.94,blue,1);
+ loft(.84,.82,4.92,5.18,pnl);        // いちばん上(51.79m)
+ loft(.7,.7,5.18,5.2,park);          // 屋上のDREAM TERRACE
+ [[1.2,-.8],[2.2,.4],[.4,1.6],[-.6,2.6],[1.8,-2.2]].forEach(([dx,dz])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),tree);t.scale.y=.8;t.position.set(C[0]+dx,5.36,C[1]+dz);g.add(t)});
  const an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,6.2);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
 
 // 幻の世界都市博(位置はイメージ)
@@ -659,7 +678,7 @@ const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MA
  btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();loadAer();db.textContent=DAY.t?'夜にする':'昼にする';MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
  cls.addEventListener('click',()=>{MAP.on=false;DAY.t=0;db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
- if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
+ if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
