@@ -326,7 +326,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite'].filter(k=>Q.has(k));if(on.length){const b=document.createElement('div');b.textContent='テスト: '+on.join(' / ');b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
+const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','lod2'].filter(k=>Q.has(k));if(on.length){const b=document.createElement('div');b.textContent='テスト: '+on.join(' / ');b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
 const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
@@ -407,7 +407,8 @@ async function loadCity(){
  const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const {nv,ni,nb,nl}=meta.h;let o=0;const P=new Int16Array(buf,o,nv*3);o+=nv*6;const B=new Uint16Array(buf,o,nv);o+=nv*2;const I=new Uint32Array(buf,o,ni);o+=ni*4;const BI=new Float32Array(buf,o,nb*4);o+=nb*16;const BL=new Float32Array(buf,o,nl*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
- const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;
+ const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);const tex0=tex.slice();
+ if(Q.has('lod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;
  bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:{uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
  hMat=new THREE.ShaderMaterial({uniforms:{uB:{value:dt},uY:bMat.uniforms.uY,uT:bMat.uniforms.uT,uH:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
@@ -426,6 +427,28 @@ async function loadCity(){
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
  await loadGround();
  LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
+}
+// テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
+let tMat=null;
+async function loadLod2(tex,tex0,H){
+ LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=16');
+ const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG}},
+  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
+void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}
+w.y=z0+(w.y-z0)*g;vW=w;vG=g;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
+void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
+vec3 t=texture2D(map,vUv).rgb;float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 c=t*lt*.8;
+float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
+ const seen=new Set();
+ gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
+ // 置き換えた建物は、元の白っぽい建物から消す(消える年を大昔にする)
+ seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});
+ city.add(gl.scene);window.LOD2=gl.scene;
 }
 const uLand={value:0};
 async function loadGround(){
@@ -570,7 +593,7 @@ let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clien
 addEventListener('resize',()=>size(false));size(true);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
- water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
+ water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
  if(!reduce&&!coarse){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
