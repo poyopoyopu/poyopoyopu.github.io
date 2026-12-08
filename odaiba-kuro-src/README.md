@@ -13,6 +13,7 @@ cat archives/gml-bldg-brid.zip.b64.part* | base64 -d > gml-bldg-brid.zip
 unzip gml-bldg-brid.zip
 # tran-luse.zip / wtr.zip / textures.zip も同様
 cat archives/gsi-aerial-z16.jpg.b64.part* | base64 -d > gsi-aerial-z16.jpg
+# 年代別航空写真・z17 も同様（aerial-1947.jpg.b64.part* 等）
 ```
 
 `geojson/`（parks.geojson・parks_ll.json・wtr.geojson）と README はそのまま読める。
@@ -49,6 +50,28 @@ cat archives/gsi-aerial-z16.jpg.b64.part* | base64 -d > gsi-aerial-z16.jpg
 ### 航空写真（gsi-aerial-z16.jpg）
 - 出典：国土地理院「全国最新写真（シームレス）」https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/
 - 画像の四隅：北西 **35.657296, 139.740601**／南東 **35.603719, 139.817505**（この範囲を z16 タイルで結合）
+
+### 年代別航空写真（aerial-YYYY.jpg、2026-12-08追加）
+- すべて地理院タイルの過去空中写真を、gsi-aerial-z16.jpg と**同じ範囲・同じズーム16・同じ四隅**（北西 35.657296, 139.740601／南東 35.603719, 139.817505、3584×3072px）で結合したもの
+- ファイル名の年は代表年。実際の撮影年範囲は出典サービスごとに下記の通り
+
+| ファイル | 出典サービス | 撮影年 |
+|---|---|---|
+| aerial-1947.jpg | ort_USA10（米軍撮影） | 1945〜1950年ごろ |
+| aerial-1965.jpg | ort_old10 | 1961〜1969年ごろ |
+| aerial-1976.jpg | gazo1（国土画像） | 1974〜1978年ごろ |
+| aerial-1981.jpg | gazo2（国土画像） | 1979〜1983年ごろ |
+| aerial-1985.jpg | gazo3（国土画像） | 1984〜1986年ごろ |
+| aerial-1988.jpg | gazo4（国土画像） | 1987〜1990年ごろ |
+| aerial-2007.jpg | ort（電子国土基本図オルソ画像） | 2007年以降 |
+
+- 欠け：1947年のみ 168タイル中46タイル欠落（海上の未撮影範囲で黒埋め）。他は欠けなし
+- 出典：国土地理院「地理院タイル」 https://maps.gsi.go.jp/development/ichiran.html
+
+### 現在の航空写真ズーム17（aerial-z17.jpg、2026-12-08追加）
+- 出典：地理院「全国最新写真（シームレス）」z17結合、3584×3072px、欠けなし
+- 画像の四隅：北西 **35.641673, 139.762573**／南東 **35.614884, 139.801025**
+- 依頼範囲（北緯35.615〜35.640、東経139.765〜139.800）をタイル境界に合わせて少し広げたもの
 
 ### 緑ポリゴン（parks.geojson / parks_ll.json）
 - 出典：東京都「緑のオープンデータ」（都立＋区市町村立＋海上公園・開園区域）
