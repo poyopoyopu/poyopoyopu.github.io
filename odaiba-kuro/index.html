@@ -342,7 +342,7 @@ const things=[];
 // 空・星・海
 const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.09,.16,.26),vec3(.012,.03,.06),smoothstep(-.02,.35,h));c+=vec3(.35,.12,.2)*exp(-abs(h-.01)*40.)*.4;gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
 {const n=1200,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){const th=rnd()*6.283,ph=.06+rnd()*1.3,r=2400;a.set([r*Math.cos(th)*Math.cos(ph),r*Math.sin(ph),r*Math.sin(th)*Math.cos(ph)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe4ff,size:1.4,sizeAttenuation:false,fog:false,transparent:true,opacity:.75})))}
-const coarse0=matchMedia('(pointer: coarse)').matches,rs=coarse0?.5:.6;
+const coarse0=matchMedia('(pointer: coarse)').matches,rs=coarse0?.75:.8;
 const WS={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0}},
 vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`uniform sampler2D tDiffuse;uniform float t;varying vec4 vUv;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -357,6 +357,11 @@ water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);
 
 const tr=(m,o=1)=>{m.transparent=true;m.userData.base=o;m.opacity=o;return m};
 function setFade(o,v){o.visible=v>.005;o.traverse(c=>{const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{if(m.userData.base!=null)m.opacity=m.userData.base*v})})}
+const PTS=[];function glowMat(size,op=1){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uSize:{value:size},uScale:{value:500},uOp:{value:op}},
+ vertexShader:'attribute vec3 color;uniform float uSize,uScale;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float s=uSize*uScale/max(-mv.z,.1);vA=clamp(s/1.6,.15,1.);gl_PointSize=clamp(s,1.6,28.);vC=color;gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'uniform float uOp;varying vec3 vC;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);float a=smoothstep(.5,0.,d);a=a*a*vA*uOp;if(a<.004)discard;gl_FragColor=vec4(min(vC*a*1.6,vec3(3.)),1.);}'});
+ m.userData.glow=1;PTS.push(m);return m}
+function fadeGlow(o,v){o.visible=v>.005;o.material.uniforms.uOp.value=v}
 function edges(geo,color=0x5fe1ff,o=.55){return new THREE.LineSegments(new THREE.EdgesGeometry(geo),tr(new THREE.LineBasicMaterial({color}),o))}
 const labels={};function label(key,text,obj,y){const d=document.createElement('div');d.className='tag3';d.textContent=text;const l=new CSS2DObject(d);l.position.set(0,y,0);obj.add(l);labels[key]=(labels[key]||[]).concat({l,d,obj});return l}
 const anchor=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g};
@@ -410,18 +415,18 @@ async function loadCity(){
   things.push({f:y=>{const v=l.old?1:sm(1958,1990,y);grp.position.y=-1.2+v*1.2;setFade(grp,.12+v*.88)}})});
  // 橋の電飾
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(BL,3));const cols=new Float32Array(nl*3);lg.setAttribute('color',new THREE.BufferAttribute(cols,3));
- const pts=new THREE.Points(lg,tr(new THREE.PointsMaterial({size:2.4*Math.min(devicePixelRatio,2),sizeAttenuation:false,vertexColors:true})));lights.add(pts);const tmp=new THREE.Color();
+ const pts=new THREE.Points(lg,glowMat(.35,0));pts.visible=false;lights.add(pts);const tmp=new THREE.Color();
  things.push({f:(y,t)=>{setFade(lights,sm(1992.6,1993.3,y));for(let i=0;i<nl;i++){tmp.setHSL((BL[i*3]*.004+t*.03)%1,.45,.62);cols[i*3]=tmp.r;cols[i*3+1]=tmp.g;cols[i*3+2]=tmp.b}lg.attributes.color.needsUpdate=true}});
  // 航空障害灯(高いビルの屋上で赤く点滅)
  const av=meta.av||[],ag=new THREE.BufferGeometry(),ap=new Float32Array(av.length*3),ac=new Float32Array(av.length*3);av.forEach((a,i)=>ap.set([a[0],a[1],a[2]],i*3));ag.setAttribute('position',new THREE.BufferAttribute(ap,3));ag.setAttribute('color',new THREE.BufferAttribute(ac,3));
- const am=new THREE.PointsMaterial({size:4*Math.min(devicePixelRatio,2),sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false});scene.add(new THREE.Points(ag,am));
+ const am=glowMat(1.6,1);const AP=new THREE.Points(ag,am);AP.frustumCulled=false;scene.add(AP);
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
  LOAD.set(.95,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
 }
 LOAD.set(.14,'街のデータを取得中');loadCity().catch(e=>{console.error(e);if(ld)ld.textContent='街のデータを読み込めませんでした';LOAD.done()});
 
 // 名所のラベル(本物の建物の位置)
-label('bridge','レインボーブリッジ',anchor(-120,0,-75),16);
+
 label('fuji','フジテレビ',anchor(-15,0,35),15);
 label('bigsight','東京ビッグサイト',anchor(162,0,1),9);label('ariakearena','有明アリーナ',anchor(151,0,-93.6),6);label('ariakegarden','有明ガーデン',anchor(136,0,-79),9);
 label('vf','旧ヴィーナスフォート',anchor(36.7,0,57.4),6);
@@ -433,10 +438,10 @@ label('land','13号埋立地',anchor(40,0,40),5);
 const wheel=new THREE.Group();{const rim=new THREE.Group(),R0=5;rim.add(new THREE.Mesh(new THREE.TorusGeometry(R0,.08,8,120),tr(new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6}))));
  const sp=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;sp.push(new THREE.Vector3(0,0,0),new THREE.Vector3(Math.cos(a)*R0,Math.sin(a)*R0,0))}rim.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(sp),tr(new THREE.LineBasicMaterial({color:0xcfe0ff}),.55)));
  const gp=[],gc=[],c=new THREE.Color();for(let i=0;i<64;i++){const a=i/64*Math.PI*2;gp.push(Math.cos(a)*(R0+.3),Math.sin(a)*(R0+.3),0);c.setHSL(i/64,.85,.6);gc.push(c.r,c.g,c.b)}
- const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));rim.add(new THREE.Points(gg,tr(new THREE.PointsMaterial({size:.55,vertexColors:true}))));
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));const gp2=new THREE.Points(gg,glowMat(.7,1));rim.add(gp2);wheel.userData.gp=gp2;
  rim.position.y=6.5;wheel.add(rim);const legs=[];[-1,1].forEach(s=>legs.push(new THREE.Vector3(s*2.6,0,0),new THREE.Vector3(0,6.5,0)));wheel.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(legs),tr(new THREE.LineBasicMaterial({color:0xffffff}),.8)));
  wheel.position.set(56.9,0,40.2);wheel.rotation.y=.6;scene.add(wheel);wheel.userData.rim=rim;label('wheel','パレットタウン大観覧車',wheel,13);
- things.push({f:y=>{const v=on(y,1999.2,2022.67),gh=y>2022.67?.16:0;setFade(wheel,Math.max(v,gh));wheel.userData.dead=y>2022.75}})}
+ things.push({f:y=>{const v=on(y,1999.2,2022.67),gh=y>2022.67?.16:0;setFade(wheel,Math.max(v,gh));wheel.userData.gp.material.uniforms.uOp.value=v;wheel.userData.dead=y>2022.75}})}
 
 // TOYOTA ARENA TOKYO(MEGA WEB跡地)
 {const g=new THREE.Group(),c=new THREE.CylinderGeometry(4.6,4.6,2.6,48);c.scale(1.3,1,1);c.translate(0,1.3,0);g.add(new THREE.Mesh(c,tr(new THREE.MeshStandardMaterial({color:0x1a2230,emissive:0xff3d6e,emissiveIntensity:.18,roughness:.4}))));g.add(edges(c,0xffc2d0,.6));g.position.set(65.5,0,42);scene.add(g);label('arena','TOYOTA ARENA TOKYO',g,6);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
@@ -446,6 +451,23 @@ const wheel=new THREE.Group();{const rim=new THREE.Group(),R0=5;rim.add(new THRE
  const a=new THREE.Group();a.position.set(105,0,15);grp.add(a);label('expo','幻の世界都市博(1996年開催予定)',a,11);
  things.push({f:y=>{const v=sm(1994,1994.6,y)*(1-sm(1995.5,1995.9,y));setFade(grp,v);grp.scale.y=.05+.95*(1-sm(1995.42,1995.8,y))}})}
 
+// レインボーブリッジ(主塔・ケーブル・ハンガー。塔の位置はPLATEAU 2016年データから)
+{const T1=new THREE.Vector2(-92.28,-63.80),T2=new THREE.Vector2(-140.83,-82.82),d=T2.clone().sub(T1).normalize(),nrm=new THREE.Vector2(-d.y,d.x),span=T1.distanceTo(T2);
+ const P=(s,o,y)=>{const p=T1.clone().addScaledVector(d,s).addScaledVector(nrm,o);return new THREE.Vector3(p.x,y,p.y)};const W=1.55,TOP=12.6,DECK=5.3,SIDE=11.4;
+ const grp=new THREE.Group();scene.add(grp);const white=tr(new THREE.MeshStandardMaterial({color:0xf2f6fa,emissive:0xdfe8f2,emissiveIntensity:.55,roughness:.4}));
+ [0,span].forEach(s=>{[-W,W].forEach(o=>{const g=new THREE.BoxGeometry(.75,TOP,.9);const m=new THREE.Mesh(g,white);m.position.copy(P(s,o,TOP/2));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m)});
+  [6.2,9.6,12.2].forEach(hh=>{const g=new THREE.BoxGeometry(.6,.55,W*2+.6);const m=new THREE.Mesh(g,white);m.position.copy(P(s,0,hh));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m)})});
+ const cab=s=>{if(s<0)return TOP-(TOP-DECK-.3)*Math.min(1,(-s)/SIDE);if(s>span)return TOP-(TOP-DECK-.3)*Math.min(1,(s-span)/SIDE);const u=(s/span-.5)*2;return DECK+.55+(TOP-DECK-.55)*u*u};
+ const lp=[],lc=[],cm=tr(new THREE.LineBasicMaterial({color:0xffffff}),.95),hm=tr(new THREE.LineBasicMaterial({color:0xdfe8f2}),.55),hang=[];
+ [-W,W].forEach(o=>{const pts=[];for(let i=0;i<=200;i++){const s=-SIDE+(span+SIDE*2)*i/200;pts.push(P(s,o,cab(s)));if(i%2===0){const q=P(s,o,cab(s));lp.push(q.x,q.y,q.z);lc.push(1,1,1)}}
+  grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),cm));for(let s=1;s<span;s+=1.1){hang.push(P(s,o,cab(s)),P(s,o,DECK))}
+  for(let s=-SIDE;s<=span+SIDE;s+=.9){const q=P(s,o*1.05,DECK-.25);lp.push(q.x,q.y,q.z);lc.push(1,.82,.55)}});
+ grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(hang),hm));
+ [0,span].forEach(s=>[-W,W].forEach(o=>{const q=P(s,o,TOP+.1);lp.push(q.x,q.y,q.z);lc.push(1,.12,.08)}));
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));const cols=new Float32Array(lc);lg.setAttribute('color',new THREE.BufferAttribute(cols,3));
+ const L=new THREE.Points(lg,glowMat(.32,1));L.frustumCulled=false;scene.add(L);const base=lc.slice(),tmp=new THREE.Color(),nC=101*2;
+ things.push({f:(y,t)=>{const v=sm(1992.4,1993.3,y);setFade(grp,v);fadeGlow(L,v);const rb=sm(.6,1,.5+.5*Math.sin(t*.25));for(let i=0;i<nC;i++){tmp.setHSL(((i%101)/101+t*.05)%1,.75,.62);cols[i*3]=base[i*3]*(1-rb)+tmp.r*rb;cols[i*3+1]=base[i*3+1]*(1-rb)+tmp.g*rb;cols[i*3+2]=base[i*3+2]*(1-rb)+tmp.b*rb}lg.attributes.color.needsUpdate=true}});
+ label('bridge','レインボーブリッジ',anchor(...P(span/2,0,0).toArray()),15)}
 // ゆりかもめ
 {const curve=new THREE.CatmullRomCurve3([[-175,2.2,-102],[-140,4.5,-82],[-100,4.5,-68],[-40,4,-62],[-2,3,-50],[18,2.2,-20],[24,2,4],[8,2,30],[-35,2,44],[-40,2,80],[-24,2,100],[10,2,128],[30,2,138],[50,2,110],[47,2,62],[70,2,40],[110,2,15],[139,2,-2],[150,2,-30],[156,2,-52]].map(a=>new THREE.Vector3(...a)));
  const line=new THREE.Mesh(new THREE.TubeGeometry(curve,400,.15,6),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff}),.3));scene.add(line);
@@ -493,18 +515,18 @@ label('ttower','東京タワー',tower(-276,-319,33.3,0xff8a3d,1958.9,4),36);lab
 {const paths=[[[-230,4.8,-120],[-172,4.8,-100],[-140,5,-82],[-100,5,-68],[-40,4.6,-62],[-2,3.5,-50],[30,1.2,-30],[80,1,-40],[130,1,-70],[200,1,-110]],[[-30,1,10],[10,1,20],[60,1,0],[110,1,-20],[160,1,-30],[200,1,-40]],[[-40,1,60],[0,1,70],[40,1,80],[60,1,120],[50,1,160]]].map(p=>new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a))));
  const LUT=paths.map(c=>c.getSpacedPoints(800));const N=coarse0?900:1600,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
  for(let i=0;i<N;i++){const pi=i%3===0?0:(i%3===1?1:2),dir=rnd()<.5?1:-1;cars.push({pi,dir,u:rnd(),sp:(.012+rnd()*.01)*(pi?0.7:1),lane:dir*(.35+rnd()*.3)});const c=dir>0?[1,.92,.8]:[1,.15,.1];col.set(c,i*3)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const pm=tr(new THREE.PointsMaterial({size:2.6*Math.min(devicePixelRatio,2),sizeAttenuation:false,vertexColors:true,depthWrite:false}));const P=new THREE.Points(g,pm);P.frustumCulled=false;scene.add(P);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const pm=glowMat(.5,1);const P=new THREE.Points(g,pm);P.frustumCulled=false;scene.add(P);
  const A=new THREE.Vector3(),B=new THREE.Vector3();
- things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);setFade(P,v);if(v<=0)return;cars.forEach((c,i)=>{c.u=(c.u+c.dir*c.sp*(dt||.016)+1)%1;const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true}})}
+ things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);fadeGlow(P,v);if(v<=0)return;cars.forEach((c,i)=>{c.u=(c.u+c.dir*c.sp*(dt||.016)+1)%1;const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true}})}
 const comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),1.05,.55,.58);comp.addPass(bloom);comp.addPass(new OutputPass());
 const fx=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`uniform sampler2D tDiffuse;uniform float t;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 d=vUv-.5;float r2=dot(d,d);vec2 o=d*r2*.012;vec3 c=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);
 c*=1.-smoothstep(.18,.62,r2)*.55;gl_FragColor=vec4(c,1.);}`});comp.addPass(fx);
-const CAM={overview:[[150,62,175],[20,4,-15]],forts:[[-18,26,-8],[-62,0,-46]],land:[[70,230,250],[20,0,-10]],bridge:[[-55,32,8],[-125,10,-76]],expo:[[170,100,190],[100,0,10]],ariake:[[230,80,80],[135,6,-40]],fuji:[[30,22,72],[-16,8,36]],wheel:[[95,22,88],[57,7,40]],aomi:[[120,55,140],[40,2,60]],daiba:[[-95,45,120],[-25,3,40]],far:[[20,320,430],[10,0,-10]]};
+const CAM={overview:[[150,62,175],[20,4,-15]],forts:[[-18,26,-8],[-62,0,-46]],land:[[70,230,250],[20,0,-10]],bridge:[[-78,13,-28],[-118,8,-74]],expo:[[170,100,190],[100,0,10]],ariake:[[230,80,80],[135,6,-40]],fuji:[[30,22,72],[-16,8,36]],wheel:[[95,22,88],[57,7,40]],aomi:[[120,55,140],[40,2,60]],daiba:[[-95,45,120],[-25,3,40]],far:[[20,320,430],[10,0,-10]]};
 const cp=new THREE.Vector3(...CAM.overview[0]).multiplyScalar(1.3),cl=new THREE.Vector3(...CAM.overview[1]),tp=new THREE.Vector3(),tl=new THREE.Vector3();
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
-let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.8?55:40;cam.updateProjectionMatrix()}
+let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.8?55:40;cam.updateProjectionMatrix();const sc=h*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));PTS.forEach(m=>m.uniforms.uScale.value=sc)}
 addEventListener('resize',()=>size(false));size(true);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
