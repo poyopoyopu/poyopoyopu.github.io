@@ -142,7 +142,7 @@ main{position:relative;z-index:2}
  </div>
 </div></div>
 
-<div class="zone" id="open" data-year="2026.94" data-cam="ariake" data-cap="これからの開業" data-focus="arena,teamlab,bigsight">
+<div class="zone" id="open" data-year="2026.94" data-cam="ariake" data-cap="これからの開業" data-focus="arena,teamlab,ariakearena,ariakegarden">
 <style>
 .opens{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
 .op{background:rgba(255,255,255,.04);border-radius:14px;padding:16px;border-top:3px solid var(--aqua)}
@@ -221,7 +221,7 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <h2><small>SOURCES</small>出典</h2>
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <ol class="src" id="src"></ol>
- <p class="note">3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル 東京都23区(2022年度)」のCityGML(2016年調査)を加工して作成。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
+ <p class="note">3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGMLを加工して作成。2022年に取り壊されたパレットタウン東側(MEGA WEBなど)の建物だけ、23区(2022年度、2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
 
 <script>
@@ -294,7 +294,7 @@ let inLife=false;const lifeIO=new IntersectionObserver(es=>{inLife=es[0].isInter
 sl.addEventListener('input',()=>{draw();if(inLife){S.override=+sl.value+.5;cap.textContent=sl.value+'年のお台場'}});draw();
 
 // 出典
-const SRC=['国土交通省 Project PLATEAU「3D都市モデル 東京都23区(2022年度)」(3Dの建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)'];
+const SRC=['国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度)と東京都23区(2022年度)(3Dの建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)'];
 document.getElementById('src').innerHTML=SRC.map(s=>`<li>${s.replace(/</g,'&lt;')}</li>`).join('');
 }
 </script>
@@ -346,7 +346,7 @@ const anchor=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add
 // 本物の街(PLATEAU)
 const city=new THREE.Group();scene.add(city);
 const bVS=`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float bid;varying vec3 vW;varying float vK;varying float vH;varying float vG;
-void main(){int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.01;
+void main(){int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.02;
 float g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));p.y=d.z+(p.y-d.z)*g;vW=p;vK=d.w;vH=p.y-d.z;vG=g;
 gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
 const bFS=`precision highp float;uniform float uT,uF;uniform vec3 uFog;varying vec3 vW;varying float vK;varying float vH;varying float vG;
@@ -388,8 +388,8 @@ loadCity().catch(e=>{console.error(e);if(ld)ld.textContent='街のデータを�
 // 名所のラベル(本物の建物の位置)
 label('bridge','レインボーブリッジ',anchor(-120,0,-75),16);
 label('fuji','フジテレビ',anchor(-15,0,35),15);
-label('bigsight','東京ビッグサイト',anchor(168,0,5),9);
-label('vf','旧ヴィーナスフォート',anchor(39,0,54),6);
+label('bigsight','東京ビッグサイト',anchor(162,0,1),9);label('ariakearena','有明アリーナ',anchor(151,0,-93.6),6);label('ariakegarden','有明ガーデン',anchor(136,0,-79),9);
+label('vf','旧ヴィーナスフォート',anchor(36.7,0,57.4),6);
 label('diver','ダイバーシティ東京',anchor(-1,0,54),12);
 label('land','13号埋立地',anchor(40,0,40),5);
 {const a=anchor(65.1,0,41.3);label('megaweb','MEGA WEB',a,5);things.push({f:y=>{a.userData.dead=y>2022.05;setFade(a,on(y,1999.2,2022.0))}})}
