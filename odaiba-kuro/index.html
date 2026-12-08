@@ -427,7 +427,7 @@ async function loadCity(){
  const {nv,ni,nb,nl}=meta.h;let o=0;const P=new Int16Array(buf,o,nv*3);o+=nv*6;const B=new Uint16Array(buf,o,nv);o+=nv*2;const I=new Uint32Array(buf,o,ni);o+=ni*4;const BI=new Float32Array(buf,o,nb*4);o+=nb*16;const BL=new Float32Array(buf,o,nl*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
  const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);const tex0=tex.slice();
- if(Q.has('lod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;
+ if(Q.has('lod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;if(Q.has('lod2')&&tMat)loadLod2b(tex,dt).catch(e=>console.error('lod2b',e));
  bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:{uDay:DAY,uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
  hMat=new THREE.ShaderMaterial({uniforms:{uB:{value:dt},uY:bMat.uniforms.uY,uT:bMat.uniforms.uT,uH:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
@@ -454,13 +454,13 @@ async function loadLod2(tex,tex0,H){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=22');
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
- tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uP0:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF,uDay;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
+  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF,uDay,uP0;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
-vec3 t=texture2D(map,vUv).rgb;float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 c=t*lt*mix(.2,1.22,uDay);
+vec3 t=texture2D(map,vUv).rgb;if(uP0>.5&&vUv.x<.0157&&vUv.y<.0079)t=vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47);float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 c=t*lt*mix(.2,1.22,uDay);
 // 夜の窓明かり(2026-12-08):壁の暗い所(ガラス)だけ、階ごとの格子でランダムに灯す
 if(uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.z,n.x));float u0=dot(vW.xz,tg)*2.6,v0=vW.y*2.86;vec2 cel=floor(vec2(u0,v0)),f=fract(vec2(u0,v0));
  float e=clamp(fwidth(u0)+fwidth(v0),.02,.5),win=smoothstep(.12-e,.12+e,f.x)*smoothstep(.88+e,.88-e,f.x)*smoothstep(.22-e,.22+e,f.y)*smoothstep(.82+e,.82-e,f.y);
@@ -469,11 +469,19 @@ if(uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.z,n.x));float u0=d
  c+=wc*mix(win,.28,1.-far)*step(.56,r)*gl*(1.-uDay)*.85;}
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
  const seen=new Set();
- gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
+ let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
  // 置き換えた建物は、元の白っぽい建物から消す(消える年を大昔にする)
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});
  city.add(gl.scene);window.LOD2=gl.scene;
+}
+// 周辺9メッシュ(台場・青海・有明の周り、PLATEAU 2025年度LOD2テクスチャ)。中心の後に裏で読む(2026-12-09)
+async function loadLod2b(tex,dt){
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();
+ let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
+ seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2B=gl.scene;
 }
 const uLand={value:0};
 async function loadGround(){
