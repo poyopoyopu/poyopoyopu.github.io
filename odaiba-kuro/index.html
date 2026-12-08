@@ -352,7 +352,7 @@ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
 const bFS=`precision highp float;uniform float uT,uF;uniform vec3 uFog;varying vec3 vW;varying float vK;varying float vH;varying float vG;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 hsv(float x){return clamp(abs(mod(x*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}
-void main(){if(vG<.03)discard;vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));float up=abs(n.y);if(up>.9&&vH<.15)discard;
+void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;float up=abs(n.y);if(up>.9&&vH<.15)discard;
 vec3 base=vK>1.5?vec3(.5,.56,.64):vK>.5?vec3(.3,.38,.48):vec3(.075,.11,.16);
 float lt=.4+.5*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.2*up;vec3 c=base*lt;
 if(vK<.5&&up<.6&&vH>.25){float u=(vW.x+vW.z)*2.4,v=vW.y*3.;vec2 w=floor(vec2(u,v));vec2 f=fract(vec2(u,v));
@@ -360,7 +360,7 @@ float win=step(.18,f.x)*step(f.x,.82)*step(.22,f.y)*step(f.y,.78);float r=h(w);f
 vec3 wc=win*step(.5,r)*mix(vec3(1.,.74,.45),vec3(.65,.82,1.),step(.86,r))*(.25+.55*h(w+3.1));c+=mix(wc,vec3(.075,.055,.035),aa);}
 if(vK<.5&&up>.6)c+=vec3(.02,.05,.08);
 if(vK>1.5)c+=hsv(fract(vW.x*.004+uT*.04))*.08;
-float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`;
+float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));c=clamp(c,0.,4.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c=uFog;gl_FragColor=vec4(c,1.);}`;
 let bMat=null,MW=null;
 const lights=new THREE.Group();scene.add(lights);
 async function loadCity(){
