@@ -310,7 +310,7 @@ let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'h
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const BG=new THREE.Color(0x040c16),FOG=.0021;
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
-const cam=new THREE.PerspectiveCamera(40,1,1,6000);
+const cam=new THREE.PerspectiveCamera(40,1,4,6000);
 const L2=new CSS2DRenderer({element:document.getElementById('lab')});
 scene.add(new THREE.HemisphereLight(0x6a9cc8,0x03070d,.6));const moon=new THREE.DirectionalLight(0xbfd8ff,.7);moon.position.set(-60,90,40);scene.add(moon);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -326,7 +326,7 @@ fragmentShader:`uniform float t;varying vec3 w;float h(vec2 p){return fract(sin(
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 p=w.xz*.06;float v=n(p*2.+vec2(t*.12,t*.08))*.55+n(p*6.-vec2(t*.25,t*.05))*.45;float d=length(w.xz-cameraPosition.xz);
 vec3 c=mix(vec3(.008,.03,.06),vec3(.02,.08,.14),v);float g=smoothstep(.8,.97,v)*(1.-smoothstep(60.,420.,d));c+=vec3(.3,.6,.9)*g*.5;
-float s=smoothstep(.985,1.,n(w.xz*.5+t*.3))*(1.-smoothstep(30.,320.,d));c+=vec3(1.,.85,.9)*s*.8;
+float s=smoothstep(.97,1.,n(w.xz*.12+t*.08))*(1.-smoothstep(30.,220.,d));c+=vec3(.8,.85,.95)*s*.25;
 c=mix(c,vec3(.016,.047,.086),smoothstep(200.,1400.,d));gl_FragColor=vec4(c,1.);}`}));
 water.rotation.x=-Math.PI/2;scene.add(water);
 
@@ -344,19 +344,19 @@ const anchor=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add
 
 // 本物の街(PLATEAU)
 const city=new THREE.Group();scene.add(city);
-const bVS=`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float bid;varying vec3 vW;varying float vK;varying float vH;
+const bVS=`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float bid;varying vec3 vW;varying float vK;varying float vH;varying float vG;
 void main(){int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.01;
-float g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));p.y=d.z+(p.y-d.z)*g;vW=p;vK=d.w;vH=(p.y-d.z)*step(.02,g);
+float g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));p.y=d.z+(p.y-d.z)*g;vW=p;vK=d.w;vH=p.y-d.z;vG=g;
 gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
-const bFS=`precision highp float;uniform float uT,uF;uniform vec3 uFog;varying vec3 vW;varying float vK;varying float vH;
+const bFS=`precision highp float;uniform float uT,uF;uniform vec3 uFog;varying vec3 vW;varying float vK;varying float vH;varying float vG;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 hsv(float x){return clamp(abs(mod(x*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}
-void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));float up=abs(n.y);
+void main(){if(vG<.03)discard;vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));float up=abs(n.y);if(up>.9&&vH<.15)discard;
 vec3 base=vK>1.5?vec3(.5,.56,.64):vK>.5?vec3(.3,.38,.48):vec3(.075,.11,.16);
 float lt=.4+.5*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.2*up;vec3 c=base*lt;
 if(vK<.5&&up<.6&&vH>.25){float u=(vW.x+vW.z)*2.4,v=vW.y*3.;vec2 w=floor(vec2(u,v));vec2 f=fract(vec2(u,v));
-float win=step(.18,f.x)*step(f.x,.82)*step(.22,f.y)*step(f.y,.78);float r=h(w);
-c+=win*step(.5,r)*mix(vec3(1.,.74,.45),vec3(.65,.82,1.),step(.86,r))*(.25+.55*h(w+3.1));}
+float win=step(.18,f.x)*step(f.x,.82)*step(.22,f.y)*step(f.y,.78);float r=h(w);float aa=smoothstep(.25,.6,fwidth(u)+fwidth(v));
+vec3 wc=win*step(.5,r)*mix(vec3(1.,.74,.45),vec3(.65,.82,1.),step(.86,r))*(.25+.55*h(w+3.1));c+=mix(wc,vec3(.075,.055,.035),aa);}
 if(vK<.5&&up>.6)c+=vec3(.02,.05,.08);
 if(vK>1.5)c+=hsv(fract(vW.x*.004+uT*.04))*.08;
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`;
@@ -444,7 +444,7 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}things.forEach(o=>o.f(y,t));
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview,k=innerWidth/innerHeight<.8?1.5:1;tl.set(...c[1]);tp.set(...c[0]).sub(tl).multiplyScalar(k).add(tl);
- if(!reduce){tp.x+=Math.sin(t*.13)*4+mx*8;tp.y+=-my*6}
+ if(!reduce){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
  const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);
  if(S.focus!==lastFocus){lastFocus=S.focus;const f=new Set(S.focus.split(',').filter(Boolean));Object.entries(labels).forEach(([k,arr])=>arr.forEach(o=>{o.d.style.opacity=f.has(k)?1:0}))}
  Object.values(labels).forEach(arr=>arr.forEach(o=>o.d.classList.toggle('ghost',!!o.obj.userData.dead)));
