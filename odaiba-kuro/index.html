@@ -519,22 +519,43 @@ const GRID=-0.986;
 function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s}
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
-// TOYOTA ARENA TOKYO(MEGA WEB跡地)。地下1階・地上6階、敷地約2.6万㎡、メインアリーナ+サブアリーナ+クラブハウス、屋上パーク(公開情報)。
-// 敷地は© OpenStreetMap contributors(way 328162164、敷地の輪郭)に合わせた。敷地内の棟の形と配置は推定
-{const g=new THREE.Group(),glass=stdM(0x2a3440,0x3a2a1a,.35,.3,.4),lou=stdM(0xe9edf0,0x8fa4b8,.22,.45,.25),roof=stdM(0xc9ced3,0x22262b,.25,.5,.3),wing=stdM(0xb9bcc0,0x1c2026,.3,.8,.05),park=stdM(0x66755a,0x16301a,.35,.95,0),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
- const A=new THREE.Group();A.position.set(0,0,-2.9);g.add(A);const W=11.6,D=10.4,R=3.2;
- A.add(new THREE.Mesh(rrX(W-.5,D-.5,R-.25,2.8),glass));
- for(let k=0;k<7;k++)A.add(new THREE.Mesh(rrX(W,D,R,.15,.85+k*.28,.32),lou));
- A.add(new THREE.Mesh(rrX(W-1.2,D-1.2,R-.6,.2,2.8,0,.45),roof));
- const B=new THREE.Group();B.position.set(0,0,5.7);g.add(B);
- B.add(new THREE.Mesh(rrX(9.2,5,.5,1.5),wing));B.add(new THREE.Mesh(rrX(8.8,4.6,.4,.08,1.5),park));
- for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),tree);t.scale.y=.8;t.position.set(-3.6+k*.9,1.78,(k%2?1.6:-1.6));B.add(t)}
+// TOYOTA ARENA TOKYO(MEGA WEB跡地)。敷地は© OpenStreetMap contributors(way 328162164)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。
+// 形は公式の完成予想図と竣工写真を見て寄せた(2026-12-08):運河側に楕円のメインアリーナ(縦じまの外壁、木目の軒、屋上は芝生+太陽光パネル)、
+// 手前に三角形のサブアリーナ棟(屋上はJOINT PARK、角はガラス張りの円弧)、右手に低い棟(屋上はadidas SPORTS PARKと農園)
+{const g=new THREE.Group(),L=new THREE.Group();g.add(L);
+ const cv=document.createElement('canvas');cv.width=256;cv.height=4;const x2=cv.getContext('2d');for(let i=0;i<16;i++){x2.fillStyle=i%2?'#cfc8ca':'#e4dfe0';x2.fillRect(i*16,0,16,4)}
+ const stT=new THREE.CanvasTexture(cv);stT.wrapS=THREE.RepeatWrapping;stT.repeat.set(9,1);stT.colorSpace=THREE.SRGBColorSpace;
+ const wall=stdM(0xffffff,0x5c6470,.2,.75,0);wall.map=stT;
+ const blk=stdM(0x1c2026,0x0a0c10,.3,.5,.2),gls=stdM(0x34404c,0x9a6a30,.6,.15,.5),wood=stdM(0xa9773f,0x3a2410,.3,.7,0),wht=stdM(0xf1f2f2,0x6a7480,.18,.5,0),
+  sol=stdM(0x5a6a80,0x101824,.3,.35,.3),lawn=stdM(0x7a9a55,0x16301a,.35,.95,0),pave=stdM(0xd8cdbb,0x2a2620,.25,.9,0),lgt=stdM(0xd2d5d8,0x2a2e34,.25,.8,0),court=stdM(0xe9ecee,0x30363c,.25,.9,0),tree=stdM(0x3d5a36,0x0c2a16,.4,.9,0);
+ // メインアリーナ
+ const A=new THREE.Group();A.position.set(1.0,0,-3.7);L.add(A);const RX=5.5,RZ=4.7;
+ const ell=(r,h,y,m,seg=96,open=false)=>{const c=new THREE.CylinderGeometry(1,1,h,seg,1,open);c.translate(0,y+h/2,0);c.scale(RX*r,1,RZ*r);const o=new THREE.Mesh(c,m);A.add(o);return o};
+ ell(1,2.8,0,wall);ell(1.075,.1,2.78,wood);ell(1.08,.08,2.88,wht);
+ const ring=(r0,r1,y,m)=>{const gg=new THREE.RingGeometry(r0,r1,96);gg.rotateX(-Math.PI/2);gg.scale(RX,1,RZ);gg.translate(0,y,0);A.add(new THREE.Mesh(gg,m))};
+ ring(.86,1.08,2.965,wht);ring(.7,.86,2.97,sol);
+ {const d=new THREE.SphereGeometry(1,48,10,0,Math.PI*2,0,Math.PI/2);d.scale(RX*.7,.5,RZ*.7);d.translate(0,2.96,0);A.add(new THREE.Mesh(d,lawn))}
+ // 正面の黒いガラスの間(TOYOTA ARENA TOKYOの看板の面)と、縦長のガラス
+ const bay=(ang,w,h,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.5),m);const px=Math.cos(ang)*RX,pz=Math.sin(ang)*RZ;b.position.set(px*.99,h/2,pz*.99);b.lookAt(px*2,h/2,pz*2);A.add(b);return b};
+ bay(1.05,2.6,2.75,blk);{const gb=bay(1.05,2.3,1.4,gls);gb.position.y=1.55;gb.translateZ(.04)}bay(2.9,.9,2.2,gls);bay(-2.1,.7,2.2,gls);
+ // サブアリーナ棟(三角形、屋上がJOINT PARK)
+ const sh=new THREE.Shape();sh.moveTo(-4.6,-2.4);sh.lineTo(3.2,.2);sh.lineTo(1.4,-6.4);sh.quadraticCurveTo(.6,-8.4,-1.0,-7.0);sh.lineTo(-4.6,-2.4);
+ const sub=new THREE.ExtrudeGeometry(sh,{depth:1.05,bevelEnabled:false,curveSegments:10});sub.rotateX(-Math.PI/2);L.add(new THREE.Mesh(sub,lgt));
+ const top=new THREE.ShapeGeometry(sh,10);top.rotateX(-Math.PI/2);top.translate(0,1.13,0);L.add(new THREE.Mesh(top,pave));
+ const edge=new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:false,curveSegments:10});edge.rotateX(-Math.PI/2);edge.translate(0,.92,0);edge.scale(1.012,1,1.012);L.add(new THREE.Mesh(edge,blk));
+ {const c=new THREE.CylinderGeometry(1.25,1.25,.95,24,1,true,Math.PI*.55,Math.PI*.9);c.translate(.3,.47,6.55);L.add(new THREE.Mesh(c,gls))}
+ {const c=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.35,20),lgt);c.position.set(.4,1.23,4.6);L.add(c)}
+ [[-3,2.6],[-2.2,2.3],[-.6,3.6],[.2,3.3],[1.6,1.4]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),tree);t.scale.y=.85;t.position.set(x,1.25,z);L.add(t)});
+ // 右手の低い棟(屋上はスポーツパークと農園)
+ const R=new THREE.Group();R.position.set(4.6,0,4.6);L.add(R);
+ {const b=new THREE.Mesh(new THREE.BoxGeometry(3.4,.85,6.2),lgt);b.position.y=.425;R.add(b);const c=new THREE.Mesh(new THREE.BoxGeometry(3.0,.03,3.2),court);c.position.set(0,.865,-1.2);R.add(c);
+  const f=new THREE.Mesh(new THREE.BoxGeometry(3.0,.04,2.2),lawn);f.position.set(0,.865,1.8);R.add(f);const t=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),lgt);t.position.set(1.2,1.15,-2.7);R.add(t)}
  g.position.set(60.3,0,38.3);g.rotation.y=GRID;scene.add(g);label('arena','TOYOTA ARENA TOKYO',A,4.6);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
 // TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
 // 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。外観は実物の写真を見て寄せた(2026-12-08):
 // 銀色のパネルの層が外へ傾いて張り出しながら積み重なり、層の間は暗く引っ込む。2階はガラスのロビーと大きな庇、層の縁に青い光の線
 {const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;return m};
- const pnl=D2(stdM(0xd3d7db,0x55606c,.22,.55,.05)),dark=D2(stdM(0x1b2129,0x0a0d12,.3,.7,.2)),gls=D2(stdM(0x2c3846,0x8a5a2a,.55,.15,.6)),blue=D2(stdM(0x3a63ff,0x2f5cff,1.6,.4,.1)),org=D2(stdM(0xf0a028,0xd08018,1.1,.4,.1)),park=D2(stdM(0x66755a,0x16301a,.35,.95,0)),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
+ const pnl=D2(stdM(0xd3d7db,0x55606c,.22,.55,.05)),dark=D2(stdM(0x1b2129,0x0a0d12,.3,.7,.2)),gls=D2(stdM(0x2c3846,0x8a5a2a,.55,.15,.6)),blue=D2(stdM(0x3a63ff,0x2f5cff,1.6,.4,.1)),org=D2(stdM(0xf0a028,0xd08018,1.1,.4,.1)),park=D2(stdM(0x6f8a52,0x16301a,.35,.95,0)),deck=D2(stdM(0x9c8c7a,0x2a2016,.3,.9,0)),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
  const C=[106.6,7.3],P0=[[100.2,3.6],[107.9,15.3],[112.6,12.3]],SP=[[113,11.1],[111.8,8.5],[109.7,5.9],[108.4,2.1],[106.5,-.7]];
  const sc=(p,k)=>[C[0]+(p[0]-C[0])*k,-(C[1]+(p[1]-C[1])*k)];
  const dpS=k=>{const s=new THREE.Shape();s.moveTo(...sc(P0[0],k));s.lineTo(...sc(P0[1],k));s.lineTo(...sc(P0[2],k));s.splineThru(SP.map(p=>new THREE.Vector2(...sc(p,k))));s.lineTo(...sc(P0[0],k));return s};
@@ -553,13 +574,15 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  loft(1.07,1.072,2.06,2.1,org,1);     // 庇の縁のオレンジの線
  loft(.9,.9,2.08,2.42,dark);         // 引っ込んだ暗い帯
  loft(.92,1.0,2.42,2.98,pnl);loft(1.0,1.002,2.96,3.0,blue,1);
- loft(.86,.86,2.98,3.28,dark);
- loft(.85,.93,3.28,3.86,pnl);loft(.93,.932,3.84,3.88,blue,1);
- loft(.8,.8,3.86,4.12,dark);
- loft(.78,.86,4.12,4.92,pnl);loft(.86,.862,4.9,4.94,blue,1);
- loft(.84,.82,4.92,5.18,pnl);        // いちばん上(51.79m)
- loft(.7,.7,5.18,5.2,park);          // 屋上のDREAM TERRACE
- [[1.2,-.8],[2.2,.4],[.4,1.6],[-.6,2.6],[1.8,-2.2]].forEach(([dx,dz])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),tree);t.scale.y=.8;t.position.set(C[0]+dx,5.36,C[1]+dz);g.add(t)});
+ loft(.88,.88,2.98,3.2,dark);
+ loft(.88,.95,3.2,3.72,pnl);loft(.95,.952,3.68,3.72,blue,1);
+ loft(.93,.93,3.72,3.76,deck);       // 5階あたりの屋外テラス(木のデッキ)
+ // 上の箱:長い辺(街区の向き)にそろえ、北側(ゆりかもめの反対)に寄せる
+ const U=new THREE.Group();U.position.set(C[0]-.55*2.3,0,C[1]-.835*2.3);U.rotation.y=GRID;g.add(U);
+ const bx=(w,d,h,y,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.y=y+h/2;U.add(b);return b};
+ bx(6.6,7.2,.62,3.72,pnl);bx(6.3,6.9,.22,4.34,dark);bx(6.8,7.4,.62,4.56,pnl);bx(6.84,7.44,.03,4.56,blue);
+ bx(6.0,6.6,.03,5.18,park);bx(1.2,1.6,.3,5.18,pnl).position.x=1.8;
+ [[-1.5,-2.6],[1.6,-2],[-.4,2.7],[2.6,.8],[-2.6,1.6],[.6,-2.9]].forEach(([dx,dz])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.6),park);p.position.set(C[0]+dx*1.2+1.6,3.79,C[1]+dz*1.2+2.4);g.add(p)});
  const an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,6.2);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
 
 // 幻の世界都市博(位置はイメージ)
