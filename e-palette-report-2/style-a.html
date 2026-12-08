@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>e-Paletteは本当に"宣伝車"なのか｜深掘り第2弾</title>
+<meta name="description" content="深掘り第2弾 — 2026年12月、公開情報の原文で再検証">
+<style>
+:root{--cream:#fff6e0;--navy:#14213d;--red:#e63946;--red2:#c1121f;--yellow:#ffb703;--aqua:#219ebc;--aqua2:#0a6a85;--ink2:#3a4660}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--navy);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif;line-height:1.8;-webkit-text-size-adjust:100%;overflow-x:hidden}
+a{color:var(--aqua2);text-underline-offset:3px;overflow-wrap:anywhere;font-weight:700}
+a:focus-visible,button:focus-visible,.timeline:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px;z-index:99}
+
+/* hero */
+.hero{min-height:90vh;display:flex;align-items:center;position:relative;overflow:hidden;color:var(--cream);padding:72px 0 96px;
+  background:radial-gradient(circle at 92% 12%,var(--red) 0 120px,transparent 121px),radial-gradient(circle at 4% 96%,var(--aqua) 0 150px,transparent 151px),var(--navy)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 24px,var(--navy) 24px 48px)}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(2.4rem,8.6vw,6.4rem);line-height:1.12;margin:.25em 0;letter-spacing:-.05em;font-weight:900;text-shadow:4px 4px 0 rgba(230,57,70,.85)}
+.hero h1 em{font-style:normal;color:var(--navy);text-shadow:none;background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 .08em}
+.hero .sub{font-size:clamp(1rem,2.4vw,1.4rem);font-weight:700;margin:0 0 2rem;max-width:30em}
+.badge{display:inline-block;background:var(--red2);color:#fff;font-weight:900;padding:.2em 1em;border-radius:6px;font-size:.9rem;letter-spacing:.1em;rotate:-3deg;outline:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.btn{display:inline-block;padding:.8em 1.5em;border-radius:99px;background:var(--yellow);color:var(--navy);font-weight:900;text-decoration:none;border:3px solid var(--cream);box-shadow:5px 5px 0 var(--red);rotate:-1.5deg;transition:transform .15s}
+.btn:hover{transform:translate(-2px,-2px) rotate(1deg)}
+.seal{position:absolute;right:12px;bottom:-30px;width:clamp(120px,22vw,190px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;rotate:9deg;outline:5px solid #fff;box-shadow:6px 8px 0 rgba(0,0,0,.45);font-weight:900;font-size:clamp(1.1rem,3.2vw,1.8rem);line-height:1.25;letter-spacing:-.03em;z-index:2}
+.seal::before{content:"";position:absolute;inset:9px;border:3px dashed rgba(255,255,255,.9);border-radius:50%}
+.seal span{position:relative}
+@media (max-width:700px){.seal{position:relative;right:auto;bottom:auto;margin:28px 0 0 auto}}
+
+/* sections: poster bands */
+section{padding:84px 0;background:var(--sbg,var(--cream));color:var(--sfg,var(--navy))}
+section h2{margin:0 0 40px;font-size:clamp(1.6rem,4.6vw,2.7rem);font-weight:900;letter-spacing:-.03em;line-height:1.3;display:flex;gap:.55em;align-items:center}
+section h2 .no{flex:none;display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;background:var(--red2);color:#fff;font-size:.62em;rotate:-8deg;outline:3px dashed var(--yellow);outline-offset:3px;font-variant-numeric:tabular-nums}
+#summary{--sbg:var(--navy);--sfg:var(--cream)}
+#quotes{--sbg:var(--aqua);--sfg:#fff}
+#quotes h2{text-shadow:3px 3px 0 var(--navy)}
+#timeline{--sbg:var(--navy);--sfg:var(--cream)}
+#changes{--sbg:var(--yellow)}
+#timeline a{color:var(--yellow)}
+.grid{display:grid;gap:26px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{position:relative;background:#fff;color:var(--navy);border:4px solid var(--navy);border-radius:22px;padding:26px;box-shadow:8px 8px 0 var(--navy)}
+.card h3{margin:.2em 0 .6em;font-size:1.2rem;line-height:1.5;font-weight:900}
+.card p{margin:0}
+.verdict{gap:60px}
+.verdict .card{border-color:var(--red);box-shadow:8px 8px 0 var(--red)}
+.verdict .card:nth-child(1){rotate:-1deg}
+.verdict .card:nth-child(2){border-color:var(--yellow);box-shadow:8px 8px 0 var(--yellow);rotate:.8deg}
+.verdict .card:nth-child(3){border-color:var(--aqua);box-shadow:8px 8px 0 var(--aqua);rotate:-.6deg}
+.verdict .k{display:inline-block;background:var(--navy);color:var(--cream);font-weight:900;font-size:.8rem;letter-spacing:.14em;padding:.1em .8em;border-radius:6px;rotate:-3deg;margin-bottom:.4em}
+.verdict .card:not(:last-child)::after{content:"\2193";position:absolute;left:50%;bottom:-64px;translate:-50% 0;font-size:3.4rem;font-weight:900;line-height:1;color:var(--yellow)}
+@media (min-width:940px){.verdict .card:not(:last-child)::after{content:"\2192";left:auto;right:-56px;bottom:auto;top:50%;translate:0 -50%}}
+@media (max-width:939px){.verdict{grid-template-columns:1fr}}
+
+/* numbers */
+.num{background:#fff;border:4px solid var(--navy);border-radius:20px;padding:22px;box-shadow:7px 7px 0 var(--aqua)}
+.num:nth-child(3n+1){box-shadow:7px 7px 0 var(--red)}
+.num:nth-child(3n+2){box-shadow:7px 7px 0 var(--yellow)}
+.num .v{display:inline-block;font-size:clamp(1.9rem,5vw,3rem);font-weight:900;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;background:linear-gradient(transparent 78%,var(--yellow) 78%)}
+.num:nth-child(3n+1) .v{background-image:linear-gradient(transparent 78%,rgba(230,57,70,.55) 78%)}
+.num:nth-child(3n+3) .v{background-image:linear-gradient(transparent 78%,rgba(33,158,188,.6) 78%)}
+.num .v small{font-size:.42em;font-weight:900;letter-spacing:0}
+.num .l{display:inline-block;margin:.5em 0 0;font-weight:900;background:var(--navy);color:var(--cream);padding:.05em .8em;border-radius:6px;rotate:-1.5deg}
+.num .n{margin:.5em 0 0;color:var(--ink2);font-size:.9rem}
+.num.big{grid-column:1/-1;background:var(--navy);color:var(--cream);box-shadow:8px 8px 0 var(--red)}
+.num.big .v{font-size:clamp(2.6rem,10vw,6.4rem);color:var(--yellow);background:linear-gradient(transparent 82%,var(--red) 82%)}
+.num.big .l{background:var(--yellow);color:var(--navy)}
+.num.big .n{color:#d9dff0}
+.units{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px}
+.units div{background:var(--cream);border:3px solid var(--navy);border-radius:14px;padding:12px 14px;font-weight:700}
+.units b{display:block;font-size:1.5rem;font-weight:900;color:var(--red2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* quotes: speech bubbles */
+.quotes{display:grid;gap:48px}
+blockquote{position:relative;margin:0;padding:24px 28px;background:#fff;color:var(--navy);border:4px solid var(--navy);border-radius:26px;box-shadow:8px 8px 0 var(--navy);max-width:880px}
+blockquote:nth-child(odd){rotate:-.7deg}
+blockquote:nth-child(even){rotate:.7deg;margin-left:auto;box-shadow:8px 8px 0 var(--yellow)}
+blockquote::before,blockquote::after{content:"";position:absolute;border-style:solid;border-color:var(--navy) transparent transparent}
+blockquote::before{left:44px;bottom:-30px;border-width:26px 18px 0}
+blockquote::after{left:48px;bottom:-21px;border-width:20px 14px 0;border-top-color:#fff}
+blockquote:nth-child(even)::before{left:auto;right:44px}
+blockquote:nth-child(even)::after{left:auto;right:48px}
+blockquote p{margin:0 0 .8em;font-size:clamp(1.05rem,2.4vw,1.4rem);font-weight:800;line-height:1.7}
+blockquote .tr{color:var(--ink2);font-weight:500;font-size:.95rem}
+blockquote footer{font-size:.88rem;color:var(--ink2)}
+
+/* deploy cards */
+.dep{box-shadow:8px 8px 0 var(--aqua)}
+.dep:nth-child(even){rotate:.5deg}
+.dep:nth-child(odd){rotate:-.5deg}
+.dep:has(.chip.honsou){border-color:var(--red);box-shadow:8px 8px 0 var(--red)}
+.dep:has(.chip.keizoku){border-color:var(--aqua);box-shadow:8px 8px 0 var(--aqua)}
+.dep:has(.chip.jissho){border-color:var(--yellow);box-shadow:8px 8px 0 var(--yellow)}
+.dep:has(.chip.shuryo){border-color:#9aa1b2;box-shadow:8px 8px 0 #9aa1b2}
+.dep h3{display:flex;flex-wrap:wrap;gap:.5em;align-items:center}
+.chip{font-size:.78rem;font-weight:900;padding:.2em .9em;border-radius:99px;white-space:nowrap;border:2px solid #fff;outline:2px solid var(--navy);box-shadow:2px 3px 0 rgba(0,0,0,.35);rotate:-4deg;letter-spacing:.06em}
+.chip.honsou{background:var(--red2);color:#fff}
+.chip.keizoku{background:var(--aqua);color:var(--navy)}
+.chip.jissho{background:var(--yellow);color:var(--navy)}
+.chip.shuryo{background:#cfd2d9;color:var(--navy)}
+.note{margin-top:36px;padding:18px 22px;border:4px dashed var(--navy);border-radius:18px;background:#fff;font-size:1rem;line-height:1.8;font-weight:600}
+
+/* timeline: route map, thick line + big station dots, horizontal scroll */
+.timeline{list-style:none;margin:0;padding:12px 4px 28px;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:var(--yellow) transparent}
+.timeline li{position:relative;flex:0 0 clamp(190px,24vw,240px);padding:68px 18px 0 0;scroll-snap-align:start;font-weight:700}
+.timeline li::after{content:"";position:absolute;left:0;top:19px;width:100%;height:8px;background:var(--yellow)}
+.timeline li:first-child::after{left:14px;width:calc(100% - 14px);border-radius:8px 0 0 8px}
+.timeline li:last-child::after{background:repeating-linear-gradient(90deg,var(--yellow) 0 14px,transparent 14px 24px)}
+.timeline li::before{content:"";position:absolute;left:0;top:6px;z-index:2;width:34px;height:34px;border-radius:50%;background:var(--red);border:6px solid var(--cream);box-shadow:0 0 0 4px var(--navy)}
+.timeline time{display:block;width:max-content;max-width:100%;margin:0 0 .5em;font-weight:900;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--navy);background:var(--yellow);padding:.1em .8em;border-radius:99px;rotate:-3deg;box-shadow:2px 3px 0 var(--red)}
+
+/* change list */
+.changes{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.changes li{background:#fff;border:4px solid var(--navy);border-radius:16px;padding:18px 22px;box-shadow:6px 6px 0 var(--navy);font-weight:600}
+.changes li:nth-child(odd){rotate:-.4deg}
+.changes li:nth-child(even){rotate:.4deg}
+.changes b{display:inline-block;background:var(--red2);color:#fff;padding:0 .6em;border-radius:6px;margin-right:.3em;rotate:-2deg}
+
+/* sources */
+.sources{margin:0;padding-left:2em;display:grid;gap:10px;font-size:.95rem}
+.sources li::marker{color:var(--red2);font-weight:900}
+
+footer.site{padding:56px 0 80px;background:var(--navy);color:var(--cream);font-size:.95rem;border-top:14px solid var(--red)}
+footer.site a{color:var(--yellow)}
+
+/* reveal: tilt-in (rotate -2deg -> 0) */
+.reveal{opacity:0;transform:translateY(28px) rotate(-2deg);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@supports (animation-timeline:view()){
+  .reveal{opacity:1;transform:none;transition:none;animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+  @keyframes rise{from{opacity:0;transform:translateY(40px) rotate(-2deg)}to{opacity:1;transform:none}}
+}
+.timeline li.reveal{opacity:1;transform:none;transition:none;animation:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal,.reveal.in{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+  .btn{transition:none}
+}
+@media (max-width:600px){
+  section{padding:60px 0}
+  blockquote{padding:20px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">e-Palette REPORT #2</span>
+    <h1>e-Paletteは本当に<em>"宣伝車"</em>なのか</h1>
+    <p class="sub">深掘り第2弾 — 2026年12月、公開情報の原文で再検証</p>
+    <a class="btn" href="https://poyopoyopu.github.io/e-palette-report/">前作はこちら</a>
+    <div class="seal" aria-hidden="true"><span>ほぼ、<br>そう。</span></div>
+  </div>
+</header>
+
+<main id="main">
+
+<section id="summary"><div class="wrap">
+  <h2><span class="no">01</span>判定サマリー</h2>
+  <div class="grid g3 verdict">
+    <article class="card reveal">
+      <div class="k">CARD 1</div>
+      <h3>"宣伝事業"という読みは、原文でさらに強くなった</h3>
+      <p>愛知県は定期運行の目的に「先進性のPR」を県の公式文書に明記。ティアフォーはお台場を将来の顧客開拓のための「Reference Site」と投資家資料で呼んでいる。</p>
+    </article>
+    <article class="card reveal">
+      <div class="k">CARD 2</div>
+      <h3>ただし"お金にならない"は崩れた</h3>
+      <p>2026年12月1日、北九州市でe-Palette初の有償乗合バス（大人280円）が運行開始。津幡町では「本格導入」としてオンデマンド交通に採用された。</p>
+    </article>
+    <article class="card reveal">
+      <div class="k">CARD 3</div>
+      <h3>車両ビジネスとしては極小のまま</h3>
+      <p>発売1年で販売は数十台。2026年2月時点の納車は累計20台弱。目標も5〜6年で累計1,000台。</p>
+    </article>
+  </div>
+</div></section>
+
+<section id="numbers"><div class="wrap">
+  <h2><span class="no">02</span>数字で見る現在地</h2>
+  <div class="grid g2">
+    <div class="num reveal"><div class="v"><span class="count" data-to="29000000">29,000,000</span><small>円（税込）〜</small></div><p class="l">車両価格</p></div>
+    <div class="num reveal"><div class="v"><span class="count" data-to="15835000">15,835,000</span><small>円</small></div><p class="l">環境省補助金</p></div>
+    <div class="num reveal"><div class="v">数十<small>台</small></div><p class="l">販売台数</p><p class="n">発売1年時点、日経報道</p></div>
+    <div class="num reveal"><div class="v">累計<span class="count" data-to="20">20</span><small>台弱</small></div><p class="l">納車台数</p><p class="n">2026年2月時点、MotorFan</p></div>
+    <div class="num reveal"><div class="v"><span class="count" data-to="42">42</span><small>台</small></div><p class="l">リコール対象</p><p class="n">2025年7月〜2026年2月生産分、型式は「試作」</p></div>
+    <div class="num reveal"><div class="v">累計<span class="count" data-to="1000">1,000</span><small>台</small></div><p class="l">販売目標</p><p class="n">5〜6年</p></div>
+    <div class="num big reveal"><div class="v"><span class="count" data-to="150000">150,000</span><small>人突破</small></div><p class="l">PALETTE RIDE累計乗車人数</p><p class="n">2026年9月末、PR記事</p></div>
+    <div class="num reveal"><div class="v"><span class="count" data-to="1800">1,800</span><small>人超</small></div><p class="l">PALETTE RIDE 1日の最高乗車数</p></div>
+    <div class="num reveal"><div class="v">最大<span class="count" data-to="4000000">4,000,000</span><small>円（税抜）</small></div><p class="l">愛知県の実証支援</p><p class="n">1社あたり</p></div>
+    <div class="num reveal" style="grid-column:1/-1">
+      <p class="l" style="margin-top:0">ティアフォーの単価例</p>
+      <div class="units">
+        <div>開発サービス平均<b><span class="count" data-to="80000000">80,000,000</span>円</b></div>
+        <div>モビリティサービス平均<b><span class="count" data-to="22000000">22,000,000</span>円</b></div>
+        <div>継続平均<b><span class="count" data-to="7000000">7,000,000</span>円</b></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="quotes"><div class="wrap">
+  <h2><span class="no">03</span>原文が語る「目的」</h2>
+  <div class="quotes">
+    <blockquote class="reveal"><p>「名古屋駅とSTATION Aiを結ぶ定期運行を実施することにより、STATION Aiの利便性と先進性を対外的に広くPRするほか」</p><footer>— 愛知県スタートアップ推進課 情報提供資料（2026年6月22日）<br><a href="https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/051/401/260622_kyougikai/sonota2.pdf">https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/051/401/260622_kyougikai/sonota2.pdf</a></footer></blockquote>
+    <blockquote class="reveal"><p>「2026年度も引き続き、STATION Aiの利便性向上及び先進性のPR等を目的とした定期運行を実施する」</p><footer>— 愛知県公式ページ<br><a href="https://www.pref.aichi.jp/soshiki/startup/e-palette.html">https://www.pref.aichi.jp/soshiki/startup/e-palette.html</a></footer></blockquote>
+    <blockquote class="reveal"><p>「このSTATION Aiへのアクセス向上と先進性の発信を目的に、2025年度に全国の自治体に先駆けてe-Paletteを導入しました」</p><footer>— トヨタ公式 活用事例（愛知県）<br><a href="https://toyota.jp/e-palette/cases/article/article03.html">https://toyota.jp/e-palette/cases/article/article03.html</a></footer></blockquote>
+    <blockquote class="reveal"><p>「本取り組みは収益性の検証を主目的とするものではなく」</p><footer>— 宝塚市中山台 実証実験プレスリリース（2026年10月8日）<br><a href="https://prtimes.jp/a/?f=d22927-269-287b6b57d72b0479b0c88a246c04fc04.pdf">https://prtimes.jp/a/?f=d22927-269-287b6b57d72b0479b0c88a246c04fc04.pdf</a></footer></blockquote>
+    <blockquote class="reveal"><p>「早い話が、すべてバス事業である」</p><footer>— MotorFan（2026年2月15日、取材会レポート）<br><a href="https://motor-fan.jp/article/1397485/">https://motor-fan.jp/article/1397485/</a></footer></blockquote>
+    <blockquote class="reveal"><p>「そこはまるで"e-Paletteのテーマパーク"だった」</p><footer>— 東洋経済オンライン（2026年2月27日）<br><a href="https://toyokeizai.net/articles/-/935649?display=b">https://toyokeizai.net/articles/-/935649?display=b</a></footer></blockquote>
+    <blockquote class="reveal"><p lang="en">"Designated the Tokyo waterfront area (Odaiba) as a "Reference Site," continuously operating multiple vehicles and types. Build a model for large-scale deployment"</p><p class="tr">（訳：東京臨海部（お台場）を「Reference Site」に指定し、複数の車両と車種を継続運行している。大量導入のモデルを構築する）</p><footer>— ティアフォー FY2026 Q3決算説明資料（2026年8月14日）<br><a href="https://minkabu.jp/news/media_content/2570426.pdf">https://minkabu.jp/news/media_content/2570426.pdf</a></footer></blockquote>
+    <blockquote class="reveal"><p lang="en">"Develop with future customer requirements in mind"</p><p class="tr">（訳：将来の顧客要求を念頭に置いて開発する）</p><footer>— 同上</footer></blockquote>
+    <blockquote class="reveal"><p>「そこで、トヨタ自らが率先して直営サービスを展開し、e-Paletteのポテンシャルを広く周知することで、市場を開拓していくのだ」</p><footer>— 自動運転ラボ（2026年10月21日）<br><a href="https://jidounten-lab.com/u_69068">https://jidounten-lab.com/u_69068</a></footer></blockquote>
+  </div>
+</div></section>
+
+<section id="deploy"><div class="wrap">
+  <h2><span class="no">04</span>現場での使われ方</h2>
+  <div class="grid g2">
+    <article class="card dep reveal"><h3>お台場 PALETTE RIDE／PALETTE MARCHE <span class="chip keizoku">継続中</span></h3><p>2025年10月10日開始。無料・予約不要。公園内の回遊サービスと移動店舗。事業主体はトヨタ・コニック・プロを代表法人とする「東京ベイ賑わい創出コンソーシアム」、運行は大新東。累計乗車15万人（2026年9月末）。</p></article>
+    <article class="card dep reveal"><h3>横浜 THE MOVEUM YOKOHAMA 送迎 <span class="chip shuryo">終了</span></h3><p>2025年12月20日〜2026年4月22日。無料送迎、運行は大新東。</p></article>
+    <article class="card dep reveal"><h3>愛知県 STATION Ai 定期運行 <span class="chip keizoku">継続中</span></h3><p>名古屋駅⇔STATION Ai、平日6往復、無料・予約制・定員7名、手動運転。導入主体は愛知県、運行はジェイアール東海バス。2026年度も継続。2026年7〜8月は車両都合で約1か月半休止。</p></article>
+    <article class="card dep reveal"><h3>北九州市 折尾駅〜学術研究都市 <span class="chip honsou">本導入</span></h3><p>2026年12月1日開始。e-Palette初の有償乗合バス、大人280円・小児140円、平日6往復。運行は北九州市交通局（市営バス）で、車両は市が1台をリース導入。休日は観光・貸切に使う「マルチタスク運用」。</p></article>
+    <article class="card dep reveal"><h3>石川県津幡町 のるーと津幡 <span class="chip honsou">本導入</span></h3><p>北陸の自治体で初の本格導入。導入主体は津幡町。AIオンデマンド交通と町営バスに使用、2027年1月12日開始。</p></article>
+    <article class="card dep reveal"><h3>兵庫県宝塚市 中山台ニュータウン <span class="chip jissho">実証</span></h3><p>2026年10月8日〜11月26日、買い物バス代替の実証（週1〜2回・無料）。実施主体は中山台エリアプラットフォーム（代表幹事はパナソニックホームズ）、車両はネッツトヨタ神戸の協力。サービス実装は2028年度から段階的に。</p></article>
+    <article class="card dep reveal"><h3>石川県七尾市 和倉温泉 <span class="chip shuryo">終了</span></h3><p>2026年10月24日〜11月23日の実証運行。主催は和倉温泉創造的復興まちづくり推進協議会、車両はJR西日本、運行は能登島交通。終了時点で延長・本格運行の発表なし。</p></article>
+    <article class="card dep reveal"><h3>東京都武蔵野市ほか May Mobility公道実証 <span class="chip jissho">実証</span></h3><p>2026年9月発表。自動運転e-Paletteの国内初の公道運行。主導はNTTモビリティ。レベル4認可に向けた土台づくりと位置づけ。</p></article>
+  </div>
+  <p class="note reveal">全体の構図：車両の販売窓口はトヨタ本体（エアロ・モビリティ事業部）で、旗艦のお台場はトヨタ・コニック・プロが代表を務めるコンソーシアムが運営する。ただし全国の導入は一枚岩ではなく、自治体・交通事業者・ディーラーがそれぞれ主体になって進めている。</p>
+</div></section>
+
+<section id="timeline"><div class="wrap">
+  <h2><span class="no">05</span>年表</h2>
+  <ol class="timeline" tabindex="0" aria-label="年表（横スクロール）">
+    <li class="reveal"><time>2018年1月</time>CESでe-Paletteコンセプト発表</li>
+    <li class="reveal"><time>2021年8月</time>東京パラリンピック選手村で接触事故</li>
+    <li class="reveal"><time>2025年9月15日</time>発売開始（2,900万円〜、受注生産・直販）</li>
+    <li class="reveal"><time>2025年10月10日</time>お台場でPALETTE RIDE運行開始（無料）</li>
+    <li class="reveal"><time>2025年11月10日</time>愛知県で定期運行開始（自治体初導入）</li>
+    <li class="reveal"><time>2026年1月27日</time>お台場で事業説明会。ティアフォーと2027年度レベル4を目指すと発表</li>
+    <li class="reveal"><time>2026年4月8日</time>リコール届出（対象42台）</li>
+    <li class="reveal"><time>2026年9月3日</time>May Mobility／NTTモビリティが公道実証を発表</li>
+    <li class="reveal"><time>2026年10月</time>発売1年「数十台」、目標は5〜6年で累計1,000台と報道</li>
+    <li class="reveal"><time>2026年12月1日</time>北九州市で有償乗合バス開始（全国初）</li>
+    <li class="reveal"><time>2027年1月12日</time>津幡町「のるーと津幡」開始（予定）</li>
+    <li class="reveal"><time>2027年度</time>レベル4搭載車の市場導入目標</li>
+  </ol>
+</div></section>
+
+<section id="changes"><div class="wrap">
+  <h2><span class="no">06</span>前作（2026-11-10）からの変化</h2>
+  <ul class="changes">
+    <li class="reveal"><b>有料化：</b>お台場は「時期をみて有償化予定」のまま据え置き。ただし全国初の有償運行が北九州市で始まった。</li>
+    <li class="reveal"><b>販売：</b>数十台のまま横ばい。目標1,000台（5〜6年）が報道で裏付けられた。</li>
+    <li class="reveal"><b>レベル4：</b>ティアフォー（2027年度目標）に加え、May Mobility陣営が2026年に公道実証を開始。まだ両陣営ともレベル2。</li>
+    <li class="reveal"><b>新しい原文：</b>ティアフォーがお台場を「Reference Site」と呼ぶ投資家資料、愛知県の「先進性を対外的に広くPR」の明記が取れた。</li>
+  </ul>
+</div></section>
+
+<section id="sources"><div class="wrap">
+  <h2><span class="no">07</span>出典一覧（20件）</h2>
+  <ol class="sources">
+    <li>トヨタ公式ニュースリリース（2025-09-15） <a href="https://global.toyota/en/newsroom/corporate/43308425.html">https://global.toyota/en/newsroom/corporate/43308425.html</a></li>
+    <li>大新東プレスリリース（2025-10-08） <a href="http://www.atpress.ne.jp/news/6827711/print">http://www.atpress.ne.jp/news/6827711/print</a></li>
+    <li>トヨタ活用事例・お台場 <a href="https://toyota.jp/e-palette/cases/article/article01.html">https://toyota.jp/e-palette/cases/article/article01.html</a></li>
+    <li>トヨタ活用事例・横浜MOVEUM <a href="https://toyota.jp/e-palette/cases/article/article02.html">https://toyota.jp/e-palette/cases/article/article02.html</a></li>
+    <li>トヨタ活用事例・愛知県 <a href="https://toyota.jp/e-palette/cases/article/article03.html">https://toyota.jp/e-palette/cases/article/article03.html</a></li>
+    <li>愛知県「e-Paletteの定期運行等」 <a href="https://www.pref.aichi.jp/soshiki/startup/e-palette.html">https://www.pref.aichi.jp/soshiki/startup/e-palette.html</a></li>
+    <li>愛知県スタートアップ推進課 情報提供資料（2026-06-22） <a href="https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/051/401/260622_kyougikai/sonota2.pdf">https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/051/401/260622_kyougikai/sonota2.pdf</a></li>
+    <li>北九州市公式ページ <a href="https://www.city.kitakyushu.lg.jp/contents/101_00011.html">https://www.city.kitakyushu.lg.jp/contents/101_00011.html</a></li>
+    <li>北陸中日新聞・津幡町（2026-12-05） <a href="https://www.chunichi.co.jp/article/1349334">https://www.chunichi.co.jp/article/1349334</a></li>
+    <li>宝塚市中山台APF プレスリリース（2026-10-08） <a href="https://prtimes.jp/a/?f=d22927-269-287b6b57d72b0479b0c88a246c04fc04.pdf">https://prtimes.jp/a/?f=d22927-269-287b6b57d72b0479b0c88a246c04fc04.pdf</a></li>
+    <li>トヨタ リコール届出（2026-04-08） <a href="https://toyota.jp/recall/2026/0408.html">https://toyota.jp/recall/2026/0408.html</a></li>
+    <li>May Mobility／NTTモビリティ プレスリリース（2026-09-03） <a href="https://maymobility.com/ja/news/may-mobility-and-ntt-mobility-to-launch-first-public-rides-on-autonomous-e-palette">https://maymobility.com/ja/news/may-mobility-and-ntt-mobility-to-launch-first-public-rides-on-autonomous-e-palette</a></li>
+    <li>ティアフォー FY2026 Q3決算説明資料（2026-08-14） <a href="https://minkabu.jp/news/media_content/2570426.pdf">https://minkabu.jp/news/media_content/2570426.pdf</a></li>
+    <li>MotorFan（2026-02-15） <a href="https://motor-fan.jp/article/1397485/">https://motor-fan.jp/article/1397485/</a></li>
+    <li>Car Watch（2026-01-27） <a href="https://car.watch.impress.co.jp/docs/news/2081229.html">https://car.watch.impress.co.jp/docs/news/2081229.html</a></li>
+    <li>温泉ランド.com・和倉温泉 <a href="https://onsenland.com/wakura-epalette-bus-2026-10/">https://onsenland.com/wakura-epalette-bus-2026-10/</a></li>
+    <li>自動運転ラボ（2026-10-21） <a href="https://jidounten-lab.com/u_69068">https://jidounten-lab.com/u_69068</a></li>
+    <li>東洋経済オンライン（2026-02-27） <a href="https://toyokeizai.net/articles/-/935649?display=b">https://toyokeizai.net/articles/-/935649?display=b</a></li>
+    <li>くるまのニュース〖PR〗（2026-10-30） <a href="https://kuruma-news.jp/publicity/toyotaodaiba_2610/2">https://kuruma-news.jp/publicity/toyotaodaiba_2610/2</a></li>
+    <li>読売新聞オンライン（2026-12-01）・北九州市記者発表資料（2026-11-25） <a href="https://news.yahoo.co.jp/articles/5acb7051995b66ac4215c004a2d79db80559cfb2">https://news.yahoo.co.jp/articles/5acb7051995b66ac4215c004a2d79db80559cfb2</a></li>
+  </ol>
+</div></section>
+
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>本ページは公開情報のみに基づく個人の調査メモです。調査は原文の引用照合つきで行い、出典はすべて上に列挙しました（2026年12月8日時点）。</p>
+  <p>前作：<a href="https://poyopoyopu.github.io/e-palette-report/">https://poyopoyopu.github.io/e-palette-report/</a></p>
+</div></footer>
+
+<script>
+(function(){
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fmt=function(n){return n.toLocaleString("en-US")};
+
+  // count-up (final text is already in the HTML; JS only animates)
+  var counters=[].slice.call(document.querySelectorAll(".count"));
+  function run(el){
+    var to=+el.dataset.to,dur=1400,t0=null;
+    function step(t){
+      if(t0===null)t0=t;
+      var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.round(to*e));
+      if(p<1)requestAnimationFrame(step);else el.textContent=fmt(to);
+    }
+    requestAnimationFrame(step);
+  }
+  if(!reduce&&"IntersectionObserver" in window){
+    var co=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){co.unobserve(e.target);run(e.target)}});
+    },{threshold:.6});
+    counters.forEach(function(el){el.textContent="0";co.observe(el)});
+  }
+
+  // reveal fallback (only when scroll-driven animations are unsupported)
+  var sd=window.CSS&&CSS.supports&&CSS.supports("animation-timeline:view()");
+  var rv=[].slice.call(document.querySelectorAll(".reveal"));
+  if(sd||reduce||!("IntersectionObserver" in window)){
+    rv.forEach(function(el){el.classList.add("in")});
+  }else{
+    var ro=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target)}});
+    },{threshold:.12});
+    rv.forEach(function(el){ro.observe(el)});
+  }
+})();
+</script>
+</body>
+</html>
