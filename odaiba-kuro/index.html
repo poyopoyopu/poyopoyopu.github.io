@@ -523,25 +523,25 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
 // 敷地は© OpenStreetMap contributors(way 328162164、敷地の輪郭)に合わせた。敷地内の棟の形と配置は推定
 {const g=new THREE.Group(),glass=stdM(0x2a3440,0x3a2a1a,.35,.3,.4),lou=stdM(0xe9edf0,0x8fa4b8,.22,.45,.25),roof=stdM(0xc9ced3,0x22262b,.25,.5,.3),wing=stdM(0xb9bcc0,0x1c2026,.3,.8,.05),park=stdM(0x66755a,0x16301a,.35,.95,0),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
  const A=new THREE.Group();A.position.set(0,0,-2.9);g.add(A);const W=11.6,D=10.4,R=3.2;
- A.add(new THREE.Mesh(rrX(W-.5,D-.5,R-.25,3.3),glass));
- for(let k=0;k<7;k++)A.add(new THREE.Mesh(rrX(W,D,R,.17,.95+k*.34,.32),lou));
- A.add(new THREE.Mesh(rrX(W-1.2,D-1.2,R-.6,.15,3.3,0,.5),roof));
+ A.add(new THREE.Mesh(rrX(W-.5,D-.5,R-.25,2.8),glass));
+ for(let k=0;k<7;k++)A.add(new THREE.Mesh(rrX(W,D,R,.15,.85+k*.28,.32),lou));
+ A.add(new THREE.Mesh(rrX(W-1.2,D-1.2,R-.6,.2,2.8,0,.45),roof));
  const B=new THREE.Group();B.position.set(0,0,5.7);g.add(B);
  B.add(new THREE.Mesh(rrX(9.2,5,.5,1.5),wing));B.add(new THREE.Mesh(rrX(8.8,4.6,.4,.08,1.5),park));
  for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),tree);t.scale.y=.8;t.position.set(-3.6+k*.9,1.78,(k%2?1.6:-1.6));B.add(t)}
- g.position.set(60.3,0,38.3);g.rotation.y=GRID;scene.add(g);label('arena','TOYOTA ARENA TOKYO',A,5);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
+ g.position.set(60.3,0,38.3);g.rotation.y=GRID;scene.add(g);label('arena','TOYOTA ARENA TOKYO',A,4.6);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
 // TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
-// 地上9階・地下1階、建築面積約1.03万㎡(公開情報)。高さ(約44m)と段の付き方は推定
+// 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。段の付き方と外壁は推定
 {const g=new THREE.Group(),pod=stdM(0xd7d3cb,0x2a2620,.3,.7,.05),band=stdM(0x2a333c,0x4a3420,.5,.25,.5),up=stdM(0xeef0f2,0x6f7f90,.18,.5,.15),park=stdM(0x66755a,0x16301a,.35,.95,0),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
  const C=[106.6,7.3],P0=[[100.2,3.6],[107.9,15.3],[112.6,12.3]],SP=[[113,11.1],[111.8,8.5],[109.7,5.9],[108.4,2.1],[106.5,-.7]];
  const sc=(p,k)=>[C[0]+(p[0]-C[0])*k,-(C[1]+(p[1]-C[1])*k)];
  const dpS=k=>{const s=new THREE.Shape();s.moveTo(...sc(P0[0],k));s.lineTo(...sc(P0[1],k));s.lineTo(...sc(P0[2],k));s.splineThru(SP.map(p=>new THREE.Vector2(...sc(p,k))));s.lineTo(...sc(P0[0],k));return s};
  const dpX=(k,h,y,hole=0)=>{const s=dpS(k);if(hole)s.holes.push(dpS(k-hole));const e=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:16});e.rotateX(-Math.PI/2);e.translate(0,y,0);return e};
- g.add(new THREE.Mesh(dpX(1,2.2,0),pod));g.add(new THREE.Mesh(dpX(.985,.5,2.2),band));
- g.add(new THREE.Mesh(dpX(.93,1.6,2.7),up));for(let k=0;k<4;k++)g.add(new THREE.Mesh(dpX(.945,.07,2.95+k*.4,.03),band));
- g.add(new THREE.Mesh(dpX(.9,.08,4.3),park));const pv=new THREE.Mesh(dpX(.32,.6,4.38),up);pv.position.set(-1.2,0,-1.6);g.add(pv);
- [[1.5,-1],[2.6,.4],[.6,1.8],[-.8,3],[2.2,-2.6],[3.2,-1.4]].forEach(([dx,dz])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),tree);t.scale.y=.8;t.position.set(C[0]+dx,4.55,C[1]+dz);g.add(t)});
- const an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,5.6);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
+ g.add(new THREE.Mesh(dpX(1,2.6,0),pod));g.add(new THREE.Mesh(dpX(.985,.5,2.6),band));
+ g.add(new THREE.Mesh(dpX(.93,1.9,3.1),up));for(let k=0;k<5;k++)g.add(new THREE.Mesh(dpX(.945,.07,3.35+k*.38,.03),band));
+ g.add(new THREE.Mesh(dpX(.9,.08,5),park));const pv=new THREE.Mesh(dpX(.32,.1,5.08),up);pv.position.set(-1.2,0,-1.6);g.add(pv);
+ [[1.5,-1],[2.6,.4],[.6,1.8],[-.8,3],[2.2,-2.6],[3.2,-1.4]].forEach(([dx,dz])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),tree);t.scale.y=.8;t.position.set(C[0]+dx,5.25,C[1]+dz);g.add(t)});
+ const an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,6.2);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
 
 // 幻の世界都市博(位置はイメージ)
 {const grp=new THREE.Group();scene.add(grp);[[85,30,20,6],[105,0,15,8],[80,-30,24,6],[125,30,18,4],[100,62,14,9],[140,-20,16,5]].forEach(([x,z,w,h])=>{const g=new THREE.BoxGeometry(w,h,w*.7);g.translate(0,h/2,0);const e=edges(g,0xff3d6e,.95);e.position.set(x,0,z);grp.add(e)});
