@@ -234,7 +234,7 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <h2><small>SOURCES</small>出典</h2>
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <ol class="src" id="src"></ol>
- <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みと東京タワー・スカイツリーの位置と形はイメージ。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGMLを加工して作成。2022年に取り壊されたパレットタウン東側(MEGA WEBなど)の建物だけ、23区(2022年度、2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
+ <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みと東京タワー・スカイツリーの位置と形はイメージ。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。2022年に取り壊されたパレットタウン東側(MEGA WEBなど)の建物だけ、23区(2022年度、2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
 
 <script>
@@ -312,7 +312,7 @@ let inLife=false;const lifeIO=new IntersectionObserver(es=>{inLife=es[0].isInter
 sl.addEventListener('input',()=>{draw();if(inLife){S.override=+sl.value+.5;cap.textContent=sl.value+'年のお台場'}});draw();
 
 // 出典
-const SRC=['国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度)と東京都23区(2022年度)(3Dの建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)'];
+const SRC=['国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度:建物・橋・道路・土地利用)と東京都23区(2022年度:建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)'];
 document.getElementById('src').innerHTML=SRC.map(s=>`<li>${s.replace(/</g,'&lt;')}</li>`).join('');
 }
 </script>
@@ -409,10 +409,7 @@ async function loadCity(){
  fragmentShader:`precision highp float;uniform float uT,uH;varying vec3 vW;varying float vG;void main(){if(vG>.97)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;vec3 V=normalize(cameraPosition-vW);float rim=pow(1.-abs(dot(n,V)),2.);
  float sc=.75+.25*sin(vW.y*2.);float a=uH*(1.-vG)*(.05+.3*rim)*sc;vec3 c=vec3(.25,.75,1.)*a;c=clamp(c,0.,2.);gl_FragColor=vec4(c,1.);}`});
  const holo=new THREE.Mesh(g,hMat);holo.frustumCulled=false;holo.renderOrder=5;city.add(holo);
- // 陸地
- meta.land.forEach(l=>{const s=new THREE.Shape();l.p.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const geo=new THREE.ExtrudeGeometry(s,{depth:.45,bevelEnabled:false});geo.rotateX(-Math.PI/2);
-  const grp=new THREE.Group();grp.add(new THREE.Mesh(geo,tr(new THREE.MeshStandardMaterial({color:0x0a1824,roughness:.95}))));city.add(grp);
-  things.push({f:y=>{const v=l.old?1:sm(1958,1990,y);grp.position.y=-1.2+v*1.2;setFade(grp,.12+v*.88)}})});
+
  // 橋の電飾
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(BL,3));const cols=new Float32Array(nl*3);lg.setAttribute('color',new THREE.BufferAttribute(cols,3));
  const pts=new THREE.Points(lg,glowMat(.35,0));pts.visible=false;lights.add(pts);const tmp=new THREE.Color();
@@ -421,7 +418,33 @@ async function loadCity(){
  const av=meta.av||[],ag=new THREE.BufferGeometry(),ap=new Float32Array(av.length*3),ac=new Float32Array(av.length*3);av.forEach((a,i)=>ap.set([a[0],a[1],a[2]],i*3));ag.setAttribute('position',new THREE.BufferAttribute(ap,3));ag.setAttribute('color',new THREE.BufferAttribute(ac,3));
  const am=glowMat(1.6,1);const AP=new THREE.Points(ag,am);AP.frustumCulled=false;scene.add(AP);
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
- LOAD.set(.95,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
+ await loadGround();
+ LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
+}
+const uLand={value:0};
+async function loadGround(){
+ const meta=await (await fetch('ground.json')).json();const res=await fetch('ground.bin.gz');const total=meta.gz;let got=0;
+ const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.8+.15*got/total,`土地と道路を読み込み中 ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`);c.enqueue(ch)}});
+ const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ let o=0;const LV=new Int16Array(buf,o,meta.lv*2);o+=meta.lv*4;const LC=new Uint8Array(buf,o,meta.lv);o+=meta.lv;o+=(4-o%4)%4;const LI=new Uint32Array(buf,o,meta.li);o+=meta.li*4;
+ const RV=new Int16Array(buf,o,meta.rv*2);o+=meta.rv*4;o+=(4-o%4)%4;const RI=new Uint32Array(buf,o,meta.ri);o+=meta.ri*4;const SG=new Float32Array(buf,o,meta.ns*5);
+ // 土地(PLATEAU 土地利用)
+ const lp=new Float32Array(meta.lv*3),lc=new Float32Array(meta.lv);for(let i=0;i<meta.lv;i++){lp[i*3]=LV[i*2]*.05;lp[i*3+1]=.45;lp[i*3+2]=LV[i*2+1]*.05;lc[i]=LC[i]}
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));lg.setAttribute('cls',new THREE.BufferAttribute(lc,1));lg.setIndex(new THREE.BufferAttribute(LI,1));
+ const lm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG}},vertexShader:'attribute float cls;uniform float uL;varying vec3 w;varying float vc;void main(){float nw=step(63.5,cls);vc=cls-nw*64.;vec3 p=position;p.y-=nw*(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 w;varying float vc;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec3 c=vec3(.03,.04,.055);if(abs(vc-17.)<.5||abs(vc-5.)<.5||abs(vc-3.)<.5)c=vec3(.012,.045,.028);else if(abs(vc-15.)<.5)c=vec3(.06,.055,.05)+vec3(.12,.07,.025)*n(w.xz*.6);else if(abs(vc-16.)<.5)c=vec3(.04,.04,.045);else if(vc>21.5)c=vec3(.035,.04,.05);
+ c+=vec3(.05,.03,.012)*pow(n(w.xz*.05),2.);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
+ const lmesh=new THREE.Mesh(lg,lm);lmesh.frustumCulled=false;city.add(lmesh);
+ things.push({f:y=>{uLand.value=sm(1958,1990,y)}});
+ // 道路(PLATEAU 道路モデル)
+ const rp=new Float32Array(meta.rv*3);for(let i=0;i<meta.rv;i++){rp[i*3]=RV[i*2]*.05;rp[i*3+1]=.47;rp[i*3+2]=RV[i*2+1]*.05}
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setIndex(new THREE.BufferAttribute(RI,1));
+ const rmat=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG}},vertexShader:'uniform float uL;varying vec3 w;void main(){vec3 p=position;p.y-=(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec3 c=vec3(.07,.065,.065)+vec3(.16,.09,.03)*n(w.xz*.5);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
+ const rmesh=new THREE.Mesh(rg,rmat);rmesh.frustumCulled=false;city.add(rmesh);
+ window.SEGS=SG;if(window.buildSky)window.buildSky(meta.sky);
 }
 LOAD.set(.14,'街のデータを取得中');loadCity().catch(e=>{console.error(e);if(ld)ld.textContent='街のデータを読み込めませんでした';LOAD.done()});
 
@@ -494,13 +517,13 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
 const inMain=(x,z)=>{let c=false;for(let i=0,j=MAIN.length-1;i<MAIN.length;j=i++){const[xi,zi]=MAIN[i],[xj,zj]=MAIN[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
-{const s=new THREE.Shape();MAIN.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,-.3,0);
+const LB=[-254,-464,927,559];{const s=new THREE.Shape();MAIN.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const hp=new THREE.Path();hp.moveTo(LB[0],-LB[1]);hp.lineTo(LB[0],-LB[3]);hp.lineTo(LB[2],-LB[3]);hp.lineTo(LB[2],-LB[1]);hp.lineTo(LB[0],-LB[1]);s.holes.push(hp);const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,-.3,0);
  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uF:{value:FOG*.5},uFog:{value:BG}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
  fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 c=vec3(.012,.018,.028)+vec3(.06,.035,.015)*pow(n(w.xz*.02),2.)*.7+vec3(.025,.015,.006)*n(w.xz*.09);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`}));scene.add(m)}
 // 東京のスカイライン(本土の上だけに並べる・位置はイメージ)
 const skyY={v:0};
-{const N=coarse0?2200:3600,g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);
+{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);
  const sm2=new THREE.ShaderMaterial({uniforms:{uS:skyY,uF:{value:FOG*.32},uFog:{value:BG}},vertexShader:`varying vec3 vW;uniform float uS;void main(){vec4 p=instanceMatrix*vec4(position,1.);p.y*=uS;vW=(modelMatrix*p).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
  fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  void main(){vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;float up=abs(n.y);vec3 c=vec3(.05,.07,.1)*(.5+.5*up);
@@ -508,12 +531,11 @@ const skyY={v:0};
  float win=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75);float r=h(w);vec3 wc=win*step(.5,r)*mix(vec3(1.,.75,.45),vec3(.7,.85,1.),step(.8,r))*(.6+1.1*h(w+2.));
  c+=mix(wc,vec3(.2,.14,.08),a);}
  float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));c=clamp(c,0.,4.);gl_FragColor=vec4(c,1.);}`});
- const im=new THREE.InstancedMesh(g,sm2,N);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),SC=new THREE.Vector3();let k=0,tries=0;
- const cores=[[-215,-330,120,26],[-270,140,110,20],[60,-250,90,18],[-60,-420,140,16],[-330,-520,160,22]];
- while(k<N&&tries<200000){tries++;const a=rnd()*Math.PI*2,r=175+Math.pow(rnd(),1.6)*1300,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inMain(x,z))continue;if(x>-245&&x<340&&z>-140&&z<250)continue;if(Math.hypot(x+276,z+319)<8)continue;
-  let hh=2.5+Math.pow(rnd(),2.2)*12;for(const[cx,cz,cr,ch]of cores){const dd=Math.hypot(x-cx,z-cz);if(dd<cr)hh=Math.max(hh,(1-dd/cr)*ch*(.4+.8*rnd()))}
-  Q.setFromAxisAngle(new THREE.Vector3(0,1,0),rnd()*.5);SC.set(2.5+rnd()*5,hh,2.5+rnd()*5);V.set(x,0,z);M.compose(V,Q,SC);im.setMatrixAt(k++,M)}
- im.count=k;im.frustumCulled=false;scene.add(im);things.push({f:y=>{skyY.v=.02+.98*sm(1900,1990,y)}})}
+ window.buildSky=list=>{const extra=[];let tries=0;while(extra.length<(coarse0?900:1600)&&tries<100000){tries++;const a=rnd()*Math.PI*2,r=260+Math.pow(rnd(),1.4)*1300,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inMain(x,z))continue;if(x>LB[0]&&x<LB[2]&&z>LB[1]&&z<LB[3])continue;if(Math.hypot(x+276,z+319)<8)continue;
+  let hh=2.5+Math.pow(rnd(),2.2)*12;for(const[cx,cz,cr,ch]of[[-300,-380,150,26],[-330,-560,170,22],[-60,-520,160,16]]){const dd=Math.hypot(x-cx,z-cz);if(dd<cr)hh=Math.max(hh,(1-dd/cr)*ch*(.4+.8*rnd()))}extra.push([x,z,2.5+rnd()*5,2.5+rnd()*5,hh,rnd()*.5])}
+ const all=list.concat(extra),im=new THREE.InstancedMesh(g,sm2,all.length);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),SC=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+ all.forEach((s,k)=>{Q.setFromAxisAngle(Y,s[5]);SC.set(s[2],s[4],s[3]);V.set(s[0],.4,s[1]);M.compose(V,Q,SC);im.setMatrixAt(k,M)});im.frustumCulled=false;scene.add(im)};
+ things.push({f:y=>{skyY.v=.02+.98*sm(1900,1990,y)}})}
 // 東京タワー(1958年〜)と東京スカイツリー(2012年〜)
 function tower(x,z,hgt,col,from,sides){const g=new THREE.Group(),pts=[];const lv=14;for(let i=0;i<=lv;i++){const yy=i/lv*hgt,rr=(1-Math.pow(i/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;for(let s=0;s<sides;s++){const a=s/sides*Math.PI*2+Math.PI/4,b=(s+1)/sides*Math.PI*2+Math.PI/4;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(b)*rr,yy,Math.sin(b)*rr));if(i<lv){const r2=(1-Math.pow((i+1)/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(a)*r2,yy+hgt/lv,Math.sin(a)*r2))}}}
  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),tr(new THREE.LineBasicMaterial({color:col}),1)));const tip=new THREE.Mesh(new THREE.SphereGeometry(hgt*.012,8,6),tr(new THREE.MeshBasicMaterial({color:0xff3030})));tip.position.y=hgt;g.add(tip);
@@ -521,11 +543,15 @@ function tower(x,z,hgt,col,from,sides){const g=new THREE.Group(),pts=[];const lv
 label('ttower','東京タワー',tower(-276,-319,33.3,0xff8a3d,1958.9,4),36);label('skytree','東京スカイツリー',tower(315,-892,63.4,0x9fd8ff,2012.4,3),66);
 // 車の光の流れ
 {const paths=[[[-230,4.8,-120],[-172,4.8,-100],[-140,5,-82],[-100,5,-68],[-40,4.6,-62],[-2,3.5,-50],[30,1.2,-30],[80,1,-40],[130,1,-70],[200,1,-110]],[[-30,1,10],[10,1,20],[60,1,0],[110,1,-20],[160,1,-30],[200,1,-40]],[[-40,1,60],[0,1,70],[40,1,80],[60,1,120],[50,1,160]]].map(p=>new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a))));
- const LUT=paths.map(c=>c.getSpacedPoints(800));const N=coarse0?900:1600,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
- for(let i=0;i<N;i++){const pi=i%3===0?0:(i%3===1?1:2),dir=rnd()<.5?1:-1;cars.push({pi,dir,u:rnd(),sp:(.012+rnd()*.01)*(pi?0.7:1),lane:dir*(.35+rnd()*.3)});const c=dir>0?[1,.92,.8]:[1,.15,.1];col.set(c,i*3)}
+ const LUT=paths.map(c=>c.getSpacedPoints(800));let segL=null,segCum=null;const N=coarse0?1400:2400,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
+ for(let i=0;i<N;i++){const pi=i%5===0?0:1,dir=rnd()<.5?1:-1;cars.push({pi,dir,u:rnd(),sp:(.012+rnd()*.01)*(pi?0.7:1),lane:dir*(.35+rnd()*.3)});const c=dir>0?[1,.92,.8]:[1,.15,.1];col.set(c,i*3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const pm=glowMat(.5,1);const P=new THREE.Points(g,pm);P.frustumCulled=false;scene.add(P);
  const A=new THREE.Vector3(),B=new THREE.Vector3();
- things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);fadeGlow(P,v);if(v<=0)return;cars.forEach((c,i)=>{c.u=(c.u+c.dir*c.sp*(dt||.016)+1)%1;const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true}})}
+ things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);fadeGlow(P,v);if(v<=0)return;const S2=window.SEGS;
+ if(S2&&!segL){segL=[];let s=0;for(let k=0;k<S2.length/5;k++){const l=Math.hypot(S2[k*5+2]-S2[k*5],S2[k*5+3]-S2[k*5+1]);s+=l;segL.push(s)}segCum=s;cars.forEach(c=>{if(c.pi>0){const r=rnd()*segCum;let k=0;while(segL[k]<r)k++;c.seg=k;c.sp=(.05+rnd()*.06)/Math.max(1,segL[k]-(k?segL[k-1]:0))*6}})}
+ cars.forEach((c,i)=>{c.u=(c.u+c.dir*c.sp*(dt||.016)+1)%1;if(c.seg!=null&&S2){const k=c.seg*5,x0=S2[k],z0=S2[k+1],x1=S2[k+2],z1=S2[k+3],wd=S2[k+4],dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1,off=c.lane*wd*.35;
+  pos[i*3]=x0+dx*c.u-dz/l*off;pos[i*3+1]=.62;pos[i*3+2]=z0+dz*c.u+dx/l*off;return}
+  const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true}})}
 const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),1.05,.55,.58);comp.addPass(bloom);comp.addPass(new OutputPass());
 const fx=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`uniform sampler2D tDiffuse;uniform float t;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
