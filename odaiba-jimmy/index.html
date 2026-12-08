@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お台場という「永遠のβ版」都市 — 1853年から2033年までの実験場アーカイブ</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --surface: #131b2e;
+    --surface-2: #1a253d;
+    --border: #263554;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --accent-3: #10b981;
+    --danger: #f43f5e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  /* Hero */
+  header.hero {
+    background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.16), transparent 50%),
+                radial-gradient(circle at 15% 80%, rgba(245, 158, 11, 0.12), transparent 50%),
+                linear-gradient(180deg, #0f172a 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 0 44px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(26px, 4.5vw, 42px);
+    line-height: 1.25;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .lead {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 780px;
+    margin: 0 0 28px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 26px; font-weight: 800; color: #fff; margin: 4px 0; }
+  .kpi-sub { font-size: 12px; color: var(--accent); }
+
+  /* Sections */
+  section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+  h2 {
+    font-size: 24px;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-desc { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+
+  /* Jimmy's Thesis Box */
+  .thesis-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(245,158,11,0.08));
+    border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .thesis-title {
+    font-weight: 800;
+    color: var(--accent-2);
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .thesis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .thesis-card {
+    background: rgba(11, 16, 27, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .thesis-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
+  .thesis-card p { margin: 0; font-size: 13.5px; color: var(--text); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: #fff; }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #06101f;
+    border-color: var(--accent);
+  }
+  .tab-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .tab-panel.active { display: block; }
+  .tab-panel h3 { margin-top: 0; font-size: 20px; color: #fff; }
+  .fact-list { padding-left: 20px; margin: 14px 0; }
+  .fact-list li { margin-bottom: 10px; font-size: 14.5px; }
+  .tag-fact {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 1px 7px; border-radius: 4px; margin-right: 6px;
+    background: rgba(16, 185, 129, 0.18); color: var(--accent-3);
+  }
+  .tag-view {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 1px 7px; border-radius: 4px; margin-right: 6px;
+    background: rgba(245, 158, 11, 0.18); color: var(--accent-2);
+  }
+
+  /* Flip Cards */
+  .flip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .flip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    position: relative;
+  }
+  .flip-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .flip-hint {
+    font-size: 11px; color: var(--accent); font-weight: 700;
+    display: block; margin-bottom: 8px;
+  }
+  .flip-q { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+  .flip-a {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 13.5px;
+    color: #cbd5e1;
+  }
+  .flip-card.open .flip-a { display: block; }
+  .flip-card.open { border-color: var(--accent-2); background: var(--surface-2); }
+
+  /* Timeline */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .filter-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--accent-2); color: #0b101b; font-weight: 700; border-color: var(--accent-2); }
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .tl-item {
+    display: grid;
+    grid-template-columns: 115px 1fr;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    align-items: start;
+  }
+  .tl-item.hidden { display: none; }
+  .tl-year { font-weight: 800; color: var(--accent); font-size: 14px; }
+  .tl-type {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px; margin-right: 8px;
+  }
+  .type-past { background: rgba(56,189,248,0.18); color: var(--accent); }
+  .type-close { background: rgba(244,63,94,0.18); color: var(--danger); }
+  .type-future { background: rgba(16,185,129,0.18); color: var(--accent-3); }
+  .tl-title { font-weight: 700; font-size: 15px; }
+  .tl-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* Unconfirmed Guardrail */
+  .guard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .guard-item {
+    background: rgba(244, 63, 94, 0.06);
+    border: 1px solid rgba(244, 63, 94, 0.28);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+  }
+  .guard-item strong { color: #fda4af; display: block; margin-bottom: 4px; }
+
+  footer {
+    padding: 32px 0 48px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  @media (max-width: 600px) {
+    .tl-item { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <span class="badge">ODAIBA ARCHIVE // 1853 — 2033</span>
+    <h1>お台場という<span>「永遠のβ版」</span>都市</h1>
+    <p class="lead">
+      完成品を作らず、10年〜20年の「期限付き借地」と「暫定利用」を何度も上書きし続けてきた街。
+      一次資料42本のファクトから読み解く、東京臨海副都心（442ha）のもう一つの顔。
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">第13号埋立地 総面積</div>
+        <div class="kpi-val">442 ha</div>
+        <div class="kpi-sub">うち住宅用地はわずか 1%（5ha）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">台場一・二丁目 居住人口</div>
+        <div class="kpi-val">5,556 人</div>
+        <div class="kpi-sub">計画フレーム5,500人に到達（2026年1月）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">パレットタウン 累計来場者</div>
+        <div class="kpi-val">約 4 億人</div>
+        <div class="kpi-sub">当初は「10年限定の暫定施設」だった</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">港区 昼夜間人口比率</div>
+        <div class="kpi-val">3.73 倍</div>
+        <div class="kpi-sub">昼は働き・夜はイベントへ、深夜に引く街</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Jimmy's Unique Perspective -->
+  <section>
+    <h2><span>🧭</span> ジミーちゃん独自の切り口：お台場は「未完成を仕様にした街」</h2>
+    <p class="sec-desc">単なる観光ガイドでも「オワコン論」でもない、都市OSとしての構造分析。</p>
+    <div class="thesis-box">
+      <div class="thesis-title">CORE THESIS // なぜお台場は25年おきに建物が消えては生まれるのか？</div>
+      <p style="margin:0; font-size:15px;">
+        普通の街は「百年単位の定住」を前提に作られます。しかしお台場は、幕末の<strong>「計画11基中6基で中断した砲台」</strong>に始まり、1995年の<strong>「世界都市博中止」</strong>、そしてバブル崩壊後の<strong>「事業用定期借地権（10〜20年期限・更地返還）」</strong>によって、<strong>「最初から撤去・上書きすることを前提に作られた都市」</strong>になりました。
+        施設が閉館するのは衰退ではなく、この街の「OSのアップデート周期」そのものです。
+      </p>
+      <div class="thesis-grid">
+        <div class="thesis-card">
+          <h3>1. 住宅1%という極端な割り切り</h3>
+          <p>442haの広大な埋立地のうち、公共施設が54%（237ha）、宅地42%（189ha）、住宅はわずか1%（5ha）。生活臭を極限まで削ぎ落としたからこそ、巨大アリーナや実験車両を躊躇なく投入できる「巨大な白いキャンバス」が維持されています。</p>
+        </div>
+        <div class="thesis-card">
+          <h3>2. 「暫定利用」が生む異常な回転速度</h3>
+          <p>1999年開業のパレットタウンも、2003年の大江戸温泉物語も、本来は更地返還前提の期間限定プロジェクトでした。2024年開業のイマーシブ・フォート東京がわずか2年で幕を閉じ、2025年にトヨタアリーナ東京が「暫定利用」で立ち上がるスピード感は、借地スキームならではの現象です。</p>
+        </div>
+        <div class="thesis-card">
+          <h3>3. 「昼の回遊」から「夜の目的型」へ</h3>
+          <p>帝国データバンクの人流データ（2025〜2026年）は、休日19〜21時の滞在人口が前年比+18.8%と急伸する一方、23時には+1.7%まで急速に引く姿を示しています。買い物でブラブラする街から、ライブやバスケ観戦のためにピンポイントで集まり、終演後に一斉解散する街へ進化しました。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Angles Tabs -->
+  <section>
+    <h2><span>🔍</span> 4つのレンズで解剖するお台場</h2>
+    <p class="sec-desc">一次資料に基づく「事実」と、メディア・専門家の「論評」を切り分けて整理。</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="openTab(event, 'tab-exp')">A. 実験場としてのお台場</button>
+      <button class="tab-btn" onclick="openTab(event, 'tab-lease')">B. 借地の街（定期借地権）</button>
+      <button class="tab-btn" onclick="openTab(event, 'tab-daynight')">C. 昼と夜の二面性</button>
+      <button class="tab-btn" onclick="openTab(event, 'tab-sacred')">D. 聖地としてのお台場</button>
+    </div>
+
+    <div id="tab-exp" class="tab-panel active">
+      <h3>A. 実験場としてのお台場 — 都市博中止からロボタクシー・PALETTE RIDEまで</h3>
+      <ul class="fact-list">
+        <li><span class="tag-fact">事実</span><strong>世界都市博「東京フロンティア」中止（1995年5月31日）：</strong>1996年3月〜10月の204日間開催予定だったが、バブル崩壊後の出展辞退で経費が膨らみ、青島幸男都知事が中止を表明。補償総額は約8億円。</li>
+        <li><span class="tag-fact">事実</span><strong>東京都公認の「実証フィールド」：</strong>都は自動運転推進区域の発表（2024年7月）でも、ベイエリアを「『東京ベイeSGプロジェクト』においても最新テクノロジーの実証場所として位置づけられている」と明記。</li>
+        <li><span class="tag-fact">事実</span><strong>モビリティと通信の実験履歴：</strong>2017年にドコモ・トヨタ等が5Gコネクテッドカー実証（下り最大1Gbps）、2021年にMaaS実証『Enjoy! おうちでお台場』、2024年11月にTIER IVが東京テレポート駅周辺でロボタクシー実証（総走行約354km・約500シナリオ）を実施。</li>
+        <li><span class="tag-fact">事実</span><strong>PALETTE RIDE（2025年10月10日運行開始）：</strong>東京都港湾局の事業（事業期間5年、停留所6か所）。位置づけは自動運転実証ではなく「運転サービス士が乗務する公園内モビリティ事業」。令和8年度以降は有料化を予定。</li>
+        <li><span class="tag-view">論評</span><strong>Merkmal／ITmediaの分析（2025年7月）：</strong>都市博中止で計画が白紙化した隙間に民間の「試す動き」が入り込み、多様な土地利用が生まれたと評価。</li>
+      </ul>
+    </div>
+
+    <div id="tab-lease" class="tab-panel">
+      <h3>B. 借地の街 — なぜ人気施設が「期限満了」で消えるのか</h3>
+      <ul class="fact-list">
+        <li><span class="tag-fact">事実</span><strong>事業用定期借地権（借地借家法23条）：</strong>1992年創設時は「10年以上20年以下」（2008年改正で50年未満に延長）。契約終了時は原則として<strong>建物取壊し・更地返還</strong>が義務づけられる。</li>
+        <li><span class="tag-fact">事実</span><strong>大江戸温泉物語の閉館（2021年9月5日）：</strong>年間来場者約100万人を誇りながら閉館した公式理由は「東京都との事業用定期借地権設定契約が2021年12月に期限を迎えるため」。旧制度の20年上限・再契約不可が直撃した。</li>
+        <li><span class="tag-fact">事実</span><strong>パレットタウンも元は「10年限定」：</strong>1997年3月のコンペ時は貸付期間10年の事業用借地権で、本来は2010年6月までに閉鎖・撤去・返還される予定だった（延べ来場者約4億人）。</li>
+        <li><span class="tag-fact">事実</span><strong>現在の「暫定利用」指定：</strong>港湾局資料（2024〜2025年）でも、TOYOTA ARENA TOKYOやシティサーキット東京ベイ、旧イマーシブ・フォート東京は「暫定利用」と明記されている。</li>
+        <li><span class="tag-fact">事実</span><strong>有明北の貸付料水準（2026年3月発表）：</strong>チームラボ等が決まった有明北1-6区画（約2.46ha）は月額2,140万円、1-7区画（約2.09ha）は月額1,720万円の事業用定期借地権。</li>
+      </ul>
+    </div>
+
+    <div id="tab-daynight" class="tab-panel">
+      <h3>C. 昼と夜の二面性 — 「昼間人口3.6倍」の真相と最新人流データ</h3>
+      <ul class="fact-list">
+        <li><span class="tag-fact">事実</span><strong>「台場地区が昼3.6倍」は未確認データ：</strong>一次統計で確認できるのは港区全体（2020年国勢調査）の<strong>昼夜間人口比率 3.73倍</strong>（昼97.2万人／夜26.0万人、23区内3位）。逆に東京2020環境評価書（2019年）では「台場一丁目においては昼間人口と夜間人口はほぼ同等」と記されている。</li>
+        <li><span class="tag-fact">事実</span><strong>臨海副都心全体のボリューム（2019年度）：</strong>居住約1.6万人、就業約5.7万人（計画目標7〜8.9万人には未達）、年間来訪者約5,600万人。</li>
+        <li><span class="tag-fact">事実</span><strong>商業施設の営業終了時刻：</strong>アクアシティ・デックスともに物販は平日20時（土日祝21時）、飲食は23時。ジョイポリスは平日19時閉館。</li>
+        <li><span class="tag-view">分析</span><strong>TDB人流分析（2025年10月〜2026年9月）：</strong>休日滞在人口は前年比約1割増。特に休日19〜21時が前年比+18.8%と昼（+11.5%）を上回る一方、22時は+6.0%、23時は+1.7%へ急減。TOYOTA ARENA TOKYO等の開業により「昼の回遊」から「夜のイベント目的型」へシフト中。</li>
+      </ul>
+    </div>
+
+    <div id="tab-sacred" class="tab-panel">
+      <h3>D. 聖地としてのお台場 — 巨大立像・コミケ・アイドルの集積地</h3>
+      <ul class="fact-list">
+        <li><span class="tag-fact">事実</span><strong>実物大ガンダムの系譜：</strong>2009年夏に潮風公園で全高18mのRX-78-2を展示し約415万2,000人を動員。2012年春からダイバーシティ東京プラザ前に常設化され、2017年9月24日にユニコーンガンダム立像（全高19.7m・重量49t・発光50箇所）へバトンタッチ。</li>
+        <li><span class="tag-fact">事実</span><strong>デジモンアドベンチャーと8月1日：</strong>テレビアニメ第35話（東映公式紹介文）に「陸の孤島と化したお台場」の記述。公式ファンコミュニティ「デジモンパートナーズ」では8月1日を「お台場メモリアル」と定義し、2024年8月1日には25周年PV公開とアクアシティでの先行上映を実施。</li>
+        <li><span class="tag-fact">事実</span><strong>TOKYO IDOL FESTIVAL（TIF）：</strong>2010年に品川で初開催（約5,000人）した翌2011年、屋外ステージ実現のためお台場・青海へ移転。2025年は214組・3日間で約8万5,000人を動員。</li>
+        <li><span class="tag-fact">事実</span><strong>コミックマーケットと巨大ライブ会場群：</strong>1996年夏のC50（晴海閉鎖に伴う移転、2日間35万人）から東京ビッグサイト開催へ。さらにZepp DiverCity（2012年）、有明アリーナ（収容約1.5万人）、東京ガーデンシアター（最大約8,000人）、TOYOTA ARENA TOKYO（約1万人）、TOKYO DREAM PARK（2026年開業）が林立する日本屈指のエンタメ集積地に。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Interactive Trivia Cards -->
+  <section>
+    <h2><span>🃏</span> めくって確かめる「お台場の意外な数字」</h2>
+    <p class="sec-desc">カードをクリックすると、一次資料から判明した裏付けが表示されます。</p>
+    <div class="flip-grid">
+      <div class="flip-card" onclick="this.classList.toggle('open')">
+        <span class="flip-hint">CLICK TO FLIP // 幕末の土木工事</span>
+        <div class="flip-q">ペリー来航時に計画された砲台（台場）、何基中何基が完成した？</div>
+        <div class="flip-a">
+          <strong>答え：計画11基中、6基が完成。</strong><br>
+          1853年、江川英龍の設計で築造開始。現在も海上に残る第三・第六台場は1926年に国史跡となり、第三台場は1928年に「台場公園」として開園しました。
+        </div>
+      </div>
+
+      <div class="flip-card" onclick="this.classList.toggle('open')">
+        <span class="flip-hint">CLICK TO FLIP // 交通インフラ</span>
+        <div class="flip-q">「りんかい線」の運営会社、東京都の出資比率は何％？</div>
+        <div class="flip-a">
+          <strong>答え：91.32%（東京臨海高速鉄道株式会社）。</strong><br>
+          1996年3月に第一期（新木場〜天王洲アイル）が開業し、2002年12月の全線開業と同時にJR埼京線との直通運転が始まりました。
+        </div>
+      </div>
+
+      <div class="flip-card" onclick="this.classList.toggle('open')">
+        <span class="flip-hint">CLICK TO FLIP // 脱炭素データ</span>
+        <div class="flip-q">臨海副都心の年間CO2排出量（28.4万トン）、約9割を出しているのは？</div>
+        <div class="flip-a">
+          <strong>答え：業務部門（オフィス・商業・イベント施設など）。</strong><br>
+          住宅が全体の1%しかないため、家庭部門の割合が極めて小さいのが特徴。2030年カーボンハーフ、2050年カーボンニュートラルを掲げています。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Timeline -->
+  <section>
+    <h2><span>⏳</span> スクラップ＆ビルド年表（1853 — 2033）</h2>
+    <p class="sec-desc">「開業・誕生」「閉館・撤退」「未来の予定」で絞り込めます。</p>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterTL('all', this)">すべて表示</button>
+      <button class="filter-btn" onclick="filterTL('past', this)">誕生・開業・節目</button>
+      <button class="filter-btn" onclick="filterTL('close', this)">閉館・撤退・休止</button>
+      <button class="filter-btn" onclick="filterTL('future', this)">これからの開業・計画</button>
+    </div>
+
+    <div class="timeline" id="timeline">
+      <div class="tl-item" data-cat="past">
+        <div class="tl-year">1853年</div>
+        <div><span class="tl-type type-past">節目</span><span class="tl-title">品川台場の築造開始</span><div class="tl-note">ペリー来航を受け江川英龍が設計。計画11基中6基が完成。</div></div>
+      </div>
+      <div class="tl-item" data-cat="past">
+        <div class="tl-year">1993〜1997年</div>
+        <div><span class="tl-type type-past">開業</span><span class="tl-title">都市基盤の整備と「世界都市博」中止（1995年）</span><div class="tl-note">1993年レインボーブリッジ開通、1995年5月青島知事が都市博中止発表、1996年りんかい線一期開業・コミケ移転、1997年フジテレビ本社移転。</div></div>
+      </div>
+      <div class="tl-item" data-cat="past">
+        <div class="tl-year">1999〜2003年</div>
+        <div><span class="tl-type type-past">開業</span><span class="tl-title">パレットタウン（1999）・大江戸温泉物語（2003）開業</span><div class="tl-note">事業用定期借地権・暫定利用スキームで臨海副都心ブームを牽引。</div></div>
+      </div>
+      <div class="tl-item" data-cat="close">
+        <div class="tl-year">2011年9月</div>
+        <div><span class="tl-type type-close">休止</span><span class="tl-title">船の科学館 本館展示を休止</span><div class="tl-note">老朽化・リニューアル準備のため休止。2024年2月から本館解体開始（南極観測船「宗谷」は展示継続）。</div></div>
+      </div>
+      <div class="tl-item" data-cat="close">
+        <div class="tl-year">2021〜2022年</div>
+        <div><span class="tl-type type-close">閉館</span><span class="tl-title">大江戸温泉物語・パレットタウン一斉閉館</span><div class="tl-note">大江戸温泉（2021/9）、MEGA WEB（2021/12）、Zepp Tokyo（2022/1）、ヴィーナスフォート（2022/3）、大観覧車・チームラボ（2022/8）が相次ぎ終了。</div></div>
+      </div>
+      <div class="tl-item" data-cat="past">
+        <div class="tl-year">2025年10月</div>
+        <div><span class="tl-type type-past">開業</span><span class="tl-title">TOYOTA ARENA TOKYO 開業 ＆ PALETTE RIDE 運行開始</span><div class="tl-note">MEGA WEB跡地に収容約1万人のアリーナ誕生（暫定利用）。同時に園内モビリティ「PALETTE RIDE」が5年事業としてスタート。</div></div>
+      </div>
+      <div class="tl-item" data-cat="close">
+        <div class="tl-year">2026年2月28日</div>
+        <div><span class="tl-type type-close">閉館</span><span class="tl-title">イマーシブ・フォート東京 閉館</span><div class="tl-note">旧ヴィーナスフォート建物を暫定再利用し2024年3月開業するも、「施設規模が過大」として約2年で営業終了。</div></div>
+      </div>
+      <div class="tl-item" data-cat="future">
+        <div class="tl-year">2026年3月〜7月</div>
+        <div><span class="tl-type type-future">開業</span><span class="tl-title">TOKYO DREAM PARK（有明）・ジョイポリススポーツX 開業</span><div class="tl-note">テレビ朝日の複合施設（2026/3/27開業、SGC HALL ARIAKE等）と、DECKS内のジョイポリススポーツX（2026/7/10開業）。</div></div>
+      </div>
+      <div class="tl-item" data-cat="close">
+        <div class="tl-year">2026年9月30日</div>
+        <div><span class="tl-type type-close">閉館</span><span class="tl-title">マダム・タッソー東京 閉館</span><div class="tl-note">DECKS東京ビーチ内で2013年から営業。閉館理由は未公表。</div></div>
+      </div>
+      <div class="tl-item" data-cat="future">
+        <div class="tl-year">2027年4月〜12月</div>
+        <div><span class="tl-type type-future">改装</span><span class="tl-title">日本科学未来館 リニューアル ＆ ヒルトン東京お台場 全館改装</span><div class="tl-note">未来館は2026年10月休館〜2027年4月23日再開。ヒルトンは費用108億円で2027年12月まで改装。</div></div>
+      </div>
+      <div class="tl-item" data-cat="future">
+        <div class="tl-year">2032〜2033年</div>
+        <div><span class="tl-type type-future">開業</span><span class="tl-title">チームラボ TOKYO（仮称）有明北に進出予定</span><div class="tl-note">有明北1-7区画（2032年1月〜）・1-6区画（2033年7月〜）に各10年間の事業用定期借地権で「過去最大スケール」のミュージアムを計画。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fact Check / Unconfirmed List -->
+  <section style="border-bottom:none;">
+    <h2><span>⚠️</span> まだ白紙・未確認の領域（ファクトチェック・ガードレール）</h2>
+    <p class="sec-desc">憶測や都市伝説として語られがちだが、2026年12月時点で公式発表が確認できていない事項。</p>
+    <div class="guard-grid">
+      <div class="guard-item">
+        <strong>1. 大江戸温泉・パレットタウン跡地の本格計画</strong>
+        青海E区画（大江戸温泉跡地）の新用途、ST区画（パレットタウン跡地）の本格再開発、旧イマーシブ・フォート東京の次期利用は、いずれも公式決定が未公表です。
+      </div>
+      <div class="guard-item">
+        <strong>2. 「台場地区の昼間人口は夜間の3.6倍」説</strong>
+        港区全体では3.73倍ですが、台場一・二丁目だけの公式昼夜間比率は未確認（環境評価書では「台場一丁目は昼夜ほぼ同等」との記述もあります）。
+      </div>
+      <div class="guard-item">
+        <strong>3. 台場・有明エリアの新規ホテル開業計画</strong>
+        既存ホテルの大規模改装（ヒルトン等）は決定していますが、新規ホテル開業の公式発表は確認できていません。
+      </div>
+      <div class="guard-item">
+        <strong>4. 都心部・臨海地域地下鉄構想の具体時期</strong>
+        2026年3月の東京都地域公共交通計画においても「構想としての位置づけ」段階にとどまっています（東京BRTの東京駅方面延伸は2026年度運行開始に向け調整中）。
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    出典：東京都港湾局、東京都都市整備局、港区公式統計、森ビル、トヨタ自動車・トヨタ不動産、テレビ朝日、帝国データバンクほか一次資料・報道データ（2026年12月時点の調査データに基づく構成）
+  </div>
+</footer>
+
+<script>
+  function openTab(evt, tabId) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    evt.currentTarget.classList.add('active');
+  }
+
+  function filterTL(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tl-item').forEach(item => {
+      if (cat === 'all' || item.dataset.cat === cat) {
+        item.classList.remove('hidden');
+      } else {
+        item.classList.add('hidden');
+      }
+    });
+  }
+</script>
+</body>
+</html>
