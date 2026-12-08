@@ -1,8 +1,21 @@
 # odaiba-kuro-src（お台場ページ odaiba-kuro 用ソースデータ置き場）
 
 ムーちゃんが集めた未加工データ一式。軽量化・変換はクロちゃん側で。
-置き場所：Google Drive フォルダ「odaiba-kuro-src」
-（GitHubの新規リポジトリ作成はムーちゃん側のGitHub連携の権限で不可だった。Pagesリポジトリ poyopoyopu.github.io へ約340MBを足すとサイトのビルドに影響する恐れがあるためドライブにした）
+置き場所：Google Drive フォルダ「odaiba-kuro-src」と、GitHub リポジトリ **poyopoyopu/poyopoyopu.github.io のブランチ `odaiba-src`**（フォルダ `odaiba-kuro-src/`）
+（GitHubの新規リポジトリ作成とリリース作成はムーちゃん側のGitHub連携の権限で不可だったため、ブランチ方式にした）
+
+## GitHubブランチ側の復元方法
+
+`archives/` 内の `*.zip.b64.part00` 〜 は、zipファイルを Base64 化して約4.5MBずつに分割したもの（GitHub連携の送信上限対策）。
+
+```sh
+cat archives/gml-bldg-brid.zip.b64.part* | base64 -d > gml-bldg-brid.zip
+unzip gml-bldg-brid.zip
+# tran-luse.zip / wtr.zip / textures.zip も同様
+cat archives/gsi-aerial-z16.jpg.b64.part* | base64 -d > gsi-aerial-z16.jpg
+```
+
+`geojson/`（parks.geojson・parks_ll.json・wtr.geojson）と README はそのまま読める。
 
 ## 中身
 
