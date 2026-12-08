@@ -109,8 +109,8 @@ blockquote footer{font-size:.88rem;color:var(--ink2)}
 .note{margin-top:36px;padding:18px 22px;border:4px dashed var(--navy);border-radius:18px;background:#fff;font-size:1rem;line-height:1.8;font-weight:600}
 
 /* timeline: route map, thick line + big station dots, horizontal scroll */
-.timeline{list-style:none;margin:0;padding:12px 4px 28px;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:var(--yellow) transparent}
-.timeline li{position:relative;flex:0 0 clamp(190px,24vw,240px);padding:68px 18px 0 0;scroll-snap-align:start;font-weight:700}
+.timeline{list-style:none;margin:0;padding:12px 4px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:36px 18px}
+.timeline li{position:relative;padding:68px 18px 0 0;font-weight:700}
 .timeline li::after{content:"";position:absolute;left:0;top:19px;width:100%;height:8px;background:var(--yellow)}
 .timeline li:first-child::after{left:14px;width:calc(100% - 14px);border-radius:8px 0 0 8px}
 .timeline li:last-child::after{background:repeating-linear-gradient(90deg,var(--yellow) 0 14px,transparent 14px 24px)}
@@ -244,7 +244,7 @@ footer.site a{color:var(--yellow)}
 
 <section id="timeline"><div class="wrap">
   <h2><span class="no">05</span>年表</h2>
-  <ol class="timeline" tabindex="0" aria-label="年表（横スクロール）">
+  <ol class="timeline" aria-label="年表">
     <li class="reveal"><time>2018年1月</time>CESでe-Paletteコンセプト発表</li>
     <li class="reveal"><time>2021年8月</time>東京パラリンピック選手村で接触事故</li>
     <li class="reveal"><time>2025年9月15日</time>発売開始（2,900万円〜、受注生産・直販）</li>
@@ -273,11 +273,11 @@ footer.site a{color:var(--yellow)}
 <section id="future"><div class="wrap">
   <h2><span class="no">07</span>今後の予定（公式発表ベース）</h2>
   <ul class="changes">
-    <li class="reveal"><b>2027年1月12日：</b>津幡町「のるーと津幡」が開始。本格導入としてAIオンデマンド交通と町営バスに使う。</li>
-    <li class="reveal"><b>2027年度：</b>レベル4搭載車の市場導入が目標（ティアフォー／トヨタ）。あくまで目標で、認可の見通しは示されていない。</li>
-    <li class="reveal"><b>2027年度：</b>新上五島町・有川地区でe-Paletteの導入を検討（2026年11月の観光交通実証の結果次第）。</li>
-    <li class="reveal"><b>2028年度から：</b>宝塚市・中山台ニュータウンでサービス実装を段階的に進める計画。</li>
-    <li class="reveal"><b>時期未定：</b>北九州市はレベル4導入と市内他地域への展開を「目指す」としている。お台場PALETTE RIDEの有償化は「時期をみて有償化予定」のまま進展なし。トヨタの販売計画も、目標「5〜6年で累計1,000台」を超えるロードマップは公表されていない。</li>
+    <li><b>2027年1月12日：</b>津幡町「のるーと津幡」が開始。本格導入としてAIオンデマンド交通と町営バスに使う。</li>
+    <li><b>2027年度：</b>レベル4搭載車の市場導入が目標（ティアフォー／トヨタ）。あくまで目標で、認可の見通しは示されていない。</li>
+    <li><b>2027年度：</b>新上五島町・有川地区でe-Paletteの導入を検討（2026年11月の観光交通実証の結果次第）。</li>
+    <li><b>2028年度から：</b>宝塚市・中山台ニュータウンでサービス実装を段階的に進める計画。</li>
+    <li><b>時期未定：</b>北九州市はレベル4導入と市内他地域への展開を「目指す」としている。お台場PALETTE RIDEの有償化は「時期をみて有償化予定」のまま進展なし。トヨタの販売計画も、目標「5〜6年で累計1,000台」を超えるロードマップは公表されていない。</li>
   </ul>
 </div></section>
 

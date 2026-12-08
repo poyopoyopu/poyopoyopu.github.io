@@ -22,7 +22,7 @@ a:focus-visible,button:focus-visible,.timeline:focus-visible{outline:4px solid v
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 24px,var(--navy) 24px 48px)}
 .hero .wrap{position:relative}
 .hero h1{font-size:clamp(2.4rem,8.6vw,6.4rem);line-height:1.12;margin:.25em 0;letter-spacing:-.05em;font-weight:900;text-shadow:4px 4px 0 rgba(230,57,70,.85)}
-.hero h1 em{font-style:normal;color:var(--navy);text-shadow:none;background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 .08em}
+.hero h1 em{font-style:normal;color:var(--navy);text-shadow:none;background:var(--yellow);padding:0 .1em;border-radius:.08em;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hero .sub{font-size:clamp(1rem,2.4vw,1.4rem);font-weight:700;margin:0 0 2rem;max-width:30em}
 .badge{display:inline-block;background:var(--red2);color:#fff;font-weight:900;padding:.2em 1em;border-radius:6px;font-size:.9rem;letter-spacing:.1em;rotate:-3deg;outline:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
 .btn{display:inline-block;padding:.8em 1.5em;border-radius:99px;background:var(--yellow);color:var(--navy);font-weight:900;text-decoration:none;border:3px solid var(--cream);box-shadow:5px 5px 0 var(--red);rotate:-1.5deg;transition:transform .15s}
@@ -41,6 +41,8 @@ section h2 .no{flex:none;display:grid;place-items:center;width:2.1em;height:2.1e
 #quotes h2{text-shadow:3px 3px 0 var(--navy)}
 #timeline{--sbg:var(--navy);--sfg:var(--cream)}
 #changes{--sbg:var(--yellow)}
+#future{--sbg:var(--aqua);--sfg:#fff}
+#future h2{text-shadow:3px 3px 0 var(--navy)}
 #timeline a{color:var(--yellow)}
 .grid{display:grid;gap:26px}
 .g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
@@ -107,8 +109,8 @@ blockquote footer{font-size:.88rem;color:var(--ink2)}
 .note{margin-top:36px;padding:18px 22px;border:4px dashed var(--navy);border-radius:18px;background:#fff;font-size:1rem;line-height:1.8;font-weight:600}
 
 /* timeline: route map, thick line + big station dots, horizontal scroll */
-.timeline{list-style:none;margin:0;padding:12px 4px 28px;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:var(--yellow) transparent}
-.timeline li{position:relative;flex:0 0 clamp(190px,24vw,240px);padding:68px 18px 0 0;scroll-snap-align:start;font-weight:700}
+.timeline{list-style:none;margin:0;padding:12px 4px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:36px 18px}
+.timeline li{position:relative;padding:68px 18px 0 0;font-weight:700}
 .timeline li::after{content:"";position:absolute;left:0;top:19px;width:100%;height:8px;background:var(--yellow)}
 .timeline li:first-child::after{left:14px;width:calc(100% - 14px);border-radius:8px 0 0 8px}
 .timeline li:last-child::after{background:repeating-linear-gradient(90deg,var(--yellow) 0 14px,transparent 14px 24px)}
@@ -233,13 +235,16 @@ footer.site a{color:var(--yellow)}
     <article class="card dep reveal"><h3>兵庫県宝塚市 中山台ニュータウン <span class="chip jissho">実証</span></h3><p>2026年10月8日〜11月26日、買い物バス代替の実証（週1〜2回・無料）。実施主体は中山台エリアプラットフォーム（代表幹事はパナソニックホームズ）、車両はネッツトヨタ神戸の協力。サービス実装は2028年度から段階的に。</p></article>
     <article class="card dep reveal"><h3>石川県七尾市 和倉温泉 <span class="chip shuryo">終了</span></h3><p>2026年10月24日〜11月23日の実証運行。主催は和倉温泉創造的復興まちづくり推進協議会、車両はJR西日本、運行は能登島交通。終了時点で延長・本格運行の発表なし。</p></article>
     <article class="card dep reveal"><h3>東京都武蔵野市ほか May Mobility公道実証 <span class="chip jissho">実証</span></h3><p>2026年9月発表。自動運転e-Paletteの国内初の公道運行。主導はNTTモビリティ。レベル4認可に向けた土台づくりと位置づけ。</p></article>
+    <article class="card dep reveal"><h3>長崎県新上五島町 有川地区の観光交通 <span class="chip shuryo">終了</span></h3><p>2026年11月1日〜30日、e-Paletteで「はまぐりループ」と「頭ヶ島ツアー」を無料運行。主体は町交通ネットワーク共創協議会、事業費約1,600万円（国の補助金活用）。本格導入は未定。なお町内の生活交通「アオカゼライド」はグリーンスローモビリティの別サービスで、e-Paletteではない。</p></article>
+    <article class="card dep reveal"><h3>福岡県宮若市 トヨタ自動車九州 宮田工場 <span class="chip jissho">実証</span></h3><p>2023年9月から構内で出退勤シャトルなどを実証（出退勤シャトルは2023年9〜12月で累計6,566人利用）。2024年12月からはMay Mobilityの自動運転サービスも開始。2026年12月時点の継続有無は未確認。</p></article>
+    <article class="card dep reveal"><h3>富山県舟橋村 コミュニティバス実証 <span class="chip shuryo">終了</span></h3><p>2026年10月5日〜11月30日、村内初の定時定路線バスを村民無料で運行。車両はトヨタモビリティ富山から無償貸与。12月以降の運行については2026年12月8日時点で発表なし。</p></article>
   </div>
   <p class="note reveal">全体の構図：車両の販売窓口はトヨタ本体（エアロ・モビリティ事業部）で、旗艦のお台場はトヨタ・コニック・プロが代表を務めるコンソーシアムが運営する。ただし全国の導入は一枚岩ではなく、自治体・交通事業者・ディーラーがそれぞれ主体になって進めている。</p>
 </div></section>
 
 <section id="timeline"><div class="wrap">
   <h2><span class="no">05</span>年表</h2>
-  <ol class="timeline" tabindex="0" aria-label="年表（横スクロール）">
+  <ol class="timeline" aria-label="年表">
     <li class="reveal"><time>2018年1月</time>CESでe-Paletteコンセプト発表</li>
     <li class="reveal"><time>2021年8月</time>東京パラリンピック選手村で接触事故</li>
     <li class="reveal"><time>2025年9月15日</time>発売開始（2,900万円〜、受注生産・直販）</li>
@@ -265,8 +270,19 @@ footer.site a{color:var(--yellow)}
   </ul>
 </div></section>
 
+<section id="future"><div class="wrap">
+  <h2><span class="no">07</span>今後の予定（公式発表ベース）</h2>
+  <ul class="changes">
+    <li><b>2027年1月12日：</b>津幡町「のるーと津幡」が開始。本格導入としてAIオンデマンド交通と町営バスに使う。</li>
+    <li><b>2027年度：</b>レベル4搭載車の市場導入が目標（ティアフォー／トヨタ）。あくまで目標で、認可の見通しは示されていない。</li>
+    <li><b>2027年度：</b>新上五島町・有川地区でe-Paletteの導入を検討（2026年11月の観光交通実証の結果次第）。</li>
+    <li><b>2028年度から：</b>宝塚市・中山台ニュータウンでサービス実装を段階的に進める計画。</li>
+    <li><b>時期未定：</b>北九州市はレベル4導入と市内他地域への展開を「目指す」としている。お台場PALETTE RIDEの有償化は「時期をみて有償化予定」のまま進展なし。トヨタの販売計画も、目標「5〜6年で累計1,000台」を超えるロードマップは公表されていない。</li>
+  </ul>
+</div></section>
+
 <section id="sources"><div class="wrap">
-  <h2><span class="no">07</span>出典一覧（20件）</h2>
+  <h2><span class="no">08</span>出典一覧（23件）</h2>
   <ol class="sources">
     <li>トヨタ公式ニュースリリース（2025-09-15） <a href="https://global.toyota/en/newsroom/corporate/43308425.html">https://global.toyota/en/newsroom/corporate/43308425.html</a></li>
     <li>大新東プレスリリース（2025-10-08） <a href="http://www.atpress.ne.jp/news/6827711/print">http://www.atpress.ne.jp/news/6827711/print</a></li>
@@ -288,6 +304,9 @@ footer.site a{color:var(--yellow)}
     <li>東洋経済オンライン（2026-02-27） <a href="https://toyokeizai.net/articles/-/935649?display=b">https://toyokeizai.net/articles/-/935649?display=b</a></li>
     <li>くるまのニュース〖PR〗（2026-10-30） <a href="https://kuruma-news.jp/publicity/toyotaodaiba_2610/2">https://kuruma-news.jp/publicity/toyotaodaiba_2610/2</a></li>
     <li>読売新聞オンライン（2026-12-01）・北九州市記者発表資料（2026-11-25） <a href="https://news.yahoo.co.jp/articles/5acb7051995b66ac4215c004a2d79db80559cfb2">https://news.yahoo.co.jp/articles/5acb7051995b66ac4215c004a2d79db80559cfb2</a></li>
+    <li>トヨタ・コニック・プロ プレスリリース（2026-09-01）・長崎新聞（2026-11） <a href="https://prtimes.jp/main/html/rd/p/000000118.000058285.html">https://prtimes.jp/main/html/rd/p/000000118.000058285.html</a></li>
+    <li>トヨタイムズ（2024年）・May Mobility（2024-12-03） <a href="https://toyotatimes.jp/spotlights/1058.html">https://toyotatimes.jp/spotlights/1058.html</a></li>
+    <li>PR TIMES・舟橋村（2026年）・広報ふなはし（2026年10月） <a href="https://prtimes.jp/main/html/rd/p/000000431.000091165.html">https://prtimes.jp/main/html/rd/p/000000431.000091165.html</a></li>
   </ol>
 </div></section>
 
