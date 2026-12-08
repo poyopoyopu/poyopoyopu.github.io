@@ -30,9 +30,9 @@ img,svg{max-width:100%}
 .hd{position:sticky;top:0;z-index:50;background:#071626;color:#f1f6fb;border-bottom:1px solid #27425f}
 .hd-in{display:flex;align-items:center;gap:12px;padding:8px 14px;max-width:1000px;margin:0 auto}
 .hd-t{font-size:13px;font-weight:700;white-space:nowrap}
-.hd nav{display:flex;gap:4px;margin-left:auto}
+.hd nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-left:auto}
 .hd nav a{
-  text-decoration:none;font-size:13px;padding:3px 12px;border-radius:999px;
+  text-decoration:none;font-size:12px;padding:3px 9px;border-radius:999px;
   background:#16304b;color:#cfe0ee;border:1px solid #2c4968;
 }
 .hd nav a.on{background:#f1f6fb;color:#0b2239;border-color:#f1f6fb;font-weight:700}
@@ -93,8 +93,44 @@ img,svg{max-width:100%}
 .blk{background:#ffffff;color:#0b2239;border:1px solid #b9dcec;border-left:5px solid #1f7fa8;border-radius:12px;padding:16px 18px;margin-top:14px;overflow-wrap:anywhere}
 .blk h3{font-size:17px;color:#0b4f78;margin-bottom:4px}
 
+/* CLOSED (dusk) */
+#closed{background:linear-gradient(180deg,#eaf6fb 0,#f2a65a 150px,#c9744a 380px,#7a3f55 62%,#3a2350 100%);color:#fbefe2;padding:150px 0 130px;margin-top:-1px}
+.hd-card{background:#2a1a3d;color:#fff4e6;border:1px solid #6b3f5a;border-radius:14px;padding:16px 20px;margin-bottom:22px;overflow-wrap:anywhere}
+.hd-card .num{color:#ffd9a8}
+.hd-card h2{color:#ffffff}
+.lead{background:#2a1a3d;color:#fbefe2;border:1px solid #6b3f5a;border-radius:12px;padding:14px 18px;margin-bottom:16px;overflow-wrap:anywhere}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.cc{background:#2a1a3d;color:#fbefe2;border:1px solid #6b3f5a;border-top:4px solid #f2a65a;border-radius:12px;padding:14px 16px;overflow-wrap:anywhere}
+.cc h3{font-size:17px;line-height:1.5;color:#ffd9a8;margin-bottom:2px}
+.cc .per{display:block;font-size:13px;font-weight:700;color:#ffc58a;margin-bottom:6px;letter-spacing:.04em}
+.cc p{font-size:14.5px;color:#fbefe2}
+.why{background:#fff4e6;color:#2f1700;border:1px solid #e8b886;border-left:6px solid #c9744a;border-radius:12px;padding:16px 18px;margin-top:18px;overflow-wrap:anywhere}
+.why h3{font-size:17px;color:#7a2e12;margin-bottom:6px}
+.why li{position:relative;padding-left:1.1em;margin-top:8px;color:#2f1700;font-size:14.5px}
+.why li::before{content:"";position:absolute;left:0;top:.8em;width:7px;height:7px;border-radius:50%;background:#c9744a}
+
+/* OPENING (morning) */
+#opening{background:linear-gradient(180deg,#3a2350 0,#9fd3ec 150px,#e6f6fd 300px,#ffffff 100%);color:#0b2239;padding:170px 0 130px;margin-top:-1px}
+#opening .num{color:#116089}
+#opening h2{color:#0b2239}
+.og{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.oc{background:#ffffff;color:#0b2239;border:1px solid #b9dcec;border-top:4px solid #1f7fa8;border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(11,34,57,.08);overflow-wrap:anywhere}
+.oc h3{font-size:17px;line-height:1.5;color:#0b4f78;margin-bottom:4px}
+.oc p{font-size:14.5px;color:#0b2239}
+.oc .chip{background:#d8f0fb;color:#0b3c5c;border:1px solid #8fc9e4}
+
+/* LENSES (indigo) */
+#lens{background:linear-gradient(180deg,#ffffff 0,#3b4f9a 150px,#1b2468 320px,#141a4a 100%);color:#fff;padding:170px 0 130px;margin-top:-1px}
+#lens .num{color:#ffd9a8}
+#lens h2{color:#ffffff}
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.lc{background:#f1f3ff;color:#14163a;border:1px solid #aeb6ee;border-radius:14px;padding:16px 18px;overflow-wrap:anywhere}
+.lc .ab{display:inline-block;min-width:2em;text-align:center;font-weight:800;font-size:15px;padding:1px 10px;border-radius:8px;background:#14163a;color:#ffd9a8;margin-right:8px}
+.lc h3{font-size:17px;line-height:1.5;color:#1b2468;margin-bottom:6px}
+.lc p{font-size:14.5px;color:#14163a}
+
 /* FUTURE */
-#future{background:linear-gradient(180deg,#eaf6fb 0,#2a4a86 130px,#1b1f4b 330px,#4a2f5e 62%,#c9744a 88%,#f2a65a 100%);color:#fff;padding:130px 0 150px;margin-top:-1px}
+#future{background:linear-gradient(180deg,#141a4a 0,#1b1f4b 200px,#4a2f5e 62%,#c9744a 88%,#f2a65a 100%);color:#fff;padding:130px 0 150px;margin-top:-1px}
 #future .num{color:#ffd9a8}
 #future h2{color:#ffffff}
 .fl{display:grid;gap:14px}
@@ -141,6 +177,9 @@ img,svg{max-width:100%}
     <nav aria-label="時代">
       <a href="#past" data-s="past">過去</a>
       <a href="#present" data-s="present">現在</a>
+      <a href="#closed" data-s="closed">閉館</a>
+      <a href="#opening" data-s="opening">開業</a>
+      <a href="#lens" data-s="lens">切り口</a>
       <a href="#future" data-s="future">未来</a>
     </nav>
   </div>
@@ -194,13 +233,73 @@ img,svg{max-width:100%}
     <div class="blk rv"><h3>交通</h3><p>ゆりかもめ、りんかい線（運営会社の東京都出資比率は91.32%）、バス、首都高。都の事業としてPALETTE RIDE（e-Palette、6ステーション、現在は無料）が2025年10月10日に運行開始。事業期間は5年で、令和8年度以降は有料化を予定</p></div>
     <div class="blk rv"><h3>水辺</h3><p>港区がお台場海浜公園で水質調査を続け、「お台場海水浴」などのイベントを実施。「安心して泳げる海をめざし」と掲げるが、常設の海水浴場としての指定は未確認</p></div>
   </div>
-  <svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 55 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#2a4a86" opacity=".6"/><path d="M0 42 Q150 62 300 42 T600 42 T900 42 T1200 42 V60 H0Z" fill="#2a4a86"/></svg>
+</section>
+
+<section id="closed" class="sec">
+  <div class="wrap">
+    <div class="sec-h hd-card rv">
+      <span class="num">03 閉館・撤退の歴史</span>
+      <h2 class="serif">消えた看板たち</h2>
+    </div>
+    <p class="lead rv">2021年から2026年にかけて、お台場の看板施設が次々に消えた。理由は施設ごとに違うが、多くは「期限」と「再開発」に行き着く。</p>
+    <div class="cg">
+      <div class="cc rv"><h3>大江戸温泉物語</h3><span class="per">2003–2021</span><p>2021年9月5日閉館。公式の理由は「東京都との事業用定期借地権設定契約が2021年12月に期限を迎えるため」。年間来場者約100万人でも、契約が終われば更地に戻すのが借地のルール。跡地（青海E区画）の新用途は未定。</p></div>
+      <div class="cc rv"><h3>MEGA WEB</h3><span class="per">1999–2021</span><p>トヨタのショールーム、2021年12月31日閉館。累計来場者約1.27億人。跡地の一部はTOYOTA ARENA TOKYOになった。</p></div>
+      <div class="cc rv"><h3>Zepp Tokyo</h3><span class="per">1999–2022</span><p>2022年1月1日終了。パレットタウン一括閉館の流れの中で消えたライブハウス。</p></div>
+      <div class="cc rv"><h3>ヴィーナスフォート</h3><span class="per">1999–2022</span><p>2022年3月27日閉館。延べ来場者約2億人。建物は解体されず、イマーシブ・フォート東京として再利用された。</p></div>
+      <div class="cc rv"><h3>パレットタウンと大観覧車</h3><span class="per">1999–2022</span><p>公式の理由文は「本事業区域における開発事業の一部進捗に伴い」。高さ115mの大観覧車も2022年8月31日に終了し、撤去された。パレットタウン全体の延べ来場者は約4億人。</p></div>
+      <div class="cc rv"><h3>チームラボボーダレス</h3><span class="per">2018–2022</span><p>2022年8月31日の閉館は「移転のため」。2024年2月9日に麻布台ヒルズで再開した。</p></div>
+      <div class="cc rv"><h3>イマーシブ・フォート東京</h3><span class="per">2024–2026</span><p>ヴィーナスフォートの建物を使い2024年3月開業。だが需要は少人数の「ディープな体験」に偏り、運営の刀は「本施設規模が過大であると判断し、営業を終了する決断に至りました」と発表。森岡毅CEOは「事業期間を繰り上げて終了する苦渋の決断」と述べ、2026年2月28日に閉館した。跡地の次の利用は未発表。</p></div>
+      <div class="cc rv"><h3>マダム・タッソー東京</h3><span class="per">2013–2026</span><p>DECKS東京ビーチの蝋人形館。2026年9月30日閉館。理由は未公表。</p></div>
+      <div class="cc rv"><h3>船の科学館 本館</h3><span class="per">1974–2011</span><p>老朽化のため2011年9月30日に本館展示を休止。本館の解体は2024年2月から始まった。初代南極観測船「宗谷」の展示は続いている。</p></div>
+    </div>
+    <div class="why rv">
+      <h3>なぜ相次ぐのか（公式資料から）</h3>
+      <ul>
+        <li>期限付きの土地利用が街の設計そのもの。1990年代、都は臨海副都心の未処分地を約10〜20年の期限付き（事業用定期借地権・暫定利用）で貸し、施設を誘致した。</li>
+        <li>閉館理由の定型句「開発事業の一部進捗に伴い」が指す青海ST区画の本格開発は、いまも森ビルが「検討中」の段階。</li>
+        <li>論評として、メディアは「お台場のオワコン化」（デイリー新潮）や、都の当初の青写真と集客実態のずれ（プレジデントオンライン）を論じている。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="opening" class="sec">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="num">04 これからの開業</span>
+      <h2 class="serif">次に灯る看板</h2>
+    </div>
+    <div class="og">
+      <div class="oc rv"><span class="chip">開業済み</span><h3>TOYOTA ARENA TOKYO</h3><p>2025年10月3日開業。MEGA WEB跡地。収容約10,000人、運営はトヨタアルバルク東京。</p></div>
+      <div class="oc rv"><span class="chip">開業済み</span><h3>TOKYO DREAM PARK</h3><p>テレビ朝日の複合施設。2026年3月27日に有明で開業。SGC HALL ARIAKE（着席約3,700席）などを擁し、8階の没入型展示「RÊVE DES LUMIÈRES」は2026年6月12日に開業した。</p></div>
+      <div class="oc rv"><span class="chip">開業済み</span><h3>ジョイポリススポーツX</h3><p>DECKS東京ビーチに2026年7月10日開業。</p></div>
+      <div class="oc rv"><span class="chip">リニューアル予定</span><h3>日本科学未来館 リニューアル</h3><p>2026年10月から全館休館し、2027年4月23日にリニューアルオープン予定。</p></div>
+      <div class="oc rv"><span class="chip">時期は本文に記載なし</span><h3>ヒルトン東京お台場 全館改装</h3><p>費用108億円の大規模改装。</p></div>
+      <div class="oc rv"><span class="chip">時期は本文に記載なし</span><h3>The Tokyo Bay Resort PLAISIR</h3><p>レストラン・カフェとマリン＆ビーチスポーツの拠点施設。</p></div>
+      <div class="oc rv"><span class="chip">事業予定者決定</span><h3>チームラボ TOKYO（仮称）</h3><p>東京都が2026年9月に事業予定者を決定。「過去最大スケールのチームラボミュージアム」を、10年間の事業用定期借地権で貸し付ける。ここでも主役は「期限付きの借地」。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="lens" class="sec">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <span class="num">05 4つの切り口で読むお台場</span>
+    </div>
+    <div class="lg">
+      <div class="lc rv"><h3><span class="ab">A</span>実験場としてのお台場</h3><p>東京都自身が、ベイエリアを「最新テクノロジーの実証場所として位置づけられている」と公式に書いている。世界都市博、東京五輪の仮設会場（計画書には大会後の撤去と原状回復が明記された）、5G実証、ロボタクシー実証、そして事業期間5年のPALETTE RIDE。実験には必ず終わりがある。</p></div>
+      <div class="lc rv"><h3><span class="ab">B</span>借地の街</h3><p>事業用定期借地権は、期間が満了すれば建物を壊して更地で返すのが原則。都の推進計画は土地を「長期貸付け」基本とし、暫定利用の貸付期間を「1年未満の期間から10年程度」と公式に定義する。お台場の施設に「終わり」が多いのは、街の設計通りでもある。</p></div>
+      <div class="lc rv"><h3><span class="ab">C</span>昼と夜</h3><p>港区全体では昼間人口が夜間の約3.7倍（2020年国勢調査）。ただし台場地区だけの公式比率は確認できていない。主要施設の物販は平日20時閉店が標準で、東京ジョイポリスは平日19時閉館。帝国データバンクの人流分析では、人のピークは休日の19〜21時で、23時にはほぼ引ける。「夜のイベントを目的に訪れる街」への変化が数字に出ている。</p></div>
+      <div class="lc rv"><h3><span class="ab">D</span>聖地としてのお台場</h3><p>2009年、潮風公園の実物大ガンダムには約415万人が来た。立像はダイバーシティへ移り、2017年からはユニコーンガンダム（全高19.7m）。デジモンのファンは8月1日を「お台場メモリアル」として集まり、TOKYO IDOL FESTIVALは2011年からお台場・青海で開かれている（2025年は3日間で約8.5万人）。コミックマーケットの東京ビッグサイト開催は1996年から。公式の副都心史には載らない集客の実体が、ここにある。</p></div>
+    </div>
+  </div>
 </section>
 
 <section id="future" class="sec">
   <div class="wrap">
     <div class="sec-h rv">
-      <span class="num">03 未来</span>
+      <span class="num">06 未来</span>
       <h2 class="serif">決定と構想を分けて見る</h2>
     </div>
     <ul class="fl">
@@ -209,7 +308,7 @@ img,svg{max-width:100%}
       <li class="fc rv"><span class="chip c-adj">協議・調整中</span><p>東京都臨海部地域公共交通計画（2026年3月、計画期間2030年度まで）：東京BRTの東京駅方面延伸は「令和8年度の運行開始に向けて協議・調整中」。東京8号線延伸（豊洲〜住吉）と羽田アクセス線は「優先的に検討すべき路線」</p></li>
       <li class="fc rv"><span class="chip c-ng">事業化未決定</span><p>都心部・臨海地域地下鉄：同計画では「位置付けもある」止まり。事業化は決まっていない</p></li>
       <li class="fc rv"><span class="chip c-ex">検討段階</span><p>パレットタウン跡地の本格再開発：2022年の閉館後、跡地の一部は暫定利用（イマーシブ・フォート東京は2026年2月に閉館）。本格計画は森ビルが「開発計画の検討を進めています」の段階で、内容・時期とも未決定</p></li>
-      <li class="fc rv"><span class="chip c-no">地区推計なし</span><p>人口の見通し：台場・臨海副都心の地区単位の公式将来推計は公表されていない（公式推計は区単位のみで、港区は2045年まで増加継続の見通し）。臨海部の昼間人口は常住人口の3.6倍</p></li>
+      <li class="fc rv"><span class="chip c-no">地区推計なし</span><p>人口の見通し：台場・臨海副都心の地区単位の公式将来推計は公表されていない（公式推計は区単位のみで、港区は2045年まで増加継続の見通し）。港区全体では昼間人口が夜間の約3.7倍（2020年国勢調査）だが、台場地区だけの公式比率は確認できていない</p></li>
     </ul>
   </div>
 </section>
@@ -218,7 +317,7 @@ img,svg{max-width:100%}
   <div class="wrap">
     <p>本ページは公開情報のみに基づく個人の調査メモです（2026年12月8日時点）。「未来」は公式計画の段階を明記し、決定事項と構想を区別しました。</p>
     <div class="src">
-      <h3>出典一覧（16件）</h3>
+      <h3>出典一覧（35件）</h3>
       <ol>
         <li>1. 港区「地名の由来」 <a href="https://www.city.minato.tokyo.jp/kouhou/kuse/gaiyo/chimerekishi/index-shibaura.html">https://www.city.minato.tokyo.jp/kouhou/kuse/gaiyo/chimerekishi/index-shibaura.html</a></li>
         <li>2. 東京港埠頭「台場公園の歴史」 <a href="https://www.tptc.co.jp/park/01_01/history">https://www.tptc.co.jp/park/01_01/history</a></li>
@@ -236,6 +335,25 @@ img,svg{max-width:100%}
         <li>14. 東京ベイeSGまちづくり戦略2022 <a href="https://www.toshiseibi.metro.tokyo.lg.jp/seisaku/esg/data/esg2022_00.pdf?2301">https://www.toshiseibi.metro.tokyo.lg.jp/seisaku/esg/data/esg2022_00.pdf?2301</a></li>
         <li>15. 東京都臨海部地域公共交通計画 <a href="https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/2026-03-19-160239-713">https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/2026-03-19-160239-713</a></li>
         <li>16. 森ビル プレスリリース <a href="https://www.mori.co.jp/press/release/ev/">https://www.mori.co.jp/press/release/ev/</a></li>
+        <li>17. 森ビル・パレットタウン運営協議会ほか「パレットタウンの営業終了について」（2021-07-21）</li>
+        <li>18. ITmedia「大江戸温泉物語、閉館を発表」（2021）</li>
+        <li>19. トヨタ自動車「MEGA WEBの閉館とアリーナ計画」（2021）</li>
+        <li>20. サノヤスホールディングス「パレットタウン大観覧車の営業終了について」（2021）</li>
+        <li>21. 森ビル「チームラボボーダレスの麻布台ヒルズ移転」（2023）</li>
+        <li>22. 琉球新報「イマーシブ・フォート東京、営業終了を発表」（2025-12-25）</li>
+        <li>23. トヨタ不動産ほか「TOYOTA ARENA TOKYO 竣工」（2025-07-01）</li>
+        <li>24. テレビ朝日「TOKYO DREAM PARK 竣工・開業」（2026）</li>
+        <li>25. 東京都港湾局「有明北地区 進出事業予定者の決定」（2026-09-08）</li>
+        <li>26. 日本科学未来館「リニューアルについて」（2026）</li>
+        <li>27. ジャパン・ホテル・リート投資法人「ヒルトン東京お台場の全館改装」（2026-01-22）</li>
+        <li>28. CAセガジョイポリス「ジョイポリススポーツX 開業」（2026）</li>
+        <li>29. バンダイナムコグループ「実物大ユニコーンガンダム立像について」（2017）</li>
+        <li>30. 帝国データバンク「お台場エリアの人流分析」（2026）</li>
+        <li>31. 港区「数字で見る港区のいま」</li>
+        <li>32. 国土交通省「定期借地権について」</li>
+        <li>33. 東京都港湾局「臨海副都心まちづくり推進計画（土地処分）」</li>
+        <li>34. プレジデントオンライン「お台場の"最大の誤算"」 <a href="https://president.jp/articles/-/122200">https://president.jp/articles/-/122200</a></li>
+        <li>35. デイリー新潮「お台場のオワコン化」 <a href="https://www.dailyshincho.jp/article/2026/12050701/?all=1">https://www.dailyshincho.jp/article/2026/12050701/?all=1</a></li>
       </ol>
     </div>
   </div>
@@ -246,7 +364,7 @@ img,svg{max-width:100%}
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var prog=document.getElementById("prog");
   var links=document.querySelectorAll(".hd nav a");
-  var secs=["past","present","future"].map(function(i){return document.getElementById(i)});
+  var secs=["past","present","closed","opening","lens","future"].map(function(i){return document.getElementById(i)});
   function upd(){
     var h=document.documentElement.scrollHeight-window.innerHeight;
     prog.style.width=(h>0?Math.min(100,window.scrollY/h*100):0)+"%";
