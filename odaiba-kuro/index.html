@@ -36,7 +36,7 @@ p{margin:.55em 0}a{color:var(--aqua)}
 .mappanel{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;padding:12px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,12,22,0),rgba(4,12,22,.92) 35%)}
 .mappanel .row{display:flex;align-items:center;gap:12px}.mappanel .myr{font:800 30px "Inter Tight",sans-serif;color:#fff;min-width:3.2em}
 .mappanel input{flex:1;accent-color:#ff3d6e;height:32px}.mappanel .hint{font:500 12px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-top:4px}
-.maplab{top:calc(100px + env(safe-area-inset-top))!important}
+.maplab{top:calc(100px + env(safe-area-inset-top))!important}.mapday{top:calc(146px + env(safe-area-inset-top))!important}
 .mapclose{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:8;display:none;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.85);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 16px;cursor:pointer}
 body.mapmode main,body.mapmode nav.top,body.mapmode .hud,body.mapmode .rail,body.mapmode .mapbtn{opacity:0!important;pointer-events:none!important}
 body.mapmode .mappanel,body.mapmode .mapclose{display:block}body.mapmode #gl{z-index:6;touch-action:none}body.mapmode #lab{z-index:6}
@@ -82,6 +82,7 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <button class="mapbtn" id="mapbtn" type="button">地図を見る</button>
 <button class="mapclose" id="mapclose" type="button">ページに戻る</button>
 <button class="mapclose maplab" id="maplab" type="button">名前を出す</button>
+<button class="mapclose mapday" id="mapday" type="button">昼にする</button>
 <div class="mappanel" id="mappanel"><div class="row"><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
 <div class="rail" aria-hidden="true"><i></i><span style="left:0">1850</span><span style="left:15%">1985</span><span style="left:57.5%">2010</span><span style="left:100%">2045</span><b id="dot"></b></div>
 
@@ -347,28 +348,30 @@ const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const BG=new THREE.Color(0x040c16),FOG=.0021;
+// 昼モードと航空写真(2026-12-08)
+const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x7f98b0);const AERGL='uniform sampler2D uAer;uniform float uDay,uHas;vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float lon=139.776+w.x/9048.0434;float lat=35.63-w.z/11132.;float u=(lon-139.740601)/(139.817505-139.740601);float yN=log(tan(.7853982+radians(35.657296)*.5)),yS=log(tan(.7853982+radians(35.603719)*.5)),yy=log(tan(.7853982+radians(lat)*.5));float v=(yN-yy)/(yN-yS);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);return texture2D(uAer,vec2(u,1.-v)).rgb;}';
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 const cam=new THREE.PerspectiveCamera(40,1,4,6000);
 const L2=new CSS2DRenderer({element:document.getElementById('lab')});
-scene.add(new THREE.HemisphereLight(0x6a9cc8,0x03070d,.6));const moon=new THREE.DirectionalLight(0xbfd8ff,.7);moon.position.set(-60,90,40);scene.add(moon);
+const hemi=new THREE.HemisphereLight(0x6a9cc8,0x03070d,.6);scene.add(hemi);const moon=new THREE.DirectionalLight(0xbfd8ff,.7);moon.position.set(-60,90,40);scene.add(moon);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const on=(y,a,b)=>sm(a-.35,a+.1,y)*(b==null?1:1-sm(b-.03,b+.08,y));
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const things=[];
 
 // 空・星・海
-const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.09,.16,.26),vec3(.012,.03,.06),smoothstep(-.02,.35,h));c+=vec3(.35,.12,.2)*exp(-abs(h-.01)*40.)*.4;gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
-{const n=1200,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){const th=rnd()*6.283,ph=.06+rnd()*1.3,r=2400;a.set([r*Math.cos(th)*Math.cos(ph),r*Math.sin(ph),r*Math.sin(th)*Math.cos(ph)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe4ff,size:1.4,sizeAttenuation:false,fog:false,transparent:true,opacity:.75})))}
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{uDay:DAY},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uDay;varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.09,.16,.26),vec3(.012,.03,.06),smoothstep(-.02,.35,h));c+=vec3(.35,.12,.2)*exp(-abs(h-.01)*40.)*.4;vec3 d=mix(vec3(.5,.6,.7),vec3(.16,.34,.62),smoothstep(-.02,.45,h));c=mix(c,d,uDay);gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
+{const n=1200,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){const th=rnd()*6.283,ph=.06+rnd()*1.3,r=2400;a.set([r*Math.cos(th)*Math.cos(ph),r*Math.sin(ph),r*Math.sin(th)*Math.cos(ph)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(a,3));const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe4ff,size:1.4,sizeAttenuation:false,fog:false,transparent:true,opacity:.75}));scene.add(st);window.STARS=st}
 const coarse0=matchMedia('(pointer: coarse)').matches,rs=coarse0?.75:.8;
-const WS={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0}},
+const WS={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0},uDay:{value:0}},
 vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:`uniform sampler2D tDiffuse;uniform float t;varying vec4 vUv;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+fragmentShader:`uniform sampler2D tDiffuse;uniform float t,uDay;varying vec4 vUv;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 p=w.xz*.06;float v=n(p*2.+vec2(t*.12,t*.08))*.55+n(p*6.-vec2(t*.25,t*.05))*.45;float d=length(w.xz-cameraPosition.xz);
 vec2 off=vec2(n(w.xz*.35+vec2(t*.4,0.))-.5,n(w.xz*.35+vec2(7.,t*.35))-.5)*.035;vec4 uv=vUv;uv.xy+=off*uv.w;vec3 rf=texture2DProj(tDiffuse,uv).rgb;
 vec3 V=normalize(cameraPosition-w);float fr=.25+.75*pow(1.-max(V.y,0.),4.);
 vec3 c=mix(vec3(.008,.03,.06),vec3(.02,.08,.14),v);c+=rf*fr*.9;float g=smoothstep(.82,.97,v)*(1.-smoothstep(60.,420.,d));c+=vec3(.3,.6,.9)*g*.25;
-c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));gl_FragColor=vec4(c,1.);}`};
+c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));vec3 dc=mix(vec3(.07,.2,.3),vec3(.12,.27,.36),v)+rf*fr*.45;dc=mix(dc,vec3(.5,.62,.74),smoothstep(300.,1800.,d));c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);}`};
 const water=new Reflector(new THREE.PlaneGeometry(6000,6000),{clipBias:.003,textureWidth:Math.round(innerWidth*rs*Math.min(devicePixelRatio,2)),textureHeight:Math.round(innerHeight*rs*Math.min(devicePixelRatio,2)),color:0xffffff,shader:WS});
 water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);if(OFF('norefl')){water.onBeforeRender=()=>{};}
 
@@ -396,7 +399,7 @@ const bVS=`precision highp float;precision highp sampler2D;uniform sampler2D uB;
 void main(){int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.02;
 float g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));p.y=d.z+(p.y-d.z)*g;vW=p;vK=d.w;vH=p.y-d.z;vG=g;
 gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
-const bFS=`precision highp float;uniform float uT,uF;uniform vec3 uFog;varying vec3 vW;varying float vK;varying float vH;varying float vG;
+const bFS=`precision highp float;uniform float uT,uF,uDay;uniform vec3 uFog;varying vec3 vW;varying float vK;varying float vH;varying float vG;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 hsv(float x){return clamp(abs(mod(x*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}
 vec3 WIN(float u0,float v0,float k){float u=u0/k,v=v0/k;vec2 w=floor(vec2(u,v));vec2 f=fract(vec2(u,v));float e=clamp(fwidth(u)+fwidth(v),.02,.5);
@@ -412,7 +415,7 @@ c+=mix(WIN(u0,v0,pow(3.,l0)),WIN(u0,v0,pow(3.,min(l0+1.,2.))),fl);
 #endif
 }
 if(vK<.5&&up>.6)c+=vec3(.02,.05,.08);
-if(vK>1.5)c+=hsv(fract(vW.x*.004+uT*.04))*.08;
+if(vK>1.5)c+=hsv(fract(vW.x*.004+uT*.04))*.08;c=mix(c,(vK>1.5?vec3(.78,.8,.84):vK>.5?vec3(.6,.62,.66):vec3(.66,.67,.69))*(.55+.45*lt),uDay);
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));c=clamp(c,0.,4.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c=uFog;gl_FragColor=vec4(c,1.);}`;
 let bMat=null,hMat=null,MW=null;
 const lights=new THREE.Group();scene.add(lights);
@@ -425,7 +428,7 @@ async function loadCity(){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
  const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);const tex0=tex.slice();
  if(Q.has('lod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;
- bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:{uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
+ bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:{uDay:DAY,uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
  hMat=new THREE.ShaderMaterial({uniforms:{uB:{value:dt},uY:bMat.uniforms.uY,uT:bMat.uniforms.uT,uH:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float bid;varying vec3 vW;varying float vG;void main(){int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.02;vG=smoothstep(d.x-.25,d.x+.85,uY)+step(d.y,uY);vW=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
@@ -449,18 +452,18 @@ let tMat=null;
 async function loadLod2(tex,tex0,H){
  LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=20');
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=21');
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
- tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG}},
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
+  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF,uDay;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
-vec3 t=texture2D(map,vUv).rgb;float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 c=t*lt*.8;
+vec3 t=texture2D(map,vUv).rgb;float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 c=t*lt*mix(.8,.9,uDay);
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
  const seen=new Set();
- gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
+ gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
  // 置き換えた建物は、元の白っぽい建物から消す(消える年を大昔にする)
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});
@@ -476,18 +479,18 @@ async function loadGround(){
  // 土地(PLATEAU 土地利用)
  const lp=new Float32Array(meta.lv*3),lc=new Float32Array(meta.lv);for(let i=0;i<meta.lv;i++){lp[i*3]=LV[i*2]*.05;lp[i*3+1]=.45;lp[i*3+2]=LV[i*2+1]*.05;lc[i]=LC[i]}
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));lg.setAttribute('cls',new THREE.BufferAttribute(lc,1));lg.setIndex(new THREE.BufferAttribute(LI,1));
- const lm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG}},vertexShader:'attribute float cls;uniform float uL;varying vec3 w;varying float vc;void main(){float nw=step(63.5,cls);vc=cls-nw*64.;vec3 p=position;p.y-=nw*(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
- fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 w;varying float vc;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
- void main(){vec3 c=vec3(.03,.04,.055);if(abs(vc-17.)<.5||abs(vc-5.)<.5||abs(vc-3.)<.5)c=vec3(.012,.045,.028);else if(abs(vc-15.)<.5){c=vec3(.042,.047,.058);c+=vec3(.2,.22,.25)*smoothstep(.78,.95,n(w.xz*1.3))*.5;}else if(abs(vc-16.)<.5)c=vec3(.04,.04,.045);else if(vc>21.5)c=vec3(.035,.04,.05);
- c+=vec3(.018,.022,.03)*pow(n(w.xz*.05),2.);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
+ const lm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uDay:DAY,uHas:HAS},vertexShader:'attribute float cls;uniform float uL;varying vec3 w;varying float vc;void main(){float nw=step(63.5,cls);vc=cls-nw*64.;vec3 p=position;p.y-=nw*(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;varying float vc;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec3 c=vec3(.03,.04,.055);if(abs(vc-17.)<.5||abs(vc-5.)<.5||abs(vc-3.)<.5)c=vec3(.012,.045,.028);else if(abs(vc-15.)<.5){c=vec3(.05,.053,.06);}else if(abs(vc-16.)<.5)c=vec3(.04,.04,.045);else if(vc>21.5)c=vec3(.035,.04,.05);
+ c+=vec3(.018,.022,.03)*pow(n(w.xz*.05),2.);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.14,.6),a*.62,uDay);else c=mix(c,vec3(.3,.32,.33),uDay*.7);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
  const lmesh=new THREE.Mesh(lg,lm);lmesh.frustumCulled=false;city.add(lmesh);
  things.push({f:y=>{uLand.value=sm(1958,1990,y)}});
  // 道路(PLATEAU 道路モデル)
  const rp=new Float32Array(meta.rv*3);for(let i=0;i<meta.rv;i++){rp[i*3]=RV[i*2]*.05;rp[i*3+1]=.47;rp[i*3+2]=RV[i*2+1]*.05}
  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setIndex(new THREE.BufferAttribute(RI,1));
- const rmat=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG}},vertexShader:'uniform float uL;varying vec3 w;void main(){vec3 p=position;p.y-=(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
- fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
- void main(){vec3 c=vec3(.05,.053,.06)+vec3(.008,.008,.009)*(n(w.xz*.25)-.5)+vec3(.006)*(h(floor(w.xz*40.))-.5);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
+ const rmat=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uDay:DAY,uHas:HAS},vertexShader:'uniform float uL;varying vec3 w;void main(){vec3 p=position;p.y-=(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec3 c=vec3(.05,.053,.06)+vec3(.008,.008,.009)*(n(w.xz*.25)-.5)+vec3(.006)*(h(floor(w.xz*40.))-.5);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.16,.5),a*.62,uDay);else c=mix(c,vec3(.24,.25,.27),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
  const rmesh=new THREE.Mesh(rg,rmat);rmesh.frustumCulled=false;city.add(rmesh);
  window.SEGS=SG;if(window.buildSky)window.buildSky(meta.sky);
 }
@@ -608,17 +611,21 @@ let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e
 let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.8?55:40;cam.updateProjectionMatrix();const sc=h*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));PTS.forEach(m=>m.uniforms.uScale.value=sc)}
 addEventListener('resize',()=>size(false));size(true);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
+let aerP=null;function loadAer(){if(aerP)return;aerP=new THREE.TextureLoader().loadAsync('aerial.jpg?v=21').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AERT.value=t;HAS.value=1}).catch(e=>console.error('aerial',e))}
+if(Q.has('day')){DAY.t=1;DAY.value=.999;loadAer()}
 // 地図モード:文章を隠して、地図を自由に回して見る(2026-12-08)
 const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MAP;
 {const c=MAP.ctl;c.enabled=false;c.enableDamping=true;c.dampingFactor=.08;c.minDistance=6;c.maxDistance=900;c.maxPolarAngle=1.48;c.screenSpacePanning=false;c.zoomSpeed=1.2;
  const lb=document.getElementById('maplab');lb.addEventListener('click',()=>{MAP.lab=!MAP.lab;lb.textContent=MAP.lab?'名前を消す':'名前を出す';S.focus=MAP.lab?Object.keys(labels).join(','):'';lastFocus=null});
+ const db=document.getElementById('mapday');db.addEventListener('click',()=>{DAY.t=DAY.t?0:1;db.textContent=DAY.t?'夜にする':'昼にする';loadAer()});
  const btn=document.getElementById('mapbtn'),cls=document.getElementById('mapclose'),sl=document.getElementById('mslider'),my=document.getElementById('myr');
  const toY=v=>{const p=v/10;return p<15?1850+p/15*135:1985+(p-15)/85*60},toV=y=>{const p=y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;return Math.round(p*10)};
  const setY=()=>{const y=toY(+sl.value);S.override=y;my.textContent=Math.floor(y)};
  sl.addEventListener('input',setY);
- btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
- cls.addEventListener('click',()=>{MAP.on=false;c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
+ btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();loadAer();db.textContent=DAY.t?'夜にする':'昼にする';MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
+ cls.addEventListener('click',()=>{MAP.on=false;DAY.t=0;db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
+ if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.3*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;if(window.STARS)STARS.material.opacity=.75*(1-d);}
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
