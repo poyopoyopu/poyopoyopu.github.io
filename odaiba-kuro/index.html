@@ -136,7 +136,7 @@ main{position:relative;z-index:2}
 <div class="step" data-year="2022.1" data-cam="wheel" data-cap="MEGA WEB・Zepp Tokyo 終了" data-focus="megaweb"><div class="card"><div class="d">2021年12月31日・2022年1月1日</div><h3>MEGA WEB、Zepp Tokyo</h3><p>MEGA WEBは累計約1.27億人。トヨタは借地には触れず、跡地を多目的アリーナとして生まれ変わらせると発表した。Zepp Tokyoは2022年元日で幕。</p></div></div>
 <div class="step" data-year="2022.8" data-cam="wheel" data-cap="大観覧車、営業終了" data-focus="wheel"><div class="card"><div class="d">2022年8月31日</div><h3>観覧車が止まった</h3><div class="big num">約4億人</div><p>パレットタウンの延べ来場者。閉館の理由は全施設そろって<q>開発事業の一部進捗に伴い</q>。ヴィーナスフォートは3月、大観覧車とチームラボボーダレスは8月に終わった。観覧車だけで延べ約2,100万人が乗った。</p></div></div>
 <div class="step" data-year="2026.3" data-cam="wheel" data-cap="イマーシブ・フォート東京、閉館" data-focus="vf"><div class="card"><div class="d">2024年3月1日〜2026年2月28日</div><h3>2年で閉じたテーマパーク</h3><p>旧ヴィーナスフォートの建物を暫定的に借りて、刀(森岡毅CEO)が開いたイマーシブ・フォート東京。人数限定の深い体験に需要が偏り、<q>本施設規模が過大であると判断</q>して終了した。</p></div></div>
-<div class="step" data-year="2026.8" data-cam="daiba" data-cap="マダム・タッソー東京、閉館" data-focus=""><div class="card"><div class="d">2026年9月30日</div><h3>そして、なぜ消えるのか</h3><p>マダム・タッソー東京も閉館した(理由は未公表)。船の科学館の本館は2011年に休館し、2024年から解体中。</p><p>公式資料から言えるのは3つ。<b>土地の多くが期限つきで貸されたこと</b>。パレットタウン系は「開発の進捗」の一言で閉じたが、その本格計画はまだ検討中であること。そしてパレットタウンの土地は2008年に814億円で売却されたと報道されたこと(都側の資料では未確認)。</p></div></div>
+<div class="step" data-year="2026.8" data-cam="daiba" data-cap="マダム・タッソー東京、閉館" data-focus=""><div class="card"><div class="d">2026年9月30日</div><h3>そして、なぜ消えるのか</h3><p>マダム・タッソー東京も閉館した(理由は未公表)。船の科学館の本館は2011年に展示を休止し、2024年2月から解体が始まって、2025年夏には更地になった。南極観測船「宗谷」の展示は続いている。</p><p>公式資料から言えるのは3つ。<b>土地の多くが期限つきで貸されたこと</b>。パレットタウン系は「開発の進捗」の一言で閉じたが、その本格計画はまだ検討中であること。そしてパレットタウンの土地は2008年に814億円で売却されたと報道されたこと(都側の資料では未確認)。</p></div></div>
 </main>
 
 <style>
@@ -353,8 +353,19 @@ R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicT
 const BG=new THREE.Color(0x040c16),FOG=.0021;
 // 昼モードと航空写真(2026-12-08)
 const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x98a6b3);const AER17={value:null},Z17={value:0};const AER18={value:null},Z18={value:0},B18={value:new THREE.Vector4()};// なくなった建物の跡:v52〜v55は古い写真に写った屋根を埋めていたが、v55で写真を2023年春のものに替えたので不要になった
-const YA={value:2026};const LOTO={value:null},LOTP={value:null};// v55:写真を東京都のオルソ画像(2023年春、温泉跡地もパレットタウン跡地も更地で写っている)に替えたので、跡地を描き足す処理(lot)は使わない
-const AERGL='uniform sampler2D uAer,uAer17,uAer18;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA<2003.2||uYA>2021.68){vec2 t=(p-vec2(4.6,148.1))/vec2(23.8,23.0);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}if(uYA<1999.||uYA>2022.){vec2 t=(p-vec2(48.66,27.136))/vec2(24.514,24.136);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotP,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00032455755);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}return c;}';
+const YA={value:2026};const LOTO={value:null},LOTP={value:null};
+// 跡地を描き足す処理(lot):温泉跡地・パレットタウン跡地は写真(2023年春)がもう更地なので不要。v56からは船の科学館の本館の跡だけ描く。
+// 本館は2024年2月から解体し、2025年夏には更地(写真の2023年春はまだ建っている)。2025年以降は、建物の輪郭(PLATEAU、1.4単位広げた)の中を、工事後の土と砕石の地面で塗る
+{const B=[-44.6,101.7,19.6,14.3],PL=[[-25.0,102.0],[-27.6,101.95],[-28.3,102.75],[-30.25,103.45],[-34.85,105.9],[-38.8,108.5],[-40.95,110.65],[-43.7,113.65],[-44.35,114.55],[-44.35,115.2],[-44.2,115.45],[-43.6,115.75],[-42.55,115.55],[-38.1,114.05],[-35.85,113.15],[-33.4,111.5],[-28.1,107.35],[-27.25,106.45],[-26.25,105.15],[-25.65,103.9],[-25.6,103.35]],cw=1024,ch=Math.round(1024*B[3]/B[2]),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+ let sd=20250;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const X=p=>(p[0]-B[0])/B[2]*cw,Y=p=>(p[1]-B[1])/B[3]*ch;
+ x.beginPath();PL.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.closePath();x.save();x.clip();x.fillStyle='#a49a86';x.fillRect(0,0,cw,ch);
+ const oct=(n,rgb,a0,pw)=>{const s=document.createElement('canvas');s.width=n;s.height=Math.max(2,Math.round(n*ch/cw));const q=s.getContext('2d'),im=q.createImageData(s.width,s.height);for(let i=0;i<im.data.length;i+=4){const v=Math.pow(rnd(),pw);im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255*a0*v}q.putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(s,0,0,cw,ch)};
+ oct(9,[128,116,96],.6,1.6);oct(17,[196,190,176],.6,2.2);oct(41,[110,100,84],.45,2.5);oct(97,[206,200,186],.35,3);oct(211,[90,82,70],.3,3);
+ for(let i=0;i<9000;i++){const v=rnd();x.fillStyle=v<.5?`rgba(70,62,50,${.15+rnd()*.2})`:`rgba(225,220,208,${.12+rnd()*.2})`;x.fillRect(rnd()*cw,rnd()*ch,1+rnd()*2,1+rnd()*2)}
+ x.strokeStyle='rgba(90,84,72,.18)';x.lineWidth=5;for(let i=0;i<7;i++){x.beginPath();const a=rnd()*cw,b=rnd()*ch;x.moveTo(a,b);x.bezierCurveTo(a+rnd()*300-150,b+rnd()*200-100,a+rnd()*400-200,b+rnd()*200-100,a+rnd()*500-250,b+rnd()*240-120);x.stroke()}
+ x.restore();x.beginPath();PL.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.closePath();x.lineWidth=3;x.strokeStyle='rgba(150,146,136,.9)';x.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;LOTO.value=t}
+const AERGL='uniform sampler2D uAer,uAer17,uAer18;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA>2025.05){vec2 t=(p-vec2(-44.6,101.7))/vec2(19.6,14.3);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a*smoothstep(2025.05,2025.3,uYA));}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00042099400);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}return lot(w,c);}';
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 const cam=new THREE.PerspectiveCamera(40,1,4,6000);
 const L2=new CSS2DRenderer({element:document.getElementById('lab')});
@@ -435,7 +446,9 @@ async function loadCity(){
  const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const {nv,ni,nb,nl}=meta.h;let o=0;const P=new Int16Array(buf,o,nv*3);o+=nv*6;const B=new Uint16Array(buf,o,nv);o+=nv*2;const I=new Uint32Array(buf,o,ni);o+=ni*4;const BI=new Float32Array(buf,o,nb*4);o+=nb*16;const BL=new Float32Array(buf,o,nl*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
- const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);const tex0=tex.slice();
+ const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);
+ // 船の科学館 本館(PLATEAU、建物番号116)と船首側の付属棟(138):2024年2月から解体、2025年夏には更地(日経・Wikipedia)。データには終わりの年が無いので、ここで2025年に消す(v56)
+ tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;const tex0=tex.slice();
  if(Q.has('lod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;if(Q.has('lod2')&&tMat)loadLod2b(tex,dt).catch(e=>console.error('lod2b',e));
  bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:{uDay:DAY,uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
@@ -661,6 +674,24 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  g.add(ext(shp([[59.85,41.15],[61.7,40.35],[62.5,42.25],[60.9,43.45]]),1.35,G0,[darkM,wallM]));
  scene.add(g);const an=anchor(62.7,0,35.6);label('arena','TOYOTA ARENA TOKYO',an,4.2);
  things.push({f:y=>{const v=on(y,2025.75,null);setFade(g,v);setFade(an,v)}})}
+// 南極観測船「宗谷」(船の科学館の屋外展示、1979年5月から公開。本館の解体後も展示を続けている)。v56で追加。
+// 輪郭は© OpenStreetMap contributors(way 173762751、historic=ship)。全長約84m・幅約16m。船体はアラートオレンジ、上部は白(乗りものニュース「白とオレンジの船体」)。
+// 甲板の上の配置(後ろからヘリ甲板・格納庫・メインマスト・煙突・船橋・フォアマスト・前甲板)は一般的な資料による概形。係留場所は今の位置で通している(昔は本館側だった)
+{const g=new THREE.Group(),Y0=-.15,HT=.68,P=[[-17.49,119.15],[-18.03,119.09],[-18.77,119.24],[-19.48,119.53],[-24.2,122.53],[-24.77,123.36],[-24.11,124.38],[-23.21,124.13],[-22.6,123.71],[-19.1,121.27],[-18.48,120.84],[-17.96,120.27],[-17.68,119.72]];
+ const hullM=stdM(0xd8642a,0x3a1408,.35,.6,.1),deckM=stdM(0xbdb6a4,0x2a2620,.25,.85,0),whM=stdM(0xeef0ee,0x30363c,.3,.55,.05),ylM=stdM(0xe8a63c,0x3a2408,.3,.6,.05),bkM=stdM(0x22262a,0x050608,.2,.6,.1),glM=stdM(0x2a3440,0xb07a38,.5,.2,.4);[hullM,deckM,whM,ylM,bkM,glM].forEach(m=>m.side=THREE.DoubleSide);
+ const sh=new THREE.Shape();P.forEach(([x,z],k)=>k?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:HT,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,Y0,0);g.add(new THREE.Mesh(e,[deckM,hullM]));
+ const ST=[-24.45,123.75],BW=[-17.5,119.35],L=Math.hypot(BW[0]-ST[0],BW[1]-ST[1]),U=[(BW[0]-ST[0])/L,(BW[1]-ST[1])/L],ang=Math.atan2(-U[1],U[0]);
+ const D=Y0+HT,at=t=>[ST[0]+U[0]*L*t,ST[1]+U[1]*L*t];
+ const box=(t0,t1,w,y0,hh,m)=>{const [a,b]=at((t0+t1)/2),o=new THREE.Mesh(new THREE.BoxGeometry(L*(t1-t0),hh,w),m);o.position.set(a,y0+hh/2,b);o.rotation.y=ang;g.add(o);return o};
+ const cyl=(t,r,y0,hh,m)=>{const [a,b]=at(t),o=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r,hh,8),m);o.position.set(a,y0+hh/2,b);g.add(o)};
+ box(.24,.34,.62,D,.3,whM);                       // 格納庫
+ box(.42,.68,.8,D,.32,whM);box(.5,.66,.7,D+.32,.22,whM);box(.57,.66,.72,D+.54,.16,whM);box(.575,.665,.73,D+.58,.06,glM); // 船室・船橋
+ box(.45,.52,.36,D+.32,.5,ylM);box(.45,.52,.37,D+.78,.08,bkM);   // 煙突
+ cyl(.36,.045,D+.3,1.15,ylM);cyl(.73,.05,D+.2,1.5,ylM);cyl(.73,.11,D+1.25,.14,whM);   // メインマスト・フォアマスト(見張り台)
+ box(.84,1.0,.9,D,.08,deckM);                     // 前甲板(一段高い)
+ {const [a,b]=at(.1),r=new THREE.Mesh(new THREE.RingGeometry(.22,.26,24),whM);r.rotation.x=-Math.PI/2;r.position.set(a,D+.01,b);g.add(r)} // ヘリ甲板の印
+ scene.add(g);const an=anchor(-21.0,0,121.6);label('soya','宗谷',an,1.6);
+ things.push({f:y=>{const v=on(y,1979.33,null);setFade(g,v);setFade(an,v)}})}
 // シティサーキット東京ベイ(青海1-3、パレットタウン跡地の暫定利用、トムス運営)。敷地・屋外コースの中心線・ガレージ棟は© OpenStreetMap contributors(way 1259595829・1263368461・1263368460、ムーちゃん抽出 2026-12-09)
 // プレオープン2023年10月28日・グランドオープン12月17日。終わりは公式の明示なし(「5年間の期間限定営業」との報道)なので2028年秋は目安。ガレージ棟の高さとコースの幅・色はイメージ(v53)
 {const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-3;return m};
@@ -906,10 +937,10 @@ const aerFor=y=>{let f=null;AERS.forEach(([a,n])=>{if(y>=a)f=n});return f};
 // 写真は1枚ずつ読む。年が動いている間は読まず、止まってから0.35秒後に読む(閉じた時に複数枚を同時に読んで落ちていた、2026-12-09 v37)
 function aerApply(f){if(aerWant!==f||!AERTX[f])return;const old=aerCur;AERT.value=AERTX[f];HAS.value=1;aerCur=f;Z17.value=(f==='aerial.jpg'&&AER17.value)?1:0;if(old&&old!==f&&AERTX[old]){AERTX[old].dispose();delete AERTX[old]}}
 function aerPump(){if(aerBusy||!aerOn)return;const f=aerWant;if(!f)return;if(AERTX[f]){aerApply(f);return}aerBusy=true;const g=aerGen;
- bmpTex(f+(f==='aerial.jpg'?'?v=55':'?v=33')).then(t=>{aerBusy=false;if(g!==aerGen||!aerOn||aerWant!==f){t.dispose();if(aerOn)aerPump();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AERTX[f]=t;aerApply(f)}).catch(e=>{aerBusy=false;console.error('aerial',f,e)})}
+ bmpTex(f+(f==='aerial.jpg'?'?v=56':'?v=33')).then(t=>{aerBusy=false;if(g!==aerGen||!aerOn||aerWant!==f){t.dispose();if(aerOn)aerPump();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AERTX[f]=t;aerApply(f)}).catch(e=>{aerBusy=false;console.error('aerial',f,e)})}
 function setAer(y){aerY=y;if(!aerOn)return;const f=aerFor(S.override??S.year);if(f===aerWant)return;aerWant=f;if(!f){HAS.value=0;return}
  if(AERTX[f]){aerApply(f);return}clearTimeout(aerT);aerT=setTimeout(aerPump,350)}
-function loadAer(){if(aerOn)return;aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=bmpTex('aerial-z17.jpg?v=55').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
+function loadAer(){if(aerOn)return;aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=bmpTex('aerial-z17.jpg?v=56').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
 // 地図を閉じたら写真を全部捨てて、地図を開く前のメモリに戻す
 // 近くだけ細かい写真(v46):v55から、お台場・青海・有明の中心部は東京都のオルソ画像(2023年春、o18/、海の部分は無いので地理院へ)。カメラが寄ったら、注視点のまわりの地理院タイルz18を6×6枚(1536px角)だけ読む(v50で4×4から拡大)。離れたら使わない、地図を閉じたら捨てる
 const MY0=Math.log(Math.tan(Math.PI/4+35.63*Math.PI/360));const T18={cv:null,tex:null,key:'',busy:false,fail:0,last:0,gen:0,st:''};
@@ -919,7 +950,7 @@ function t18Update(now){if(!aerOn||aerCur!=='aerial.jpg'||T18.fail>2||!window.OD
  const lon=139.776+c.target.x/9048.0434,lat=35.63-c.target.z/11132.,n=262144;const fx=(lon+180)/360*n,fy=(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*n;
  const x0=Math.round(fx)-3,y0=Math.round(fy)-3,key=x0+'/'+y0;if(T18.key===key){if(T18.tex)Z18.value=1;return}
  if(T18.busy)return;if(T18.tex&&Math.abs(fx-(+T18.key.split('/')[0]+3))<1.8&&Math.abs(fy-(+T18.key.split('/')[1]+3))<1.8){Z18.value=1;return}
- T18.busy=true;t18St('読込中');const g=T18.gen;const jobs=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)jobs.push(new Promise(r=>{const im=new Image();const tx=x0+i,ty=y0+j,gsi=`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/${tx}/${ty}.jpg`,loc=tx>=232844&&tx<232872&&ty>=103262&&ty<103286;im.crossOrigin='anonymous';im.onload=()=>r({im,i,j});im.onerror=()=>{if(im.src.indexOf('o18/')>=0){im.src=gsi}else r(null)};im.src=loc?`o18/${tx}_${ty}.jpg?v=55`:gsi}));
+ T18.busy=true;t18St('読込中');const g=T18.gen;const jobs=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)jobs.push(new Promise(r=>{const im=new Image();const tx=x0+i,ty=y0+j,gsi=`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/${tx}/${ty}.jpg`,loc=tx>=232844&&tx<232872&&ty>=103262&&ty<103290;im.crossOrigin='anonymous';im.onload=()=>r({im,i,j});im.onerror=()=>{if(im.src.indexOf('o18/')>=0){im.src=gsi}else r(null)};im.src=loc?`o18/${tx}_${ty}.jpg?v=55`:gsi}));
  Promise.all(jobs).then(rs=>{T18.busy=false;if(g!==T18.gen||!aerOn)return;const ok=rs.filter(Boolean);if(ok.length<27){T18.fail++;t18St('失敗'+T18.fail+' ('+ok.length+'/36)');return}
   if(!T18.cv){T18.cv=document.createElement('canvas');T18.cv.width=T18.cv.height=1536}const x=T18.cv.getContext('2d');x.fillStyle='#808890';x.fillRect(0,0,1536,1536);ok.forEach(({im,i,j})=>x.drawImage(im,i*256,j*256));
   if(!T18.tex){T18.tex=new THREE.CanvasTexture(T18.cv);T18.tex.colorSpace=THREE.SRGBColorSpace;T18.tex.anisotropy=8}else T18.tex.needsUpdate=true;
