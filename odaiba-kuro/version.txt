@@ -1,1 +1,1 @@
-odaiba-kuro v58 brighter-lod2-textures
+odaiba-kuro v58b foot-shadow
