@@ -352,8 +352,25 @@ let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'h
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const BG=new THREE.Color(0x040c16),FOG=.0021;
 // 昼モードと航空写真(2026-12-08)
-const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x98a6b3);const AER17={value:null},Z17={value:0};const AER18={value:null},Z18={value:0},B18={value:new THREE.Vector4()};// なくなった建物の跡(v52):建物が無い年は、航空写真に写った屋根を、周りの地面から埋めた画像(lot-*.png、tools/v51-2020/lotgen.py)に置き換える(温泉2003.2〜2021.68、パレットタウン東側1999〜2022)
-const YA={value:2026};const LOTO={value:null},LOTP={value:null};{const tl=new THREE.TextureLoader();[['lot-oedo.png?v=52',LOTO],['lot-pal.png?v=52',LOTP]].forEach(([u,U])=>tl.load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;U.value=t}))}const AERGL='uniform sampler2D uAer,uAer17,uAer18;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA<2003.2||uYA>2021.68){vec2 t=(p-vec2(4.161,151.913))/vec2(19.476,20.677);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}if(uYA<1999.||uYA>2022.){vec2 t=(p-vec2(48.66,27.136))/vec2(24.514,24.136);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotP,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00032455755);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}return lot(w,c);}';
+const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x98a6b3);const AER17={value:null},Z17={value:0};const AER18={value:null},Z18={value:0},B18={value:new THREE.Vector4()};// なくなった建物の跡:建物が無い年は、航空写真に写った屋根を置き換える。パレットタウン東側(1999〜2022以外)は周りの地面から埋めた画像(lot-pal.png、v52、tools/v51-2020/lotgen.py)。温泉(2003.2〜2021.68以外)はv55から街区全体の空き地をこの下で描く
+const YA={value:2026};const LOTO={value:null},LOTP={value:null};{const tl=new THREE.TextureLoader();[['lot-pal.png?v=52',LOTP]].forEach(([u,U])=>tl.load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;U.value=t}))}
+// 温泉跡地(v55):建物の跡だけ埋めるのをやめ、道路に囲まれた街区全体(PLATEAU道路モデルの内側)を、枯れ草と土の空き地として描く。
+// 見た目はおっちゃんのGoogleマップのスクショ(2026年の更地)に寄せた:茶色の枯れ草、白っぽい裸地のむら、外周に並木。画像ファイルは使わず、ここで描く
+{const B=[4.6,148.1,23.8,23.0],PL=[[20.9,148.5],[20.25,148.35],[19.8,148.35],[8.9,155.65],[4.95,158.2],[4.8,158.85],[4.8,159.3],[11.4,169.4],[12.15,170.3],[12.9,170.7],[13.7,170.9],[14.65,170.8],[15.55,170.35],[27.25,162.45],[27.75,161.9],[28.1,161.2],[28.2,160.1],[27.8,159.0]],cw=1024,ch=Math.round(1024*B[3]/B[2]),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+ let sd=20221;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const X=p=>(p[0]-B[0])/B[2]*cw,Y=p=>(p[1]-B[1])/B[3]*ch,ppu=cw/B[2];
+ const poly=()=>{x.beginPath();PL.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.closePath()};
+ poly();x.save();x.clip();x.fillStyle='#87725a';x.fillRect(0,0,cw,ch);
+ // むら:粗い乱数の格子を引き伸ばして重ねる(大きいむら→細かいむら)。明るい裸地・濃い枯れ草・くすんだ緑
+ const oct=(n,rgb,a0,pw)=>{const s=document.createElement('canvas');s.width=n;s.height=Math.max(2,Math.round(n*ch/cw));const q=s.getContext('2d'),im=q.createImageData(s.width,s.height);for(let i=0;i<im.data.length;i+=4){const v=Math.pow(rnd(),pw);im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255*a0*v}q.putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(s,0,0,cw,ch)};
+ oct(7,[104,84,58],.7,1.5);oct(11,[204,194,168],.8,2.2);oct(19,[118,116,86],.45,2.5);oct(33,[216,208,188],.7,3);oct(57,[92,74,52],.45,2.5);oct(101,[190,178,150],.35,3);oct(181,[80,66,46],.3,3);
+ // 枯れ草の短い筋
+ for(let i=0;i<42000;i++){const px=rnd()*cw,py=rnd()*ch,l=2+rnd()*5,an=-.9+rnd()*.7+(rnd()<.3?1.6:0),v=rnd();x.strokeStyle=v<.45?`rgba(70,56,38,${.18+rnd()*.25})`:v<.8?`rgba(170,150,112,${.15+rnd()*.2})`:`rgba(225,216,192,${.15+rnd()*.25})`;x.lineWidth=.6+rnd()*.8;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(an)*l,py+Math.sin(an)*l);x.stroke()}
+ // 外周:歩道の縁・草の帯・並木(内側約5m、間隔と大きさはばらつかせ、ところどころ抜ける)
+ poly();x.lineWidth=2.4*ppu;x.strokeStyle='rgba(96,100,70,.5)';x.stroke();poly();x.lineWidth=.45*ppu;x.strokeStyle='rgba(160,152,132,.9)';x.stroke();
+ const T=[];for(let k=0;k<PL.length;k++){const a=PL[k],b=PL[(k+1)%PL.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.5)continue;let s=.3+rnd()*.5;while(s<L-.2){const t=s/L;let px=a[0]+dx*t,pz=a[1]+dz*t,nx=-dz/L,nz=dx/L;if((14.5-px)*nx+(160-pz)*nz<0){nx=-nx;nz=-nz}const o=.45+rnd()*.25;if(rnd()>.12)T.push([px+nx*o,pz+nz*o,(.26+rnd()*.16)*ppu]);s+=.75+rnd()*.5}}
+ T.forEach(([px,pz,r])=>{const X0=X([px,pz])+r*.35,Y0=Y([px,pz])+r*.35;x.fillStyle='rgba(30,30,24,.35)';x.beginPath();x.ellipse(X0,Y0,r*1.05,r*.9,0,0,Math.PI*2);x.fill()});
+ T.forEach(([px,pz,r])=>{const X0=X([px,pz]),Y0=Y([px,pz]),hue=rnd();for(let j=0;j<5;j++){const ox=(rnd()-.5)*r*.8,oy=(rnd()-.5)*r*.8,rr=r*(.45+rnd()*.35),g=x.createRadialGradient(X0+ox-rr*.3,Y0+oy-rr*.3,rr*.1,X0+ox,Y0+oy,rr);g.addColorStop(0,hue<.3?'rgba(150,120,70,.95)':'rgba(102,112,72,.95)');g.addColorStop(.75,hue<.3?'rgba(98,80,50,.9)':'rgba(56,66,40,.9)');g.addColorStop(1,'rgba(40,46,30,0)');x.fillStyle=g;x.beginPath();x.arc(X0+ox,Y0+oy,rr,0,Math.PI*2);x.fill()}});
+ x.restore();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;LOTO.value=t}const AERGL='uniform sampler2D uAer,uAer17,uAer18;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA<2003.2||uYA>2021.68){vec2 t=(p-vec2(4.6,148.1))/vec2(23.8,23.0);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}if(uYA<1999.||uYA>2022.){vec2 t=(p-vec2(48.66,27.136))/vec2(24.514,24.136);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotP,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00032455755);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}return lot(w,c);}';
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 const cam=new THREE.PerspectiveCamera(40,1,4,6000);
 const L2=new CSS2DRenderer({element:document.getElementById('lab')});
@@ -571,48 +588,110 @@ const GRID=-0.986;
 function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s}
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
-// TOYOTA ARENA TOKYO(MEGA WEB跡地)。敷地は© OpenStreetMap contributors(way 328162164)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。
-// 形は公式の完成予想図と竣工写真を見て寄せた(2026-12-08):運河側に楕円のメインアリーナ(縦じまの外壁、木目の軒、屋上は芝生+太陽光パネル)、
-// 手前に三角形のサブアリーナ棟(屋上はJOINT PARK、角はガラス張りの円弧)、右手に低い棟(屋上はadidas SPORTS PARKと農園)
-{const g=new THREE.Group(),L=new THREE.Group();g.add(L);
- const cv=document.createElement('canvas');cv.width=256;cv.height=4;const x2=cv.getContext('2d');for(let i=0;i<16;i++){x2.fillStyle=i%2?'#cfc8ca':'#e4dfe0';x2.fillRect(i*16,0,16,4)}
- const stT=new THREE.CanvasTexture(cv);stT.wrapS=THREE.RepeatWrapping;stT.repeat.set(9,1);stT.colorSpace=THREE.SRGBColorSpace;
- const wall=stdM(0xffffff,0x5c6470,.2,.75,0);wall.map=stT;
- const blk=stdM(0x1c2026,0x0a0c10,.3,.5,.2),gls=stdM(0x34404c,0x9a6a30,.6,.15,.5),wood=stdM(0xa9773f,0x3a2410,.3,.7,0),wht=stdM(0xf1f2f2,0x6a7480,.18,.5,0),
-  sol=stdM(0x5a6a80,0x101824,.3,.35,.3),lawn=stdM(0x7a9a55,0x16301a,.35,.95,0),pave=stdM(0xd8cdbb,0x2a2620,.25,.9,0),lgt=stdM(0xd2d5d8,0x2a2e34,.25,.8,0),court=stdM(0xe9ecee,0x30363c,.25,.9,0),tree=stdM(0x3d5a36,0x0c2a16,.4,.9,0);
- // メインアリーナ
- const A=new THREE.Group();A.position.set(1.0,0,-3.7);L.add(A);const RX=5.5,RZ=4.7;
- const ell=(r,h,y,m,seg=96,open=false)=>{const c=new THREE.CylinderGeometry(1,1,h,seg,1,open);c.translate(0,y+h/2,0);c.scale(RX*r,1,RZ*r);const o=new THREE.Mesh(c,m);A.add(o);return o};
- ell(1,2.8,0,wall);ell(1.075,.1,2.78,wood);ell(1.08,.08,2.88,wht);
- const ring=(r0,r1,y,m)=>{const gg=new THREE.RingGeometry(r0,r1,96);gg.rotateX(-Math.PI/2);gg.scale(RX,1,RZ);gg.translate(0,y,0);A.add(new THREE.Mesh(gg,m))};
- ring(.86,1.08,2.965,wht);ring(.7,.86,2.97,sol);
- {const d=new THREE.SphereGeometry(1,48,10,0,Math.PI*2,0,Math.PI/2);d.scale(RX*.7,.5,RZ*.7);d.translate(0,2.96,0);A.add(new THREE.Mesh(d,lawn))}
- // 正面の黒いガラスの間(TOYOTA ARENA TOKYOの看板の面)と、縦長のガラス
- const bay=(ang,w,h,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.5),m);const px=Math.cos(ang)*RX,pz=Math.sin(ang)*RZ;b.position.set(px*.99,h/2,pz*.99);b.lookAt(px*2,h/2,pz*2);A.add(b);return b};
- bay(1.05,2.6,2.75,blk);{const gb=bay(1.05,2.3,1.4,gls);gb.position.y=1.55;gb.translateZ(.04)}bay(2.9,.9,2.2,gls);bay(-2.1,.7,2.2,gls);
- // サブアリーナ棟(三角形、屋上がJOINT PARK)
- const sh=new THREE.Shape();sh.moveTo(-4.6,-2.4);sh.lineTo(3.2,.2);sh.lineTo(1.4,-6.4);sh.quadraticCurveTo(.6,-8.4,-1.0,-7.0);sh.lineTo(-4.6,-2.4);
- const sub=new THREE.ExtrudeGeometry(sh,{depth:1.05,bevelEnabled:false,curveSegments:10});sub.rotateX(-Math.PI/2);L.add(new THREE.Mesh(sub,lgt));
- const top=new THREE.ShapeGeometry(sh,10);top.rotateX(-Math.PI/2);top.translate(0,1.13,0);L.add(new THREE.Mesh(top,pave));
- const edge=new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:false,curveSegments:10});edge.rotateX(-Math.PI/2);edge.translate(0,.92,0);edge.scale(1.012,1,1.012);L.add(new THREE.Mesh(edge,blk));
- {const c=new THREE.CylinderGeometry(1.25,1.25,.95,24,1,true,Math.PI*.55,Math.PI*.9);c.translate(.3,.47,6.55);L.add(new THREE.Mesh(c,gls))}
- {const c=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.35,20),lgt);c.position.set(.4,1.23,4.6);L.add(c)}
- [[-3,2.6],[-2.2,2.3],[-.6,3.6],[.2,3.3],[1.6,1.4]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),tree);t.scale.y=.85;t.position.set(x,1.25,z);L.add(t)});
- // 右手の低い棟(屋上はスポーツパークと農園)
- const R=new THREE.Group();R.position.set(4.6,0,4.6);L.add(R);
- {const b=new THREE.Mesh(new THREE.BoxGeometry(3.4,.85,6.2),lgt);b.position.y=.425;R.add(b);const c=new THREE.Mesh(new THREE.BoxGeometry(3.0,.03,3.2),court);c.position.set(0,.865,-1.2);R.add(c);
-  const f=new THREE.Mesh(new THREE.BoxGeometry(3.0,.04,2.2),lawn);f.position.set(0,.865,1.8);R.add(f);const t=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),lgt);t.position.set(1.2,1.15,-2.7);R.add(t)}
- g.position.set(60.3,0,38.3);g.rotation.y=GRID;scene.add(g);label('arena','TOYOTA ARENA TOKYO',A,4.6);things.push({f:y=>setFade(g,on(y,2025.75,null))})}
+// TOYOTA ARENA TOKYO(MEGA WEB跡地、2025年10月開業)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。敷地は© OpenStreetMap contributors(way 328162164)。
+// v55(2026-12-09)で作り直し:おっちゃんが送ってくれたGoogleマップの航空写真のスクショを、地理院写真の観覧車跡の円形スロープと運河の桟橋で位置合わせして、
+// 屋根の楕円(短径約106m・長径約126m、傾き)と、西の三角の棟・南のネット屋根の棟・その南の細長い棟の輪郭を写し取った(写真そのものは使っていない)。
+// 屋根は青みがかった金属の緩いドーム(写真の色に合わせた)、壁は縦の白いルーバーと足元のガラス。三角の棟の屋上はJOINT PARK、南の棟の屋上はネットで囲ったコート
+{const g=new THREE.Group(),G0=.45,D2=m=>{m.side=THREE.DoubleSide;return m},PO=m=>{m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-3;return m};
+ const cvT=(w,h,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ const noise=(x,w,h,a,n=1800)=>{for(let i=0;i<n;i++){const v=Math.random();x.fillStyle=`rgba(${v>.5?255:0},${v>.5?255:0},${v>.5?255:0},${a*Math.random()})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}};
+ // 屋根の金属(東西方向に走る継ぎ目)
+ const roofT=cvT(512,512,(x,w,h)=>{x.fillStyle='#8b9cc2';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=6){x.fillStyle=y%12?'rgba(255,255,255,.07)':'rgba(30,40,70,.10)';x.fillRect(0,y,w,1)}noise(x,w,h,.05)});
+ // 壁の縦ルーバー
+ const louT=cvT(256,64,(x,w,h)=>{for(let i=0;i<32;i++){x.fillStyle=i%2?'#cfd3d8':'#eceef0';x.fillRect(i*8,0,8,h)}x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h-3,w,3)},14,1);
+ // 三角の棟の壁(ガラスの帯)と屋上の舗装
+ const triW=cvT(64,128,(x,w,h)=>{x.fillStyle='#dfe1e3';x.fillRect(0,0,w,h);x.fillStyle='#3a4654';x.fillRect(0,h*.18,w,h*.32);x.fillRect(0,h*.62,w,h*.22);x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<w;i+=8)x.fillRect(i,0,1,h)},2,1);
+ const paveT=cvT(256,256,(x,w,h)=>{x.fillStyle='#d9d8cf';x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,115,100,.18)';for(let i=0;i<w;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}noise(x,w,h,.06)},.5,.5);
+ // 南の棟の屋上:ネットで囲ったコート(白い格子)
+ const netT=cvT(256,256,(x,w,h)=>{x.fillStyle='#b9c8d4';x.fillRect(0,0,w,h);x.fillStyle='#9fb3c4';x.fillRect(12,12,w/2-18,h-24);x.fillRect(w/2+6,12,w/2-18,h-24);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}x.lineWidth=1.5;x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(20,24,w/2-34,h-48);x.strokeRect(w/2+14,24,w/2-34,h-48)},.55,.55);
+ const ribT=cvT(128,128,(x,w,h)=>{x.fillStyle='#bfc5cc';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=4){x.fillStyle=i%8?'rgba(255,255,255,.12)':'rgba(0,0,0,.10)';x.fillRect(i,0,2,h)}},1,1);
+ const sitT=cvT(256,256,(x,w,h)=>{x.fillStyle='#c4c1b6';x.fillRect(0,0,w,h);noise(x,w,h,.08,3000);x.strokeStyle='rgba(255,255,255,.12)';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}},.25,.25);
+ const M=(o)=>{const m=stdM(o.c??0xffffff,o.e??0x202428,o.ei??.25,o.ro??.7,o.me??0);if(o.map)m.map=o.map;return m};
+ const roofM=D2(M({map:roofT,e:0x1a2236,ei:.3,ro:.45,me:.35})),louM=D2(M({map:louT,e:0x4a525c,ei:.22,ro:.75})),eaveM=D2(M({c:0xe2e5e8,e:0x50585f,ei:.2,ro:.6})),
+  glsM=D2(M({c:0x26303a,e:0xb07a38,ei:.55,ro:.15,me:.5})),triWM=D2(M({map:triW,e:0x5a4630,ei:.35,ro:.5})),paveM=D2(M({map:paveT,e:0x2a2822,ei:.22,ro:.9})),
+  netM=D2(M({map:netT,e:0x203040,ei:.25,ro:.8})),ribM=D2(M({map:ribT,e:0x2a3038,ei:.22,ro:.7})),wallM=D2(M({c:0xd4d7da,e:0x3a4048,ei:.22,ro:.8})),
+  darkM=D2(M({c:0x4a5670,e:0x101828,ei:.25,ro:.5,me:.2})),boxM=D2(M({c:0xcfd3d7,e:0x30363c,ei:.2,ro:.7})),lawnM=D2(M({c:0x7c9a5a,e:0x16301a,ei:.3,ro:.95})),
+  treeM=M({c:0x3e5c38,e:0x0c2a16,ei:.35,ro:.9}),sitM=PO(D2(M({map:sitT,e:0x24221e,ei:.2,ro:.95})));
+ // 楕円(屋根の外形)。中心・半径・傾きは写真から(地理院写真と同じ座標)
+ const EC=[62.73,35.57],EA=5.29,EB=6.315,ET=2.4994,cT=Math.cos(ET),sT=Math.sin(ET);
+ const ep=(s,k)=>{const lx=EA*k*Math.cos(s),lz=EB*k*Math.sin(s);return [EC[0]+lx*cT-lz*sT,EC[1]+lx*sT+lz*cT]};
+ const toL=(x,z)=>{const dx=x-EC[0],dz=z-EC[1];return [(dx*cT+dz*sT)/EA,(-dx*sT+dz*cT)/EB]};
+ const N=128,WT=G0+2.55,RE=G0+2.72,RC=G0+3.15;
+ const roofY=(x,z)=>{const [u,v]=toL(x,z);return RE+(RC-RE)*Math.max(0,1-(u*u+v*v))};
+ const wallG=(k,y0,y1,rep=1)=>{const p=[],uv=[],ix=[];for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[x,z]=ep(s,k);p.push(x,y0,z,x,y1,z);uv.push(i/N*rep,0,i/N*rep,1);if(i){const a=i*2;ix.push(a-2,a-1,a,a-1,a+1,a)}}
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));b.setIndex(ix);b.computeVertexNormals();return b};
+ const ringG=(k0,k1,y)=>{const p=[],ix=[];for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[a,b]=ep(s,k0),[c,d]=ep(s,k1);p.push(a,y,b,c,y,d);if(i){const q=i*2;ix.push(q-2,q-1,q,q-1,q+1,q)}}const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setIndex(ix);b.computeVertexNormals();return b};
+ const A=new THREE.Group();g.add(A);
+ A.add(new THREE.Mesh(wallG(.955,G0,G0+.6,1),glsM));            // 足元のガラス
+ A.add(new THREE.Mesh(ringG(.955,.985,G0+.6),eaveM));
+ A.add(new THREE.Mesh(wallG(.985,G0+.6,WT,1),louM));            // 縦ルーバーの壁
+ A.add(new THREE.Mesh(wallG(1.0,WT-.12,RE,1),eaveM));           // 軒
+ A.add(new THREE.Mesh(ringG(.985,1.0,WT-.12),eaveM));
+ {// 緩いドームの屋根(写真の青灰色、東西の継ぎ目)
+  const R=20,p=[],uv=[],ix=[];for(let j=0;j<=R;j++){const k=j/R;for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[x,z]=ep(s,k);p.push(x,RE+(RC-RE)*(1-k*k),z);uv.push((x-EC[0])/3+.5,(z-EC[1])/3+.5);if(j&&i){const a=j*(N+1)+i,b=a-1,c=a-(N+1),d=c-1;ix.push(d,c,b,c,a,b)}}}
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));b.setIndex(ix);b.computeVertexNormals();A.add(new THREE.Mesh(b,roofM))}
+ A.add(new THREE.Mesh(ringG(.97,1.0,RE+.01),eaveM));              // 屋根のふちの白い見切り
+ // 屋上の設備(写真で見える位置):北西の天窓と、東側の機械類
+ const onRoof=(x,z,w,d,h,m,rot=-.6)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,roofY(x,z)+h/2-.02,z);b.rotation.y=rot;A.add(b)};
+ onRoof(59.7,31.1,1.3,.45,.06,darkM,-.5);onRoof(65.6,31.8,.4,.5,.18,boxM);onRoof(66.7,33.5,.45,.55,.18,boxM);onRoof(67.2,34.5,.4,.5,.16,boxM);onRoof(67.5,35.5,.3,.35,.14,boxM);
+ onRoof(65.6,39.3,.9,.5,.12,darkM,-.6);onRoof(66.4,38.6,.5,.4,.12,darkM,-.6);
+ // 正面(南西、三角の棟との間)の黒いガラスの入口
+ {const s=2.35,[x,z]=ep(s,.99),[x2,z2]=ep(s,1.2),b=new THREE.Mesh(new THREE.BoxGeometry(2.4,WT-G0-.1,.5),glsM);b.position.set(x,G0+(WT-G0-.1)/2,z);b.lookAt(x2,G0+(WT-G0-.1)/2,z2);A.add(b)}
+ // 平面形から押し出す(世界座標のまま)
+ const shp=pts=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));return sh};
+ const ext=(sh,h,y,ms)=>{const e=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(-Math.PI/2);e.translate(0,y,0);
+  // 壁のUV:縦は高さ(0〜1)
+  const P=e.attributes.position,U=e.attributes.uv;for(let i=0;i<P.count;i++){if(e.groups[1]&&i>=e.groups[1].start)U.setY(i,(P.getY(i)-y)/h)}return new THREE.Mesh(e,ms)};
+ const flatS=(sh,y,m)=>{const e=new THREE.ShapeGeometry(sh,14);e.rotateX(-Math.PI/2);e.translate(0,y,0);return new THREE.Mesh(e,m)};
+ // 敷地の舗装(OSMの敷地)。下の写真は工事前なので、開業後は舗装で覆う
+ {const S=[[63.77,27.28],[49.08,37.09],[57.21,49.27],[71.1,39.99],[71.32,38.8]];g.add(flatS(shp(S),G0+.06,sitM))}
+ // 三角の棟(サブアリーナ。屋上はJOINT PARK)。西の角はガラスの円弧
+ const TH=1.55;{const sh=new THREE.Shape();sh.moveTo(51.75,-36.75);sh.lineTo(56.9,-32.55);sh.lineTo(58.6,-35.5);sh.lineTo(58.0,-41.0);sh.lineTo(55.1,-41.95);sh.lineTo(51.7,-38.6);sh.quadraticCurveTo(50.55,-37.55,51.75,-36.75);
+  const m=ext(sh,TH,G0,[paveM,triWM]);g.add(m);
+  const ed=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:14}).rotateX(-Math.PI/2).translate(0,G0+TH,0),wallM);g.add(ed);
+  // 屋上:一段下がった南側と、植え込み・木
+  const lo=new THREE.Shape();lo.moveTo(52.2,-36.6);lo.lineTo(56.6,-37.7);lo.lineTo(57.7,-40.6);lo.lineTo(55.2,-41.5);lo.lineTo(52.1,-38.5);lo.lineTo(52.2,-36.6);g.add(flatS(lo,G0+TH+.005,PO(D2(M({c:0xc9c9c0,e:0x2a2822,ei:.22,ro:.9})))));
+  [[[53.2,-35.9],[54.6,-34.8],[55.0,-35.3],[53.6,-36.4]],[[55.4,-34.4],[56.5,-33.6],[56.8,-34.1],[55.7,-34.9]],[[54.0,-39.4],[55.3,-38.9],[55.6,-39.6],[54.3,-40.1]]].forEach(q=>g.add(flatS(shp(q.map(([a,b])=>[a,-b])),G0+TH+.02,PO(lawnM))));
+  [[53.4,36.2],[54.2,35.4],[55.6,34.4],[56.2,34.0],[54.4,39.7],[55.4,39.4]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),treeM);t.scale.y=.85;t.position.set(x,G0+TH+.22,z);g.add(t)});
+  // 西の角のガラスの円弧
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.86,.86,TH-.08,24,1,true,Math.PI*1.12,Math.PI*.78),glsM);c.position.set(51.98,G0+(TH-.08)/2,37.66);g.add(c)}
+ // 南の棟(屋上はネットで囲ったコート)
+ {const S=[[55.17,42.97],[59.83,41.17],[60.89,43.5],[57.34,45.83]],h=1.15;g.add(ext(shp(S),h,G0,[netM,wallM]));
+  const fr=[];for(let i=0;i<4;i++){const [a,b]=S[i],[c,d]=S[(i+1)%4];fr.push(new THREE.Vector3(a,G0+h+.35,b),new THREE.Vector3(c,G0+h+.35,d));fr.push(new THREE.Vector3(a,G0+h,b),new THREE.Vector3(a,G0+h+.35,b))}
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr),tr(new THREE.LineBasicMaterial({color:0xf2f4f6}),.45)))}
+ // その南の細長い棟(灰色の折板屋根)と、アリーナとの間の低い棟
+ g.add(ext(shp([[57.4,46.04],[62.48,44.24],[63.0,45.51],[57.93,47.42]]),.8,G0,[ribM,wallM]));
+ g.add(ext(shp([[59.85,41.15],[61.7,40.35],[62.5,42.25],[60.9,43.45]]),1.35,G0,[darkM,wallM]));
+ scene.add(g);const an=anchor(62.7,0,35.6);label('arena','TOYOTA ARENA TOKYO',an,4.2);
+ things.push({f:y=>{const v=on(y,2025.75,null);setFade(g,v);setFade(an,v)}})}
 // シティサーキット東京ベイ(青海1-3、パレットタウン跡地の暫定利用、トムス運営)。敷地・屋外コースの中心線・ガレージ棟は© OpenStreetMap contributors(way 1259595829・1263368461・1263368460、ムーちゃん抽出 2026-12-09)
 // プレオープン2023年10月28日・グランドオープン12月17日。終わりは公式の明示なし(「5年間の期間限定営業」との報道)なので2028年秋は目安。ガレージ棟の高さとコースの幅・色はイメージ(v53)
 {const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-3;return m};
- const pad=D2(stdM(0x3b3f45,0x0d0f12,.3,.9,0)),asp=D2(stdM(0x55595f,0x16181c,.35,.8,0)),krb=D2(stdM(0xd8333a,0x7a1418,.9,.6,0)),gar=stdM(0xc9ccd0,0x3c4450,.25,.5,.2),roof=stdM(0x6c7178,0x14181d,.25,.7,.1);
+ const tex=(w,hh,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=hh;draw(c.getContext('2d'),w,hh);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ const grain=(x,w,hh,a,n)=>{for(let i=0;i<n;i++){const v=Math.random()>.5?255:0;x.fillStyle=`rgba(${v},${v},${v},${a*Math.random()})`;x.fillRect(Math.random()*w,Math.random()*hh,1+Math.random()*2,1+Math.random()*2)}};
+ // 写真の色に合わせた:敷地の舗装は中間の灰色、コースは少し暗い灰色で、ふちは白と青灰の破線(赤い縁石ではない)
+ const padT=tex(256,256,(x,w,hh)=>{x.fillStyle='#7d8083';x.fillRect(0,0,w,hh);grain(x,w,hh,.07,5000);for(let i=0;i<40;i++){x.fillStyle=`rgba(${Math.random()>.5?255:0},${Math.random()>.5?255:0},${Math.random()>.5?255:0},.025)`;x.fillRect(Math.random()*w,Math.random()*hh,20+Math.random()*60,20+Math.random()*60)}},.35,.35);
+ const crsT=tex(128,64,(x,w,hh)=>{x.fillStyle='#606366';x.fillRect(0,0,w,hh);grain(x,w,hh,.07,900);x.fillStyle='rgba(30,30,34,.35)';x.fillRect(0,hh*.42,w,hh*.16);for(let i=0;i<w;i+=32){x.fillStyle='#f2f3f4';x.fillRect(i,0,16,5);x.fillRect(i,hh-5,16,5);x.fillStyle='#7f97b6';x.fillRect(i+16,0,16,5);x.fillRect(i+16,hh-5,16,5)}});
+ const pkT=tex(128,128,(x,w,hh)=>{x.fillStyle='#c9c6bc';x.fillRect(0,0,w,hh);grain(x,w,hh,.07,1500);x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<w;i+=10)x.fillRect(i,6,1.5,40),x.fillRect(i,hh-46,1.5,40)},.5,.5);
+ const tentT=tex(256,64,(x,w,hh)=>{x.fillStyle='#f3f4f2';x.fillRect(0,0,w,hh);for(let i=0;i<w;i+=16){x.fillStyle='rgba(120,130,140,.16)';x.fillRect(i,0,2,hh)}x.fillStyle='rgba(0,0,0,.05)';x.fillRect(0,0,w,4)});
+ const pad=D2(stdM(0xffffff,0x1a1c1f,.25,.9,0)),asp=D2(stdM(0xffffff,0x16181c,.25,.8,0)),pk=D2(stdM(0xffffff,0x2a2822,.22,.9,0)),gar=D2(stdM(0xe9ebec,0x4a5058,.3,.6,0)),roof=D2(stdM(0xffffff,0x6a7078,.35,.55,0)),pit=stdM(0xdfe1e3,0x3a4048,.25,.7,0),pitR=stdM(0xb86a3c,0x301810,.3,.8,0);
+ pad.map=padT;asp.map=crsT;pk.map=pkT;roof.map=tentT;
  const flat=(pts,y,m)=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ShapeGeometry(sh);e.rotateX(-Math.PI/2);e.translate(0,y,0);return new THREE.Mesh(e,m)};
- const band=(pts,w,y,m)=>{const L=[],R=[];pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;L.push([p[0]-dz*w/2,p[1]+dx*w/2]);R.push([p[0]+dz*w/2,p[1]-dx*w/2])});
-  const pos=[],idx=[];for(let i=0;i<pts.length;i++){pos.push(L[i][0],y,L[i][1],R[i][0],y,R[i][1]);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}}const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));e.setIndex(idx);e.computeVertexNormals();return new THREE.Mesh(e,m)};
+ const band=(pts,w,y,m)=>{const L=[],R=[],U=[];let s=0;pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;L.push([p[0]-dz*w/2,p[1]+dx*w/2]);R.push([p[0]+dz*w/2,p[1]-dx*w/2]);if(i)s+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);U.push(s*1.6)});
+  const pos=[],uv=[],idx=[];for(let i=0;i<pts.length;i++){pos.push(L[i][0],y,L[i][1],R[i][0],y,R[i][1]);uv.push(U[i],0,U[i],1);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}}const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));e.setIndex(idx);e.computeVertexNormals();return new THREE.Mesh(e,m)};
  const SITE=[[49.08,37.09],[41.91,41.88],[49.94,54.1],[57.21,49.27],[49.08,37.09]],CRS=[[48.96,46.61],[48.97,46.75],[48.98,46.88],[48.95,47.01],[48.87,47.12],[48.77,47.2],[48.65,47.25],[48.52,47.25],[47.02,46.97],[46.84,46.86],[46.72,46.72],[44.62,43.52],[44.55,43.38],[44.54,43.21],[44.57,43.03],[44.65,42.89],[44.76,42.79],[44.89,42.72],[45.04,42.7],[45.19,42.73],[45.32,42.81],[45.42,42.93],[47.08,45.3],[47.22,45.47],[47.38,45.54],[47.59,45.55],[47.8,45.5],[47.97,45.38],[48.1,45.22],[48.17,45.02],[48.18,44.81],[48.14,44.65],[48.02,44.51],[47.89,44.39],[47.63,44.24],[47.46,44.06],[46.36,42.48],[46.22,42.27],[46.0,42.13],[45.84,41.94],[45.75,41.7],[45.74,41.45],[45.81,41.21],[45.96,41.01],[46.17,40.87],[46.41,40.79],[46.66,40.81],[46.89,40.9],[47.08,41.06],[47.31,41.38],[47.42,41.5],[47.55,41.6],[47.71,41.66],[47.88,41.67],[48.05,41.64],[48.2,41.56],[48.33,41.45],[49.6,40.59],[49.78,40.57],[49.96,40.6],[50.13,40.69],[50.26,40.82],[50.34,40.99],[50.37,41.18],[50.34,41.36],[50.26,41.53],[48.63,42.6],[48.45,42.84],[48.35,43.11],[48.34,43.27],[48.36,43.43],[48.46,43.69],[48.62,43.89],[48.86,44.04],[49.02,44.09],[49.19,44.12],[49.45,44.08],[49.6,44.02],[49.74,43.94],[49.9,43.78],[50.0,43.61],[50.07,43.37],[50.07,43.09],[50.12,42.85],[50.24,42.64],[50.53,42.46],[50.77,42.4],[51.04,42.4],[51.22,42.45],[51.39,42.53],[51.61,42.71],[51.75,42.91],[51.82,43.07],[51.86,43.23],[51.87,43.42],[51.84,43.61],[51.75,43.84],[51.57,44.07],[49.23,45.38],[49.07,45.48],[48.95,45.62],[48.88,45.8],[48.87,45.99],[48.96,46.61]],GAR=[[52.5,43.83],[55.17,47.82],[52.17,49.83],[49.5,45.84],[52.5,43.83]];
- g.add(flat(SITE,.7,pad));g.add(band(CRS,.82,.712,krb));g.add(band(CRS,.66,.72,asp));
- {const sh=new THREE.Shape();GAR.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.62,0);g.add(new THREE.Mesh(e,[roof,gar]))}
+ // v55:おっちゃんのGoogleマップのスクショ(位置は地理院写真に合わせた)と比べると、OSMの線は東へ約6m・南へ約3mずれていたので、そのぶん動かした。
+ // ガレージ棟(白い膜屋根の建物)と北の駐車場の輪郭は、スクショから写し取った
+ const SH=([x,z])=>[x+.6,z+.26],S2=SITE.map(SH),C2=CRS.map(SH);
+ g.add(flat(S2,.5,pad));g.add(band(C2,.8,.52,asp));
+ g.add(flat([[47.83,39.05],[50.53,36.85],[51.63,38.56],[48.94,40.52],[47.83,39.05]],.53,pk));
+ const TENT=[[50.21,45.77],[52.8,44.12],[55.65,48.4],[53.06,50.06],[50.21,45.77]];
+ {const sh=new THREE.Shape();TENT.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.85,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.45,0);
+  // 屋根の継ぎ目を短い辺の向きにそろえる
+  const P=e.attributes.position,Uv=e.attributes.uv,ax=[2.85/5.14,4.28/5.14];for(let i=0;i<e.groups[0].count;i++){const x=P.getX(i),z=P.getZ(i);Uv.setXY(i,((x-50.21)*ax[0]+(z-45.77)*ax[1])*1.2,0)}
+  g.add(new THREE.Mesh(e,[roof,gar]))}
+ // コース南のピット・受付の小さな建物
+ [[48.6,48.3,1.0,.7,.35,pit],[49.6,49.6,1.4,.4,.25,pitR]].forEach(([x,z,w,d,hh,m])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m);b.position.set(x,.45+hh/2,z);b.rotation.y=-.98;g.add(b)});
  scene.add(g);const a=anchor(49.5,0,45.5);label('circuit','シティサーキット東京ベイ',a,2.2);things.push({f:y=>{const v=on(y,2023.82,2028.8);setFade(g,v);setFade(a,v);a.userData.dead=y>2028.85}})}
 // TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
 // 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。外観は実物の写真を見て寄せた(2026-12-08):
