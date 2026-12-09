@@ -12,3 +12,5 @@
 3. python3 convert.py 53393641,53393651,53393652（LOD2ポリゴンとUVを抜く）
 4. python3 build.py 2048 13e6（三角形分割、テクスチャを2048のアトラスに詰める。13e6は総ピクセル数の予算）
 5. gltf-transform weld → meshopt で圧縮（WebPはJPEGより大きくなったので使わない）
+
+- trees.py: 公園(parks.geojson)と第六台場の中で、航空写真が木の茂みに見える場所に木を置き trees.bin を作る。使い方: python3 trees.py <odaiba-kuroフォルダ> geojson/parks.geojson 0.5 999999
