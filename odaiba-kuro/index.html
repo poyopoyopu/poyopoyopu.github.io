@@ -84,7 +84,7 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <button class="mapclose" id="mapclose" type="button">ページに戻る</button>
 <button class="mapclose maplab" id="maplab" type="button">名前を出す</button>
 <button class="mapclose mapday" id="mapday" type="button">昼にする</button>
-<div class="mappanel" id="mappanel"><div class="row"><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
+<div class="mappanel" id="mappanel"><div class="row"><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
 <div class="rail" aria-hidden="true"><i></i><span style="left:0">1850</span><span style="left:15%">1985</span><span style="left:57.5%">2010</span><span style="left:100%">2045</span><b id="dot"></b></div>
 
 <style>
@@ -352,7 +352,7 @@ let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'h
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const BG=new THREE.Color(0x040c16),FOG=.0021;
 // 昼モードと航空写真(2026-12-08)
-const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x98a6b3);const AER17={value:null},Z17={value:0};const AERGL='uniform sampler2D uAer,uAer17;uniform float uDay,uHas,uZ17;vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float lon=139.776+w.x/9048.0434;float lat=35.63-w.z/11132.;if(uZ17>.5){float u2=(lon-139.762573)/(139.801025-139.762573);float n2=log(tan(.7853982+radians(35.641673)*.5)),s2=log(tan(.7853982+radians(35.614884)*.5)),y2=log(tan(.7853982+radians(lat)*.5));float v2=(n2-y2)/(n2-s2);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));vec3 c2=texture2D(uAer17,vec2(u2,1.-v2)).rgb;if(e2>.999)return c2;float u0=(lon-139.740601)/(139.817505-139.740601);float n0=log(tan(.7853982+radians(35.657296)*.5)),s0=log(tan(.7853982+radians(35.603719)*.5)),y0=log(tan(.7853982+radians(lat)*.5));vec3 b0=texture2D(uAer,vec2(u0,1.-(n0-y0)/(n0-s0))).rgb;return mix(b0,c2,e2);}}float u=(lon-139.740601)/(139.817505-139.740601);float yN=log(tan(.7853982+radians(35.657296)*.5)),yS=log(tan(.7853982+radians(35.603719)*.5)),yy=log(tan(.7853982+radians(lat)*.5));float v=(yN-yy)/(yN-yS);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));return mix(vec3(.5,.53,.56),c,e);}';
+const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x98a6b3);const AER17={value:null},Z17={value:0};const AER18={value:null},Z18={value:0},B18={value:new THREE.Vector4()};const AERGL='uniform sampler2D uAer,uAer17,uAer18;uniform float uDay,uHas,uZ17,uZ18;uniform vec4 uB18;float mY(float la){return log(tan(.7853982+radians(la)*.5));}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float lon=139.776+w.x/9048.0434;float lat=35.63-w.z/11132.;float yy=mY(lat);float u=(lon-139.740601)/(139.817505-139.740601);float yN=mY(35.657296),yS=mY(35.603719);float v=(yN-yy)/(yN-yS);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(lon-139.762573)/(139.801025-139.762573);float n2=mY(35.641673),s2=mY(35.614884);float v2=(n2-yy)/(n2-s2);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(lon-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.12,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}return c;}';
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 const cam=new THREE.PerspectiveCamera(40,1,4,6000);
 const L2=new CSS2DRenderer({element:document.getElementById('lab')});
@@ -395,7 +395,7 @@ const anchor=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add
 const FORTS=[];
 // 残る2基は台座をPLATEAU土地利用の島の輪郭で作る(v45、第三は陸への細い道を除く)
 const FORTO=[[[6.2,11.9],[11.3,-3.5],[10.6,-8.6],[9.6,-8.4],[5.1,-9.6],[4.4,-7.0],[-2.4,-9.1],[-5.5,-7.6],[-6.5,-4.5],[-8.3,-1.5],[-9.8,2.3],[-10.0,4.0],[-9.8,5.6],[-10.0,6.3]],[[-8.9,3.3],[-8.8,5.1],[0.1,8.3],[6.4,5.2],[8.0,-0.1],[9.0,-0.9],[8.7,-2.2],[9.1,-3.5],[8.9,-4.2],[8.2,-5.1],[7.2,-5.6],[2.7,-6.4],[-2.0,-8.2],[-3.2,-8.2],[-4.5,-7.6],[-6.3,-4.9],[-6.8,-2.3],[-8.0,0.5]]];
-[[-36.5,-40.5,1],[-85.7,-40.9,1],[-58,-44,0],[-70,-68,0],[-50,-60,0],[-110,-20,0]].forEach(([x,z,keep],i)=>{let g;if(keep){const sh=new THREE.Shape();FORTO[i].forEach(([px,pz],j)=>j?sh.lineTo(px,-pz):sh.moveTo(px,-pz));g=new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,-.25,0)}else{g=new THREE.CylinderGeometry(6,7,1.4,5);g.translate(0,.4,0)}const grp=new THREE.Group();const slab=new THREE.Mesh(g,tr(new THREE.MeshStandardMaterial({color:0x2a3a2c,emissive:0x1d3a24,emissiveIntensity:.5}))),eg=edges(g,0x9fe8b0,.7),trs=new THREE.Group();grp.add(slab);grp.add(eg);grp.add(trs);if(keep)FORTS.push({slab,eg,trs});
+[[-36.5,-40.5,1],[-85.7,-40.9,1],[-58,-44,0],[-70,-68,0],[-50,-60,0],[-110,-20,0]].forEach(([x,z,keep],i)=>{let g;if(keep){const sh=new THREE.Shape();FORTO[i].forEach(([px,pz],j)=>j?sh.lineTo(px,-pz):sh.moveTo(px,-pz));g=new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,-.32,0)}else{g=new THREE.CylinderGeometry(6,7,1.4,5);g.translate(0,.4,0)}const grp=new THREE.Group();const slab=new THREE.Mesh(g,tr(new THREE.MeshStandardMaterial({color:0x2a3a2c,emissive:0x1d3a24,emissiveIntensity:.5}))),eg=edges(g,0x9fe8b0,.7),trs=new THREE.Group();grp.add(slab);grp.add(eg);grp.add(trs);if(keep)FORTS.push({slab,eg,trs});
  for(let k=0;k<5;k++){const tree=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.6,6),tr(new THREE.MeshStandardMaterial({color:0x1d4a2c,emissive:0x0c2a16})));tree.position.set(Math.cos(k*1.3)*3,2,Math.sin(k*1.3)*3);trs.add(tree)}
  grp.position.set(x,0,z);if(!keep)grp.rotation.y=i;scene.add(grp);if(i===0)label('forts','第三台場',grp,5);if(i===1)label('forts','第六台場',grp,5);
  things.push({f:y=>setFade(grp,sm(1852,1854,y)*(keep?1:1-sm(1955,1975,y)))})});
@@ -451,7 +451,7 @@ async function loadCity(){
  const av=meta.av||[],ag=new THREE.BufferGeometry(),ap=new Float32Array(av.length*3),ac=new Float32Array(av.length*3);av.forEach((a,i)=>ap.set([a[0],a[1],a[2]],i*3));ag.setAttribute('position',new THREE.BufferAttribute(ap,3));ag.setAttribute('color',new THREE.BufferAttribute(ac,3));
  const am=glowMat(1.6,1);const AP=new THREE.Points(ag,am);AP.frustumCulled=false;scene.add(AP);
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
- await loadGround();
+ await loadGround();loadTrees().catch(e=>console.error('trees',e));
  LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
 }
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
@@ -491,6 +491,17 @@ async function loadLod2b(tex,dt){
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2B=gl.scene;
 }
 const uLand={value:0};
+// 木(v46):東京都「緑のオープンデータ」の公園と第六台場の中で、航空写真が木の茂みに見える場所(tools/trees.py)
+async function loadTrees(){
+ const b=await (await fetch('trees.bin?v=46')).arrayBuffer();let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let n=b.byteLength/5|0;const XY=new Int16Array(b,0,n*2),SC=new Uint8Array(b,n*4,n);if(coarse0)n=Math.min(n,5000);
+ const g=new THREE.IcosahedronGeometry(.3,0);g.scale(1,1.15,1);g.translate(0,.36,0);
+ const m=new THREE.MeshLambertMaterial({color:0xffffff});
+ const im=new THREE.InstancedMesh(g,m,n);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S3=new THREE.Vector3(),E=new THREE.Euler(),C=new THREE.Color();
+ for(let i=0;i<n;i++){const s=.55+SC[i]/255*.75;V.set(XY[i*2]*.05,.42,XY[i*2+1]*.05);E.set(0,rnd()*6.28,0);Q.setFromEuler(E);S3.set(s,s*(.85+rnd()*.35),s);M.compose(V,Q,S3);im.setMatrixAt(i,M);C.setHSL(.25+rnd()*.07,.35+rnd()*.2,.16+rnd()*.08);im.setColorAt(i,C)}
+ im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.computeBoundingSphere();city.add(im);window.TREES=im;
+ FORTS.forEach(f=>f.trs.userData.off=1);
+ things.push({f:y=>{im.visible=y>=1995}});
+}
 async function loadGround(){
  const meta=await (await fetch('ground.json')).json();const res=await fetch('ground.bin.gz');const total=meta.gz;let got=0;
  const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.8+.15*got/total,`土地と道路を読み込み中 ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`);c.enqueue(ch)}});
@@ -500,7 +511,7 @@ async function loadGround(){
  // 土地(PLATEAU 土地利用)
  const lp=new Float32Array(meta.lv*3),lc=new Float32Array(meta.lv);for(let i=0;i<meta.lv;i++){lp[i*3]=LV[i*2]*.05;lp[i*3+1]=.45;lp[i*3+2]=LV[i*2+1]*.05;lc[i]=LC[i]}
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));lg.setAttribute('cls',new THREE.BufferAttribute(lc,1));lg.setIndex(new THREE.BufferAttribute(LI,1));
- const lm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uAer17:AER17,uZ17:Z17,uDay:DAY,uHas:HAS},vertexShader:'attribute float cls;uniform float uL;varying vec3 w;varying float vc;void main(){float nw=step(63.5,cls);vc=cls-nw*64.;vec3 p=position;p.y-=nw*(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ const lm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uAer17:AER17,uZ17:Z17,uAer18:AER18,uZ18:Z18,uB18:B18,uDay:DAY,uHas:HAS},vertexShader:'attribute float cls;uniform float uL;varying vec3 w;varying float vc;void main(){float nw=step(63.5,cls);vc=cls-nw*64.;vec3 p=position;p.y-=nw*(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
  fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;varying float vc;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 c=vec3(.03,.04,.055);if(abs(vc-17.)<.5||abs(vc-5.)<.5||abs(vc-3.)<.5)c=vec3(.012,.045,.028);else if(abs(vc-15.)<.5){c=vec3(.05,.053,.06);}else if(abs(vc-16.)<.5)c=vec3(.04,.04,.045);else if(vc>21.5)c=vec3(.035,.04,.05);
  c+=vec3(.018,.022,.03)*pow(n(w.xz*.05),2.);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.14,.6),a*.8,uDay);else c=mix(c,vec3(.4,.424,.448),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
@@ -509,7 +520,7 @@ async function loadGround(){
  // 道路(PLATEAU 道路モデル)
  const rp=new Float32Array(meta.rv*3);for(let i=0;i<meta.rv;i++){rp[i*3]=RV[i*2]*.05;rp[i*3+1]=.47;rp[i*3+2]=RV[i*2+1]*.05}
  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setIndex(new THREE.BufferAttribute(RI,1));
- const rmat=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uAer17:AER17,uZ17:Z17,uDay:DAY,uHas:HAS},vertexShader:'uniform float uL;varying vec3 w;void main(){vec3 p=position;p.y-=(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ const rmat=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uAer17:AER17,uZ17:Z17,uAer18:AER18,uZ18:Z18,uB18:B18,uDay:DAY,uHas:HAS},vertexShader:'uniform float uL;varying vec3 w;void main(){vec3 p=position;p.y-=(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
  fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 c=vec3(.05,.053,.06)+vec3(.008,.008,.009)*(n(w.xz*.25)-.5)+vec3(.006)*(h(floor(w.xz*40.))-.5);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.16,.5),a*.8,uDay);else c=mix(c,vec3(.4,.424,.448),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
  const rmesh=new THREE.Mesh(rg,rmat);rmesh.frustumCulled=false;city.add(rmesh);
@@ -775,7 +786,20 @@ function setAer(y){aerY=y;if(!aerOn)return;const f=aerFor(S.override??S.year);if
  if(AERTX[f]){aerApply(f);return}clearTimeout(aerT);aerT=setTimeout(aerPump,350)}
 function loadAer(){if(aerOn)return;aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=bmpTex('aerial-z17.jpg?v=33').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
 // 地図を閉じたら写真を全部捨てて、地図を開く前のメモリに戻す
-function aerOff(){aerGen++;aerOn=false;aerWant=null;aerCur=null;clearTimeout(aerT);HAS.value=0;Z17.value=0;AERT.value=null;Object.keys(AERTX).forEach(k=>{AERTX[k].dispose();delete AERTX[k]});if(AER17.value){AER17.value.dispose();AER17.value=null}z17P=null}
+// 近くだけ細かい写真(v46):カメラが寄ったら、注視点のまわりの地理院タイルz18を4×4枚(1024px角)だけ読む。離れたら使わない、地図を閉じたら捨てる
+const T18={cv:null,tex:null,key:'',busy:false,fail:0,last:0,gen:0};
+function t18Update(now){if(!aerOn||aerCur!=='aerial.jpg'||T18.fail>2||!window.ODBMAP||!ODBMAP.on){Z18.value=0;return}
+ if(now-T18.last<400)return;T18.last=now;const c=ODBMAP.ctl,dist=c.object.position.distanceTo(c.target);if(dist>75){Z18.value=0;return}
+ const lon=139.776+c.target.x/9048.0434,lat=35.63-c.target.z/11132.,n=262144;const fx=(lon+180)/360*n,fy=(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*n;
+ const x0=Math.round(fx)-2,y0=Math.round(fy)-2,key=x0+'/'+y0;if(T18.key===key){if(T18.tex)Z18.value=1;return}
+ if(T18.busy)return;if(T18.tex&&Math.abs(fx-(+T18.key.split('/')[0]+2))<1.2&&Math.abs(fy-(+T18.key.split('/')[1]+2))<1.2){Z18.value=1;return}
+ T18.busy=true;const g=T18.gen;const jobs=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)jobs.push(new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r({im,i,j});im.onerror=()=>r(null);im.src=`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/${x0+i}/${y0+j}.jpg`}));
+ Promise.all(jobs).then(rs=>{T18.busy=false;if(g!==T18.gen||!aerOn)return;const ok=rs.filter(Boolean);if(ok.length<12){T18.fail++;return}
+  if(!T18.cv){T18.cv=document.createElement('canvas');T18.cv.width=T18.cv.height=1024}const x=T18.cv.getContext('2d');x.fillStyle='#808890';x.fillRect(0,0,1024,1024);ok.forEach(({im,i,j})=>x.drawImage(im,i*256,j*256));
+  if(!T18.tex){T18.tex=new THREE.CanvasTexture(T18.cv);T18.tex.colorSpace=THREE.SRGBColorSpace;T18.tex.anisotropy=8}else T18.tex.needsUpdate=true;
+  AER18.value=T18.tex;T18.key=key;B18.value.set(x0/n*360-180,(x0+4)/n*360-180,Math.PI*(1-2*y0/n),Math.PI*(1-2*(y0+4)/n));Z18.value=1})}
+function t18Off(){T18.gen++;T18.busy=false;T18.key='';Z18.value=0;AER18.value=null;if(T18.tex){T18.tex.dispose();T18.tex=null}T18.cv=null}
+function aerOff(){t18Off();aerGen++;aerOn=false;aerWant=null;aerCur=null;clearTimeout(aerT);HAS.value=0;Z17.value=0;AERT.value=null;Object.keys(AERTX).forEach(k=>{AERTX[k].dispose();delete AERTX[k]});if(AER17.value){AER17.value.dispose();AER17.value=null}z17P=null}
 things.push({f:y=>setAer(y)});
 if(Q.has('day')){DAY.t=1;DAY.value=.999;loadAer()}
 // 地図モード:文章を隠して、地図を自由に回して見る(2026-12-08)
@@ -798,7 +822,9 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
  if(MAP.on){MAP.ctl.update();cp.copy(cam.position);cl.copy(MAP.ctl.target)}else{const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);}
  if(S.focus!==lastFocus){lastFocus=S.focus;const f=new Set(S.focus.split(',').filter(Boolean));Object.entries(labels).forEach(([k,arr])=>arr.forEach(o=>{o.d.style.opacity=f.has(k)?1:0}))}
  Object.values(labels).forEach(arr=>arr.forEach(o=>{o.d.classList.toggle('ghost',!!o.obj.userData.dead);if(MAP.on&&MAP.lab)o.d.style.opacity=(o.obj.userData.dead||!o.obj.visible)?0:1}));
- {const ph=HAS.value>.5&&DAY.value>.5;FORTS.forEach(f=>{f.slab.visible=f.eg.visible=f.trs.visible=!ph})}
+ {const hn=document.getElementById('mhint');if(hn&&window.ODBMAP&&ODBMAP.on){const y=S.override??S.year,old=DAY.t<.5&&y<2014&&y>=1944,tx=old?'昔の航空写真は右上の「昼にする」で見られます':'1本指で回す・2本指で拡大と移動。下のつまみで年を動かす';if(hn.textContent!==tx){hn.textContent=tx;hn.style.color=old?'#5fe1ff':''}}}
+ t18Update(performance.now());
+ {const ph=HAS.value>.5&&DAY.value>.5;FORTS.forEach(f=>{f.slab.visible=f.eg.visible=!ph;f.trs.visible=!ph&&!f.trs.userData.off})}
  comp.render();L2.render(scene,cam);requestAnimationFrame(frame)}
 frame();cv.classList.add('on');
 </script>
