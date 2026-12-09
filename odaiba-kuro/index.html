@@ -393,9 +393,11 @@ const anchor=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add
 // 第三・第六はPLATEAU土地利用の島の重心に合わせた(2026-12-08)。ほかの4基は位置はイメージ
 // 昼に航空写真が出ているときは、残る2基(第三・第六)の作り物の台座・縁・木を隠して写真の島を見せる(v44)
 const FORTS=[];
-[[-36.5,-40.5,1],[-85.7,-40.9,1],[-58,-44,0],[-70,-68,0],[-50,-60,0],[-110,-20,0]].forEach(([x,z,keep],i)=>{const r=keep?1.3:1,g=new THREE.CylinderGeometry(6*r,7*r,1.4,5);g.translate(0,.4,0);const grp=new THREE.Group();const slab=new THREE.Mesh(g,tr(new THREE.MeshStandardMaterial({color:0x2a3a2c,emissive:0x1d3a24,emissiveIntensity:.5}))),eg=edges(g,0x9fe8b0,.7),trs=new THREE.Group();grp.add(slab);grp.add(eg);grp.add(trs);if(keep)FORTS.push({slab,eg,trs});
+// 残る2基は台座をPLATEAU土地利用の島の輪郭で作る(v45、第三は陸への細い道を除く)
+const FORTO=[[[6.2,11.9],[11.3,-3.5],[10.6,-8.6],[9.6,-8.4],[5.1,-9.6],[4.4,-7.0],[-2.4,-9.1],[-5.5,-7.6],[-6.5,-4.5],[-8.3,-1.5],[-9.8,2.3],[-10.0,4.0],[-9.8,5.6],[-10.0,6.3]],[[-8.9,3.3],[-8.8,5.1],[0.1,8.3],[6.4,5.2],[8.0,-0.1],[9.0,-0.9],[8.7,-2.2],[9.1,-3.5],[8.9,-4.2],[8.2,-5.1],[7.2,-5.6],[2.7,-6.4],[-2.0,-8.2],[-3.2,-8.2],[-4.5,-7.6],[-6.3,-4.9],[-6.8,-2.3],[-8.0,0.5]]];
+[[-36.5,-40.5,1],[-85.7,-40.9,1],[-58,-44,0],[-70,-68,0],[-50,-60,0],[-110,-20,0]].forEach(([x,z,keep],i)=>{let g;if(keep){const sh=new THREE.Shape();FORTO[i].forEach(([px,pz],j)=>j?sh.lineTo(px,-pz):sh.moveTo(px,-pz));g=new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,-.25,0)}else{g=new THREE.CylinderGeometry(6,7,1.4,5);g.translate(0,.4,0)}const grp=new THREE.Group();const slab=new THREE.Mesh(g,tr(new THREE.MeshStandardMaterial({color:0x2a3a2c,emissive:0x1d3a24,emissiveIntensity:.5}))),eg=edges(g,0x9fe8b0,.7),trs=new THREE.Group();grp.add(slab);grp.add(eg);grp.add(trs);if(keep)FORTS.push({slab,eg,trs});
  for(let k=0;k<5;k++){const tree=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.6,6),tr(new THREE.MeshStandardMaterial({color:0x1d4a2c,emissive:0x0c2a16})));tree.position.set(Math.cos(k*1.3)*3,2,Math.sin(k*1.3)*3);trs.add(tree)}
- grp.position.set(x,0,z);grp.rotation.y=i;scene.add(grp);if(i===0)label('forts','第三台場',grp,5);if(i===1)label('forts','第六台場',grp,5);
+ grp.position.set(x,0,z);if(!keep)grp.rotation.y=i;scene.add(grp);if(i===0)label('forts','第三台場',grp,5);if(i===1)label('forts','第六台場',grp,5);
  things.push({f:y=>setFade(grp,sm(1852,1854,y)*(keep?1:1-sm(1955,1975,y)))})});
 
 // 本物の街(PLATEAU)
