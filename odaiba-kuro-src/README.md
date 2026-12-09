@@ -37,6 +37,7 @@ cat archives/tokyo-dt-ortho-z17-2x.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z1
 | shuto-expressway.geojson（2026-12-09追加） | 首都高 台場線（11号）＋湾岸線（B）の線形（OSM路線リレーション由来、緯度経度。湾岸線は東京湾北岸の範囲で切り取り） |
 | unicorn-gundam.geojson（2026-12-09追加） | 実物大ユニコーンガンダム立像の輪郭ポリゴン＋中心点（OSM由来） |
 | city-circuit.geojson（2026-12-09追加） | シティサーキット東京ベイの敷地・屋外コース・ガレージ棟（OSM由来）。開業日等の出典は下記参照 |
+| arena-buildings.geojson（2026-12-09追加） | シティサーキット東京ベイの retail 棟2棟と船の科学館「宗谷」の輪郭（OSM由来）。トヨタアリーナ敷地内の建物と船の科学館本館はOSMに未登録（下記参照） |
 
 ## 座標メモ
 
@@ -113,6 +114,13 @@ cat archives/tokyo-dt-ortho-z17-2x.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z1
 - 所在地：東京都江東区青海1-3（パレットタウン跡地、MEGA WEB跡地の一部）。運営はトムス
 - 開業：**プレオープン 2023-10-28／グランドオープン 2023-12-17**。出典：森ビル プレスリリース（2023-10-05、当初予定はグランドオープン11月23日と発表）https://www.mori.co.jp/press/release/ev/ 、実際のグランドオープン日は Wikipedia「CITY CIRCUIT TOKYO BAY」およびファッションプレス（2023-12-17）
 - 暫定利用の終了：**公式発表に終了日の明示なし**。森ビルの発表は「暫定的に賃貸」とのみ。運営側の説明として「5年間の期間限定営業」と報じられている（キッズイベント他）。2023年開業＋5年なら2028年ごろが目安だが、確定日ではない
+
+### arena-buildings.geojson（2026-12-09追加）
+- 出典：OpenStreetMap（ODbL）。各フィーチャの properties にOSMのway番号とタグ一式を収録
+- 収録できたもの：シティサーキット東京ベイの retail 棟2棟（way 1263368462／1263368463。ガレージ棟以外の建物はこの2棟のみ）、船の科学館の南極観測船「宗谷」（way 173762751、building=yes／historic=ship）
+- **無かったもの（2026-12-09時点のOSMで確認）**：
+  - TOYOTA ARENA TOKYO の敷地（way 328162164）内には building タグのwayが1件も無い。メインアリーナ・西の三角の棟・南の低い棟はいずれもOSM未登録で、Google写真から写した形の置き換え先はOSM側に存在しない
+  - 船の科学館の本館（船型の建物）もOSMに building 輪郭が無い。本館の輪郭はPLATEAU 2025年度版にある（gml-bldg-brid.zip 内 53393641_bldg、建物ID bldg_6bdbf69f-c2b6-46fc-94ba-3091e3e5160e、高さ70.6m）
 
 ### 緑ポリゴン（parks.geojson / parks_ll.json）
 - 出典：東京都「緑のオープンデータ」（都立＋区市町村立＋海上公園・開園区域）
