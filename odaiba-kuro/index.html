@@ -41,6 +41,7 @@ p{margin:.55em 0}a{color:var(--aqua)}
 body.mapmode main,body.mapmode nav.top,body.mapmode .hud,body.mapmode .rail,body.mapmode .mapbtn{opacity:0!important;pointer-events:none!important}
 body.mapmode .mappanel,body.mapmode .mapclose{display:block}body.mapmode #gl{z-index:6;touch-action:none}body.mapmode #lab{z-index:6}
 html.mapmode,html.mapmode body{overflow:hidden}
+body.mapdone .mappanel,body.mapdone .mapclose{display:none!important}
 
 #lab{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;z-index:1}
 .nogl body,.nogl{background:radial-gradient(120% 80% at 70% 30%,#0b2742,#040c16 70%) fixed}
@@ -345,7 +346,16 @@ import {Reflector} from 'three/addons/objects/Reflector.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','lod2'].filter(k=>Q.has(k));if(on.length){const b=document.createElement('div');b.textContent='テスト: '+on.join(' / ');b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
 const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
+// 調査用(2026-12-09 v39):?dbg で各段階をiPhone内(localStorage)に記録し、次に開いた時に前回の記録を表示する。
+// 切り分け:?noaer=地図で航空写真を読まない/?noblur=ぼかし効果を全部切る/?keephide=閉じてもページ本文を出さない
+const DBG=Q.has('dbg');const DL=m=>{if(!DBG)return;try{const a=JSON.parse(localStorage.getItem('odbdbg')||'[]');a.push((performance.now()/1000).toFixed(2)+' '+m);localStorage.setItem('odbdbg',JSON.stringify(a.slice(-60)))}catch(e){}};
+if(DBG){let prev='';try{prev=JSON.parse(localStorage.getItem('odbdbg')||'[]').join('\n');localStorage.setItem('odbdbg','[]')}catch(e){prev='(記録を読めない)'}
+ const bx=document.createElement('pre');bx.textContent='前回の記録(タップで閉じる)\n'+(prev||'(なし)');bx.style.cssText='position:fixed;left:6px;top:90px;z-index:99;max-width:70vw;max-height:60vh;overflow:auto;background:rgba(0,0,0,.85);color:#9f9;font:10px/1.35 monospace;padding:6px;border-radius:6px;white-space:pre-wrap';bx.onclick=()=>bx.remove();document.body.appendChild(bx);
+ DL('load '+innerWidth+'x'+innerHeight+' dpr'+devicePixelRatio+' '+[...Q.keys()].join(','));
+ addEventListener('resize',()=>DL('resize '+innerWidth+'x'+innerHeight));addEventListener('pagehide',()=>DL('pagehide'));document.addEventListener('visibilitychange',()=>DL('vis '+document.visibilityState));
+ addEventListener('error',e=>DL('err '+e.message));addEventListener('unhandledrejection',e=>DL('rej '+(e.reason&&e.reason.message||e.reason)))}
+if(Q.has('noblur')){const st=document.createElement('style');st.textContent='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';document.head.appendChild(st)}
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});cv.addEventListener('webglcontextlost',()=>DL('CONTEXT LOST'));if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const BG=new THREE.Color(0x040c16),FOG=.0021;
 // 昼モードと航空写真(2026-12-08)
@@ -757,7 +767,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=match
 // 年代別の航空写真(国土地理院「地理院タイル」の過去空中写真と全国最新写真。範囲はaerial.jpgと同じ。年のつまみで切り替え、2026-12-09)
 const AERS=[[1944,'aerial-1947.jpg'],[1956,'aerial-1965.jpg'],[1970.5,'aerial-1976.jpg'],[1978.5,'aerial-1981.jpg'],[1983,'aerial-1985.jpg'],[1986.5,'aerial-1988.jpg'],[1997.5,'aerial-2007.jpg'],[2014,'aerial.jpg']];
 // 写真はImageBitmapで読み、GPUへ送ったら元画像を捨てる(iPhoneのメモリ対策、2026-12-09 v38)
-const bmpTex=u=>typeof createImageBitmap==='undefined'?new THREE.TextureLoader().loadAsync(u):new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY'}).loadAsync(u).then(b=>{const t=new THREE.Texture(b);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{if(b.close)b.close();t.onUpdate=null};return t});
+const bmpTex=u=>typeof createImageBitmap==='undefined'?new THREE.TextureLoader().loadAsync(u):new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY'}).loadAsync(u).then(b=>{const t=new THREE.Texture(b);DL('img '+u.split('?')[0]+' '+b.width+'x'+b.height);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{if(b.close)b.close();t.onUpdate=null};return t});
 const AERTX={};let aerOn=false,aerWant=null,aerCur=null,aerY=2026,z17P=null,aerT=0,aerBusy=false,aerGen=0;
 const aerFor=y=>{let f=null;AERS.forEach(([a,n])=>{if(y>=a)f=n});return f};
 // 写真は1枚ずつ読む。年が動いている間は読まず、止まってから0.35秒後に読む(閉じた時に複数枚を同時に読んで落ちていた、2026-12-09 v37)
@@ -766,7 +776,7 @@ function aerPump(){if(aerBusy||!aerOn)return;const f=aerWant;if(!f)return;if(AER
  bmpTex(f+'?v=33').then(t=>{aerBusy=false;if(g!==aerGen||!aerOn||aerWant!==f){t.dispose();if(aerOn)aerPump();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AERTX[f]=t;aerApply(f)}).catch(e=>{aerBusy=false;console.error('aerial',f,e)})}
 function setAer(y){aerY=y;if(!aerOn)return;const f=aerFor(S.override??S.year);if(f===aerWant)return;aerWant=f;if(!f){HAS.value=0;return}
  if(AERTX[f]){aerApply(f);return}clearTimeout(aerT);aerT=setTimeout(aerPump,350)}
-function loadAer(){if(aerOn)return;aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=bmpTex('aerial-z17.jpg?v=33').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
+function loadAer(){if(aerOn||Q.has('noaer'))return;DL('aer on');aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=bmpTex('aerial-z17.jpg?v=33').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
 // 地図を閉じたら写真を全部捨てて、地図を開く前のメモリに戻す
 function aerOff(){aerGen++;aerOn=false;aerWant=null;aerCur=null;clearTimeout(aerT);HAS.value=0;Z17.value=0;AERT.value=null;Object.keys(AERTX).forEach(k=>{AERTX[k].dispose();delete AERTX[k]});if(AER17.value){AER17.value.dispose();AER17.value=null}z17P=null}
 things.push({f:y=>setAer(y)});
@@ -775,15 +785,15 @@ if(Q.has('day')){DAY.t=1;DAY.value=.999;loadAer()}
 const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MAP;
 {const c=MAP.ctl;c.enabled=false;c.enableDamping=true;c.dampingFactor=.08;c.minDistance=6;c.maxDistance=900;c.maxPolarAngle=1.48;c.screenSpacePanning=false;c.zoomSpeed=1.2;
  const lb=document.getElementById('maplab');lb.addEventListener('click',()=>{MAP.lab=!MAP.lab;lb.textContent=MAP.lab?'名前を消す':'名前を出す';S.focus=MAP.lab?Object.keys(labels).join(','):'';lastFocus=null});
- const db=document.getElementById('mapday');db.addEventListener('click',()=>{DAY.t=DAY.t?0:1;db.textContent=DAY.t?'夜にする':'昼にする';loadAer()});
+ const db=document.getElementById('mapday');db.addEventListener('click',()=>{DAY.t=DAY.t?0:1;DL('day '+DAY.t);db.textContent=DAY.t?'夜にする':'昼にする';loadAer()});
  const btn=document.getElementById('mapbtn'),cls=document.getElementById('mapclose'),sl=document.getElementById('mslider'),my=document.getElementById('myr');
  const toY=v=>{const p=v/10;return p<15?1850+p/15*135:1985+(p-15)/85*60},toV=y=>{const p=y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;return Math.round(p*10)};
  const setY=()=>{const y=toY(+sl.value);S.override=y;my.textContent=Math.floor(y)};
  sl.addEventListener('input',setY);
- btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();loadAer();db.textContent=DAY.t?'夜にする':'昼にする';MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
- cls.addEventListener('click',()=>{if(!MAP.on)return;MAP.on=false;DAY.t=0;aerOff();db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')},250)))});}
-function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
+ btn.addEventListener('click',()=>{DL('map open y='+S.shown.toFixed(1));MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();loadAer();db.textContent=DAY.t?'夜にする':'昼にする';MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
+ cls.addEventListener('click',()=>{if(!MAP.on)return;DL('close tap day='+DAY.value.toFixed(2)+' y='+S.shown.toFixed(1)+' year='+S.year);MAP.on=false;DAY.t=0;aerOff();DL('close aerOff');db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;MAP.cf=0;DL('close state');
+  requestAnimationFrame(()=>{DL('close raf1');requestAnimationFrame(()=>{DL('close raf2');setTimeout(()=>{if(Q.has('keephide')){document.body.classList.add('mapdone');DL('close keephide');return}DL('close class-remove start');document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode');DL('close class-remove done')},250)})})});}
+function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;if(DBG&&MAP.cf!=null){MAP.cf++;if([1,2,3,5,10,20,40,80,160].includes(MAP.cf))DL('f'+MAP.cf+' day='+DAY.value.toFixed(2)+' y='+y.toFixed(1)+' cam='+cam.position.toArray().map(v=>v.toFixed(0)).join(','));if(MAP.cf>160)MAP.cf=null}
  if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
@@ -792,7 +802,7 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
  if(MAP.on){MAP.ctl.update();cp.copy(cam.position);cl.copy(MAP.ctl.target)}else{const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);}
  if(S.focus!==lastFocus){lastFocus=S.focus;const f=new Set(S.focus.split(',').filter(Boolean));Object.entries(labels).forEach(([k,arr])=>arr.forEach(o=>{o.d.style.opacity=f.has(k)?1:0}))}
  Object.values(labels).forEach(arr=>arr.forEach(o=>{o.d.classList.toggle('ghost',!!o.obj.userData.dead);if(MAP.on&&MAP.lab)o.d.style.opacity=(o.obj.userData.dead||!o.obj.visible)?0:1}));
- comp.render();L2.render(scene,cam);requestAnimationFrame(frame)}
+ if(DBG&&MAP.cf!=null&&MAP.cf<4)DL('f'+MAP.cf+' pre-render');comp.render();if(DBG&&MAP.cf!=null&&MAP.cf<4)DL('f'+MAP.cf+' rendered');L2.render(scene,cam);requestAnimationFrame(frame)}
 frame();cv.classList.add('on');
 </script>
 </body>

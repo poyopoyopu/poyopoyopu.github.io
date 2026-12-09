@@ -1,1 +1,1 @@
-odaiba-kuro v38 memory-fix day-buildings
+odaiba-kuro v39 debug-log
