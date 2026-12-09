@@ -346,7 +346,7 @@ import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','lod2'].filter(k=>Q.has(k));if(on.length){const b=document.createElement('div');b.textContent='テスト: '+on.join(' / ');b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
+const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','lod2'].filter(k=>Q.has(k));if(on.length){const b=document.createElement('div');b.id='tbadge';b.dataset.base='テスト: '+on.join(' / ');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
 const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
@@ -493,7 +493,7 @@ async function loadLod2b(tex,dt){
 const uLand={value:0};
 // 木(v46):東京都「緑のオープンデータ」の公園と第六台場の中で、航空写真が木の茂みに見える場所(tools/trees.py)
 async function loadTrees(){
- const b=await (await fetch('trees.bin?v=46')).arrayBuffer();let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let n=b.byteLength/5|0;const XY=new Int16Array(b,0,n*2),SC=new Uint8Array(b,n*4,n);if(coarse0)n=Math.min(n,5000);
+ const b=await (await fetch('trees.bin?v=47')).arrayBuffer();let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let n=b.byteLength/5|0;const XY=new Int16Array(b,0,n*2),SC=new Uint8Array(b,n*4,n);if(coarse0)n=Math.min(n,5000);
  const g=new THREE.IcosahedronGeometry(.3,0);g.scale(1,1.15,1);g.translate(0,.36,0);
  const m=new THREE.MeshLambertMaterial({color:0xffffff});
  const im=new THREE.InstancedMesh(g,m,n);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S3=new THREE.Vector3(),E=new THREE.Euler(),C=new THREE.Color();
@@ -787,17 +787,18 @@ function setAer(y){aerY=y;if(!aerOn)return;const f=aerFor(S.override??S.year);if
 function loadAer(){if(aerOn)return;aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=bmpTex('aerial-z17.jpg?v=33').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
 // 地図を閉じたら写真を全部捨てて、地図を開く前のメモリに戻す
 // 近くだけ細かい写真(v46):カメラが寄ったら、注視点のまわりの地理院タイルz18を4×4枚(1024px角)だけ読む。離れたら使わない、地図を閉じたら捨てる
-const T18={cv:null,tex:null,key:'',busy:false,fail:0,last:0,gen:0};
+const T18={cv:null,tex:null,key:'',busy:false,fail:0,last:0,gen:0,st:''};
+function t18St(t){if(T18.st===t)return;T18.st=t;const b=document.getElementById('tbadge');if(b)b.textContent=b.dataset.base+(t?' / 細写真: '+t:'')}
 function t18Update(now){if(!aerOn||aerCur!=='aerial.jpg'||T18.fail>2||!window.ODBMAP||!ODBMAP.on){Z18.value=0;return}
  if(now-T18.last<400)return;T18.last=now;const c=ODBMAP.ctl,dist=c.object.position.distanceTo(c.target);if(dist>75){Z18.value=0;return}
  const lon=139.776+c.target.x/9048.0434,lat=35.63-c.target.z/11132.,n=262144;const fx=(lon+180)/360*n,fy=(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*n;
  const x0=Math.round(fx)-2,y0=Math.round(fy)-2,key=x0+'/'+y0;if(T18.key===key){if(T18.tex)Z18.value=1;return}
  if(T18.busy)return;if(T18.tex&&Math.abs(fx-(+T18.key.split('/')[0]+2))<1.2&&Math.abs(fy-(+T18.key.split('/')[1]+2))<1.2){Z18.value=1;return}
- T18.busy=true;const g=T18.gen;const jobs=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)jobs.push(new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r({im,i,j});im.onerror=()=>r(null);im.src=`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/${x0+i}/${y0+j}.jpg`}));
- Promise.all(jobs).then(rs=>{T18.busy=false;if(g!==T18.gen||!aerOn)return;const ok=rs.filter(Boolean);if(ok.length<12){T18.fail++;return}
+ T18.busy=true;t18St('読込中');const g=T18.gen;const jobs=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)jobs.push(new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r({im,i,j});im.onerror=()=>r(null);im.src=`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/${x0+i}/${y0+j}.jpg`}));
+ Promise.all(jobs).then(rs=>{T18.busy=false;if(g!==T18.gen||!aerOn)return;const ok=rs.filter(Boolean);if(ok.length<12){T18.fail++;t18St('失敗'+T18.fail+' ('+ok.length+'/16)');return}
   if(!T18.cv){T18.cv=document.createElement('canvas');T18.cv.width=T18.cv.height=1024}const x=T18.cv.getContext('2d');x.fillStyle='#808890';x.fillRect(0,0,1024,1024);ok.forEach(({im,i,j})=>x.drawImage(im,i*256,j*256));
   if(!T18.tex){T18.tex=new THREE.CanvasTexture(T18.cv);T18.tex.colorSpace=THREE.SRGBColorSpace;T18.tex.anisotropy=8}else T18.tex.needsUpdate=true;
-  AER18.value=T18.tex;T18.key=key;B18.value.set(x0/n*360-180,(x0+4)/n*360-180,Math.PI*(1-2*y0/n),Math.PI*(1-2*(y0+4)/n));Z18.value=1})}
+  AER18.value=T18.tex;T18.key=key;B18.value.set(x0/n*360-180,(x0+4)/n*360-180,Math.PI*(1-2*y0/n),Math.PI*(1-2*(y0+4)/n));Z18.value=1;t18St('OK')}).catch(e=>{T18.busy=false;T18.fail++;t18St('失敗 '+e.name)})}
 function t18Off(){T18.gen++;T18.busy=false;T18.key='';Z18.value=0;AER18.value=null;if(T18.tex){T18.tex.dispose();T18.tex=null}T18.cv=null}
 function aerOff(){t18Off();aerGen++;aerOn=false;aerWant=null;aerCur=null;clearTimeout(aerT);HAS.value=0;Z17.value=0;AERT.value=null;Object.keys(AERTX).forEach(k=>{AERTX[k].dispose();delete AERTX[k]});if(AER17.value){AER17.value.dispose();AER17.value=null}z17P=null}
 things.push({f:y=>setAer(y)});
