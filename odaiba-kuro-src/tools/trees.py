@@ -57,6 +57,23 @@ for f in d['features']:
             # 木の茂み: 緑が勝っていて、芝生より暗い
             if gg > r * 1.02 and gg > b * 0.98 and 25 < lum < 105 and (2 * gg - r - b) > 8:
                 pts.append((x, z, lum))
+# 陸の上だけ残す(PLATEAU土地利用の三角形 ground.bin の中にある点)
+import gzip
+gm=json.load(open(f'{SITE}/ground.json'));gb=gzip.decompress(open(f'{SITE}/ground.bin.gz','rb').read())
+o=0;LV=np.frombuffer(gb,np.int16,gm['lv']*2,o).reshape(-1,2)*.05;o+=gm['lv']*4+gm['lv'];o+=(4-o%4)%4
+LI=np.frombuffer(gb,np.uint32,gm['li'],o).reshape(-1,3)
+T=LV[LI];B=2.0;grid={}
+for t,tri in enumerate(T):
+    (a0,b0),(a1,b1)=tri.min(0),tri.max(0)
+    for gx in range(int(a0//B),int(a1//B)+1):
+        for gz in range(int(b0//B),int(b1//B)+1): grid.setdefault((gx,gz),[]).append(t)
+def onland(x,z):
+    for t in grid.get((int(x//B),int(z//B)),()):
+        (ax,az),(bx,bz),(cx,cz)=T[t]
+        d1=(x-bx)*(az-bz)-(ax-bx)*(z-bz);d2=(x-cx)*(bz-cz)-(bx-cx)*(z-cz);d3=(x-ax)*(cz-az)-(cx-ax)*(z-az)
+        if not ((d1<0 or d2<0 or d3<0) and (d1>0 or d2>0 or d3>0)): return True
+    return False
+n0=len(pts);pts=[p for p in pts if onland(p[0],p[1])];print('on land',len(pts),'of',n0)
 rnd.shuffle(pts)
 pts = pts[:CAP]
 print('trees', len(pts))
