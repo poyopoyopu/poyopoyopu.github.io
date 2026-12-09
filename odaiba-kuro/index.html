@@ -627,7 +627,9 @@ function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.li
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
 // TOYOTA ARENA TOKYO(MEGA WEB跡地、2025年10月開業)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。敷地は© OpenStreetMap contributors(way 328162164)。
-// v62(2026-12-09):建物の輪郭(メインアリーナの楕円 約123×141m・南棟・西棟)を、ムーちゃんが完成後の航空写真(Esri World Imagery、2025年撮影)からトレースしたもの(±5m程度)に置き換えた。北東の小棟はOSM way 1120987245。南棟・西棟の高さは不明(イメージ)。
+// v62(2026-12-09):建物の輪郭(メインアリーナの楕円 約123×141m・南棟・西棟)を、ムーちゃんが完成後の航空写真(Esri World Imagery、2025年撮影)からトレースしたもの(±5m程度)に置き換えた。北東の小棟はOSM way 1120987245。
+// v62c(2026-12-09):南棟・西棟の高さ。公式の施設案内(東京都ユニークベニュー)で、西棟屋上のJOINT PARKと南棟屋上のadidas SPORTS PARKはどちらも4階(屋外)。屋上の高さをそろえて約15m(4階の床の高さの推計)にした。正確な高さは非公開のため推計。
+// トレースの規約:Esri World Imageryは、画像をなぞってベクターデータを作り公開することを認めている(画像そのものの再配布は不可)。このページは輪郭の座標だけを使い、画像は置いていない。出典表記はSRCにあり。
 // それより前の経緯 v55(2026-12-09)で作り直し:おっちゃんが送ってくれたGoogleマップの航空写真のスクショを、地理院写真の観覧車跡の円形スロープと運河の桟橋で位置合わせして、
 // 屋根の楕円(短径約106m・長径約126m、傾き)と、西の三角の棟・南のネット屋根の棟・その南の細長い棟の輪郭を写し取った(写真そのものは使っていない)。
 // 屋根は青みがかった金属の緩いドーム(写真の色に合わせた)、壁は縦の白いルーバーと足元のガラス。三角の棟の屋上はJOINT PARK、南の棟の屋上はネットで囲ったコート
@@ -689,7 +691,7 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
   const m=ext(sh,TH,G0,[paveM,triWM]);g.add(m);
   const ed=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:14}).rotateX(-Math.PI/2).translate(0,G0+TH,0),wallM);g.add(ed)}
  // 南の棟(屋上はネットで囲ったコート)
- {const S=[[55.68, 41.87], [59.46, 41.77], [61.99, 42.25], [63.73, 43.32], [64.32, 45.26], [61.99, 48.13], [57.91, 47.4], [56.55, 46.33], [55.19, 45.6], [55.0, 42.93]],h=1.15;g.add(ext(shp(S),h,G0,[netM,wallM]));
+ {const S=[[55.68, 41.87], [59.46, 41.77], [61.99, 42.25], [63.73, 43.32], [64.32, 45.26], [61.99, 48.13], [57.91, 47.4], [56.55, 46.33], [55.19, 45.6], [55.0, 42.93]],h=TH;g.add(ext(shp(S),h,G0,[netM,wallM]));
   const fr=[];for(let i=0;i<S.length;i++){const [a,b]=S[i],[c,d]=S[(i+1)%S.length];fr.push(new THREE.Vector3(a,G0+h+.35,b),new THREE.Vector3(c,G0+h+.35,d));fr.push(new THREE.Vector3(a,G0+h,b),new THREE.Vector3(a,G0+h+.35,b))}
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr),tr(new THREE.LineBasicMaterial({color:0xf2f4f6}),.45)))}
  // 北東の小棟(OSM way 1120987245の輪郭)。高さはイメージ
