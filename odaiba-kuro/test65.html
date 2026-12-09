@@ -501,9 +501,9 @@ async function loadLod2(tex,tex0,H){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
- tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
-  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
-void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
+  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
+void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{g=smoothstep(uSY-.25,uSY+.85,uY);}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF,uDay,uP0,uBK,uW,uGlow,uNW;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
@@ -578,7 +578,7 @@ async function loadLod2c(tex,dt){
  loadLod2d().catch(e=>console.error('lod2d',e));
 }
 // 芝浦・海岸・港南(JR線より海側、7メッシュ4,591棟)と東京タワー(PLATEAU 港区2025年度、ムーちゃん作 lod2d.glb・tower.glb)。lod2cの後に裏で読む(v64、2026-12-09)
-// テクスチャは明るくした後(lod2と同じ)。LOD1だけの建物(テクスチャなし)は灰色#8B9094で、夜は窓明かりを少し灯す。芝浦側には年のデータが無いので、どの年でも今の姿で出す
+// テクスチャは明るくした後(lod2と同じ)。LOD1だけの建物(テクスチャなし)は灰色#8B9094で、夜は窓明かりを少し灯す。芝浦側には年のデータが無いので、ざっくり1970年から出す(v65.1、それ以前は消す)
 // 東京タワーは番号1508で1958年12月から。線で描いたイメージのタワーは外す(ラベルは残す)。芝浦側の上に並べていたイメージの街並み(箱)は、本物の建物と重なる所だけ消す
 async function loadLod2d(){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
@@ -586,7 +586,7 @@ async function loadLod2d(){
  {const D=tMat.uniforms.uB.value.image.data;D.set([1958.9,9999,1.84,0],1508*4);tMat.uniforms.uB.value.needsUpdate=true}
  const gray=new THREE.DataTexture(new Uint8Array([139,144,148,255]),1,1);gray.colorSpace=THREE.SRGBColorSpace;gray.needsUpdate=true;
  const occ=new Set(),v=new THREE.Vector3(),CS=4;
- const fix=(sc,id,mark)=>sc.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uBK={value:0};m.uniforms.uP0={value:0};m.uniforms.uW={value:mp?0:.5};m.uniforms.map.value=mp||gray;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;
+ const fix=(sc,id,mark)=>sc.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uBK={value:0};m.uniforms.uP0={value:0};m.uniforms.uSY={value:id<0?1970:-1e4};m.uniforms.uW={value:mp?0:.5};m.uniforms.map.value=mp||gray;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;
   if(mp){mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4}o.material.dispose();o.material=m;o.frustumCulled=true;
   const P=o.geometry.attributes.position;o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(P.count).fill(id),1));
   if(mark){o.updateWorldMatrix(true,false);for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);occ.add(Math.floor(v.x/CS)+','+Math.floor(v.z/CS))}}});
