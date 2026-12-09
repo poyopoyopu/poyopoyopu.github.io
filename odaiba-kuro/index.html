@@ -253,7 +253,7 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <h2><small>SOURCES</small>出典</h2>
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <ol class="src" id="src"></ol>
- <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みと東京タワー・スカイツリーの位置と形はイメージ。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。2022年に取り壊されたパレットタウン東側(MEGA WEBなど)の建物だけ、23区(2022年度、2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
+ <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みと東京タワー・スカイツリーの位置と形はイメージ。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。取り壊された大江戸温泉物語(2021年閉館)とパレットタウン東側(MEGA WEBなど、2022年に取り壊し)の建物だけ、23区(2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
 
 <script>
@@ -491,6 +491,17 @@ async function loadLod2b(tex,dt){
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2B=gl.scene;
  // お台場ビッグトップ(2023年のシルク・ドゥ・ソレイユ公演の仮設テント群、青海1丁目R街区)はPLATEAU測量時にだけ建っていたので、2023年前半だけ出す(v49)
  {const D=tMat.uniforms.uB.value.image.data;[181,195,197,204,208,215,221,222,227,240,244,302,305,315,321].forEach(i=>{D[i*4]=2022.3;D[i*4+1]=2023.25});tMat.uniforms.uB.value.needsUpdate=true}
+ loadLod2c(tex,dt).catch(e=>console.error('lod2c',e));
+}
+// なくなった建物(PLATEAU 2020年度版=2016年調査、LOD2テクスチャ)。大江戸温泉物語の17棟と、パレットタウン東側(MEGA WEBなど)の7棟だけ(v51)
+// パレットタウン側は今までの白い建物(1499〜1505番)と同じ番号なので、出る年・消える年はそのまま。大江戸温泉は新しい番号1506
+async function loadLod2c(tex,dt){
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2c.glb?v=51');const seen=new Set();
+ {const D=tMat.uniforms.uB.value.image.data;D.set([2003.2,2021.68,.7,0],1506*4);tMat.uniforms.uB.value.needsUpdate=true}
+ let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
+ seen.forEach(i=>{if(i>=0&&i<1506)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2C=gl.scene;
 }
 const uLand={value:0};
 // 木(v46):東京都「緑のオープンデータ」の公園と第六台場の中で、航空写真が木の茂みに見える場所(tools/trees.py)
@@ -725,8 +736,8 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
   for(let k=0;k<7;k++){const a=top(Math.min(5.6,k*.95)),q=P(-2.4-k*1.25,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
   const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cl,3));tg.add(new THREE.LineSegments(cg,cm));}things.push({f:y=>setFade(tg,sm(1995,1995.6,y))});label('tele','テレポート橋',anchor(22.4,1.3,8.4),2);
  const ao=ribbon([[59.7, 14.22], [60.08, 13.96], [73.74, 4.77], [75.92, 3.31], [80.28, 0.37]],2.2,.7,.25);scene.add(ao);things.push({f:y=>{setFade(ao,on(y,1987.3,2025.85));ao.userData.dead=y>2025.9}});const aa=anchor(69.9,0,7.3);label('aomibr','青海橋(2025年11月から撤去工事)',aa,1.5);things.push({f:y=>{aa.visible=ao.visible;aa.userData.dead=ao.userData.dead}});}
-// 大江戸温泉物語(2003〜2021年9月、青海2-6-3)。位置と向きは航空写真の屋根に合わせた、形と高さはイメージ(v48)
-{const g=anchor(13.5,0,162.3);g.rotation.y=.367;
+// 大江戸温泉物語(2003〜2021年9月、青海2-6-3)。?lod2 のときは本物のデータ(PLATEAU 2020年度・2016年調査、lod2c.glb)を出すので、手作りの箱は ?lod2 なしのときだけ(v51)
+{const g=anchor(13.5,0,162.3);g.rotation.y=.367;if(!new URLSearchParams(location.search).has('lod2')){
  const wallM=stdM(0xe8dfcc,0x8a5a24,.7,.85,0),roofM=stdM(0x3b3d42,0x0c0d10,.2,.7,.15),woodM=stdM(0x5a3a22,0x1a0e06,.2,.8,0),lampM=stdM(0xffb060,0xff8a30,2.4,.5,0);
  const hip=(w,l,h)=>{const r=new THREE.CylinderGeometry(.22,.7071,1,4,1);r.rotateY(Math.PI/4);r.scale(w*1.1,h,l*1.06);return r};
  [[0,-3.5,6.2,4,.9,.55],[0,.2,6.6,3.4,1.35,.8],[-.4,3.6,5.2,3.4,.8,.5]].forEach(([x,z,w,l,h,rh])=>{
@@ -735,6 +746,7 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
   const rf=new THREE.Mesh(hip(w,l,rh),roofM);rf.position.set(x,h+.42+rh/2,z);g.add(rf);
   for(let k=-1;k<=1;k+=2){const lp=new THREE.Mesh(new THREE.BoxGeometry(.28,.36,.28),lampM);lp.position.set(x+k*(w/2+.12),.62,z-l/2+.4);g.add(lp)}});
  const gate=new THREE.Group();[-.7,.7].forEach(k=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.14,1,.14),woodM);p.position.set(k,.92,0);gate.add(p)});const gr=new THREE.Mesh(hip(1.9,.7,.3),roofM);gr.position.y=1.55;gate.add(gr);gate.position.set(-3.9,0,-1.2);gate.rotation.y=Math.PI/2;g.add(gate);
+ }
  label('oedo','大江戸温泉物語',g,3.2);things.push({f:y=>setFade(g,on(y,2003.2,2021.68))})}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
