@@ -22,6 +22,12 @@ cat archives/shadow-2026.png.b64.part* | base64 -d > shadow-2026.png
 cat archives/lod2-bright.glb.b64.part* | base64 -d > lod2-bright.glb
 cat archives/lod2c-bright.glb.b64.part* | base64 -d > lod2c-bright.glb
 cat archives/buildings-2026.png.b64.part* | base64 -d > buildings-2026.png
+
+### TOYOTA ARENA TOKYO の建物輪郭（geojson/toyota-arena-tokyo.geojson、2026-12-09追加）
+- 公式の施設全体図は略図で建物が誇張されていたため、実写の航空写真（Esri World Imagery、2025年撮影・完成後）から輪郭をトレースした。Webメルカトルのタイル座標で位置合わせ済みで、OSM敷地ポリゴン（way 328162164）と重ねて数m以内で一致することを確認済み
+- 精度は±5m程度（屋根の張り出しと写真の正射化誤差を含む）
+- 収録4件：メインアリーナ（楕円、約123×141m、面積約13,500㎡、高さ28m・最高35mは建築計画のお知らせより）、南棟（サブアリーナ＋adidas SPORTS PARKのコートを囲む棟、約4,450㎡）、西棟（約1,880㎡）、北側の小棟（OSM way 1120987245の実測輪郭、約79㎡）
+- 南棟・西棟の高さは未確認（null）
 ```
 
 `geojson/`（parks.geojson・parks_ll.json・wtr.geojson）と README はそのまま読める。
