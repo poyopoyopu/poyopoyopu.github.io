@@ -1,1 +1,1 @@
-odaiba-kuro v40 debug-pause
+odaiba-kuro v41 fix-close-crash(mapbtn blur)

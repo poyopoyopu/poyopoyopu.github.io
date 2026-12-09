@@ -31,7 +31,8 @@ p{margin:.55em 0}a{color:var(--aqua)}
 <style>
 #gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;opacity:0;transition:opacity 1.6s}
 #gl.on{opacity:1}
-.mapbtn{position:fixed;right:max(3vw,12px);bottom:62px;z-index:6;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.82);border:1px solid var(--aqua);border-radius:22px;padding:9px 16px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mapbtn{position:fixed;right:max(3vw,12px);bottom:62px;z-index:6;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.82);border:1px solid var(--aqua);border-radius:22px;padding:9px 16px;cursor:pointer}
+/* 「地図を見る」ボタンのぼかし(backdrop-filter)は外した。地図を閉じてこのボタンが再表示される瞬間に、動いている3D全体のぼかし直しでiPhoneのSafariごと落ちていた(?noblurで落ちないことを実機で確認、2026-12-09 v41) */
 @media(max-width:600px){.mapbtn{bottom:74px}}
 .mappanel{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;padding:12px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,12,22,0),rgba(4,12,22,.92) 35%)}
 .mappanel .row{display:flex;align-items:center;gap:12px}.mappanel .myr{font:800 30px "Inter Tight",sans-serif;color:#fff;min-width:3.2em}
