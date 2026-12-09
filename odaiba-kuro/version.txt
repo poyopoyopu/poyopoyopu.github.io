@@ -1,1 +1,1 @@
-odaiba-kuro v42 fix-close-crash(panel blur on touch)
+odaiba-kuro v43 remove-debug
