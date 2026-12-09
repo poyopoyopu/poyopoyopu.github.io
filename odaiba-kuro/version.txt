@@ -1,1 +1,1 @@
-odaiba-kuro v51 lod2c-oedo-palette-2016
+odaiba-kuro v52 lot-mask teleport-bridge-data
