@@ -21,6 +21,7 @@ cat archives/tokyo-dt-ortho-z17s.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17s
 cat archives/shadow-2026.png.b64.part* | base64 -d > shadow-2026.png
 cat archives/lod2-bright.glb.b64.part* | base64 -d > lod2-bright.glb
 cat archives/lod2c-bright.glb.b64.part* | base64 -d > lod2c-bright.glb
+cat archives/buildings-2026.png.b64.part* | base64 -d > buildings-2026.png
 ```
 
 `geojson/`（parks.geojson・parks_ll.json・wtr.geojson）と README はそのまま読める。
@@ -123,6 +124,12 @@ cat archives/lod2c-bright.glb.b64.part* | base64 -d > lod2c-bright.glb
 - 建物セットは「今（2026年）」：PLATEAU 2025の2,425棟から、解体済みの船の科学館本館（2024年2月〜解体、2025年夏に更地）を除外。PLATEAU未収録の東京ドリームパークはOSM輪郭＋高さ51.79mで追加
 - トヨタアリーナ東京は建物輪郭の公開データが無いため影なし。橋梁・樹木の影もなし
 - 使い方の想定：地面写真に乗算（暗くするマスクとして重ねる）
+
+### 建物輪郭だけの画像（buildings-2026.png、2026-12-09追加）
+- 黒＝建物の輪郭（lod0RoofEdge）、白＝それ以外。影なし。PNG 8bitグレースケール、3584×3587px、範囲は shadow-2026.png と同じ（南拡張版オルソの範囲）
+- 棟の選び方も shadow-2026.png と同じ：PLATEAU 2025の2,425棟（船の科学館本館を除外、東京ドリームパークを追加）。黒の被覆率は11.77%
+- 用途：クロちゃん側でぼかして足元の影を作るための元画像
+- なお shadow-2026.png は、都オルソ（2023年春）自体に写っている影（北西向き）と向きがぶつかるため、odaiba-kuro では不採用になった（2026-12-09、クロちゃん判断。計算自体は正しいとの確認あり）
 
 ### テクスチャを明るくしたGLB（lod2-bright.glb／lod2c-bright.glb、2026-12-09追加）
 - サイト掲載中の lod2.glb（v22）と lod2c.glb（v52）の内蔵テクスチャ（JPEG）だけを明るくした版。形・名前・ファイル構成・圧縮済みジオメトリはバイト単位で元のまま（meshopt圧縮のデータ配置を保って画像バイトだけ差し替え）
