@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お台場 ― 過去・現在・未来</title>
+<meta name="claude:search" content="お台場の歴史を、スクロールに合わせて年が進む3Dの夜景でたどる読み物サイト。江戸の台場から埋立、レインボーブリッジ、パレットタウンの誕生と閉館、これからの開業と未来の計画までを、WebGLの湾岸シーンと年表チャートで見せる。">
+<meta name="description" content="砲台の島から、東京の未来実験場へ。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜の湾岸を案内する記録係。事実はきっちり、語りは少し映画的
+   IDEA: 時間を巻き戻せる湾岸ジオラマ。スクロールが年を進め、建物が立ち、消え、幽霊になる
+   PICTURE: 全画面のWebGLの夜のお台場(橋の光、観覧車、海のきらめき、光のにじみ)
+   COLOUR and TYPE: 夜の海の黒青、橋の白い光、観覧車の赤ピンク、海の水色。Zen Kaku Gothic New + Inter Tightの数字
+   LAYOUT: 背景に固定の3D、左に流れるカード、下に年のHUD。後半はガラスのパネルで資料 */
+:root{color-scheme:dark;--bg:#040c16;--ink:#e8f1f8;--mute:#93a9bd;--aqua:#5fe1ff;--pink:#ff3d6e;--glass:rgba(6,16,28,.74);--edge:rgba(120,200,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Inter Tight",sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .45em;font-weight:900}
+p{margin:.55em 0}a{color:var(--aqua)}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;opacity:0;transition:opacity 1.6s}
+#gl.on{opacity:1}
+.mapbtn{position:fixed;right:max(3vw,12px);bottom:62px;z-index:6;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.82);border:1px solid var(--aqua);border-radius:22px;padding:9px 16px;cursor:pointer}
+/* 「地図を見る」ボタンのぼかし(backdrop-filter)は外した。地図を閉じてこのボタンが再表示される瞬間に、動いている3D全体のぼかし直しでiPhoneのSafariごと落ちていた(?noblurで落ちないことを実機で確認、2026-12-09 v41) */
+@media(max-width:600px){.mapbtn{bottom:74px}}
+.mappanel{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;padding:12px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,12,22,0),rgba(4,12,22,.92) 35%)}
+.mappanel .row{display:flex;align-items:center;gap:12px}
+.mplay{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,20,34,.85);color:#fff;font:700 16px sans-serif;padding:0;line-height:44px;text-align:center;cursor:pointer}.mplay.on{background:#ff3d6e;border-color:#ff3d6e}.mappanel .myr{font:800 30px "Inter Tight",sans-serif;color:#fff;min-width:3.2em}
+.mappanel input{flex:1;accent-color:#ff3d6e;height:32px}.mappanel .hint{font:500 12px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-top:4px}
+.maplab{top:calc(100px + env(safe-area-inset-top))!important}.mapday{top:calc(146px + env(safe-area-inset-top))!important}
+.mapclose{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:8;display:none;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.85);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 16px;cursor:pointer}
+body.mapmode main,body.mapmode nav.top,body.mapmode .hud,body.mapmode .rail,body.mapmode .mapbtn{opacity:0!important;pointer-events:none!important}
+body.mapmode .mappanel,body.mapmode .mapclose{display:block}body.mapmode #gl{z-index:6;touch-action:none}body.mapmode #lab{z-index:6}
+html.mapmode,html.mapmode body{overflow:hidden}
+
+#lab{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;z-index:1}
+.nogl body,.nogl{background:radial-gradient(120% 80% at 70% 30%,#0b2742,#040c16 70%) fixed}
+.tag3{font:700 12px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.8);border:1px solid var(--aqua);border-radius:12px;padding:3px 10px;white-space:nowrap;transform:translateY(-18px);transition:opacity .5s}
+.tag3.ghost{border-color:var(--pink);color:#ffc2d0}
+nav.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:6px;padding:8px max(3vw,10px);background:linear-gradient(rgba(4,12,22,.85),rgba(4,12,22,0));overflow-x:auto;scrollbar-width:none}
+nav.top b{font-weight:900;margin-right:8px;white-space:nowrap;flex:none}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:20px;min-height:40px}
+nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
+.hud,.rail{transition:opacity .4s}.inzone .hud,.inzone .rail{opacity:0}
+.hud{position:fixed;left:max(3vw,12px);bottom:14px;z-index:4;pointer-events:none;text-shadow:0 2px 12px #000}
+.hud .yr{font-size:clamp(40px,7vw,78px);line-height:1;letter-spacing:-.02em}
+.hud .cap{font-size:14px;color:var(--mute);max-width:60vw}
+.ld{position:fixed;right:max(3vw,12px);bottom:56px;z-index:4;font-size:13px;color:var(--aqua);text-shadow:0 2px 10px #000;pointer-events:none}
+.rail{position:fixed;right:max(3vw,12px);bottom:22px;z-index:4;width:min(34vw,320px);height:28px;pointer-events:none}
+.rail i{position:absolute;left:0;right:0;top:13px;height:2px;background:rgba(255,255,255,.18)}
+.rail b{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--pink);box-shadow:0 0 16px var(--pink)}
+.rail span{position:absolute;top:-4px;font:500 11px "Inter Tight";color:var(--mute);transform:translateX(-50%)}
+@media(max-width:600px){.rail{display:none}.hud{bottom:10px}.hud .cap{max-width:90vw;font-size:13px}}
+</style>
+<style>
+#loader{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 40%,#0b2742,#040c16 70%);transition:opacity 1s,visibility 1s}
+#loader.out{opacity:0;visibility:hidden}
+.lw{width:min(420px,84vw);text-align:center}
+.lt{font-size:clamp(40px,10vw,64px);font-weight:900;line-height:1.1}
+.ls{color:var(--aqua);font-size:15px;margin:.3em 0 1.4em}
+.ly{font-size:clamp(64px,18vw,120px);line-height:1;color:var(--pink);text-shadow:0 0 30px rgba(255,61,110,.55)}
+.lbar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin:22px 0 10px}
+.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),#fff);box-shadow:0 0 12px var(--aqua);transition:width .3s}
+.lmsg{font-size:13px;color:var(--mute);min-height:1.4em}
+#lskip{margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+</style>
+<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">お台場</div><div class="ls">過去・現在・未来</div><div class="ly num" id="lyr">1853</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="lab"></div>
+<nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
+<div class="hud" aria-live="polite"><div class="yr num" id="yr">2026</div><div class="cap" id="cap">今のお台場</div></div>
+<div class="ld" id="ld" aria-live="polite"></div>
+<button class="mapbtn" id="mapbtn" type="button">地図を見る</button>
+<button class="mapclose" id="mapclose" type="button">ページに戻る</button>
+<button class="mapclose maplab" id="maplab" type="button">名前を出す</button>
+<button class="mapclose mapday" id="mapday" type="button">昼にする</button>
+<div class="mappanel" id="mappanel"><div class="row"><button class="mplay" id="mplay" type="button" aria-label="自動で再生">▶&#xFE0E;</button><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
+<div class="rail" aria-hidden="true"><i></i><span style="left:0">1850</span><span style="left:15%">1985</span><span style="left:57.5%">2010</span><span style="left:100%">2045</span><b id="dot"></b></div>
+
+<style>
+main{position:relative;z-index:2}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:90px max(6vw,18px) 120px}
+.hero h1{font-size:clamp(44px,9vw,104px);letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.hero h1 span{display:block;font-size:.42em;color:var(--aqua);font-weight:700;margin-top:.35em}
+.hero p{max-width:30em;font-size:17px;text-shadow:0 2px 14px #000}
+.cue{margin-top:26px;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.cue i{width:1px;height:42px;background:linear-gradient(var(--aqua),transparent);animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.chap{padding:16vh max(6vw,18px) 4vh}
+.chap h2{font-size:clamp(34px,6vw,64px);text-shadow:0 4px 24px #000}
+.chap h2 small{display:block;font-size:.34em;color:var(--aqua);font-family:"Inter Tight";letter-spacing:.04em;margin-bottom:.4em}
+.step{min-height:88vh;display:flex;align-items:center;padding:0 max(6vw,18px)}
+.card{max-width:440px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--edge);border-radius:18px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);transition:border-color .5s}
+.card.on{border-color:rgba(95,225,255,.5)}
+.card .d{font-size:13px;color:var(--aqua);font-family:"Inter Tight";font-weight:700}
+.card h3{font-size:22px;margin:.2em 0 .3em}
+.card q{color:#ffd0db}
+.card .big{font-size:40px;line-height:1;color:var(--pink)}
+@supports (animation-timeline:view()){.card,.panel{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}
+@keyframes rise{from{opacity:0;transform:translateY(48px) scale(.97)}}
+@media(max-width:700px){.step{align-items:flex-end;padding-bottom:22vh}.card{max-width:none;width:100%}}
+@media(pointer:coarse){.card,.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,13,24,.9)}}
+</style>
+<main>
+<header class="hero" data-year="2026.9" data-cam="overview" data-cap="今のお台場" data-focus="">
+ <h1>お台場<span>過去・現在・未来</span></h1>
+ <p>砲台の島から、東京の未来実験場へ。下にスクロールすると、背景の街が1853年まで巻き戻り、そこから建物が立ち、消え、また立つ。</p>
+ <div class="cue"><i></i>スクロールで時間が進む</div>
+</header>
+
+<section class="chap" id="past"><h2><small>01 PAST</small>過去：海の上の砲台から</h2></section>
+<div class="step" data-year="1853.5" data-cam="forts" data-cap="品川台場の築造" data-focus="forts"><div class="card"><div class="d">1853年〜</div><h3>海に、6つの砲台</h3><p>ペリー来航を受けて、幕府は江川英龍の設計で江戸湾に砲台を築いた。計画11基のうち、完成したのは6基。</p><p>港区によれば、ここは<q>砲台場、つまり台場がそのまま地名になった地域</q>。</p></div></div>
+<div class="step" data-year="1915" data-cam="forts" data-cap="台場は陸軍から東京市へ" data-focus="forts"><div class="card"><div class="d">1875年・1915年</div><h3>砲台は陸軍へ、そして東京市へ</h3><p>明治に入ると、海の上の台場は1875年に陸軍省の持ち物になった。第四台場は1883年から民間の造船所として使われている。1915年、第三台場と第六台場が東京市へ払い下げられた。</p></div></div>
+<div class="step" data-year="1928" data-cam="forts" data-cap="第三台場が公園に" data-focus="forts"><div class="card"><div class="d">1926年・1928年</div><h3>残ったのは第三と第六</h3><p>第三・第六台場は1926年に国の史跡になり、第三台場は1928年に台場公園として開園した。第三台場はいまお台場と陸続きで、第六台場は海に保全されている。</p></div></div>
+<div class="step" data-year="1940" data-cam="forts" data-cap="開かれなかった万博" data-focus="forts"><div class="card"><div class="d">1940年</div><h3>最初の「幻の博覧会」</h3><p>1940年に予定されていた日本万国博覧会では、台場公園も会場の一つとして計画されていた。博覧会は開かれなかった。この海がふたたび博覧会の舞台に選ばれるのは、半世紀以上あとになる。</p></div></div>
+<div class="step" data-year="1968" data-cam="land" data-cap="13号地の埋め立て" data-focus="land"><div class="card"><div class="d">1961〜1979年</div><h3>海が、陸になっていく</h3><p>13号地(いまの台場・青海)の埋め立ては1961年に始まり、1979年に完成した。第三台場と13号地のあいだの海は、1983年まで丸太を浮かべておく「第三台場貯木場」だった。ほかの台場は埋め立てられるか撤去され、残ったのは第三と第六だけになった。</p><p class="note">地図の陸地は、国土地理院の昔の航空写真(1947〜1988年)から、陸になった時期を場所ごとに推定して広げている。</p></div></div>
+<div class="step" data-year="1977" data-cam="land" data-cap="埋立地に船の博物館" data-focus="land"><div class="card"><div class="d">1974〜1979年</div><h3>何もない埋立地に、船の博物館</h3><p>1974年、まだ住所もない13号地に船の科学館が開館した。客船を手に入れて展示する構想があり、大型船を係留しやすいこの場所が選ばれた。1975年12月にはお台場海浜公園が開園し、1979年からは南極観測船「宗谷」の公開が始まった。</p></div></div>
+<div class="step" data-year="1987.5" data-cam="land" data-cap="7番目の副都心へ" data-focus="land"><div class="card"><div class="d">1986〜1988年</div><h3>7番目の副都心へ</h3><p>1986年11月、都は長期計画で臨海副都心を「7番目の副都心」に位置づけた。1987年6月に基本構想、1988年3月に基本計画を発表している。</p></div></div>
+<div class="step" data-year="1989" data-cam="land" data-cap="臨海副都心の開発が始まる" data-focus="land"><div class="card"><div class="d">1989年</div><h3>海底の土で、新しい土地</h3><p>港を深くするために掘った海底の土で、13号埋立地が造成された。これがいまの臨海副都心で、総面積は442ha。</p><p>都は1989年に開発を始め、ここを「東京の第7番目の副都心」と位置づけた。計画では就業7万人・居住4.2万人のまちだった。</p></div></div>
+<div class="step" data-year="1993.6" data-cam="bridge" data-cap="レインボーブリッジ開通" data-focus="bridge"><div class="card"><div class="d">1993年</div><h3>レインボーブリッジ開通</h3><p>芝浦と台場が橋でつながった。首都高速、一般道、ゆりかもめが同じ橋を通る。</p></div></div>
+<div class="step" data-year="1995.4" data-cam="expo" data-cap="世界都市博、中止" data-focus="expo"><div class="card"><div class="d">1995年5月31日</div><h3>幻の世界都市博</h3><p>1996年3月24日から204日間の予定だった「東京フロンティア」。バブル崩壊後の出展辞退で費用が膨らみ、青島幸男都知事が開幕前に中止を表明した。</p><p class="note">補償の総額は約8億円とされるが、一次資料は主催者の記録書のみ。</p></div></div>
+<div class="step" data-year="1996.7" data-cam="ariake" data-cap="りんかい線・ビッグサイト" data-focus="bigsight"><div class="card"><div class="d">1996年</div><h3>電車と、コミケが来た</h3><p>りんかい線の第一期(新木場〜天王洲アイル)が開業。夏には晴海の閉鎖に伴い、コミックマーケットが東京ビッグサイトへ移った。C50は2日間で35万人。</p></div></div>
+<div class="step" data-year="1997.4" data-cam="fuji" data-cap="フジテレビ移転" data-focus="fuji"><div class="card"><div class="d">1997年4月</div><h3>フジテレビが台場へ</h3><p>本社が台場2丁目へ移転。球体の展望室は、この街の顔になった。</p></div></div>
+<div class="step" data-year="1999.7" data-cam="wheel" data-cap="パレットタウン開業" data-focus="wheel,megaweb"><div class="card"><div class="d">1999年</div><h3>パレットタウン誕生</h3><p>MEGA WEB、Zepp Tokyo、ヴィーナスフォート、高さ115mの大観覧車が一斉に開業した。</p><p>実はこの土地、最初は都の暫定利用で、貸付期間10年の事業用借地権。<b>2010年6月までに撤去して返す予定</b>だった。</p></div></div>
+<div class="step" data-year="2003.5" data-cam="aomi" data-cap="りんかい線全線・大江戸温泉" data-focus="oedo"><div class="card"><div class="d">2002〜2003年</div><h3>街が埋まっていく</h3><p>2002年にりんかい線が全線開業し、埼京線と直通運転を始めた。2003年には大江戸温泉物語が開業し、年間約100万人が訪れる施設になる。</p></div></div>
+<div class="step" data-year="2009.55" data-cam="daiba" data-cap="実物大ガンダム" data-focus="gundam09,diver"><div class="card"><div class="d">2009年夏</div><h3>18mのガンダムが立つ</h3><p>潮風公園に全高18mのRX-78-2が立ち、約50日間で約415万人が来た。2012年にはダイバーシティ東京プラザの前へ、2017年からはユニコーンガンダムになった。ユニコーンは2026年8月31日で展示を終え、いまは解体中。</p></div></div>
+<div class="step" data-year="2021.55" data-cam="daiba" data-cap="東京2020の会場に" data-focus="olympic"><div class="card"><div class="d">東京2020</div><h3>海がオリンピック会場に</h3><p>お台場海浜公園でトライアスロンとマラソンスイミング、潮風公園でビーチバレー。都の評価書には、仮設施設は大会後にすべて撤去して元に戻すと書かれていた。</p></div></div>
+
+<section class="chap" id="closures"><h2><small>02 CLOSURES</small>閉館：消えていく名所</h2></section>
+<div class="step" data-year="2021.8" data-cam="aomi" data-cap="大江戸温泉物語、閉館" data-focus=""><div class="card"><div class="d">2021年9月5日</div><h3>大江戸温泉物語</h3><p>理由ははっきりしていた。<q>東京都との事業用定期借地権設定契約が2021年12月に期限を迎えるため</q>。旧制度の上限は20年で、延長も再契約もできない。跡地(青海E区画)の次の用途は未定。</p></div></div>
+<div class="step" data-year="2022.1" data-cam="wheel" data-cap="MEGA WEB・Zepp Tokyo 終了" data-focus="megaweb"><div class="card"><div class="d">2021年12月31日・2022年1月1日</div><h3>MEGA WEB、Zepp Tokyo</h3><p>MEGA WEBは累計約1.27億人。トヨタは借地には触れず、跡地を多目的アリーナとして生まれ変わらせると発表した。Zepp Tokyoは2022年元日で幕。</p></div></div>
+<div class="step" data-year="2022.8" data-cam="wheel" data-cap="大観覧車、営業終了" data-focus="wheel"><div class="card"><div class="d">2022年8月31日</div><h3>観覧車が止まった</h3><div class="big num">約4億人</div><p>パレットタウンの延べ来場者。閉館の理由は全施設そろって<q>開発事業の一部進捗に伴い</q>。ヴィーナスフォートは3月、大観覧車とチームラボボーダレスは8月に終わった。観覧車だけで延べ約2,100万人が乗った。</p></div></div>
+<div class="step" data-year="2026.3" data-cam="wheel" data-cap="イマーシブ・フォート東京、閉館" data-focus="vf"><div class="card"><div class="d">2024年3月1日〜2026年2月28日</div><h3>2年で閉じたテーマパーク</h3><p>旧ヴィーナスフォートの建物を暫定的に借りて、刀(森岡毅CEO)が開いたイマーシブ・フォート東京。人数限定の深い体験に需要が偏り、<q>本施設規模が過大であると判断</q>して終了した。</p></div></div>
+<div class="step" data-year="2026.8" data-cam="daiba" data-cap="マダム・タッソー東京、閉館" data-focus=""><div class="card"><div class="d">2026年9月30日</div><h3>そして、なぜ消えるのか</h3><p>マダム・タッソー東京も閉館した(理由は未公表)。船の科学館の本館は2011年に展示を休止し、2024年2月から解体が始まって、2025年夏には更地になった。南極観測船「宗谷」の展示は続いている。</p><p>公式資料から言えるのは3つ。<b>土地の多くが期限つきで貸されたこと</b>。パレットタウン系は「開発の進捗」の一言で閉じたが、その本格計画はまだ検討中であること。そしてパレットタウンの土地は2008年に814億円で売却されたと報道されたこと(都側の資料では未確認)。</p></div></div>
+</main>
+
+<style>
+.zone{position:relative;z-index:2;padding:12vh max(4vw,14px) 4vh}
+.panel{max-width:1120px;margin:0 auto 18vh;background:rgba(4,12,22,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--edge);border-radius:22px;padding:clamp(20px,3.5vw,44px)}
+/* タッチ端末ではパネルのぼかしを切る。上の@media(pointer:coarse)は.panelより前にあって負けていたため、ここに置き直す(2026-12-09 v42)。ぼかしが付いたパネル6枚が地図を閉じた瞬間に一斉に再表示され、動く3D全面のぼかし直しでiPhoneのSafariごと落ちていた */
+@media(pointer:coarse){.card,.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,13,24,.9)}}
+.panel>h2{font-size:clamp(30px,5vw,52px)}
+.panel>h2 small{display:block;font-size:.36em;color:var(--aqua);font-family:"Inter Tight";letter-spacing:.04em;margin-bottom:.4em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat{background:rgba(255,255,255,.04);border-radius:14px;padding:14px 16px}
+.stat .num{font-size:clamp(28px,4.2vw,42px);line-height:1.05;color:var(--aqua)}
+.stat div:last-child{font-size:14px;color:var(--mute)}
+.land{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:8px 0 6px}
+.land i{display:flex;align-items:center;padding-left:10px;font-size:13px;font-style:normal;white-space:nowrap;color:#04101a;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.box{border-left:3px solid var(--aqua);padding:4px 0 4px 14px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+</style>
+<div class="zone" id="now" data-year="2026.94" data-cam="overview" data-cap="2026年12月の街" data-focus="pride,arena,fuji">
+<div class="panel">
+ <h2><small>03 NOW</small>現在：計画の数字に、追いついたもの・届かないもの</h2>
+ <div class="stats">
+  <div class="stat"><div class="num">5,556<small style="font-size:.4em">人</small></div><div>台場一・二丁目の居住人口(2026年1月、2,591世帯)。計画の5,500人にほぼ到達</div></div>
+  <div class="stat"><div class="num">5,600<small style="font-size:.4em">万人</small></div><div>臨海副都心の年間来訪者等(2019年)</div></div>
+  <div class="stat"><div class="num">5.7<small style="font-size:.4em">万人</small></div><div>就業人口(2019年)。計画フレーム7万人には未達</div></div>
+  <div class="stat"><div class="num">442<small style="font-size:.4em">ha</small></div><div>臨海副都心の総面積</div></div>
+ </div>
+ <div class="note">442haの使われ方</div>
+ <div class="land" role="img" aria-label="公共施設54%、宅地42%、住宅1%、その他"><i style="width:54%;background:var(--aqua)">公共施設 54%</i><i style="width:42%;background:#c9e8ff">宅地 42%</i><i style="width:1.2%;background:var(--pink)"></i><i style="flex:1;background:#2a4258"></i></div>
+ <div class="note">住宅に使われているのは5ha、わずか1%(ピンク)。</div>
+ <div class="two">
+  <div class="box"><h3>PALETTE RIDE</h3><p>都(港湾局)の事業で、トヨタ・コニック・プロを代表とするコンソーシアムが実施し、大新東が運行する。2025年10月10日に運行開始、停留所は6か所、事業期間は5年。いまは無料で、令和8年度以降は有料化の予定。背景の街を走る水色の光がそれ。</p></div>
+  <div class="box"><h3>交通と水辺</h3><p>ゆりかもめ、りんかい線(都の出資比率91.32%)、バス、高速道路。港区はお台場海浜公園で水質調査を続け、お台場海水浴などのイベントを開いている。ただ、常設の海水浴場にするという決定は確認できていない。</p></div>
+ </div>
+</div></div>
+
+<div class="zone" id="open" data-year="2026.94" data-cam="ariake" data-cap="これからの開業" data-focus="arena,dream,teamlab,ariakearena,ariakegarden">
+<style>
+.opens{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
+.op{background:rgba(255,255,255,.04);border-radius:14px;padding:16px;border-top:3px solid var(--aqua)}
+.op.fut{border-top-color:var(--pink)}
+.op .when{font:700 13px "Inter Tight";color:var(--aqua)}.op.fut .when{color:var(--pink)}
+.op h3{font-size:18px;margin:.3em 0}
+.op p{font-size:14.5px;line-height:1.6;margin:0}
+</style>
+<div class="panel">
+ <h2><small>04 OPENINGS</small>これからの開業：入れ替わる顔ぶれ</h2>
+ <div class="opens" id="opens"></div>
+</div></div>
+
+<div class="zone" id="lenses" data-year="2026.94" data-cam="overview" data-cap="4つの切り口" data-focus="">
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--aqua);color:#04101a;border-color:var(--aqua)}
+.tabs button:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.lens{view-transition-name:lens}
+.lens ul{padding-left:1.2em;margin:.4em 0}.lens li{margin:.35em 0}
+.hrs{display:grid;gap:8px;margin:12px 0}
+.hr{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:14.5px}
+.hr .bar{height:22px;position:relative;background:rgba(255,255,255,.04);border-radius:4px}
+.hr .bar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.hr .v{text-align:right;white-space:nowrap}
+</style>
+<div class="panel">
+ <h2><small>05 LENSES</small>4つの切り口</h2>
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <div class="lens" role="tabpanel" id="lensbox"></div>
+</div></div>
+
+<div class="zone" id="future" data-year="2033.8" data-cam="ariake" data-cap="未来の予定" data-focus="teamlab">
+<style>
+.stage{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.col{background:rgba(255,255,255,.04);border-radius:14px;padding:14px}
+.col h3{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.col h3 i{width:10px;height:10px;border-radius:50%;flex:none}
+.col div{font-size:14px;line-height:1.55;padding:8px 0;border-top:1px solid var(--edge)}
+@media(max-width:900px){.stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stage{grid-template-columns:1fr}}
+</style>
+<div class="panel">
+ <h2><small>06 FUTURE</small>未来：決まったこと、まだのこと</h2>
+ <p>背景の有明に浮かぶ虹色の箱が、2032年と2033年に貸付が始まる予定のチームラボの新ミュージアム。事業用定期借地で、どちらも10年。<b>生まれる前から満了の年が決まっている</b>建物だ。</p>
+ <div class="stage" id="stage"></div>
+ <p class="note">台場・臨海副都心だけの公式な将来人口推計は公表されていない(公式推計は区単位のみ。港区は2045年まで増加が続く見通し)。</p>
+</div></div>
+
+<div class="zone" id="lifespan" data-year="2026" data-cam="overview" data-cap="寿命チャート" data-focus="">
+<style>
+#gantt{width:100%;display:block}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
+.ctrl .yr2{font-size:clamp(32px,5vw,44px);line-height:1;min-width:3.2ch;color:var(--pink)}
+input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.leg i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.gcap{min-height:3.2em;margin-top:6px}
+</style>
+<div class="panel">
+ <h2><small>07 LIFESPAN</small>寿命チャート：期限つきの街</h2>
+ <p>主な施設が生まれてから消えるまで。スライダーを動かすと、背景の3Dの街もその年に変わる。</p>
+ <svg id="gantt" role="img" aria-label="お台場の主な施設の開業から閉館までの期間"></svg>
+ <div class="ctrl"><div class="yr2 num" id="yr2">2026</div><input type="range" id="slider" min="1974" max="2044" step="1" value="2026" aria-label="年を選ぶ"></div>
+ <div class="gcap" id="gcap"></div>
+ <div class="leg"><span><i style="background:var(--pink)"></i>期限つきの土地・事業(定期借地・暫定利用・事業期間あり)</span><span><i style="background:#fff"></i>売却された土地</span><span><i style="background:#56708a"></i>その他・区分を確認できていないもの</span><span>先がかすれた棒は終了の発表がないもの</span></div>
+</div></div>
+
+<footer class="zone" id="sources" data-year="2045" data-cam="far" data-cap="次の満了日へ" data-focus="">
+<style>
+.src{columns:2 300px;font-size:13px;color:var(--mute);padding-left:1.4em;margin:12px 0}
+.src li{break-inside:avoid;margin:.2em 0}
+</style>
+<div class="panel" style="margin-bottom:6vh">
+ <h2><small>SOURCES</small>出典</h2>
+ <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
+ <ol class="src" id="src"></ol>
+ <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みとスカイツリーの位置と形はイメージ(建物を3Dの本物のデータで表示しているときは、東京タワーと芝浦・海岸・港南のJR線より海側の建物もPLATEAU港区2025年度のデータ。芝浦側は軽くするため壁の模様を粗くしてあり、年のデータが無いのでどの年でも今の姿)。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。取り壊された大江戸温泉物語(2021年閉館)とパレットタウン東側(MEGA WEBなど、2022年に取り壊し)の建物だけ、23区(2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
+</div></footer>
+
+<script>
+{
+const LD=document.getElementById('loader'),lbar=document.getElementById('lbar'),lmsg=document.getElementById('lmsg'),lyr=document.getElementById('lyr'),lskip=document.getElementById('lskip');let lp=0,shownP=0;
+window.LOAD={set(p,m){lp=Math.max(lp,p);if(m)lmsg.textContent=m},done(){lp=1;setTimeout(()=>LD.classList.add('out'),500)}};
+(function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';lyr.textContent=Math.round(1853+(2026-1853)*shownP);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
+setTimeout(()=>{lskip.hidden=false},9000);lskip.addEventListener('click',()=>LD.classList.add('out'));
+if(document.documentElement.classList.contains('nogl'))window.LOAD.done();
+const S=window.ODB={year:2026.9,shown:2026.9,cam:'overview',focus:'bridge,wheel,arena',override:null};
+const yr=document.getElementById('yr'),cap=document.getElementById('cap'),dot=document.getElementById('dot');
+const pos=y=>y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;
+// スクロールで年・カメラを切り替える
+const nodes=[...document.querySelectorAll('[data-year]')];
+const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const d=e.target.dataset;document.body.classList.toggle('inzone',e.target.classList.contains('zone'));S.year=+d.year;S.cam=d.cam||S.cam;S.focus=d.focus||'';cap.textContent=d.cap||'';
+ document.querySelectorAll('.card.on').forEach(c=>c.classList.remove('on'));const c=e.target.querySelector('.card');if(c)c.classList.add('on');
+document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(e.target.id||secOf(e.target))));}},{rootMargin:'-48% 0px -48% 0px'});
+const secOf=el=>{let p=el;while(p&&!(p.id&&document.querySelector('#nav a[href="#'+p.id+'"]'))){p=p.previousElementSibling;if(p&&p.classList.contains('chap'))return p.id}return p?p.id:''};
+nodes.forEach(n=>io.observe(n));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now();
+(function tick(t){const dt=Math.min(.1,(t-last)/1000);last=t;const tgt=S.override??S.year;S.shown+=reduce?(tgt-S.shown):(tgt-S.shown)*(1-Math.exp(-dt*2.6));if(Math.abs(tgt-S.shown)<.004)S.shown=tgt;
+ yr.textContent=Math.floor(S.shown+.0001);dot.style.left=pos(S.shown)+'%';requestAnimationFrame(tick)})(last);
+
+// 開業
+const OP=[['2025年10月3日','TOYOTA ARENA TOKYO','MEGA WEB跡地の青海1丁目。収容約10,000人。施主はトヨタ不動産、土地はトヨタ自動車が所有。',0],
+['2026年3月27日','TOKYO DREAM PARK','場所は有明。テレビ朝日の複合エンタメ施設で、2つのホール(最大約5,000人と1,546席)。当初の2024年12月開業予定から延期した。',0],
+['2026年7月10日','ジョイポリススポーツX','DECKS東京ビーチ アイランドモール5階。東京ジョイポリス30周年の完全屋内型パーク。',0],
+['2026年2月〜2027年12月','ヒルトン東京お台場 全館改装','費用108億円。ジャパン・ホテル・リート投資法人が2026年1月に決定。',1],
+['2027年4月23日','日本科学未来館 リニューアル','2026年10月1日から全館休館中。累計来館者は2025年5月に2,000万人を超えた。',1],
+['時期は資料に記載なし','The Tokyo Bay Resort PLAISIR','有明親水海浜公園の拠点施設。約1,250㎡でレストラン・カフェ、マリン&ビーチスポーツ。',1],
+['2032年1月・2033年7月','チームラボ TOKYO(仮称)','有明北の2区画。どちらも10年間の事業用定期借地で、「過去最大スケール」のミュージアム。',1]];
+document.getElementById('opens').innerHTML=OP.map(o=>`<div class="op ${o[3]?'fut':''}"><div class="when">${o[0]}</div><h3>${o[1]}</h3><p>${o[2]}</p></div>`).join('');
+
+// 切り口
+const HR=[['休日 昼',11.5],['休日 19〜21時',18.8],['休日 22時',6.0],['休日 23時',1.7],['平日 朝6〜9時',-2.5]];
+const hrs=HR.map(h=>`<div class="hr"><div>${h[0]}</div><div class="bar"><i style="left:${h[1]<0?20-Math.abs(h[1])/18.8*80:20}%;width:${Math.abs(h[1])/18.8*80}%;background:${h[1]<0?'#56708a':h[1]>15?'var(--pink)':'#ffc2d0'}"></i></div><div class="v num">${h[1]>0?'+':''}${h[1].toFixed(1)}%</div></div>`).join('');
+const LE=[['実験場','A 実験場としてのお台場',`<p>都自身が、ベイエリアを<q>最新テクノロジーの実証場所</q>と位置づけている。</p><ul><li><b>2017年11月</b> ドコモ・トヨタ・エリクソン・インテルが5Gコネクテッドカーの実証。時速約30kmで下り最大1Gbpsを出し、4K映像の伝送に成功した。</li><li><b>2021年2〜3月</b> 都の臨海副都心MaaS実証「Enjoy! おうちでお台場」。デジタルツイン「XRscape ODAIBA」も登場。</li><li><b>2024年11月</b> TIER IVのロボタクシー実証。東京テレポート駅周辺で総走行約354km、約500シナリオを検証。</li><li><b>2025年10月〜</b> PALETTE RIDE。公式の位置づけは「自動運転の実証」ではなく、運転サービス士が乗る公園内モビリティ事業。</li></ul><p class="note">論評：都市博の中止で計画が止まった隙間に、民間の「試す動き」が入ってきた、という見方もある(Merkmal/ITmedia、2025年)。</p>`],
+['借地','B 借地の街',`<ul><li><b>事業用定期借地権</b>(借地借家法23条)は1992年の創設時「10年以上20年以下」。2008年の改正で「10年以上50年未満」に。公正証書が必須で、終わったら原則として更地で返す。</li><li>港湾局の推進計画は、暫定利用の貸付期間を<q>1年未満の期間から10年程度</q>と定める。イマーシブ・フォート東京もシティサーキット東京ベイも「暫定利用」と明記されていた。</li><li>パレットタウンは1997年のコンペで、貸付期間10年の事業用借地権として始まった。</li><li>有明北の新しい公募の貸付料は、1-6区画が月額2,140万円、1-7区画が月額1,720万円。</li></ul><p class="note">都有地の割合や、定期借地の総面積・総件数をまとめた公式統計は確認できていない。</p>`],
+['昼と夜','C 昼と夜',`<p>帝国データバンクの人流分析(2025年10月〜2026年9月、前年比)では、休日の人は約1割増えた。でも伸びたのは夜、それもトヨタアリーナのある青海1丁目まわり。「昼に回遊する街」から「夜のイベントを目的に訪れる街」へ変わった、という分析だ。</p><div class="hrs">${hrs}</div><p>ただ、店は早く閉まる。アクアシティとデックスの物販は平日20時(土日祝21時)、飲食は23時。東京ジョイポリスは平日19時。</p><p class="note">「台場の昼間人口は夜間の3.6倍」という数字は一次統計で確認できない。港区全体なら2020年国勢調査で約3.73倍(23区で3位)。逆に、東京2020の評価書には台場一丁目は「昼間人口と夜間人口はほぼ同等」とある。</p>`],
+['聖地','D 聖地としてのお台場',`<ul><li><b>ガンダム</b> 2009年に潮風公園で実物大RX-78-2(約415万人)。2012年からダイバーシティ前、2017年9月24日からユニコーンガンダム(全高19.7m)、2026年8月31日に展示終了。</li><li><b>デジモンアドベンチャー</b> 作中で子どもたちがお台場に集まった日を記念した、8月1日の「お台場メモリアル」。2024年8月1日にはアクアシティお台場の映画館でリバイバル先行上映があった。</li><li><b>TOKYO IDOL FESTIVAL</b> 2010年に品川で始まり、2011年からお台場・青海へ。2025年は214組1,561名が出て、3日間で約8万5,000人。</li><li><b>お台場冒険王</b> 2003年に始まり、2005年に過去最高の460万人。2023年に15年ぶりに復活し、2025年は開催を見送った。</li><li><b>コミックマーケット</b> 1996年夏からビッグサイト。2026年夏のC108は約26万人(報道)。</li><li><b>ライブ会場</b> Zepp DiverCity(2012年)、東京ガーデンシアター(2020年、最大約8,000人)、有明アリーナ(約15,000人)。</li></ul>`]];
+const tabs=document.getElementById('tabs'),lb=document.getElementById('lensbox');
+tabs.innerHTML=LE.map((l,i)=>`<button role="tab" id="tab${i}" aria-selected="${i===0}" aria-controls="lensbox">${l[0]}</button>`).join('');
+const show=i=>{const go=()=>{lb.innerHTML=`<h3 style="font-size:24px">${LE[i][1]}</h3>${LE[i][2]}`;tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i))};document.startViewTransition&&!reduce?document.startViewTransition(go):go()};
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.id.slice(3))});
+tabs.addEventListener('keydown',e=>{const i=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')==='true');if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(i+(e.key==='ArrowRight'?1:3))%4;show(n);tabs.children[n].focus()}});
+lb.innerHTML=`<h3 style="font-size:24px">${LE[0][1]}</h3>${LE[0][2]}`;
+
+// 未来
+const ST=[['策定済み','#5fe1ff',['東京ベイeSGまちづくり戦略2022(2040年代の姿から逆算する5つの戦略)','臨海副都心カーボンニュートラル戦略(2024年)。2030年に排出半減、2050年に実質ゼロ。2019年の排出は28.4万トンで約9割が業務部門','臨海部地域公共交通計画(2026年3月、2030年度まで)']],
+['決定','#ffffff',['チームラボ TOKYO(仮称)の事業予定者(2026年9月)。2032年・2033年から各10年']],
+['調整中','#ffc2d0',['東京BRTの東京駅方面への延伸。2026年度の運行開始に向けて協議・調整中']],
+['優先検討','#ff3d6e',['東京8号線の延伸(豊洲〜住吉)','羽田空港アクセス線']],
+['構想・未定','#56708a',['都心部・臨海地域地下鉄(計画に位置づけのみ)','パレットタウン跡地の本格再開発(森ビルが検討中)','大江戸温泉物語跡地(青海E区画)','イマーシブ・フォート東京跡の次の利用','Sphere Tokyo(仮称)。SBIホールディングスが米Sphere側と協業交渉中(2026年3月発表)。台場が有力候補で約2万人規模、事業費は約3,500億円。用地・着工・開業時期は未定']]];
+document.getElementById('stage').innerHTML=ST.map(s=>`<div class="col"><h3><i style="background:${s[1]}"></i>${s[0]}</h3>${s[2].map(x=>`<div>${x}</div>`).join('')}</div>`).join('');
+
+// 寿命チャート
+const K='k',SO='s',O='o';
+const F=[['船の科学館 本館',1974,2011.75,O,'船の科学館'],['東京ビッグサイト(コミケ)',1996.6,null,O,'ビッグサイト'],['フジテレビ本社',1997.3,null,O,'フジテレビ'],['MEGA WEB',1999.2,2022.0,K,'MEGA WEB'],['Zepp Tokyo',1999.2,2022.0,K,'Zepp Tokyo'],['ヴィーナスフォート',1999.65,2022.24,K,'ヴィーナス'],['パレットタウン大観覧車',1999.2,2022.67,K,'大観覧車'],['大江戸温泉物語',2003,2021.68,K,'大江戸温泉'],['ガンダム立像(ダイバーシティ)',2012.3,2017.18,O,'ガンダム'],['ダイバーシティ東京プラザ',2012.3,null,O,'ダイバーシティ'],['マダム・タッソー東京',2013,2026.75,O,'タッソー'],['ユニコーンガンダム立像',2017.73,2026.66,O,'ユニコーン'],['チームラボボーダレス',2018,2022.67,K,'ボーダレス'],['東京ガーデンシアター',2020.46,null,O,'ガーデンシアター'],['有明アリーナ',2022.64,null,O,'有明アリーナ'],['イマーシブ・フォート東京',2024.17,2026.16,K,'イマーシブ'],['TOYOTA ARENA TOKYO',2025.75,null,K,'トヨタアリーナ'],['シティサーキット東京ベイ(5年の期間限定と報道・終わりは目安)',2023.82,2028.82,K,'サーキット'],['PALETTE RIDE(事業期間5年・終わりは目安)',2025.78,2030.78,K,'パレットライド'],['TOKYO DREAM PARK',2026.24,null,SO,'ドリームパーク'],['チームラボ TOKYO 1-7区画',2032,2042,K,'チームラボ1-7'],['チームラボ TOKYO 1-6区画',2033.5,2043.5,K,'チームラボ1-6']];
+const EV={1974:'船の科学館が開館。',1993:'レインボーブリッジ開通。',1995:'世界都市博の中止が発表される。',1996:'りんかい線の第一期が開業。コミケがビッグサイトへ。',1997:'フジテレビが台場へ。',1999:'パレットタウン開業。4施設が一斉に誕生。',2002:'りんかい線が全線開業。',2003:'大江戸温泉物語が開業。',2008:'定期借地の上限が50年未満へ。',2009:'潮風公園に実物大ガンダム。',2012:'ダイバーシティ東京プラザ開業。',2017:'ユニコーンガンダムが立つ。',2021:'大江戸温泉物語とMEGA WEBが閉館。',2022:'パレットタウンの全施設が終了。',2023:'跡地の一部でシティサーキット東京ベイが開業(暫定利用)。',2024:'イマーシブ・フォート東京が開業。',2025:'TOYOTA ARENA TOKYO開業。PALETTE RIDEが走り始める。',2026:'イマーシブ閉館、TOKYO DREAM PARK開業。',2027:'日本科学未来館が再開予定。',2032:'チームラボ TOKYO 1-7区画の貸付開始予定。',2033:'1-6区画の貸付開始予定。'};
+const col=t=>t===K?'#ff3d6e':t===SO?'#ffffff':'#56708a';
+const svg=document.getElementById('gantt'),sl=document.getElementById('slider'),yr2=document.getElementById('yr2'),gcap=document.getElementById('gcap'),Y0=1974,Y1=2044;
+function draw(){const W=svg.clientWidth;if(!W)return;const sm=W<560,lw=sm?100:210,rh=sm?20:22,top=22,H=top+F.length*rh+6;svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const x=v=>lw+(Math.min(Math.max(v,Y0),Y1)-Y0)/(Y1-Y0)*(W-lw-6),y=+sl.value;
+ let h='<defs><linearGradient id="fade"><stop offset="0" stop-color="#9fb6cc"/><stop offset="1" stop-color="#9fb6cc" stop-opacity="0"/></linearGradient></defs>';
+ (sm?[1980,2000,2020,2040]:[1980,1990,2000,2010,2020,2030,2040]).forEach(t=>h+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top-4}" y2="${H}" stroke="rgba(255,255,255,.1)"/><text x="${x(t)}" y="12" fill="#93a9bd" font-size="12" text-anchor="middle" font-family="Inter Tight">${t}</text>`);
+ F.forEach((f,i)=>{const yy=top+i*rh,on=f[1]<=y+.99&&(f[2]===null||f[2]>y);h+=`<text x="${lw-8}" y="${yy+rh*.68}" text-anchor="end" font-size="${sm?11.5:13}" fill="#e8f1f8" opacity="${on?1:.45}" font-weight="${on?700:500}">${sm?f[4]:f[0].replace(/\(.*\)/,'')}</text>`;
+  const a=x(f[1]),b=f[2]===null?x(Y1):x(f[2]);
+  if(f[2]===null){h+=`<rect x="${a}" y="${yy+5}" width="${Math.max(b-a,3)}" height="${rh-10}" rx="4" fill="url(#fade)"/>`;if(f[3]!==O)h+=`<rect x="${a}" y="${yy+5}" width="${Math.min(36,b-a)}" height="${rh-10}" rx="4" fill="${col(f[3])}"/>`}
+  else h+=`<rect x="${a}" y="${yy+5}" width="${Math.max(b-a,3)}" height="${rh-10}" rx="4" fill="${col(f[3])}" ${f[1]>2026.95?'opacity=".55" stroke="#fff" stroke-dasharray="3 3"':''}/>`});
+ const nx=x(2026.94);h+=`<line x1="${nx}" x2="${nx}" y1="${top-6}" y2="${H}" stroke="#5fe1ff" stroke-dasharray="2 3"/><text x="${nx+3}" y="${H-4}" fill="#5fe1ff" font-size="11">今日</text>`;
+ const sx=x(y+.5);h+=`<line x1="${sx}" x2="${sx}" y1="${top-8}" y2="${H}" stroke="#ff3d6e" stroke-width="2.5"/>`;svg.innerHTML=h;
+ const alive=F.filter(f=>f[1]<=y+.99&&(f[2]===null||f[2]>y)).length;yr2.textContent=y;gcap.textContent=`この表の${F.length}施設のうち、${y}年に動いていたのは${alive}。`+(EV[y]?' '+EV[y]:'')}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+let inLife=false;const lifeIO=new IntersectionObserver(es=>{inLife=es[0].isIntersecting;S.override=inLife?+sl.value+.5:null},{rootMargin:'-30% 0px -30% 0px'});lifeIO.observe(document.getElementById('lifespan'));
+sl.addEventListener('input',()=>{draw();if(inLife){S.override=+sl.value+.5;cap.textContent=sl.value+'年のお台場'}});draw();
+
+// 出典
+const SRC=['© OpenStreetMap contributors(ODbL)「ゆりかもめ」の線形、TOYOTA ARENA TOKYOの敷地とTOKYO DREAM PARKの建物の輪郭','TOYOTA ARENA TOKYOの建物の輪郭:Esri World Imagery(2025年撮影)をもとにトレース(Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community)','首都高速道路の開通年:Wikipedia「首都高速湾岸線」','PALETTE RIDE公式サイト「ルート」(運行ルートの概略)','出典:東京都デジタルツイン実現プロジェクト 区部点群データ(東京都)のオルソ画像(2023年3〜4月撮影、CC BY 4.0、つなぎ合わせ・海の部分を地理院写真で補う加工をして地図の地面に使用)','国土地理院「地理院タイル」全国最新写真(シームレス)と過去の空中写真(1945〜50年ごろ米軍撮影・1961〜69年・1974〜78年・1979〜83年・1984〜86年・1987〜90年・2007年以降)','国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度:建物・橋・道路・土地利用)と東京都23区(2022年度:建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','AV Watch「実物大ユニコーンガンダム立像、8月31日展示終了」(2026年)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)','Time Out Tokyo「Tokyo could be getting its own version of the Las Vegas Sphere」(2026年4月、報道)','IQ Magazine「Is a Sphere on the way for Tokyo?」(2026年3月31日の会見の報道)'];
+document.getElementById('src').innerHTML=SRC.map(s=>`<li>${s.replace(/</g,'&lt;')}</li>`).join('');
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','lod2'].filter(k=>Q.has(k));if(on.length){const b=document.createElement('div');b.id='tbadge';b.dataset.base='テスト: '+on.join(' / ');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
+const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const BG=new THREE.Color(0x040c16),FOG=.0021;
+// 昼モードと航空写真(2026-12-08)
+const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x98a6b3);const AER17={value:null},Z17={value:0};const AER18={value:null},Z18={value:0},B18={value:new THREE.Vector4()};// なくなった建物の跡:v52〜v55は古い写真に写った屋根を埋めていたが、v55で写真を2023年春のものに替えたので不要になった
+const YA={value:2026};const LOTO={value:null},LOTP={value:null};
+// 埋め立ての進み方(v57):国土地理院の年代別の航空写真(1947・1965・1976・1981・1985・1988)で、いまの陸地の各地点が初めて陸になった年を推定した画像(landyear.png、1850年+値×150/255)。
+// その年より前は陸地と道路を描かず(海が見える)、写真と写真の間は古い陸から近い順に少しずつ広がる。台場(砲台)は1854年。推定なので数年のずれや細かい誤りはある
+// 足元の影(v58b):建物の根元まわりを少し暗くする。ムーちゃん作の建物輪郭(PLATEAU 2025の2,425棟、船の科学館本館を除き東京ドリームパークを追加)を2m/画素にして、約3mと約10mの2段でぼかした画像(footao.png、白=影なし)。
+// 写真にはもともと本物の影が写っているので、方向のある影は付けない(向きがぶつかるため)。都の写真(2023年春、aerial-z17)を出している間だけ掛ける
+const AOT={value:(()=>{const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);t.needsUpdate=true;return t})()};new THREE.TextureLoader().load('footao.png?v=58b',t=>{t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;AOT.value=t});
+const LYT={value:(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;return t})()};new THREE.TextureLoader().load('landyear.png?v=61',t=>{t.colorSpace=THREE.NoColorSpace;LYT.value=t});
+// サーカスのテント(v56c):都の写真(2023年春)には、シルク・ドゥ・ソレイユ「アレグリア」のお台場ビッグトップ(2023年2月8日〜6月25日)が写っている。会期の前後はここを地理院写真(2019年ごろ、駐車場)で覆う
+{new THREE.TextureLoader().load('lot-circus.png?v=56',t=>{t.colorSpace=THREE.SRGBColorSpace;LOTP.value=t})}
+// 跡地を描き足す処理(lot):温泉跡地・パレットタウン跡地は写真(2023年春)がもう更地なので不要。v56からは船の科学館の本館の跡だけ描く。
+// 本館は2024年2月から解体し、2025年夏には更地(写真の2023年春はまだ建っている)。2025年以降は、船の形ではなく敷地全体(PLATEAUの土地利用で本館と周りの駐車場がまとまった区画)を、工事後の土と砕石の地面で塗る(v56b)
+{const B=[-45.8,99.8,23.0,18.0],PL=[[-26.0,100.5],[-26.65,100.1],[-27.35,100.1],[-27.8,100.3],[-39.85,108.45],[-39.5,109.05],[-39.5,109.85],[-41.65,111.8],[-45.45,114.6],[-43.6,117.55],[-36.7,112.85],[-36.0,112.85],[-35.85,113.05],[-34.2,111.95],[-33.5,111.95],[-33.2,112.1],[-23.65,105.7],[-23.2,104.95],[-23.3,104.15],[-24.35,102.7],[-25.25,102.4],[-25.35,101.5]],cw=1024,ch=Math.round(1024*B[3]/B[2]),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+ let sd=20250;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const X=p=>(p[0]-B[0])/B[2]*cw,Y=p=>(p[1]-B[1])/B[3]*ch;
+ x.beginPath();PL.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.closePath();x.save();x.clip();x.fillStyle='#a49a86';x.fillRect(0,0,cw,ch);
+ const oct=(n,rgb,a0,pw)=>{const s=document.createElement('canvas');s.width=n;s.height=Math.max(2,Math.round(n*ch/cw));const q=s.getContext('2d'),im=q.createImageData(s.width,s.height);for(let i=0;i<im.data.length;i+=4){const v=Math.pow(rnd(),pw);im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255*a0*v}q.putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(s,0,0,cw,ch)};
+ oct(9,[128,116,96],.6,1.6);oct(17,[196,190,176],.6,2.2);oct(41,[110,100,84],.45,2.5);oct(97,[206,200,186],.35,3);oct(211,[90,82,70],.3,3);
+ for(let i=0;i<9000;i++){const v=rnd();x.fillStyle=v<.5?`rgba(70,62,50,${.15+rnd()*.2})`:`rgba(225,220,208,${.12+rnd()*.2})`;x.fillRect(rnd()*cw,rnd()*ch,1+rnd()*2,1+rnd()*2)}
+ x.strokeStyle='rgba(90,84,72,.18)';x.lineWidth=5;for(let i=0;i<7;i++){x.beginPath();const a=rnd()*cw,b=rnd()*ch;x.moveTo(a,b);x.bezierCurveTo(a+rnd()*300-150,b+rnd()*200-100,a+rnd()*400-200,b+rnd()*200-100,a+rnd()*500-250,b+rnd()*240-120);x.stroke()}
+ x.restore();x.beginPath();PL.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.closePath();x.lineWidth=3;x.strokeStyle='rgba(150,146,136,.9)';x.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;LOTO.value=t}
+const AERGL='uniform sampler2D uAer,uAer17,uAer18,uAO;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLY;float landYear(vec3 w){float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return 1800.;return 1850.+texture2D(uLY,vec2(u,1.-v)).r*150.;}float lyh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}bool landGone(vec3 w){return uYA<landYear(w)+(lyh(floor(w.xz*3.))-.5)*1.5;}uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA<2023.02||uYA>2023.53){vec2 t=(p-vec2(3.738,62.254))/vec2(15.047,16.989);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotP,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}if(uYA>2025.05){vec2 t=(p-vec2(-45.8,99.8))/vec2(23.0,18.0);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a*smoothstep(2025.05,2025.3,uYA));}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00042099400);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}if(uZ17>.5){float u4=(dl+.013427)/.038452;float v4=(.00025067446-yy)/(.00025067446+.00042099400);if(u4>0.&&u4<1.&&v4>0.&&v4<1.)c*=texture2D(uAO,vec2(u4,1.-v4)).r;}return lot(w,c);}';
+const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
+const cam=new THREE.PerspectiveCamera(40,1,4,6000);
+const L2=new CSS2DRenderer({element:document.getElementById('lab')});
+const HEMN=new THREE.Color(0x6a9cc8),HEMD=new THREE.Color(0xdfe5ea),MOONN=new THREE.Color(0xbfd8ff),SUND=new THREE.Color(0xfff0dc),GRN=new THREE.Color(0x03070d),GRD=new THREE.Color(0x8a8780);const hemi=new THREE.HemisphereLight(0x6a9cc8,0x03070d,.6);scene.add(hemi);const moon=new THREE.DirectionalLight(0xbfd8ff,.7);moon.position.set(-60,90,40);scene.add(moon);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+const on=(y,a,b)=>sm(a-.35,a+.1,y)*(b==null?1:1-sm(b-.03,b+.08,y));
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const things=[];
+
+// 空・星・海
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{uDay:DAY},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uDay;varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.09,.16,.26),vec3(.012,.03,.06),smoothstep(-.02,.35,h));c+=vec3(.35,.12,.2)*exp(-abs(h-.01)*40.)*.4;vec3 d=mix(vec3(.5,.6,.7),vec3(.16,.34,.62),smoothstep(-.02,.45,h));c=mix(c,d,uDay);gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
+{const n=1200,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){const th=rnd()*6.283,ph=.06+rnd()*1.3,r=2400;a.set([r*Math.cos(th)*Math.cos(ph),r*Math.sin(ph),r*Math.sin(th)*Math.cos(ph)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(a,3));const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe4ff,size:1.4,sizeAttenuation:false,fog:false,transparent:true,opacity:.75}));scene.add(st);window.STARS=st}
+const coarse0=matchMedia('(pointer: coarse)').matches,rs=coarse0?.5:.6;// 反射の解像度(v59で下げた。波でぼかすので見た目はほぼ同じ)
+const WS={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0},uDay:{value:0}},
+vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform sampler2D tDiffuse;uniform float t,uDay;varying vec4 vUv;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+// v59:水面。動く波の高さから向き(法線)を出して、映り込みのゆらぎ・フレネル・太陽と月のきらめきに使う。遠くは波を弱めてチラつきを抑える
+float wh(vec2 q){return n(q+vec2(t*.10,t*.06))*.62+n(q*2.3-vec2(t*.17,t*.04))*.38;}
+void main(){vec2 p=w.xz*.06;float v=n(p*2.+vec2(t*.12,t*.08))*.55+n(p*6.-vec2(t*.25,t*.05))*.45;float d=length(w.xz-cameraPosition.xz);
+vec2 q=w.xz*.32;float e=.08,h0=wh(q),gx=(wh(q+vec2(e,0.))-h0)/e,gz=(wh(q+vec2(0.,e))-h0)/e;float near=1.-smoothstep(70.,520.,d);
+vec3 N=normalize(vec3(-gx*.55*near,1.,-gz*.55*near));vec3 V=normalize(cameraPosition-w);
+vec4 uv=vUv;uv.xy+=N.xz*(.03+.03*near)*uv.w;vec3 rf=texture2DProj(tDiffuse,uv).rgb;
+float fr=.2+.8*pow(1.-max(dot(V,N),0.),4.);vec3 R=reflect(-V,N);
+float mg=pow(max(dot(R,normalize(vec3(.25,.32,-.91))),0.),28.)*near;
+vec3 c=mix(vec3(.008,.03,.06),vec3(.018,.07,.125),v);c+=rf*fr*.9;c+=vec3(.55,.62,.75)*mg*.12;
+c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));
+float sg=pow(max(dot(R,normalize(vec3(-.45,.75,.35))),0.),24.)*(.4+.6*near);// v60:細かい白い点に見えたので、きらめきを広く弱く
+vec3 dc=mix(vec3(.1,.2,.26),vec3(.15,.27,.33),v*.7+h0*.3)*(.9+.2*N.y);dc+=rf*fr*.36;dc+=vec3(1.,.97,.9)*sg*.16;dc=mix(dc,vec3(.55,.63,.71),smoothstep(250.,1700.,d));
+c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);}`};
+const water=new Reflector(new THREE.PlaneGeometry(6000,6000),{clipBias:.003,textureWidth:Math.round(innerWidth*rs*Math.min(devicePixelRatio,2)),textureHeight:Math.round(innerHeight*rs*Math.min(devicePixelRatio,2)),color:0xffffff,shader:WS});
+water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);if(OFF('norefl')){water.onBeforeRender=()=>{};}
+// v59:反射は街をもう一度まるごと描くので重い。地面・道路・木・ホログラム・光の点は水面にほぼ映らない(波でぼける)ので反射の時だけ隠す。スマホは2フレームに1回だけ反射を描き直す
+else{const rb=water.onBeforeRender;let rf=0;window.REFL_HIDE=[];water.onBeforeRender=(r,sc,c)=>{if(coarse0&&(rf++&1))return;const H=window.REFL_HIDE,v=H.map(o=>o.visible);H.forEach(o=>o.visible=false);rb(r,sc,c);H.forEach((o,i)=>o.visible=v[i])}}
+
+const tr=(m,o=1)=>{m.transparent=true;m.userData.base=o;m.opacity=o;return m};
+function setFade(o,v){o.visible=v>.005;o.traverse(c=>{const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{if(m.userData.base!=null)m.opacity=m.userData.base*v})})}
+const PTS=[];function glowMat(size,op=1){if(OFF('nopts'))op=0;const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uSize:{value:size},uScale:{value:500},uOp:{value:op}},
+ vertexShader:'attribute vec3 color;uniform float uSize,uScale;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float s=uSize*uScale/max(-mv.z,.1);vA=clamp(s/1.6,.15,1.);gl_PointSize=clamp(s,1.6,28.);vC=color;gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'uniform float uOp;varying vec3 vC;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);float a=smoothstep(.5,0.,d);a=a*a*vA*uOp;if(a<.004)discard;gl_FragColor=vec4(min(vC*a*1.6,vec3(3.)),1.);}'});
+ m.userData.glow=1;PTS.push(m);return m}
+function fadeGlow(o,v){if(OFF('nopts'))v=0;o.visible=v>.005;o.material.uniforms.uOp.value=v}
+function edges(geo,color=0x5fe1ff,o=.55){return new THREE.LineSegments(new THREE.EdgesGeometry(geo),tr(new THREE.LineBasicMaterial({color}),o))}
+const labels={};function label(key,text,obj,y){const d=document.createElement('div');d.className='tag3';d.textContent=text;const l=new CSS2DObject(d);l.position.set(0,y,0);obj.add(l);labels[key]=(labels[key]||[]).concat({l,d,obj});return l}
+const anchor=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g};
+
+// 品川台場
+// 第三・第六はPLATEAU土地利用の島の重心に合わせた(2026-12-08)。ほかの4基は位置はイメージ
+// 昼に航空写真が出ているときは、残る2基(第三・第六)の作り物の台座・縁・木を隠して写真の島を見せる(v44)
+const FORTS=[];
+// 残る2基は台座をPLATEAU土地利用の島の輪郭で作る(v45、第三は陸への細い道を除く)
+const FORTO=[[[6.2,11.9],[11.3,-3.5],[10.6,-8.6],[9.6,-8.4],[5.1,-9.6],[4.4,-7.0],[-2.4,-9.1],[-5.5,-7.6],[-6.5,-4.5],[-8.3,-1.5],[-9.8,2.3],[-10.0,4.0],[-9.8,5.6],[-10.0,6.3]],[[-8.9,3.3],[-8.8,5.1],[0.1,8.3],[6.4,5.2],[8.0,-0.1],[9.0,-0.9],[8.7,-2.2],[9.1,-3.5],[8.9,-4.2],[8.2,-5.1],[7.2,-5.6],[2.7,-6.4],[-2.0,-8.2],[-3.2,-8.2],[-4.5,-7.6],[-6.3,-4.9],[-6.8,-2.3],[-8.0,0.5]]];
+[[-36.5,-40.5,1],[-85.7,-40.9,1],[-58,-44,0],[-70,-68,0],[-50,-60,0],[-110,-20,0]].forEach(([x,z,keep],i)=>{let g;if(keep){const sh=new THREE.Shape();FORTO[i].forEach(([px,pz],j)=>j?sh.lineTo(px,-pz):sh.moveTo(px,-pz));g=new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,-.32,0)}else{g=new THREE.CylinderGeometry(6,7,1.4,5);g.translate(0,.4,0)}const grp=new THREE.Group();const slab=new THREE.Mesh(g,tr(new THREE.MeshStandardMaterial({color:0x2a3a2c,emissive:0x1d3a24,emissiveIntensity:.5}))),eg=edges(g,0x9fe8b0,.7),trs=new THREE.Group();grp.add(slab);grp.add(eg);grp.add(trs);if(keep)FORTS.push({slab,eg,trs});
+ for(let k=0;k<5;k++){const tree=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.6,6),tr(new THREE.MeshStandardMaterial({color:0x1d4a2c,emissive:0x0c2a16})));tree.position.set(Math.cos(k*1.3)*3,2,Math.sin(k*1.3)*3);trs.add(tree)}
+ grp.position.set(x,0,z);if(!keep)grp.rotation.y=i;scene.add(grp);if(i===0)label('forts','第三台場',grp,5);if(i===1)label('forts','第六台場',grp,5);
+ things.push({f:y=>setFade(grp,sm(1852,1854,y)*(keep?1:1-sm(1955,1975,y)))})});
+
+// 本物の街(PLATEAU)
+const city=new THREE.Group();scene.add(city);
+const bVS=`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float bid;varying vec3 vW;varying float vK;varying float vH;varying float vG;varying float vB;
+void main(){vB=bid;int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.02;
+float g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));p.y=d.z+(p.y-d.z)*g;vW=p;vK=d.w;vH=p.y-d.z;vG=g;
+if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}// v59:見えない建物(建つ前・消えた後・テクスチャ版に置き換え済み)は画面の外へ飛ばして描かない
+gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
+const bFS=`precision highp float;uniform float uT,uF,uDay;uniform vec3 uFog;varying vec3 vW;varying float vK;varying float vH;varying float vG;varying float vB;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec3 hsv(float x){return clamp(abs(mod(x*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}
+vec3 WIN(float u0,float v0,float k){float u=u0/k,v=v0/k;vec2 w=floor(vec2(u,v));vec2 f=fract(vec2(u,v));float e=clamp(fwidth(u)+fwidth(v),.02,.5);
+float win=smoothstep(.14-e,.14+e,f.x)*smoothstep(.86+e,.86-e,f.x)*smoothstep(.2-e,.2+e,f.y)*smoothstep(.8+e,.8-e,f.y);float r=h(w+k*7.);
+vec3 wc=win*step(.5,r)*mix(vec3(1.,.72,.42),vec3(.62,.8,1.),step(.86,r))*(.35+.75*h(w+3.1+k));return mix(wc,vec3(.12,.085,.05),smoothstep(.45,.9,fwidth(u)+fwidth(v)));}
+void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;float up=abs(n.y);if(up>.9&&vH<.15)discard;
+vec3 base=vK>1.5?vec3(.5,.56,.64):vK>.5?vec3(.3,.38,.48):vec3(.075,.11,.16);
+float lt=.4+.5*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.2*up;vec3 c=base*lt;
+if(vK<.5&&up<.6&&vH>.25){float u0=(vW.x+vW.z)*2.4,v0=vW.y*3.;float s=fwidth(u0)+fwidth(v0);float L=clamp(log2(max(s,1e-4)/.3)/log2(3.),0.,2.);float l0=floor(L),fl=smoothstep(.15,.85,L-l0);
+
+#ifndef NOWIN
+c+=mix(WIN(u0,v0,pow(3.,l0)),WIN(u0,v0,pow(3.,min(l0+1.,2.))),fl);
+#endif
+}
+if(vK<.5&&up>.6)c+=vec3(.02,.05,.08);
+if(vK>1.5)c+=hsv(fract(vW.x*.004+uT*.04))*.08;float hb=h(vec2(vB*.731,vB*.193+1.7));vec3 dc=hb<.36?vec3(.33,.32,.30):hb<.6?vec3(.36,.32,.26):hb<.82?vec3(.19,.23,.27):vec3(.26,.26,.27);if(vK>1.5)dc=vec3(.42,.43,.45);float sun=max(dot(n,normalize(vec3(-.45,.75,.35))),0.);float dl=.48+.7*sun+.12*up;if(up<.6&&vH>.2)dl*=.84+.16*step(.32,fract(vW.y*2.8));if(up>.6)dc=mix(dc,vec3(.34,.34,.33),.5);c=mix(c,dc*dl,uDay);
+float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));c=clamp(c,0.,4.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c=uFog;gl_FragColor=vec4(c,1.);}`;
+let bMat=null,hMat=null,MW=null;
+const lights=new THREE.Group();scene.add(lights);
+async function loadCity(){
+ const meta=await (await fetch('city.json')).json();
+ const res=await fetch('city.bin.gz');const total=meta.gz||+res.headers.get('content-length')||0;let got=0;
+ const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.15+.75*(total?got/total:.5),`本物の街(PLATEAU)を読み込み中 ${(got/1e6).toFixed(1)}${total?' / '+(total/1e6).toFixed(1):''} MB`);c.enqueue(ch)}});
+ const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ const {nv,ni,nb,nl}=meta.h;let o=0;const P=new Int16Array(buf,o,nv*3);o+=nv*6;const B=new Uint16Array(buf,o,nv);o+=nv*2;const I=new Uint32Array(buf,o,ni);o+=ni*4;const BI=new Float32Array(buf,o,nb*4);o+=nb*16;const BL=new Float32Array(buf,o,nl*3);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
+ const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);
+ // 船の科学館 本館(PLATEAU、建物番号116)と船首側の付属棟(138)、南側の丸い低い建物(140、屋外展示の施設とみられる):2024年2月から解体、2025年夏には更地(日経・Wikipedia)。データには終わりの年が無いので、ここで2025年に消す(v56)
+ tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;tex[140*4+1]=2025.0;tex[134*4+1]=2025.0;const tex0=tex.slice();
+ if(Q.has('lod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;if(Q.has('lod2')&&tMat)loadLod2b(tex,dt).catch(e=>console.error('lod2b',e));
+ bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:{uDay:DAY,uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
+ const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
+ hMat=new THREE.ShaderMaterial({uniforms:{uB:{value:dt},uY:bMat.uniforms.uY,uT:bMat.uniforms.uT,uH:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float bid;varying vec3 vW;varying float vG;void main(){int i=int(bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);vec3 p=position*.02;vG=smoothstep(d.x-.25,d.x+.85,uY)+step(d.y,uY);vW=p;if(vG>.97){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+ fragmentShader:`precision highp float;uniform float uT,uH;varying vec3 vW;varying float vG;void main(){if(vG>.97)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;vec3 V=normalize(cameraPosition-vW);float rim=pow(1.-abs(dot(n,V)),2.);
+ float sc=.75+.25*sin(vW.y*2.);float a=uH*(1.-vG)*(.05+.3*rim)*sc;vec3 c=vec3(.25,.75,1.)*a;c=clamp(c,0.,2.);gl_FragColor=vec4(c,1.);}`});
+ const holo=new THREE.Mesh(g,hMat);holo.frustumCulled=false;holo.renderOrder=5;if(!OFF('noholo'))city.add(holo);window.HOLO=holo;window.REFL_HIDE&&REFL_HIDE.push(holo,lights);
+
+ // 橋の電飾
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(BL,3));const cols=new Float32Array(nl*3);lg.setAttribute('color',new THREE.BufferAttribute(cols,3));
+ const pts=new THREE.Points(lg,glowMat(.35,0));pts.visible=false;lights.add(pts);const tmp=new THREE.Color();
+ things.push({f:(y,t)=>{setFade(lights,sm(1992.6,1993.3,y));for(let i=0;i<nl;i++){tmp.setHSL((BL[i*3]*.004+t*.03)%1,.45,.62);cols[i*3]=tmp.r;cols[i*3+1]=tmp.g;cols[i*3+2]=tmp.b}lg.attributes.color.needsUpdate=true}});
+ // 航空障害灯(高いビルの屋上で赤く点滅)
+ const av=meta.av||[],ag=new THREE.BufferGeometry(),ap=new Float32Array(av.length*3),ac=new Float32Array(av.length*3);av.forEach((a,i)=>ap.set([a[0],a[1],a[2]],i*3));ag.setAttribute('position',new THREE.BufferAttribute(ap,3));ag.setAttribute('color',new THREE.BufferAttribute(ac,3));
+ const am=glowMat(1.6,1);const AP=new THREE.Points(ag,am);AP.frustumCulled=false;scene.add(AP);
+ things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
+ await loadGround();loadTrees().catch(e=>console.error('trees',e));
+ LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
+}
+// テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
+let tMat=null;
+async function loadLod2(tex,tex0,H){
+ LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');
+ const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
+  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
+void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}
+w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF,uDay,uP0,uBK,uW,uGlow;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
+void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
+vec3 t=texture2D(map,vUv).rgb;if(uP0>.5&&vUv.x<.0157&&vUv.y<.0079)t=(vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47))*(uBK>.5?1.:1.29);
+// v58:テクスチャを明るく(ムーちゃん作 lod2/lod2c-bright。周辺9メッシュ lod2b は同じカーブをここで掛ける)。窓明かりの判定は明るくする前の明るさで行い、夜の灯り方を変えない
+float lum=dot(t,vec3(.3,.59,.11));if(uBK>.5){vec3 s=clamp((t-.6667)/.3333,0.,1.);t=mix(t*1.3,.8667+.1333*(2.*s-s*s),step(.6667,t));}else lum/=1.29;
+float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 td=pow(t,vec3(.62))*1.05+vec3(.05,.055,.065);vec3 c=mix(t*lt*.2,td*lt*1.18,uDay);
+// 夜の窓明かり(2026-12-08):壁の暗い所(ガラス)だけ、階ごとの格子でランダムに灯す
+if(uGlow<.5&&uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.z,n.x));float u0=dot(vW.xz,tg)*2.6,v0=vW.y*2.86;vec2 cel=floor(vec2(u0,v0)),f=fract(vec2(u0,v0));
+ float e=clamp(fwidth(u0)+fwidth(v0),.02,.5),win=smoothstep(.12-e,.12+e,f.x)*smoothstep(.88+e,.88-e,f.x)*smoothstep(.22-e,.22+e,f.y)*smoothstep(.82+e,.82-e,f.y);
+ float r=fract(sin(dot(cel+floor(vW.xz*.2)*7.,vec2(127.1,311.7)))*43758.5453);float gl=max(smoothstep(.42,.18,lum),uW);
+ vec3 wc=mix(vec3(1.,.74,.45),vec3(.65,.82,1.),step(.82,r))*(.45+.7*fract(r*13.));float far=smoothstep(.9,.35,e);
+ c+=wc*mix(win,.28,1.-far)*step(.56,r)*gl*(1.-uDay)*.85;}
+// 東京タワーの夜のライトアップ(v64):テクスチャの色をオレンジに光らせる
+if(uGlow>.5)c=mix(c,t*vec3(1.7,.85,.42)+vec3(.16,.06,.02),(1.-uDay)*.9);
+float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
+ const seen=new Set();
+ let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
+ // 置き換えた建物は、元の白っぽい建物から消す(消える年を大昔にする)
+ seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});
+ city.add(gl.scene);window.LOD2=gl.scene;
+}
+// 周辺9メッシュ(台場・青海・有明の周り、PLATEAU 2025年度LOD2テクスチャ)。中心の後に裏で読む(2026-12-09)
+async function loadLod2b(tex,dt){
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();
+ let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uBK={value:1};m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
+ seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2B=gl.scene;
+ // お台場ビッグトップ(2023年のシルク・ドゥ・ソレイユ公演の仮設テント群、青海1丁目R街区)はPLATEAU測量時にだけ建っていたので、2023年前半だけ出す(v49)
+ {const D=tMat.uniforms.uB.value.image.data;[181,195,197,204,208,215,221,222,227,240,244,302,305,315,321].forEach(i=>{D[i*4]=2022.3;D[i*4+1]=2023.25});tMat.uniforms.uB.value.needsUpdate=true}
+ loadLod2c(tex,dt).catch(e=>console.error('lod2c',e));
+}
+// なくなった建物(PLATEAU 2020年度版=2016年調査、LOD2テクスチャ)。大江戸温泉物語の17棟と、パレットタウン東側(MEGA WEBなど)の7棟だけ(v51)。v52でテレポートブリッジ(2025年度の橋梁データ)も同じファイルに入れた
+// パレットタウン側は今までの白い建物(1499〜1505番)と同じ番号なので、出る年・消える年はそのまま。大江戸温泉は新しい番号1506
+async function loadLod2c(tex,dt){
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2c.glb?v=58');const seen=new Set();
+ {const D=tMat.uniforms.uB.value.image.data;D.set([2003.2,2021.68,.7,0],1506*4);D.set([1995.3,9999,.4,0],1507*4);tMat.uniforms.uB.value.needsUpdate=true}
+ // テレポートブリッジ(v55で主塔を作り直し):通路と展望の出っ張りはPLATEAU 2025年度の橋梁LOD2(番号1507)。データの主塔はただの細い板なので消して(下で頂点を根元へ寄せる)、ここで作る。
+ // 位置・高さ(通路から約77m)・傾き(青海側へ約24°)はデータの主塔のまま。形はおっちゃんが送ってくれた写真に寄せた:橋の向きに幅のある白い刃の形で、
+ // 根元は後ろ側へ大きく広がり、足元に丸い開口、下の方に縦長のスリット。先は細くとがる。ケーブルは前の縁の7か所から1面で両側へ扇形(傾く側5本・反対側7本)、写真どおり濃い灰色
+ {const B=new THREE.Vector3(31.56,1.62,26.6),d3=new THREE.Vector3(35.36-16.77,0,32.18-4.29).normalize(),up=new THREE.Vector3(0,1,0),n3=new THREE.Vector3(-d3.z,0,d3.x),TG=new THREE.Group();
+  const P=(s,hh,n=0)=>B.clone().addScaledVector(d3,s).addScaledVector(up,hh).addScaledVector(n3,n);
+  const wm=stdM(0xf0f2f3,0x30363c,.45,.4,.15);wm.side=THREE.DoubleSide;
+  const sh=new THREE.Shape();sh.moveTo(-1.1,0);sh.quadraticCurveTo(.55,1.7,3.37,7.64);sh.lineTo(3.52,7.8);sh.quadraticCurveTo(2.2,3.75,.45,0);sh.lineTo(-1.1,0);
+  {const o=new THREE.Path();o.absellipse(-.28,.36,.3,.36,0,Math.PI*2,false,0);sh.holes.push(o)}
+  {const o=new THREE.Path();o.absellipse(.86,2.05,.085,.6,0,Math.PI*2,false,-.42);sh.holes.push(o)}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:true,bevelThickness:.04,bevelSize:.035,bevelSegments:3,curveSegments:24});g.translate(0,0,-.1);
+  const m=new THREE.Mesh(g,wm);m.matrixAutoUpdate=false;m.matrix.makeBasis(d3,up,n3).setPosition(B);TG.add(m);
+  const cm=stdM(0x6c737a,0x14181c,.3,.5,.3),am=stdM(0x3a4048,0x0a0c10,.3,.5,.2),Y=new THREE.Vector3(0,1,0);
+  const tube=(a,b,r)=>{const L=a.distanceTo(b),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,5,1,true),cm);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(Y,b.clone().sub(a).normalize());TG.add(c)};
+  const anc=[];for(let k=0;k<7;k++){const hh=3.55+k*.62,s=.45+(3.07/7.8)*hh+.9*Math.sin(Math.PI*hh/7.8)*.12-.06;anc.push([s,hh]);const d=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.26),am);d.matrixAutoUpdate=false;d.matrix.makeBasis(d3,up,n3).setPosition(P(s,hh));TG.add(d)}
+  const DY=.06;anc.forEach(([s,hh],k)=>{tube(P(s,hh),P(-2.5-k*1.5,DY),.022);if(k>=2)tube(P(s,hh),P(4.1+(k-2)*.85,DY),.022)});
+  city.add(TG);things.push({f:y=>setFade(TG,sm(1995.3,1995.9,y))})}
+ let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i));
+  // データの主塔(1507番で通路の上2.5より高い頂点)と、根元の箱(主塔の付け根)を、通路の高さの1点へ寄せて消す(v55)
+  if(b){o.updateWorldMatrix(true,false);const P=o.geometry.attributes.position,v=new THREE.Vector3(),hi=[];let tg=-1;for(let i=0;i<P.count;i++){if(Math.round(b.getX(i))!==1507)continue;v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if((v.y>2.5&&v.x>30&&v.x<35)||(v.y>1.9&&v.x>30.9&&v.x<32.5&&v.z>26.1&&v.z<27.5))hi.push(i);else if(v.y>1.55&&v.y<1.7&&v.x>30&&v.x<33&&tg<0)tg=i}
+   if(hi.length&&tg>=0){const tx=P.getX(tg),ty=P.getY(tg),tz=P.getZ(tg);hi.forEach(i=>P.setXYZ(i,tx,ty,tz));P.needsUpdate=true;o.geometry.computeBoundingSphere()}}});
+ seen.forEach(i=>{if(i>=0&&i<1506)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2C=gl.scene;
+ loadLod2d().catch(e=>console.error('lod2d',e));
+}
+// 芝浦・海岸・港南(JR線より海側、7メッシュ4,591棟)と東京タワー(PLATEAU 港区2025年度、ムーちゃん作 lod2d.glb・tower.glb)。lod2cの後に裏で読む(v64、2026-12-09)
+// テクスチャは明るくした後(lod2と同じ)。LOD1だけの建物(テクスチャなし)は灰色#8B9094で、夜は窓明かりを少し灯す。芝浦側には年のデータが無いので、どの年でも今の姿で出す
+// 東京タワーは番号1508で1958年12月から。線で描いたイメージのタワーは外す(ラベルは残す)。芝浦側の上に並べていたイメージの街並み(箱)は、本物の建物と重なる所だけ消す
+async function loadLod2d(){
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const [gd,gt]=await Promise.all([ld.loadAsync('lod2d.glb?v=64'),ld.loadAsync('tower.glb?v=64')]);
+ {const D=tMat.uniforms.uB.value.image.data;D.set([1958.9,9999,1.84,0],1508*4);tMat.uniforms.uB.value.needsUpdate=true}
+ const gray=new THREE.DataTexture(new Uint8Array([139,144,148,255]),1,1);gray.colorSpace=THREE.SRGBColorSpace;gray.needsUpdate=true;
+ const occ=new Set(),v=new THREE.Vector3(),CS=4;
+ const fix=(sc,id,mark)=>sc.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uBK={value:0};m.uniforms.uP0={value:0};m.uniforms.uW={value:mp?0:.5};m.uniforms.map.value=mp||gray;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;
+  if(mp){mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4}o.material.dispose();o.material=m;o.frustumCulled=true;
+  const P=o.geometry.attributes.position;o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(P.count).fill(id),1));
+  if(mark){o.updateWorldMatrix(true,false);for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);occ.add(Math.floor(v.x/CS)+','+Math.floor(v.z/CS))}}});
+ fix(gd.scene,-1,true);fix(gt.scene,1508,false);gt.scene.traverse(o=>{if(o.isMesh)o.material.uniforms.uGlow={value:1}});city.add(gd.scene,gt.scene);window.LOD2D=gd.scene;window.TOWER=gt.scene;
+ if(window.TTOWER)TTOWER.children.filter(c=>!c.isCSS2DObject).forEach(c=>TTOWER.remove(c));
+ window.SKYCUTF=()=>{if(!window.SKYIM)return;const {im,all}=SKYIM,M=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);let n=0;
+  all.forEach((b,k)=>{const r=Math.max(b[2],b[3])*.75;let hit=false;for(let dx=-r;dx<=r&&!hit;dx+=CS)for(let dz=-r;dz<=r&&!hit;dz+=CS)if(occ.has(Math.floor((b[0]+dx)/CS)+','+Math.floor((b[1]+dz)/CS)))hit=true;
+   if(hit){im.setMatrixAt(k,Z);n++}});im.instanceMatrix.needsUpdate=true;window.SKYCUT=n};SKYCUTF();
+}
+const uLand={value:0};
+// 木(v46):東京都「緑のオープンデータ」の公園と第六台場の中で、航空写真が木の茂みに見える場所(tools/trees.py)
+async function loadTrees(){
+ const b=await (await fetch('trees.bin?v=47')).arrayBuffer();let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let n=b.byteLength/5|0;const XY=new Int16Array(b,0,n*2),SC=new Uint8Array(b,n*4,n);if(coarse0)n=Math.min(n,5000);
+ const g=new THREE.IcosahedronGeometry(.3,0);g.scale(1,1.15,1);g.translate(0,.36,0);
+ const m=new THREE.MeshLambertMaterial({color:0xffffff});
+ const im=new THREE.InstancedMesh(g,m,n);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S3=new THREE.Vector3(),E=new THREE.Euler(),C=new THREE.Color();
+ for(let i=0;i<n;i++){const s=.55+SC[i]/255*.75;V.set(XY[i*2]*.05,.42,XY[i*2+1]*.05);E.set(0,rnd()*6.28,0);Q.setFromEuler(E);S3.set(s,s*(.85+rnd()*.35),s);M.compose(V,Q,S3);im.setMatrixAt(i,M);C.setHSL(.25+rnd()*.07,.35+rnd()*.2,.16+rnd()*.08);im.setColorAt(i,C)}
+ im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.computeBoundingSphere();city.add(im);window.TREES=im;window.REFL_HIDE&&REFL_HIDE.push(im);
+ FORTS.forEach(f=>f.trs.userData.off=1);
+ things.push({f:y=>{im.visible=y>=1995}});
+}
+async function loadGround(){
+ const meta=await (await fetch('ground.json')).json();const res=await fetch('ground.bin.gz');const total=meta.gz;let got=0;
+ const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.8+.15*got/total,`土地と道路を読み込み中 ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`);c.enqueue(ch)}});
+ const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ let o=0;const LV=new Int16Array(buf,o,meta.lv*2);o+=meta.lv*4;const LC=new Uint8Array(buf,o,meta.lv);o+=meta.lv;o+=(4-o%4)%4;const LI=new Uint32Array(buf,o,meta.li);o+=meta.li*4;
+ const RV=new Int16Array(buf,o,meta.rv*2);o+=meta.rv*4;o+=(4-o%4)%4;const RI=new Uint32Array(buf,o,meta.ri);o+=meta.ri*4;const SG=new Float32Array(buf,o,meta.ns*5);
+ // 土地(PLATEAU 土地利用)
+ const lp=new Float32Array(meta.lv*3),lc=new Float32Array(meta.lv);for(let i=0;i<meta.lv;i++){lp[i*3]=LV[i*2]*.05;lp[i*3+1]=.45;lp[i*3+2]=LV[i*2+1]*.05;lc[i]=LC[i]}
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));lg.setAttribute('cls',new THREE.BufferAttribute(lc,1));lg.setIndex(new THREE.BufferAttribute(LI,1));
+ const lm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uAer17:AER17,uZ17:Z17,uAer18:AER18,uZ18:Z18,uB18:B18,uDay:DAY,uHas:HAS,uYA:YA,uLotO:LOTO,uLotP:LOTP,uLY:LYT,uAO:AOT},vertexShader:'attribute float cls;uniform float uL;varying vec3 w;varying float vc;void main(){float nw=step(63.5,cls);vc=cls-nw*64.;vec3 p=position;p.y-=nw*(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;varying float vc;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){if(landGone(w))discard;vec3 c=vec3(.03,.04,.055);if(abs(vc-17.)<.5||abs(vc-5.)<.5||abs(vc-3.)<.5)c=vec3(.012,.045,.028);else if(abs(vc-15.)<.5){c=vec3(.05,.053,.06);}else if(abs(vc-16.)<.5)c=vec3(.04,.04,.045);else if(vc>21.5)c=vec3(.035,.04,.05);
+ c+=vec3(.018,.022,.03)*pow(n(w.xz*.05),2.);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.14,.6),a*.8,uDay);else c=mix(c,vec3(.4,.424,.448),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
+ const lmesh=new THREE.Mesh(lg,lm);lmesh.frustumCulled=false;city.add(lmesh);window.REFL_HIDE&&REFL_HIDE.push(lmesh);
+ uLand.value=1;// v57:埋め立ては landyear.png で地点ごとに出す(全体を一度に沈める方式はやめた)
+ // 道路(PLATEAU 道路モデル)
+ const rp=new Float32Array(meta.rv*3);for(let i=0;i<meta.rv;i++){rp[i*3]=RV[i*2]*.05;rp[i*3+1]=.47;rp[i*3+2]=RV[i*2+1]*.05}
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setIndex(new THREE.BufferAttribute(RI,1));
+ const rmat=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uAer17:AER17,uZ17:Z17,uAer18:AER18,uZ18:Z18,uB18:B18,uDay:DAY,uHas:HAS,uYA:YA,uLotO:LOTO,uLotP:LOTP,uLY:LYT,uAO:AOT},vertexShader:'uniform float uL;varying vec3 w;void main(){vec3 p=position;p.y-=(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){if(landGone(w))discard;vec3 c=vec3(.05,.053,.06)+vec3(.008,.008,.009)*(n(w.xz*.25)-.5)+vec3(.006)*(h(floor(w.xz*40.))-.5);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.16,.5),a*.8,uDay);else c=mix(c,vec3(.4,.424,.448),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
+ const rmesh=new THREE.Mesh(rg,rmat);rmesh.frustumCulled=false;city.add(rmesh);window.REFL_HIDE&&REFL_HIDE.push(rmesh);
+ window.SEGS=SG;if(window.buildSky)window.buildSky(meta.sky);
+}
+LOAD.set(.14,'街のデータを取得中');loadCity().catch(e=>{console.error(e);if(ld)ld.textContent='街のデータを読み込めませんでした';LOAD.done()});
+
+// 名所のラベル(本物の建物の位置)
+
+label('fuji','フジテレビ',anchor(-15,0,35),15);
+label('bigsight','東京ビッグサイト',anchor(162,0,1),9);label('ariakearena','有明アリーナ',anchor(151,0,-93.6),6);label('ariakegarden','有明ガーデン',anchor(136,0,-79),9);
+label('vf','旧ヴィーナスフォート',anchor(36.7,0,57.4),6);
+label('diver','ダイバーシティ東京',anchor(-1,0,54),12);
+label('land','13号埋立地',anchor(40,0,40),5);
+{const a=anchor(65.1,0,41.3);label('megaweb','MEGA WEB',a,5);things.push({f:y=>{a.userData.dead=y>2022.05;setFade(a,on(y,1999.2,2022.0))}})}
+
+// 観覧車(高さ115m・直径100m)
+const wheel=new THREE.Group();{const rim=new THREE.Group(),R0=5;rim.add(new THREE.Mesh(new THREE.TorusGeometry(R0,.08,8,120),tr(new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6}))));
+ const sp=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;sp.push(new THREE.Vector3(0,0,0),new THREE.Vector3(Math.cos(a)*R0,Math.sin(a)*R0,0))}rim.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(sp),tr(new THREE.LineBasicMaterial({color:0xcfe0ff}),.55)));
+ const gp=[],gc=[],c=new THREE.Color();for(let i=0;i<64;i++){const a=i/64*Math.PI*2;gp.push(Math.cos(a)*(R0+.3),Math.sin(a)*(R0+.3),0);c.setHSL(i/64,.85,.6);gc.push(c.r,c.g,c.b)}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));const gp2=new THREE.Points(gg,glowMat(.7,1));rim.add(gp2);wheel.userData.gp=gp2;
+ rim.position.y=6.5;wheel.add(rim);const legs=[];[-1,1].forEach(s=>legs.push(new THREE.Vector3(s*2.6,0,0),new THREE.Vector3(0,6.5,0)));wheel.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(legs),tr(new THREE.LineBasicMaterial({color:0xffffff}),.8)));
+ wheel.position.set(56.9,0,40.2);wheel.rotation.y=.6;scene.add(wheel);wheel.userData.rim=rim;label('wheel','パレットタウン大観覧車',wheel,13);
+ things.push({f:y=>{const v=on(y,1999.2,2022.67),gh=0;setFade(wheel,Math.max(v,gh));wheel.userData.gp.material.uniforms.uOp.value=v;wheel.userData.dead=y>2022.75}})}
+
+// 角を丸めた四角の押し出し(アリーナ・ドリームパーク用)。街区の向き(PLATEAUの建物から実測、約56.5°)にそろえる(2026-12-08)
+const GRID=-0.986;
+function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s}
+function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
+const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
+// TOYOTA ARENA TOKYO(MEGA WEB跡地、2025年10月開業)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。敷地は© OpenStreetMap contributors(way 328162164)。
+// v62(2026-12-09):建物の輪郭(メインアリーナの楕円 約123×141m・南棟・西棟)を、ムーちゃんが完成後の航空写真(Esri World Imagery、2025年撮影)からトレースしたもの(±5m程度)に置き換えた。北東の小棟はOSM way 1120987245。
+// v62c(2026-12-09):南棟・西棟の高さ。公式の施設案内(東京都ユニークベニュー)で、西棟屋上のJOINT PARKと南棟屋上のadidas SPORTS PARKはどちらも4階(屋外)。屋上の高さをそろえて約15m(4階の床の高さの推計)にした。正確な高さは非公開のため推計。
+// トレースの規約:Esri World Imageryは、画像をなぞってベクターデータを作り公開することを認めている(画像そのものの再配布は不可)。このページは輪郭の座標だけを使い、画像は置いていない。出典表記はSRCにあり。
+// それより前の経緯 v55(2026-12-09)で作り直し:おっちゃんが送ってくれたGoogleマップの航空写真のスクショを、地理院写真の観覧車跡の円形スロープと運河の桟橋で位置合わせして、
+// 屋根の楕円(短径約106m・長径約126m、傾き)と、西の三角の棟・南のネット屋根の棟・その南の細長い棟の輪郭を写し取った(写真そのものは使っていない)。
+// 屋根は青みがかった金属の緩いドーム(写真の色に合わせた)、壁は縦の白いルーバーと足元のガラス。三角の棟の屋上はJOINT PARK、南の棟の屋上はネットで囲ったコート
+{const g=new THREE.Group(),G0=.45,D2=m=>{m.side=THREE.DoubleSide;return m},PO=m=>{m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-3;return m};
+ const cvT=(w,h,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ const noise=(x,w,h,a,n=1800)=>{for(let i=0;i<n;i++){const v=Math.random();x.fillStyle=`rgba(${v>.5?255:0},${v>.5?255:0},${v>.5?255:0},${a*Math.random()})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}};
+ // 屋根の金属(東西方向に走る継ぎ目)
+ const roofT=cvT(512,512,(x,w,h)=>{x.fillStyle='#8b9cc2';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=6){x.fillStyle=y%12?'rgba(255,255,255,.07)':'rgba(30,40,70,.10)';x.fillRect(0,y,w,1)}noise(x,w,h,.05)});
+ // 壁の縦ルーバー
+ const louT=cvT(256,64,(x,w,h)=>{for(let i=0;i<32;i++){x.fillStyle=i%2?'#cfd3d8':'#eceef0';x.fillRect(i*8,0,8,h)}x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h-3,w,3)},14,1);
+ // 三角の棟の壁(ガラスの帯)と屋上の舗装
+ const triW=cvT(64,128,(x,w,h)=>{x.fillStyle='#dfe1e3';x.fillRect(0,0,w,h);x.fillStyle='#3a4654';x.fillRect(0,h*.18,w,h*.32);x.fillRect(0,h*.62,w,h*.22);x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<w;i+=8)x.fillRect(i,0,1,h)},2,1);
+ const paveT=cvT(256,256,(x,w,h)=>{x.fillStyle='#d9d8cf';x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,115,100,.18)';for(let i=0;i<w;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}noise(x,w,h,.06)},.5,.5);
+ // 南の棟の屋上:ネットで囲ったコート(白い格子)
+ const netT=cvT(256,256,(x,w,h)=>{x.fillStyle='#b9c8d4';x.fillRect(0,0,w,h);x.fillStyle='#9fb3c4';x.fillRect(12,12,w/2-18,h-24);x.fillRect(w/2+6,12,w/2-18,h-24);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}x.lineWidth=1.5;x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(20,24,w/2-34,h-48);x.strokeRect(w/2+14,24,w/2-34,h-48)},.55,.55);
+ const ribT=cvT(128,128,(x,w,h)=>{x.fillStyle='#bfc5cc';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=4){x.fillStyle=i%8?'rgba(255,255,255,.12)':'rgba(0,0,0,.10)';x.fillRect(i,0,2,h)}},1,1);
+ const sitT=cvT(256,256,(x,w,h)=>{x.fillStyle='#c4c1b6';x.fillRect(0,0,w,h);noise(x,w,h,.08,3000);x.strokeStyle='rgba(255,255,255,.12)';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}},.25,.25);
+ const M=(o)=>{const m=stdM(o.c??0xffffff,o.e??0x202428,o.ei??.25,o.ro??.7,o.me??0);if(o.map)m.map=o.map;return m};
+ const roofM=D2(M({map:roofT,e:0x1a2236,ei:.3,ro:.45,me:.35})),louM=D2(M({map:louT,e:0x4a525c,ei:.22,ro:.75})),eaveM=D2(M({c:0xe2e5e8,e:0x50585f,ei:.2,ro:.6})),
+  glsM=D2(M({c:0x26303a,e:0xb07a38,ei:.55,ro:.15,me:.5})),triWM=D2(M({map:triW,e:0x5a4630,ei:.35,ro:.5})),paveM=D2(M({map:paveT,e:0x2a2822,ei:.22,ro:.9})),
+  netM=D2(M({map:netT,e:0x203040,ei:.25,ro:.8})),ribM=D2(M({map:ribT,e:0x2a3038,ei:.22,ro:.7})),wallM=D2(M({c:0xd4d7da,e:0x3a4048,ei:.22,ro:.8})),
+  darkM=D2(M({c:0x4a5670,e:0x101828,ei:.25,ro:.5,me:.2})),boxM=D2(M({c:0xcfd3d7,e:0x30363c,ei:.2,ro:.7})),lawnM=D2(M({c:0x7c9a5a,e:0x16301a,ei:.3,ro:.95})),
+  treeM=M({c:0x3e5c38,e:0x0c2a16,ei:.35,ro:.9}),sitM=PO(D2(M({map:sitT,e:0x24221e,ei:.2,ro:.95})));
+ // 楕円(屋根の外形)。中心・半径・傾きは写真から(地理院写真と同じ座標)
+ const EC=[61.94,36.62],EA=6.141,EB=7.038,ET=2.6475,cT=Math.cos(ET),sT=Math.sin(ET);
+ const ep=(s,k)=>{const lx=EA*k*Math.cos(s),lz=EB*k*Math.sin(s);return [EC[0]+lx*cT-lz*sT,EC[1]+lx*sT+lz*cT]};
+ const toL=(x,z)=>{const dx=x-EC[0],dz=z-EC[1];return [(dx*cT+dz*sT)/EA,(-dx*sT+dz*cT)/EB]};
+ const N=128,WT=G0+2.55,RE=G0+2.72,RC=G0+3.15;
+ const roofY=(x,z)=>{const [u,v]=toL(x,z);return RE+(RC-RE)*Math.max(0,1-(u*u+v*v))};
+ const wallG=(k,y0,y1,rep=1)=>{const p=[],uv=[],ix=[];for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[x,z]=ep(s,k);p.push(x,y0,z,x,y1,z);uv.push(i/N*rep,0,i/N*rep,1);if(i){const a=i*2;ix.push(a-2,a-1,a,a-1,a+1,a)}}
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));b.setIndex(ix);b.computeVertexNormals();return b};
+ const ringG=(k0,k1,y)=>{const p=[],ix=[];for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[a,b]=ep(s,k0),[c,d]=ep(s,k1);p.push(a,y,b,c,y,d);if(i){const q=i*2;ix.push(q-2,q-1,q,q-1,q+1,q)}}const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setIndex(ix);b.computeVertexNormals();return b};
+ const A=new THREE.Group();g.add(A);
+ A.add(new THREE.Mesh(wallG(.955,G0,G0+.6,1),glsM));            // 足元のガラス
+ A.add(new THREE.Mesh(ringG(.955,.985,G0+.6),eaveM));
+ A.add(new THREE.Mesh(wallG(.985,G0+.6,WT,1),louM));            // 縦ルーバーの壁
+ A.add(new THREE.Mesh(wallG(1.0,WT-.12,RE,1),eaveM));           // 軒
+ A.add(new THREE.Mesh(ringG(.985,1.0,WT-.12),eaveM));
+ {// 緩いドームの屋根(写真の青灰色、東西の継ぎ目)
+  const R=20,p=[],uv=[],ix=[];for(let j=0;j<=R;j++){const k=j/R;for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[x,z]=ep(s,k);p.push(x,RE+(RC-RE)*(1-k*k),z);uv.push((x-EC[0])/3+.5,(z-EC[1])/3+.5);if(j&&i){const a=j*(N+1)+i,b=a-1,c=a-(N+1),d=c-1;ix.push(d,c,b,c,a,b)}}}
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));b.setIndex(ix);b.computeVertexNormals();A.add(new THREE.Mesh(b,roofM))}
+ A.add(new THREE.Mesh(ringG(.97,1.0,RE+.01),eaveM));              // 屋根のふちの白い見切り
+ // 屋上の設備(写真で見える位置):北西の天窓と、東側の機械類
+ const onRoof=(x0,z0,w,d,h,m,rot=-.6)=>{const x=x0-.79,z=z0+1.05;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,roofY(x,z)+h/2-.02,z);b.rotation.y=rot;A.add(b)};
+ onRoof(59.7,31.1,1.3,.45,.06,darkM,-.5);onRoof(65.6,31.8,.4,.5,.18,boxM);onRoof(66.7,33.5,.45,.55,.18,boxM);onRoof(67.2,34.5,.4,.5,.16,boxM);onRoof(67.5,35.5,.3,.35,.14,boxM);
+ onRoof(65.6,39.3,.9,.5,.12,darkM,-.6);onRoof(66.4,38.6,.5,.4,.12,darkM,-.6);
+ // 正面(南西、三角の棟との間)の黒いガラスの入口
+ {const s=2.35,[x,z]=ep(s,.99),[x2,z2]=ep(s,1.2),b=new THREE.Mesh(new THREE.BoxGeometry(2.4,WT-G0-.1,.5),glsM);b.position.set(x,G0+(WT-G0-.1)/2,z);b.lookAt(x2,G0+(WT-G0-.1)/2,z2);A.add(b)}
+ // 平面形から押し出す(世界座標のまま)
+ const shp=pts=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));return sh};
+ const ext=(sh,h,y,ms)=>{const e=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(-Math.PI/2);e.translate(0,y,0);
+  // 壁のUV:縦は高さ(0〜1)
+  const P=e.attributes.position,U=e.attributes.uv;for(let i=0;i<P.count;i++){if(e.groups[1]&&i>=e.groups[1].start)U.setY(i,(P.getY(i)-y)/h)}return new THREE.Mesh(e,ms)};
+ const flatS=(sh,y,m)=>{const e=new THREE.ShapeGeometry(sh,14);e.rotateX(-Math.PI/2);e.translate(0,y,0);return new THREE.Mesh(e,m)};
+ // 敷地の舗装(OSMの敷地)。下の写真は工事前なので、開業後は舗装で覆う
+ {const S=[[63.77,27.28],[49.08,37.09],[57.21,49.27],[71.1,39.99],[71.32,38.8]];g.add(flatS(shp(S),G0+.06,sitM))}
+ // 三角の棟(サブアリーナ。屋上はJOINT PARK)。西の角はガラスの円弧
+ const TH=1.55;{const sh=shp([[52.76, 38.47], [56.45, 37.98], [57.13, 39.54], [57.13, 41.57], [55.48, 42.84], [53.73, 43.03], [52.57, 41.48]]);
+  const m=ext(sh,TH,G0,[paveM,triWM]);g.add(m);
+  const ed=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:14}).rotateX(-Math.PI/2).translate(0,G0+TH,0),wallM);g.add(ed)}
+ // 南の棟(屋上はネットで囲ったコート)
+ {const S=[[55.68, 41.87], [59.46, 41.77], [61.99, 42.25], [63.73, 43.32], [64.32, 45.26], [61.99, 48.13], [57.91, 47.4], [56.55, 46.33], [55.19, 45.6], [55.0, 42.93]],h=TH;g.add(ext(shp(S),h,G0,[netM,wallM]));
+  const fr=[];for(let i=0;i<S.length;i++){const [a,b]=S[i],[c,d]=S[(i+1)%S.length];fr.push(new THREE.Vector3(a,G0+h+.35,b),new THREE.Vector3(c,G0+h+.35,d));fr.push(new THREE.Vector3(a,G0+h,b),new THREE.Vector3(a,G0+h+.35,b))}
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr),tr(new THREE.LineBasicMaterial({color:0xf2f4f6}),.45)))}
+ // 北東の小棟(OSM way 1120987245の輪郭)。高さはイメージ
+ g.add(ext(shp([[66.66, 23.82], [67.07, 23.56], [67.91, 24.82], [67.96, 24.89], [67.55, 25.16], [67.5, 25.09]]),.6,G0,[boxM,wallM]));
+ scene.add(g);const an=anchor(61.9,0,36.6);label('arena','TOYOTA ARENA TOKYO',an,4.2);
+ things.push({f:y=>{const v=on(y,2025.75,null);setFade(g,v);setFade(an,v)}})}
+// 南極観測船「宗谷」(船の科学館の屋外展示、1979年5月から公開。本館の解体後も展示を続けている)。v56で追加。
+// 輪郭は© OpenStreetMap contributors(way 173762751、historic=ship)。全長約84m・幅約16m。船体はアラートオレンジ、上部は白(乗りものニュース「白とオレンジの船体」)。
+// 甲板の上の配置(後ろからヘリ甲板・格納庫・メインマスト・煙突・船橋・フォアマスト・前甲板)は一般的な資料による概形。係留場所は今の位置で通している(昔は本館側だった)
+{const g=new THREE.Group(),Y0=-.15,HT=.68,P0=[[-17.49,119.15],[-18.03,119.09],[-18.77,119.24],[-19.48,119.53],[-24.2,122.53],[-24.77,123.36],[-24.11,124.38],[-23.21,124.13],[-22.6,123.71],[-19.1,121.27],[-18.48,120.84],[-17.96,120.27],[-17.68,119.72]],P=P0.map(([x,z])=>[x+.1,z+.17]);
+ const hullM=stdM(0xd8642a,0x3a1408,.35,.6,.1),deckM=stdM(0xbdb6a4,0x2a2620,.25,.85,0),whM=stdM(0xeef0ee,0x30363c,.3,.55,.05),ylM=stdM(0xe8a63c,0x3a2408,.3,.6,.05),bkM=stdM(0x22262a,0x050608,.2,.6,.1),glM=stdM(0x2a3440,0xb07a38,.5,.2,.4);[hullM,deckM,whM,ylM,bkM,glM].forEach(m=>m.side=THREE.DoubleSide);
+ const sh=new THREE.Shape();P.forEach(([x,z],k)=>k?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:HT,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,Y0,0);g.add(new THREE.Mesh(e,[deckM,hullM]));
+ const ST=[-24.35,123.92],BW=[-17.4,119.52],L=Math.hypot(BW[0]-ST[0],BW[1]-ST[1]),U=[(BW[0]-ST[0])/L,(BW[1]-ST[1])/L],ang=Math.atan2(-U[1],U[0]);
+ const D=Y0+HT,at=t=>[ST[0]+U[0]*L*t,ST[1]+U[1]*L*t];
+ const box=(t0,t1,w,y0,hh,m)=>{const [a,b]=at((t0+t1)/2),o=new THREE.Mesh(new THREE.BoxGeometry(L*(t1-t0),hh,w),m);o.position.set(a,y0+hh/2,b);o.rotation.y=ang;g.add(o);return o};
+ const cyl=(t,r,y0,hh,m)=>{const [a,b]=at(t),o=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r,hh,8),m);o.position.set(a,y0+hh/2,b);g.add(o)};
+ box(.24,.34,.62,D,.3,whM);                       // 格納庫
+ box(.42,.68,.8,D,.32,whM);box(.5,.66,.7,D+.32,.22,whM);box(.57,.66,.72,D+.54,.16,whM);box(.575,.665,.73,D+.58,.06,glM); // 船室・船橋
+ box(.45,.52,.36,D+.32,.5,ylM);box(.45,.52,.37,D+.78,.08,bkM);   // 煙突
+ cyl(.36,.045,D+.3,1.15,ylM);cyl(.73,.05,D+.2,1.5,ylM);cyl(.73,.11,D+1.25,.14,whM);   // メインマスト・フォアマスト(見張り台)
+ box(.84,1.0,.9,D,.08,deckM);                     // 前甲板(一段高い)
+ {const [a,b]=at(.1),r=new THREE.Mesh(new THREE.RingGeometry(.22,.26,24),whM);r.rotation.x=-Math.PI/2;r.position.set(a,D+.01,b);g.add(r)} // ヘリ甲板の印
+ scene.add(g);const an=anchor(-20.9,0,121.8);label('soya','宗谷',an,1.6);
+ things.push({f:y=>{const v=on(y,1979.33,null);setFade(g,v);setFade(an,v)}})}
+// シティサーキット東京ベイ(青海1-3、パレットタウン跡地の暫定利用、トムス運営)。敷地・屋外コースの中心線・ガレージ棟は© OpenStreetMap contributors(way 1259595829・1263368461・1263368460、ムーちゃん抽出 2026-12-09)
+// プレオープン2023年10月28日・グランドオープン12月17日。終わりは公式の明示なし(「5年間の期間限定営業」との報道)なので2028年秋は目安。ガレージ棟の高さとコースの幅・色はイメージ(v53)
+{const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-3;return m};
+ const tex=(w,hh,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=hh;draw(c.getContext('2d'),w,hh);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ const grain=(x,w,hh,a,n)=>{for(let i=0;i<n;i++){const v=Math.random()>.5?255:0;x.fillStyle=`rgba(${v},${v},${v},${a*Math.random()})`;x.fillRect(Math.random()*w,Math.random()*hh,1+Math.random()*2,1+Math.random()*2)}};
+ // 写真の色に合わせた:敷地の舗装は中間の灰色、コースは少し暗い灰色で、ふちは白と青灰の破線(赤い縁石ではない)
+ const padT=tex(256,256,(x,w,hh)=>{x.fillStyle='#7d8083';x.fillRect(0,0,w,hh);grain(x,w,hh,.07,5000);for(let i=0;i<40;i++){x.fillStyle=`rgba(${Math.random()>.5?255:0},${Math.random()>.5?255:0},${Math.random()>.5?255:0},.025)`;x.fillRect(Math.random()*w,Math.random()*hh,20+Math.random()*60,20+Math.random()*60)}},.35,.35);
+ const crsT=tex(128,64,(x,w,hh)=>{x.fillStyle='#606366';x.fillRect(0,0,w,hh);grain(x,w,hh,.07,900);x.fillStyle='rgba(30,30,34,.35)';x.fillRect(0,hh*.42,w,hh*.16);for(let i=0;i<w;i+=32){x.fillStyle='#f2f3f4';x.fillRect(i,0,16,5);x.fillRect(i,hh-5,16,5);x.fillStyle='#7f97b6';x.fillRect(i+16,0,16,5);x.fillRect(i+16,hh-5,16,5)}});
+ const pkT=tex(128,128,(x,w,hh)=>{x.fillStyle='#c9c6bc';x.fillRect(0,0,w,hh);grain(x,w,hh,.07,1500);x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<w;i+=10)x.fillRect(i,6,1.5,40),x.fillRect(i,hh-46,1.5,40)},.5,.5);
+ const tentT=tex(256,64,(x,w,hh)=>{x.fillStyle='#f3f4f2';x.fillRect(0,0,w,hh);for(let i=0;i<w;i+=16){x.fillStyle='rgba(120,130,140,.16)';x.fillRect(i,0,2,hh)}x.fillStyle='rgba(0,0,0,.05)';x.fillRect(0,0,w,4)});
+ const pad=D2(stdM(0xffffff,0x1a1c1f,.25,.9,0)),asp=D2(stdM(0xffffff,0x16181c,.25,.8,0)),pk=D2(stdM(0xffffff,0x2a2822,.22,.9,0)),gar=D2(stdM(0xe9ebec,0x4a5058,.3,.6,0)),roof=D2(stdM(0xffffff,0x6a7078,.35,.55,0)),pit=stdM(0xdfe1e3,0x3a4048,.25,.7,0),pitR=stdM(0xb86a3c,0x301810,.3,.8,0);
+ pad.map=padT;asp.map=crsT;pk.map=pkT;roof.map=tentT;
+ const flat=(pts,y,m)=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ShapeGeometry(sh);e.rotateX(-Math.PI/2);e.translate(0,y,0);return new THREE.Mesh(e,m)};
+ const band=(pts,w,y,m)=>{const L=[],R=[],U=[];let s=0;pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;L.push([p[0]-dz*w/2,p[1]+dx*w/2]);R.push([p[0]+dz*w/2,p[1]-dx*w/2]);if(i)s+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);U.push(s*1.6)});
+  const pos=[],uv=[],idx=[];for(let i=0;i<pts.length;i++){pos.push(L[i][0],y,L[i][1],R[i][0],y,R[i][1]);uv.push(U[i],0,U[i],1);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}}const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));e.setIndex(idx);e.computeVertexNormals();return new THREE.Mesh(e,m)};
+ const SITE=[[49.08,37.09],[41.91,41.88],[49.94,54.1],[57.21,49.27],[49.08,37.09]],CRS=[[48.96,46.61],[48.97,46.75],[48.98,46.88],[48.95,47.01],[48.87,47.12],[48.77,47.2],[48.65,47.25],[48.52,47.25],[47.02,46.97],[46.84,46.86],[46.72,46.72],[44.62,43.52],[44.55,43.38],[44.54,43.21],[44.57,43.03],[44.65,42.89],[44.76,42.79],[44.89,42.72],[45.04,42.7],[45.19,42.73],[45.32,42.81],[45.42,42.93],[47.08,45.3],[47.22,45.47],[47.38,45.54],[47.59,45.55],[47.8,45.5],[47.97,45.38],[48.1,45.22],[48.17,45.02],[48.18,44.81],[48.14,44.65],[48.02,44.51],[47.89,44.39],[47.63,44.24],[47.46,44.06],[46.36,42.48],[46.22,42.27],[46.0,42.13],[45.84,41.94],[45.75,41.7],[45.74,41.45],[45.81,41.21],[45.96,41.01],[46.17,40.87],[46.41,40.79],[46.66,40.81],[46.89,40.9],[47.08,41.06],[47.31,41.38],[47.42,41.5],[47.55,41.6],[47.71,41.66],[47.88,41.67],[48.05,41.64],[48.2,41.56],[48.33,41.45],[49.6,40.59],[49.78,40.57],[49.96,40.6],[50.13,40.69],[50.26,40.82],[50.34,40.99],[50.37,41.18],[50.34,41.36],[50.26,41.53],[48.63,42.6],[48.45,42.84],[48.35,43.11],[48.34,43.27],[48.36,43.43],[48.46,43.69],[48.62,43.89],[48.86,44.04],[49.02,44.09],[49.19,44.12],[49.45,44.08],[49.6,44.02],[49.74,43.94],[49.9,43.78],[50.0,43.61],[50.07,43.37],[50.07,43.09],[50.12,42.85],[50.24,42.64],[50.53,42.46],[50.77,42.4],[51.04,42.4],[51.22,42.45],[51.39,42.53],[51.61,42.71],[51.75,42.91],[51.82,43.07],[51.86,43.23],[51.87,43.42],[51.84,43.61],[51.75,43.84],[51.57,44.07],[49.23,45.38],[49.07,45.48],[48.95,45.62],[48.88,45.8],[48.87,45.99],[48.96,46.61]],GAR=[[52.5,43.83],[55.17,47.82],[52.17,49.83],[49.5,45.84],[52.5,43.83]];
+ // v55:おっちゃんのGoogleマップのスクショ(位置は地理院写真に合わせた)と比べると、OSMの線は東へ約6m・南へ約3mずれていたので、そのぶん動かした。
+ // ガレージ棟(白い膜屋根の建物)と北の駐車場の輪郭は、スクショから写し取った
+ const SH=([x,z])=>[x+.6,z+.26],S2=SITE.map(SH),C2=CRS.map(SH);
+ g.add(flat(S2,.5,pad));g.add(band(C2,.8,.52,asp));
+ g.add(flat([[47.83,39.05],[50.53,36.85],[51.63,38.56],[48.94,40.52],[47.83,39.05]],.53,pk));
+ const TENT=[[50.21,45.77],[52.8,44.12],[55.65,48.4],[53.06,50.06],[50.21,45.77]];
+ {const sh=new THREE.Shape();TENT.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.85,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.45,0);
+  // 屋根の継ぎ目を短い辺の向きにそろえる
+  const P=e.attributes.position,Uv=e.attributes.uv,ax=[2.85/5.14,4.28/5.14];for(let i=0;i<e.groups[0].count;i++){const x=P.getX(i),z=P.getZ(i);Uv.setXY(i,((x-50.21)*ax[0]+(z-45.77)*ax[1])*1.2,0)}
+  g.add(new THREE.Mesh(e,[roof,gar]))}
+ // コース南の平屋2棟(v59):OSMの building=retail(way 1263368462・1263368463、ムーちゃん抽出)の輪郭。前は位置と形がイメージの箱だった。高さ約4mはイメージ。ずれの補正(SH)はコースと同じ
+ [[[47.54,47.73],[49.46,48.07],[49.4,48.43],[47.48,48.09]],[[52.14,50.42],[51.74,50.66],[50.69,48.89],[51.08,48.65]]].forEach((q,k)=>{const sh=new THREE.Shape();q.map(SH).forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.45,0);g.add(new THREE.Mesh(e,k?[pit,pitR]:[pit,pit]))});
+ scene.add(g);const a=anchor(49.5,0,45.5);label('circuit','シティサーキット東京ベイ',a,2.2);things.push({f:y=>{const v=on(y,2023.82,2028.8);setFade(g,v);setFade(a,v);a.userData.dead=y>2028.85}})}
+// なくなった建物のうち大きいもの(v59)。PLATEAU 2020年度版(2016年調査)にあって2025年度版に無い建物から、台場・青海・有明の大きいものを選び、地理院の年代別写真と都の写真(2023年春)で建っていた時期を確かめた。
+// 輪郭は2020年度版の形を四角に整えたもの(展示棟・倉庫)。高さはデータの値。青海ふ頭の倉庫は名前が分からず名札なし、年は写真から読んだ目安
+{const G0=.45,mk=(pts,h,wall,roof)=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,G0,0);return new THREE.Mesh(e,[roof,wall])};
+ const add=(list,a,b,lab)=>{const g=new THREE.Group();list.forEach(m=>g.add(m));scene.add(g);let an=null;if(lab){an=anchor(lab[0],0,lab[1]);label(lab[2],lab[3],an,lab[4])}things.push({f:y=>{const v=on(y,a,b);setFade(g,v);if(an){setFade(an,v);an.userData.dead=y>b+.1}}})};
+ // 東京ビッグサイト 青海展示棟(A・Bホール)。2019年3月竣工・4月から使用、2021年12月で営業終了(東京ビッグサイト年次報告)。仮設の展示場で、2023年春の写真では駐車場
+ const hw=stdM(0xe9ebec,0x40464c,.28,.65,0),hr=stdM(0xd7dade,0x3a4046,.3,.55,.05);
+ add([mk([[57.7,20.38],[50.71,9.86],[41.52,15.97],[48.51,26.49]],1.6,hw,hr),mk([[48.65,26.77],[41.7,15.96],[32.55,21.84],[39.5,32.65]],1.46,hw,hr)],2019.25,2021.99,[45.1,21.3,'aomihall','東京ビッグサイト 青海展示棟(仮設)',2.6]);
+ // 青海ふ頭の切妻屋根の倉庫(名前は不明)。1965年の写真では海、1976年には建っている。2019年ごろの写真にはあり、2023年春には更地
+ const ww=stdM(0xcfd2d4,0x30363c,.22,.8,0),wr=stdM(0x9aa1a8,0x22282e,.22,.6,.2);
+ add([mk([[120.32,90.8],[114.77,82.45],[108.41,86.68],[113.96,95.02]],1.37,ww,wr)],1972,2021,null);
+ // アニヴェルセル 東京ベイ(結婚式場、有明3-3-10)。2002年4月27日開業、2021年9月5日閉館、その後解体(ムーちゃん調べ)。跡地にTOKYO DREAM PARK(2023年6月着工)
+ const bw=stdM(0xc9ccd0,0x2a3036,.24,.7,.05);
+ add([mk([[104.83,2.56],[103.54,3.43],[102.49,5.15],[102.51,5.48],[104.99,9.22],[108.2,9.28],[109.82,8.32],[110.31,6.09],[107.74,3.46]],2.02,bw,bw)],2002.32,2021.9,[106.4,6.1,'anniv','アニヴェルセル 東京ベイ',2.6])}
+// TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
+// 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。外観は実物の写真を見て寄せた(2026-12-08):
+// 銀色のパネルの層が外へ傾いて張り出しながら積み重なり、層の間は暗く引っ込む。2階はガラスのロビーと大きな庇、層の縁に青い光の線
+{const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;return m};
+ const pnl=D2(stdM(0xd3d7db,0x55606c,.22,.55,.05)),dark=D2(stdM(0x1b2129,0x0a0d12,.3,.7,.2)),gls=D2(stdM(0x2c3846,0x8a5a2a,.55,.15,.6)),blue=D2(stdM(0x3a63ff,0x2f5cff,1.6,.4,.1)),org=D2(stdM(0xf0a028,0xd08018,1.1,.4,.1)),park=D2(stdM(0x6f8a52,0x16301a,.35,.95,0)),deck=D2(stdM(0x9c8c7a,0x2a2016,.3,.9,0)),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
+ const C=[106.6,7.3],P0=[[100.2,3.6],[107.9,15.3],[112.6,12.3]],SP=[[113,11.1],[111.8,8.5],[109.7,5.9],[108.4,2.1],[106.5,-.7]];
+ const sc=(p,k)=>[C[0]+(p[0]-C[0])*k,-(C[1]+(p[1]-C[1])*k)];
+ const dpS=k=>{const s=new THREE.Shape();s.moveTo(...sc(P0[0],k));s.lineTo(...sc(P0[1],k));s.lineTo(...sc(P0[2],k));s.splineThru(SP.map(p=>new THREE.Vector2(...sc(p,k))));s.lineTo(...sc(P0[0],k));return s};
+ let R1=dpS(1).getPoints(10);if(R1[0].distanceTo(R1[R1.length-1])<1e-4)R1.pop();
+ const cap=(k,y)=>{const e=new THREE.ShapeGeometry(dpS(k),10);e.rotateX(-Math.PI/2);e.translate(0,y,0);return e.toNonIndexed()};
+ // 下の縁(k0)から上の縁(k1)へ傾く層。k1>k0で外へ張り出す
+ const loft=(k0,k1,y0,y1,m,line=0)=>{const P=[],n=R1.length,at=(i,k,y)=>{const p=R1[i%n];return[C[0]+(p.x-C[0])*k,y,C[1]+(-p.y-C[1])*k]};
+  for(let i=0;i<n;i++){const a=at(i,k0,y0),b=at(i+1,k0,y0),c=at(i+1,k1,y1),d=at(i,k1,y1);P.push(...a,...b,...c,...a,...c,...d)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+  const geo=line?sg:mergeG([sg,cap(k1,y1),cap(k0,y0)]);geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m))};
+ const mergeG=gs=>{let n=0;gs.forEach(x=>n+=x.attributes.position.count);const a=new Float32Array(n*3);let o=0;gs.forEach(x=>{a.set(x.attributes.position.array,o);o+=x.attributes.position.array.length});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(a,3));return r};
+ loft(.95,.95,0,.62,gls);            // 1階のガラス
+ loft(.97,1.0,.62,.92,pnl);          // 2階の床(デッキ)
+ loft(.94,.94,.92,1.55,gls);         // 2階のガラスのロビー
+ loft(.96,1.07,1.55,2.08,pnl);       // 大きな庇
+ loft(1.07,1.072,2.06,2.1,org,1);     // 庇の縁のオレンジの線
+ loft(.9,.9,2.08,2.42,dark);         // 引っ込んだ暗い帯
+ loft(.92,1.0,2.42,2.98,pnl);loft(1.0,1.002,2.96,3.0,blue,1);
+ loft(.88,.88,2.98,3.2,dark);
+ loft(.88,.95,3.2,3.72,pnl);loft(.95,.952,3.68,3.72,blue,1);
+ loft(.93,.93,3.72,3.76,deck);       // 5階あたりの屋外テラス(木のデッキ)
+ // 上の箱:長い辺(街区の向き)にそろえ、北側(ゆりかもめの反対)に寄せる
+ const U=new THREE.Group();U.position.set(C[0]-.55*2.3,0,C[1]-.835*2.3);U.rotation.y=GRID;g.add(U);
+ const bx=(w,d,h,y,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.y=y+h/2;U.add(b);return b};
+ bx(6.6,7.2,.62,3.72,pnl);bx(6.3,6.9,.22,4.34,dark);bx(6.8,7.4,.62,4.56,pnl);bx(6.84,7.44,.03,4.56,blue);
+ bx(6.0,6.6,.03,5.18,park);bx(1.2,1.6,.3,5.18,pnl).position.x=1.8;
+ [[-1.5,-2.6],[1.6,-2],[-.4,2.7],[2.6,.8],[-2.6,1.6],[.6,-2.9]].forEach(([dx,dz])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.6),park);p.position.set(C[0]+dx*1.2+1.6,3.79,C[1]+dz*1.2+2.4);g.add(p)});
+ const an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,6.2);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
+
+// 幻の世界都市博(位置はイメージ)
+{const grp=new THREE.Group();scene.add(grp);[[85,30,20,6],[105,0,15,8],[80,-30,24,6],[125,30,18,4],[100,62,14,9],[140,-20,16,5]].forEach(([x,z,w,h])=>{const g=new THREE.BoxGeometry(w,h,w*.7);g.translate(0,h/2,0);const e=edges(g,0xff3d6e,.95);e.position.set(x,0,z);grp.add(e)});
+ const a=new THREE.Group();a.position.set(105,0,15);grp.add(a);label('expo','幻の世界都市博(1996年開催予定)',a,11);
+ things.push({f:y=>{const v=sm(1994,1994.6,y)*(1-sm(1995.5,1995.9,y));setFade(grp,v);grp.scale.y=.05+.95*(1-sm(1995.42,1995.8,y))}})}
+
+// レインボーブリッジ(主塔・ケーブル・ハンガー。塔の位置はPLATEAU 2016年データから)
+{const T1=new THREE.Vector2(-92.28,-63.80),T2=new THREE.Vector2(-140.83,-82.82),d=T2.clone().sub(T1).normalize(),nrm=new THREE.Vector2(-d.y,d.x),span=T1.distanceTo(T2);
+ const P=(s,o,y)=>{const p=T1.clone().addScaledVector(d,s).addScaledVector(nrm,o);return new THREE.Vector3(p.x,y,p.y)};const W=1.55,TOP=12.6,DECK=5.3,SIDE=11.4;
+ const grp=new THREE.Group();scene.add(grp);const white=tr(new THREE.MeshStandardMaterial({color:0xf2f6fa,emissive:0xdfe8f2,emissiveIntensity:.55,roughness:.4}));
+ [0,span].forEach(s=>{[-W,W].forEach(o=>{const g=new THREE.BoxGeometry(.75,TOP,.9);const m=new THREE.Mesh(g,white);m.position.copy(P(s,o,TOP/2));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m)});
+  [6.2,9.6,12.2].forEach(hh=>{const g=new THREE.BoxGeometry(.6,.55,W*2+.6);const m=new THREE.Mesh(g,white);m.position.copy(P(s,0,hh));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m)})});
+ const cab=s=>{if(s<0)return TOP-(TOP-DECK-.3)*Math.min(1,(-s)/SIDE);if(s>span)return TOP-(TOP-DECK-.3)*Math.min(1,(s-span)/SIDE);const u=(s/span-.5)*2;return DECK+.55+(TOP-DECK-.55)*u*u};
+ const lp=[],lc=[],cm=tr(new THREE.LineBasicMaterial({color:0xffffff}),.95),hm=tr(new THREE.LineBasicMaterial({color:0xdfe8f2}),.55),hang=[];
+ [-W,W].forEach(o=>{const pts=[];for(let i=0;i<=200;i++){const s=-SIDE+(span+SIDE*2)*i/200;pts.push(P(s,o,cab(s)));if(i%2===0){const q=P(s,o,cab(s));lp.push(q.x,q.y,q.z);lc.push(1,1,1)}}
+  grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),cm));for(let s=1;s<span;s+=1.1){hang.push(P(s,o,cab(s)),P(s,o,DECK))}
+  for(let s=-SIDE;s<=span+SIDE;s+=.9){const q=P(s,o*1.05,DECK-.25);lp.push(q.x,q.y,q.z);lc.push(1,.82,.55)}});
+ grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(hang),hm));
+ [0,span].forEach(s=>[-W,W].forEach(o=>{const q=P(s,o,TOP+.1);lp.push(q.x,q.y,q.z);lc.push(1,.12,.08)}));
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));const cols=new Float32Array(lc);lg.setAttribute('color',new THREE.BufferAttribute(cols,3));
+ const L=new THREE.Points(lg,glowMat(.32,1));L.frustumCulled=false;scene.add(L);const base=lc.slice(),tmp=new THREE.Color(),nC=101*2;
+ things.push({f:(y,t)=>{const v=sm(1992.4,1993.3,y);setFade(grp,v);fadeGlow(L,v);const rb=sm(.6,1,.5+.5*Math.sin(t*.25));for(let i=0;i<nC;i++){tmp.setHSL(((i%101)/101+t*.05)%1,.75,.62);cols[i*3]=base[i*3]*(1-rb)+tmp.r*rb;cols[i*3+1]=base[i*3+1]*(1-rb)+tmp.g*rb;cols[i*3+2]=base[i*3+2]*(1-rb)+tmp.b*rb}lg.attributes.color.needsUpdate=true}});
+ label('bridge','レインボーブリッジ',anchor(...P(span/2,0,0).toArray()),15)}
+// 芝浦側のループ橋と取り付け部(v65):PLATEAU港区2025年度の橋梁LOD2(メッシュ53393660のうちループまわりの10橋)。テクスチャは無いのでコンクリートの色だけ。
+// ゆりかもめと首都高の線は、この橋の床の高さに合わせ直した(前は線だけが宙に浮いていた)
+fetch('brid-loop.json?v=65').then(r=>r.json()).then(async M=>{const res=await fetch('brid-loop.bin.gz?v=65');
+ const buf=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ const Q=new Int16Array(buf,0,M.nv*3),ib=M.nv*6,I=M.i32?new Uint32Array(buf.slice(ib)):new Uint16Array(buf.slice(ib));
+ const p=new Float32Array(M.nv*3);for(let i=0;i<M.nv;i++){p[i*3]=Q[i*3]*M.s+M.c[0];p[i*3+1]=Q[i*3+1]*M.s+M.c[1];p[i*3+2]=Q[i*3+2]*M.s+M.c[2]}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(I,1));
+ const m=stdM(0xd3d8de,0x5a6470,.45,.75,.05);m.flatShading=true;m.side=THREE.DoubleSide;
+ const grp=new THREE.Group();grp.add(new THREE.Mesh(g,m));scene.add(grp);things.push({f:y=>setFade(grp,sm(1992.4,1993.3,y))});
+}).catch(e=>console.error('brid-loop',e));
+// ゆりかもめ(線形はOpenStreetMapのリレーション「ゆりかもめ」、2026-12-08。高さはイメージ)
+{const curve=new THREE.CatmullRomCurve3([[-163.9,1.5,-177.8],[-164.4,1.5,-175.1],[-164.8,1.5,-172.2],[-165.1,1.5,-168.8],[-165.2,1.5,-165.4],[-164.7,2.11,-134.1],[-164.7,2.14,-130.5],[-164.2,2.73,-99.6],[-164.2,2.73,-97.4],[-164.1,2.79,-89.9],[-164.1,2.89,-83.6],[-164.2,2.91,-81.5],[-164.4,2.94,-80.2],[-164.6,3.04,-79.1],[-164.9,3.37,-77.9],[-165.3,2.97,-76.9],[-165.8,2.97,-75.7],[-166.4,2.98,-74.5],[-167,2.99,-73.5],[-167.8,2.99,-72.5],[-168.7,3,-71.5],[-169.8,2.99,-70.6],[-171,3,-69.7],[-172.3,3.02,-68.9],[-173.5,3.02,-68.4],[-174.8,3.04,-67.9],[-176.1,3.05,-67.6],[-177.4,3.07,-67.4],[-179,3.07,-67.4],[-180.4,3.08,-67.5],[-181.9,3.09,-67.8],[-183.2,3.1,-68.2],[-184.6,3.11,-68.8],[-185.9,3.2,-69.5],[-186.9,3.21,-70.2],[-187.9,3.13,-71.1],[-188.7,3.14,-71.9],[-189.5,3.22,-72.8],[-190.1,3.14,-73.8],[-190.8,1.5,-74.8],[-191.3,1.5,-75.9],[-191.7,3.24,-77],[-192,3.15,-78.3],[-192.2,3.16,-79.5],[-192.3,3.17,-80.7],[-192.3,3.17,-82],[-192.2,3.27,-83.3],[-191.9,3.19,-84.6],[-191.6,3.2,-85.7],[-191.1,3.2,-86.8],[-190.6,3.23,-87.9],[-189.9,3.26,-89],[-189.1,3.29,-90],[-188.3,3.32,-91],[-187.3,3.35,-91.8],[-186.2,3.39,-92.6],[-185.1,3.43,-93.3],[-184,3.46,-93.9],[-182.8,3.48,-94.3],[-181.5,3.52,-94.7],[-180.2,3.56,-95],[-179.2,3.58,-95.1],[-178,3.61,-95.1],[-176.9,3.64,-95.1],[-175.5,3.68,-94.9],[-174.3,3.71,-94.8],[-172.8,3.75,-94.5],[-170.8,3.79,-94],[-168.8,3.86,-93.4],[-166,3.96,-92.6],[-163.2,4.09,-91.6],[-160.6,4.26,-90.7],[-158,4.37,-89.6],[-152.1,4.47,-87.2],[-80,4.43,-59.2],[-71.7,3.68,-56.1],[-70.3,3.51,-55.6],[-68.9,3.33,-55.2],[-67.6,3.16,-54.8],[-66.3,2.99,-54.5],[-63.9,2.68,-54.1],[-61.6,2.4,-53.9],[-59.7,2.19,-53.8],[-57.6,1.98,-53.8],[-55.7,1.82,-54],[-54.1,1.71,-54.2],[-52.4,1.61,-54.5],[-50.8,1.55,-55],[-49.3,1.51,-55.4],[-47.6,1.5,-56],[-45.8,1.5,-56.6],[-44.3,1.5,-57.2],[-42.9,1.5,-57.8],[-41.2,1.5,-58.5],[-26,1.5,-65.3],[-22.8,1.5,-66.7],[-21.1,1.5,-67.3],[-19.3,1.5,-67.9],[-17.5,1.5,-68.4],[-15.8,1.5,-68.7],[-13.9,1.5,-69],[-12.2,1.5,-69.1],[-10.6,1.5,-69.2],[-9.2,1.5,-69.2],[-7.7,1.5,-69.1],[-6.3,1.5,-69],[-4.8,1.5,-68.7],[-3.6,1.5,-68.4],[-2.3,1.5,-68.1],[-1.2,1.5,-67.7],[-0.1,1.5,-67.2],[1,1.5,-66.8],[2.1,1.5,-66.2],[3.1,1.5,-65.6],[4.1,1.5,-65],[5.2,1.5,-64.2],[5.9,1.5,-63.6],[6.9,1.5,-62.8],[7.7,1.5,-62],[8.5,1.5,-61.3],[9.2,1.5,-60.5],[10,1.5,-59.6],[10.6,1.5,-58.7],[12.1,1.5,-56.6],[19.3,1.5,-45.9],[22,1.5,-41.8],[26.8,1.5,-34.5],[32.3,1.5,-26.2],[34.1,1.5,-23.5],[35.1,1.5,-21.8],[35.5,1.5,-21.1],[35.9,1.5,-20.1],[36.2,1.5,-19.3],[36.4,1.5,-18.5],[36.6,1.5,-17.9],[36.9,1.5,-16.5],[37,1.5,-15.8],[37,1.5,-14.9],[37,1.5,-14.1],[37,1.5,-13.3],[36.9,1.5,-12.6],[36.7,1.5,-11.6],[36.6,1.5,-10.8],[36.2,1.5,-9.6],[35.7,1.5,-8.3],[35.2,1.5,-7.3],[34.9,1.5,-6.7],[34.5,1.5,-6.1],[33.9,1.5,-5.3],[33.4,1.5,-4.6],[32.8,1.5,-3.9],[31.8,1.5,-2.9],[30.6,1.5,-2],[29.4,1.5,-1.1],[28.3,1.5,-0.4],[25.7,1.5,1.4],[21.5,1.5,4.3],[8.1,1.5,13.1],[6.8,1.5,13.9],[4.7,1.5,15.2],[-1.3,1.5,19.2],[-7.2,1.5,23.1],[-23.4,1.5,34],[-31.1,1.5,39],[-35.8,1.5,42.4],[-38.6,1.5,44.3],[-41.3,1.5,46.2],[-43.4,1.5,47.7],[-44.5,1.5,48.4],[-45.8,1.5,49.2],[-46.5,1.5,49.8],[-47.9,1.5,50.7],[-48.5,1.5,51.5],[-49.2,1.5,52.3],[-49.7,1.5,53.3],[-50.2,1.5,54.2],[-50.6,1.5,55.4],[-50.8,1.5,56.3],[-50.9,1.5,57.3],[-51,1.5,58.1],[-50.9,1.5,59.2],[-50.7,1.5,60.2],[-50.3,1.5,61.3],[-49.8,1.5,62.5],[-49.1,1.5,63.7],[-47.9,1.5,65.6],[-46.2,1.5,68.2],[-40.3,1.5,77.1],[-39.1,1.5,78.8],[-37.6,1.5,80.7],[-36.6,1.5,81.8],[-34.5,1.5,84.2],[-32.1,1.5,86.9],[-30.5,1.5,89],[-29.1,1.5,90.8],[-27.8,1.5,93],[-26,1.5,95.5],[-24,1.5,98.7],[-20.2,1.5,104.4],[1.8,1.5,137.6],[3.3,1.5,139.7],[4.4,1.5,140.9],[5.4,1.5,141.9],[6.5,1.5,142.8],[8,1.5,143.8],[9,1.5,144.3],[10.4,1.5,144.8],[12,1.5,145.3],[13.6,1.5,145.5],[15.3,1.5,145.5],[16.8,1.5,145.4],[18.3,1.5,145.1],[19.3,1.5,144.9],[20.5,1.5,144.4],[22,1.5,143.7],[23.7,1.5,142.7],[27,1.5,140.5],[30.9,1.5,138],[33.7,1.5,136],[37.5,1.5,133.2],[38.8,1.5,132.1],[39.8,1.5,130.9],[40.5,1.5,129.9],[41.1,1.5,128.3],[41.5,1.5,127.1],[41.6,1.5,125.7],[41.5,1.5,124.6],[41.4,1.5,123.2],[40.9,1.5,121.7],[38.3,1.5,117.8],[36.9,1.5,115.7],[36,1.5,114.2],[35.3,1.5,112.8],[34.5,1.5,110.9],[26.3,1.5,88.8],[25.7,1.5,86.9],[25.3,1.5,85.1],[24.9,1.5,83.2],[24.8,1.5,81.9],[24.9,1.5,80],[25,1.5,79],[25.3,1.5,77.8],[25.5,1.5,76.9],[26.1,1.5,75.7],[26.5,1.5,74.9],[27.2,1.5,73.7],[28.3,1.5,72.3],[29.3,1.5,71.1],[30.6,1.5,69.9],[32.4,1.5,68.5],[36.4,1.5,65.8],[39.4,1.5,63.7],[42.3,1.5,61.7],[44.1,1.5,60.5],[45.2,1.5,59.7],[47.2,1.5,58.4],[49,1.5,57.1],[50.2,1.5,56.3],[54.7,1.5,53.5],[58.2,1.5,51.3],[62.4,1.5,48.5],[68.8,1.5,44.3],[76.3,1.5,39.2],[83.6,1.5,34.4],[91,1.5,29.4],[101.5,1.5,22.4],[108.7,1.5,17.6],[117.6,1.5,11.7],[126.6,1.5,5.6],[129.4,1.5,3.8],[132.4,1.5,1.6],[134.3,1.5,0.2],[137.7,1.5,-2.1],[138.8,1.5,-2.9],[140.3,1.5,-3.9],[146.9,1.5,-8.2],[150.3,1.5,-10.2],[164.2,1.5,-19.5],[165,1.5,-20.1],[165.8,1.5,-20.6],[166.6,1.5,-21.4],[167.2,1.5,-22.1],[167.8,1.5,-23.1],[168.2,1.5,-23.9],[168.6,1.5,-24.8],[168.9,1.5,-26],[169,1.5,-26.7],[169,1.5,-27.5],[168.9,1.5,-28.5],[168.8,1.5,-29.4],[168.6,1.5,-30.3],[168.3,1.5,-31],[167.8,1.5,-32],[167.4,1.5,-32.9],[165.4,1.5,-35.8],[158.3,1.5,-46.6],[156.9,1.5,-48.7],[155.7,1.5,-50.4],[155.2,1.5,-51.3],[153,1.5,-54.4],[151.8,1.5,-56.7],[149.8,1.5,-60.4],[145.5,1.5,-67.1],[130.5,1.5,-89.8],[122.8,1.5,-101.4],[119.8,1.5,-105.6],[117.4,1.5,-109.2],[115.3,1.5,-112.3],[113.9,1.5,-114.3],[110.2,1.5,-120.2],[107.3,1.5,-124.8],[93.9,1.5,-145],[82.5,1.5,-162.1],[81.7,1.5,-163.4],[81.2,1.5,-164.4],[80.9,1.5,-165.1],[80.7,1.5,-166],[80.7,1.5,-166.6],[80.7,1.5,-167.4],[80.8,1.5,-168.1],[81.1,1.5,-168.9],[81.4,1.5,-169.6],[81.8,1.5,-170.3],[82.4,1.5,-171],[83.5,1.5,-171.9],[85.3,1.5,-173.4],[88.2,1.5,-175.8],[90,1.5,-177.4],[93.2,1.5,-180]].map(a=>new THREE.Vector3(...a)));
+ const line=new THREE.Mesh(new THREE.TubeGeometry(curve,1600,.15,6),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff}),.3));scene.add(line);
+ const trains=[0,.37,.71].map(()=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(.35,2.4,4,8),tr(new THREE.MeshBasicMaterial({color:0xcff6ff})));m.rotation.order='YXZ';scene.add(m);return m});
+ things.push({f:(y,t)=>{const v=sm(1995.5,1996.2,y);setFade(line,v);trains.forEach((m,i)=>{setFade(m,v);const u=(t*.004+i*.33)%1;m.position.copy(curve.getPointAt(u));m.lookAt(curve.getPointAt((u+.003)%1));m.rotateX(Math.PI/2)})}})}
+
+// 首都高(11号台場線・湾岸線)とりんかい線(v59)。線形は© OpenStreetMap contributors(ムーちゃん抽出のルートリレーション)。高さはOSMのlayerから(1段≒4m、イメージ)、継ぎ目は前後の高さでならした。
+// レインボーブリッジの上は橋のモデルがあるので描かない。地下・海底(東京港トンネル、りんかい線の大半)は地面の上に点線で通り道だけ示す。
+// 開通:台場線1993年8月(レインボーブリッジと同時)、湾岸線は東京港トンネル(大井〜13号地)が1976年8月、有明〜辰巳JCTが1981年5月、13号地〜有明が1984年12月(Wikipedia「首都高速湾岸線」年表、ムーちゃん調べ)。有明出入口の位置での区切りはおおよそ。りんかい線は新木場〜東京テレポート1996年3月、天王洲アイルまで2001年3月
+fetch('lines65.json?v=65').then(r=>r.json()).then(J=>{
+ const mk=(arr,col,op,dot,key,txt,lab)=>{const grp={};arr.forEach(([t,y,p])=>{const k=t+'_'+y;(grp[k]=grp[k]||{t,y,list:[]}).list.push(p)});
+  Object.values(grp).forEach(G=>{const g=new THREE.Group();
+   if(G.t===0){const m=tr(new THREE.MeshBasicMaterial({color:col,depthWrite:false}),op);G.list.forEach(p=>{if(p.length<2)return;const c=new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a)),false,'centripetal');g.add(new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(4,p.length*2),.13,5),m))})}
+   else{const P=[],C=[],cc=new THREE.Color(col);G.list.forEach(p=>{for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/dot));for(let k=0;k<n;k++){const u=k/n;P.push(a[0]+(b[0]-a[0])*u,.56,a[1]+(b[1]-a[1])*u);C.push(cc.r*.7,cc.g*.7,cc.b*.7)}}});
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));const pt=new THREE.Points(bg,glowMat(.2,1));pt.frustumCulled=false;g.add(pt)}
+   scene.add(g);things.push({f:y=>setFade(g,sm(G.y-.2,G.y+.15,y))})});
+  lab.forEach(([x,y,z,txt,y0])=>{const a=anchor(x,0,z);label(key+x,txt,a,y).element.style.opacity=0;things.push({f:yy=>setFade(a,sm(y0-.2,y0+.15,yy))})})};
+ mk(J.sh,0xffb25e,.42,1.4,'shuto','',[[-110,2.9,-75,'首都高速11号台場線',1993.65],[0,1.6,40,'首都高速湾岸線',1976.62]]);
+ mk(J.rk,0x6f9bff,.5,1.6,'rinkai','',[[80,1.2,-8,'りんかい線(地下)',1996.25]]);lastFocus=null;
+}).catch(e=>console.error('lines',e));
+
+// 五輪の会場・ガンダム
+{const g=new THREE.Group(),r=new THREE.Mesh(new THREE.TorusGeometry(6,.25,8,64),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff})));r.rotation.x=Math.PI/2;r.position.y=.7;g.add(r);
+ for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),tr(new THREE.MeshBasicMaterial({color:0xffd34d})));const a=i/6*Math.PI*2;b.position.set(Math.cos(a)*9,.6,Math.sin(a)*9);g.add(b)}g.position.set(-14,0,-8);scene.add(g);label('olympic','トライアスロン会場',g,3);things.push({f:y=>setFade(g,on(y,2021.4,2021.75))})}
+{const g=anchor(-45,0,70),m=new THREE.Mesh(new THREE.BoxGeometry(.6,1.8,.6),tr(new THREE.MeshBasicMaterial({color:0xffffff})));m.position.y=.9;g.add(m);label('gundam09','実物大ガンダム(潮風公園)',g,3);things.push({f:y=>setFade(g,on(y,2009.45,2009.7))})}
+// ダイバーシティ東京プラザ前の立像(v54)。位置は© OpenStreetMap contributors(way 328166155の中心、ムーちゃん抽出)、高さ19.7m(OSM)。
+// 立像そのものの形は作らず(キャラクターのデザインなので)、台座と高さが分かる細い柱と名札だけ。2012.3〜2017.18は初代の立像、2017.73〜はユニコーン
+{const g=anchor(-4.62,0,61.88),base=stdM(0x8d929a,0x1a1e24,.3,.8,.1),col=stdM(0xe9ecf0,0x6a7480,.35,.5,.1);
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.75,.8,.12,24),base);b.position.y=.72;g.add(b);
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.97,12),col);c.position.y=.78+.985;g.add(c);
+ const a1=anchor(-4.62,0,61.88),a2=anchor(-4.62,0,61.88),a3=anchor(-4.62,0,61.88);label('gundam12','実物大ガンダム立像(ダイバーシティ東京)',a1,2.9);label('unicorn','実物大ユニコーンガンダム立像(高さ19.7m)',a2,2.9);label('unicorn2','ユニコーンガンダム立像(解体中・頭部のみ)',a3,1.3);
+ // v61:ユニコーンは2026年8月31日で展示終了(AV Watchほか)。いまは解体中で頭部だけ残っている(おっちゃん現地確認、2026-12-09)。解体が終わる時期は不明なので2027年初めを目安に消す。解体中は柱を低くして頭の高さぶんだけ
+ things.push({f:y=>{const v1=on(y,2012.3,2017.18),v2=on(y,2017.73,2026.66),v3=on(y,2026.67,2027.1);setFade(g,Math.max(v1,v2,v3));setFade(a1,v1);setFade(a2,v2);setFade(a3,v3);a1.userData.dead=y>2017.3;a2.userData.dead=y>2026.7;const k=v3>v2?.18:1;c.scale.y=k;c.position.y=.78+.985*k}})}
+
+// チームラボ TOKYO(予定・位置はイメージ)
+const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o:{value:1}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t,o;varying vec3 p;vec3 hsv(float h){return clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}void main(){gl_FragColor=vec4(hsv(fract(p.x*.05+p.y*.1+t*.08))*1.3,.85*o);}'});
+[[112,-116,15,8,2032,2042,'チームラボ TOKYO 1-7区画(2032年〜)'],[90,-121,16,8,2033.5,2043.5,'1-6区画(2033年〜)']].forEach(([x,z,w,d,a,b,txt])=>{const g=new THREE.Group(),geo=new THREE.BoxGeometry(w,2,d);geo.translate(0,1,0);const m=rainbow.clone();const e=edges(geo,0xff3d6e,.95);g.add(new THREE.Mesh(geo,m));g.add(e);g.position.set(x,0,z);scene.add(g);label('teamlab',txt,g,4.5);
+ things.push({f:(y,t)=>{m.uniforms.t.value=t;const live=on(y,a,b),plan=y>2026.6?1:0;g.visible=!!plan||live>0;m.uniforms.o.value=live;e.material.opacity=plan?.95:0;g.userData.dead=y>b}})});
+
+// PALETTE RIDE(公式サイトのルート図「セントラル広場〜東京テレポート〜トヨタアリーナ〜夢の大橋〜有明」を写したもの。セントラル広場の輪・直線・公園の中の細長い楕円は、おっちゃんが実際の走行ルートを描き込んだスクショに合わせた(2026-12-09)。±20m程度、2026-12-09)
+{const curve=new THREE.CatmullRomCurve3([[-5.95,0.60,69.62],[-5.10,0.60,69.32],[-4.59,0.60,69.00],[-4.08,0.60,68.69],[-3.57,0.60,68.37],[-3.06,0.60,68.06],[-2.55,0.60,67.74],[-2.04,0.60,67.43],[-1.53,0.60,67.11],[-1.02,0.60,66.80],[-0.50,0.60,66.48],[0.01,0.60,66.17],[0.52,0.60,65.86],[1.03,0.60,65.54],[1.57,0.60,65.18],[2.12,0.60,64.82],[2.67,0.60,64.46],[3.21,0.60,64.09],[3.76,0.60,63.73],[4.30,0.60,63.37],[4.85,0.60,63.01],[5.39,0.60,62.65],[5.94,0.60,62.29],[6.48,0.60,61.92],[7.01,0.60,61.53],[7.54,0.60,61.15],[8.06,0.60,60.76],[8.46,0.68,60.18],[8.74,0.82,59.44],[9.28,0.97,59.06],[9.81,1.11,58.69],[10.35,1.26,58.31],[10.89,1.27,57.93],[11.42,1.27,57.55],[11.96,1.27,57.17],[12.50,1.27,56.80],[13.03,1.27,56.42],[13.57,1.27,56.04],[14.10,1.27,55.67],[14.64,1.27,55.29],[15.18,1.27,54.91],[15.71,1.27,54.54],[16.25,1.27,54.16],[16.79,1.27,53.78],[17.32,1.27,53.41],[17.86,1.27,53.03],[18.38,1.26,52.66],[18.92,1.12,52.28],[19.45,0.97,51.91],[19.99,0.82,51.53],[20.61,0.68,51.25],[21.10,0.60,50.80],[21.54,0.60,50.29],[21.99,0.60,49.78],[22.33,0.60,49.27],[22.66,0.60,48.76],[23.00,0.60,48.25],[23.33,0.60,47.74],[23.66,0.60,47.22],[24.00,0.60,46.71],[24.33,0.60,46.20],[24.79,0.60,45.70],[25.24,0.60,45.20],[25.69,0.60,44.70],[26.15,0.60,44.20],[26.67,0.60,43.80],[27.19,0.60,43.41],[27.72,0.60,43.01],[28.24,0.60,42.62],[28.77,0.60,42.23],[29.29,0.60,41.83],[29.81,0.60,41.44],[30.34,0.60,41.04],[30.86,0.60,40.65],[31.38,0.60,40.25],[31.96,0.60,39.93],[32.53,0.60,39.61],[33.10,0.60,39.28],[33.67,0.60,38.96],[34.24,0.60,38.64],[34.81,0.60,38.31],[35.38,0.60,37.99],[35.95,0.60,37.66],[36.52,0.60,37.34],[37.09,0.60,37.02],[37.65,0.60,36.68],[38.22,0.60,36.35],[38.78,0.60,36.01],[39.34,0.60,35.68],[39.91,0.60,35.35],[40.47,0.60,35.01],[41.04,0.60,34.68],[41.60,0.60,34.34],[42.16,0.60,34.01],[42.73,0.60,33.67],[43.30,0.60,33.36],[43.88,0.60,33.05],[44.46,0.60,32.74],[45.04,0.60,32.42],[45.61,0.60,32.11],[46.19,0.60,31.80],[46.77,0.60,31.49],[47.35,0.60,31.17],[47.93,0.60,30.86],[48.50,0.60,30.55],[49.09,0.60,30.25],[49.69,0.60,29.96],[50.28,0.60,29.67],[50.87,0.60,29.38],[51.46,0.60,29.08],[52.05,0.60,28.79],[52.64,0.60,28.50],[53.23,0.60,28.20],[53.82,0.60,27.91],[54.31,0.60,27.50],[54.79,0.60,27.09],[55.28,0.60,26.67],[55.76,0.60,26.26],[56.25,0.60,25.85],[56.74,0.60,25.44],[57.22,0.60,25.03],[57.71,0.60,24.62],[58.19,0.60,24.20],[58.68,0.60,23.79],[59.16,0.60,23.38],[59.65,0.88,22.97],[60.42,0.90,22.50],[61.18,0.93,22.02],[61.94,0.95,21.54],[62.70,0.97,21.06],[63.47,0.99,20.59],[64.23,1.01,20.11],[64.99,1.03,19.63],[65.76,1.05,19.15],[66.52,1.06,18.68],[67.28,1.08,18.20],[68.05,1.09,17.72],[68.81,1.10,17.25],[69.57,1.11,16.77],[70.34,1.12,16.29],[71.10,1.12,15.81],[71.86,1.13,15.34],[72.63,1.13,14.86],[73.39,1.14,14.38],[74.15,1.14,13.90],[74.92,1.14,13.43],[75.68,1.14,12.95],[76.44,1.14,12.47],[77.21,1.13,12.00],[77.97,1.13,11.52],[78.73,1.12,11.04],[79.50,1.11,10.56],[80.26,1.11,10.09],[81.02,1.09,9.61],[81.79,1.08,9.13],[82.55,1.07,8.65],[83.31,1.06,8.18],[84.08,1.04,7.70],[84.84,1.02,7.22],[85.60,1.00,6.75],[86.37,0.99,6.27],[87.13,0.96,5.79],[87.89,0.94,5.31],[88.66,0.92,4.84],[89.42,0.89,4.36],[90.18,0.87,3.88],[90.95,0.84,3.40],[91.27,0.83,3.26],[91.62,0.82,3.20],[91.97,0.81,3.23],[92.31,0.80,3.36],[92.60,0.80,3.56],[92.82,0.80,3.84],[92.97,0.80,4.16],[93.03,0.80,4.51],[92.99,0.81,4.86],[92.87,0.82,5.20],[92.66,0.83,5.49],[92.39,0.84,5.71],[91.63,0.87,6.18],[90.88,0.89,6.66],[90.12,0.92,7.13],[89.37,0.94,7.60],[88.61,0.96,8.07],[87.86,0.99,8.55],[87.10,1.01,9.02],[86.34,1.02,9.49],[85.59,1.04,9.96],[84.83,1.06,10.44],[84.08,1.07,10.91],[83.32,1.08,11.38],[82.57,1.09,11.85],[81.81,1.10,12.33],[81.05,1.11,12.80],[80.30,1.12,13.27],[79.54,1.13,13.74],[78.79,1.13,14.22],[78.03,1.14,14.69],[77.28,1.14,15.16],[76.52,1.14,15.63],[75.77,1.14,16.11],[75.01,1.14,16.58],[74.25,1.14,17.05],[73.50,1.13,17.52],[72.74,1.13,18.00],[71.99,1.12,18.47],[71.23,1.11,18.94],[70.48,1.10,19.41],[69.72,1.09,19.89],[68.97,1.08,20.36],[68.21,1.07,20.83],[67.45,1.05,21.30],[66.70,1.04,21.78],[65.94,1.02,22.25],[65.19,1.00,22.72],[64.43,0.98,23.19],[63.68,0.96,23.67],[62.92,0.94,24.14],[62.16,0.91,24.61],[61.41,0.89,25.08],[61.45,0.88,25.60],[61.42,0.87,26.15],[60.80,0.60,26.27],[60.17,0.60,26.39],[59.55,0.60,26.51],[58.92,0.60,26.63],[58.30,0.60,26.75],[57.68,0.60,26.87],[57.05,0.60,26.99],[56.43,0.60,27.11],[56.07,0.60,27.61],[55.72,0.60,28.11],[55.36,0.60,28.61],[55.01,0.60,29.11],[54.65,0.60,29.61],[54.30,0.60,30.12],[53.94,0.60,30.62],[53.59,0.60,31.12],[53.16,0.60,31.56],[52.74,0.60,31.99],[52.32,0.60,32.43],[51.89,0.60,32.87],[51.47,0.60,33.31],[51.05,0.60,33.75],[50.62,0.60,34.18],[50.20,0.60,34.62],[49.77,0.60,35.06],[49.35,0.60,35.50],[48.93,0.60,35.94],[48.46,0.60,36.31],[47.98,0.60,36.68],[47.51,0.60,37.06],[47.04,0.60,37.43],[46.57,0.60,37.81],[46.10,0.60,38.18],[45.62,0.60,38.55],[45.15,0.60,38.93],[44.68,0.60,39.30],[44.21,0.60,39.68],[43.74,0.60,40.05],[43.26,0.60,40.42],[42.76,0.60,40.78],[42.27,0.60,41.14],[41.77,0.60,41.50],[41.27,0.60,41.86],[40.77,0.60,42.21],[40.27,0.60,42.57],[39.77,0.60,42.93],[39.27,0.60,43.29],[38.77,0.60,43.64],[38.27,0.60,44.00],[37.78,0.60,44.36],[37.28,0.60,44.72],[36.78,0.60,45.08],[36.28,0.60,45.43],[35.78,0.60,45.79],[35.28,0.60,46.15],[34.70,0.60,46.46],[34.13,0.60,46.77],[33.55,0.60,47.09],[32.97,0.60,47.40],[32.39,0.60,47.71],[31.81,0.60,48.03],[31.24,0.60,48.34],[30.66,0.60,48.65],[30.08,0.60,48.96],[29.50,0.60,49.28],[28.85,0.60,49.47],[28.20,0.60,49.67],[27.54,0.60,49.87],[26.89,0.60,50.07],[26.24,0.60,50.27],[25.58,0.60,50.47],[24.93,0.60,50.67],[24.35,0.60,50.85],[23.78,0.60,51.04],[23.20,0.60,51.22],[22.63,0.60,51.40],[22.05,0.60,51.59],[21.48,0.60,51.77],[20.64,0.71,51.59],[19.93,0.84,51.57],[19.45,0.97,51.91],[18.92,1.12,52.28],[18.38,1.26,52.66],[17.84,1.27,53.04],[17.31,1.27,53.42],[16.76,1.27,53.80],[16.23,1.27,54.18],[15.69,1.27,54.55],[15.15,1.27,54.93],[14.62,1.27,55.31],[14.08,1.27,55.68],[13.55,1.27,56.06],[13.01,1.27,56.44],[12.47,1.27,56.81],[11.94,1.27,57.19],[11.40,1.27,57.57],[10.87,1.27,57.94],[10.33,1.26,58.32],[9.80,1.11,58.69],[9.26,0.96,59.07],[8.74,0.82,59.47],[8.72,0.67,60.58],[8.45,0.60,61.34],[7.92,0.60,61.73],[7.40,0.60,62.12],[6.87,0.60,62.51],[6.32,0.60,62.87],[5.78,0.60,63.23],[5.23,0.60,63.59],[4.69,0.60,63.95],[4.14,0.60,64.32],[3.60,0.60,64.68],[3.05,0.60,65.04],[2.51,0.60,65.40],[1.96,0.60,65.76],[1.41,0.60,66.12],[0.90,0.60,66.44],[0.39,0.60,66.75],[-0.12,0.60,67.07],[-0.63,0.60,67.38],[-1.14,0.60,67.70],[-1.65,0.60,68.01],[-2.16,0.60,68.33],[-2.67,0.60,68.64],[-3.18,0.60,68.96],[-3.70,0.60,69.27],[-4.21,0.60,69.59],[-4.72,0.60,69.90],[-5.33,0.60,69.76],[-5.57,0.60,70.28],[-5.29,0.60,70.99],[-5.10,0.60,71.72],[-5.00,0.60,72.47],[-5.00,0.60,73.23],[-5.11,0.60,73.98],[-5.31,0.60,74.71],[-5.60,0.60,75.41],[-5.98,0.60,76.07],[-6.45,0.60,76.67],[-6.99,0.60,77.20],[-7.59,0.60,77.66],[-8.25,0.60,78.04],[-8.95,0.60,78.32],[-9.69,0.60,78.52],[-10.44,0.60,78.61],[-11.20,0.60,78.61],[-11.95,0.60,78.50],[-12.68,0.60,78.30],[-13.38,0.60,78.01],[-14.04,0.60,77.63],[-14.64,0.60,77.16],[-15.17,0.60,76.62],[-15.63,0.60,76.02],[-16.00,0.60,75.36],[-16.29,0.60,74.66],[-16.48,0.60,73.92],[-16.58,0.60,73.17],[-16.58,0.60,72.41],[-16.47,0.60,71.66],[-16.27,0.60,70.93],[-15.98,0.60,70.23],[-15.60,0.60,69.57],[-15.13,0.60,68.98],[-14.59,0.60,68.44],[-13.99,0.60,67.98],[-13.33,0.60,67.61],[-12.63,0.60,67.32],[-11.89,0.60,67.13],[-11.14,0.60,67.03],[-10.38,0.60,67.04],[-9.63,0.60,67.14],[-8.90,0.60,67.34],[-8.20,0.60,67.63],[-7.54,0.60,68.02],[-6.94,0.60,68.48],[-6.41,0.60,69.02]].map(a=>new THREE.Vector3(...a)),true);
+ const path=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(1200)),tr(new THREE.LineDashedMaterial({color:0x5fe1ff,dashSize:1,gapSize:1}),.6));path.computeLineDistances();scene.add(path);
+ const cars=[0,.5].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.3,.25),tr(new THREE.MeshBasicMaterial({color:0x8ff0ff})));scene.add(m);return m});const a=anchor(43.4,0,29.2);label('pride','PALETTE RIDE',a,3);
+ things.push({f:(y,t)=>{const v=on(y,2025.78,null);setFade(path,v);setFade(a,v);cars.forEach((m,i)=>{setFade(m,v);const u=(t*.012+i*.5)%1;m.position.copy(curve.getPointAt(u));m.lookAt(curve.getPointAt((u+.01)%1))})}})}
+
+// 出会い橋まわり(v61):PLATEAUの橋(建物番号732、セントラル広場側〜東京テレポート側)はテクスチャ版に床が無く、左右の壁だけが浮いて見えていた。床(高さ約12.4m)と、両端から地面へ下りる坂(長さ約30m、イメージ)を足す。
+// 地面はデータの都合で平らなので、坂は実物とは違う。PALETTE RIDEの線もこの橋の真ん中を通るように直した
+{const C=[14.37,55.48],A=[.818,-.575],N=[.575,.818],HL=4.88,RL=3,W=2.9,YD=1.24,G=.5,m=stdM(0xa7a399,0x22201b,.22,.85,0);m.side=THREE.DoubleSide;
+ const P=(t,o,y)=>[C[0]+A[0]*t+N[0]*o,y,C[1]+A[1]*t+N[1]*o];const q=[];const quad=(a,b,c,d)=>q.push(...a,...b,...c,...a,...c,...d);
+ const prof=[[-HL-RL,G],[-HL,YD],[HL,YD],[HL+RL,G]];
+ for(let i=0;i<3;i++){const [t0,y0]=prof[i],[t1,y1]=prof[i+1];quad(P(t0,-W/2,y0),P(t1,-W/2,y1),P(t1,W/2,y1),P(t0,W/2,y0));quad(P(t0,-W/2,y0-.08),P(t0,W/2,y0-.08),P(t1,W/2,y1-.08),P(t1,-W/2,y1-.08));
+  [-1,1].forEach(sd=>quad(P(t0,sd*W/2,y0),P(t0,sd*W/2,y0-.08),P(t1,sd*W/2,y1-.08),P(t1,sd*W/2,y1)))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q,3));g.computeVertexNormals();const dk=new THREE.Mesh(g,m);scene.add(dk);
+ things.push({f:y=>setFade(dk,sm(1997.3,1997.6,y))})}
+
+// OSMにだけある橋(夢の大橋・テレポート橋・青海橋。形は© OpenStreetMap contributors、高さはイメージ、2026-12-08)
+{const mat=new THREE.MeshStandardMaterial({color:0xc9c2b6,roughness:.9,emissive:0x2a2724,emissiveIntensity:.5});
+ const slab=(pts,y,th)=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y-th,0);return new THREE.Mesh(g,mat)};
+ const ribbon=(pts,w,y,th)=>{const L=[],R=[];pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;L.push([p[0]-dz*w/2,p[1]+dx*w/2]);R.push([p[0]+dz*w/2,p[1]-dx*w/2])});return slab(L.concat(R.reverse()),y,th)};
+
+ // 夢の大橋(v29作り直し):橋長約360m・最大幅約60m(東京都港湾局ほか)。中央が少し盛り上がる床・石畳・中央2か所のタイル絵の輪・纏(まとい)形の街灯。色と形の細部はイメージ
+ const YP=[[80.44, 13.84], [73.28, 18.64], [73.25, 18.87], [73.18, 19.13], [73.05, 19.5], [72.84, 19.88], [72.55, 20.26], [72.33, 20.49], [71.78, 20.88], [71.47, 21.04], [71.04, 21.18], [70.72, 21.24], [70.42, 21.27], [70.16, 21.27], [69.88, 21.24], [69.55, 21.18], [69.51, 21.16], [68.11, 22.1], [62.65, 25.62], [59.76, 27.54], [58.56, 25.8], [57.48, 24.14], [60.51, 22.32], [67.35, 17.78], [67.38, 17.61], [67.42, 17.47], [67.5, 17.2], [67.58, 17.01], [67.76, 16.68], [68.1, 16.24], [68.4, 15.95], [68.72, 15.73], [69.01, 15.56], [69.24, 15.46], [69.62, 15.35], [69.88, 15.3], [70.21, 15.27], [70.55, 15.28], [70.68, 15.3], [70.82, 15.31], [70.99, 15.35], [71.71, 14.87], [78.27, 10.49], [78.31, 10.29], [78.43, 9.88], [78.51, 9.69], [78.69, 9.36], [78.83, 9.18], [79.03, 8.92], [79.33, 8.63], [79.65, 8.41], [79.94, 8.25], [80.17, 8.15], [80.55, 8.03], [80.81, 7.98], [81.14, 7.95], [81.48, 7.96], [81.75, 8.0], [81.94, 8.04], [85.9, 5.31], [89.57, 2.94], [91.3, 1.76], [93.47, 5.07], [91.82, 6.22], [87.91, 8.84], [84.21, 11.32], [84.18, 11.55], [84.11, 11.82], [83.98, 12.18], [83.77, 12.56], [83.48, 12.95], [83.26, 13.17], [83.24, 13.18], [82.71, 13.57], [82.4, 13.72], [81.97, 13.86], [81.65, 13.93], [81.35, 13.95], [81.09, 13.95], [80.81, 13.92]];
+ const yume=new THREE.Group();scene.add(yume);
+ {const A=new THREE.Vector2(58.5,25.8),B=new THREE.Vector2(92.4,3.4),dv=B.clone().sub(A),LEN=dv.length();dv.normalize();const nv=new THREE.Vector2(-dv.y,dv.x);
+  const sOf=(x,z)=>(x-A.x)*dv.x+(z-A.y)*dv.y,tOf=(x,z)=>(x-A.x)*nv.x+(z-A.y)*nv.y;
+  const arch=s=>{const u=Math.min(1,Math.abs(s/LEN*2-1));return .74+.34*(1-u*u)};
+  const P=[];YP.forEach((p,i)=>{const q=YP[(i+1)%YP.length];const n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.5));for(let k=0;k<n;k++)P.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])});
+  const X0=56.5,Z0=1,WW=38,HH=28,K=54,cv=document.createElement('canvas');cv.width=WW*K;cv.height=HH*K;const cx=cv.getContext('2d');
+  cx.fillStyle='#a8a196';cx.fillRect(0,0,cv.width,cv.height);
+  cx.save();cx.translate((A.x-X0)*K,(A.y-Z0)*K);cx.rotate(Math.atan2(dv.y,dv.x));cx.scale(K,K);
+  let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  for(let x=-2;x<LEN+2;x+=.12){for(let y=-4;y<4;y+=.24){const v=150+rnd()*30|0;cx.fillStyle=`rgb(${v+8},${v+2},${v-8})`;cx.fillRect(x,y+((x*8|0)%2)*.12,.11,.23)}}
+  cx.fillStyle='rgba(120,92,78,.55)';[-1.55,-.35,.35,1.55].forEach(y=>cx.fillRect(-2,y-.12,LEN+4,.24));
+  cx.fillStyle='rgba(235,230,220,.5)';for(let x=0;x<LEN;x+=1.5)cx.fillRect(x,-4,.06,8);
+  cx.fillStyle='rgba(60,58,56,.6)';[-1.95,1.95].forEach(y=>cx.fillRect(-2,y-.05,LEN+4,.1));
+  cx.restore();
+  const ring=(x,z)=>{const X=(x-X0)*K,Y=(z-Z0)*K;cx.fillStyle='#8f877c';cx.beginPath();cx.arc(X,Y,2.75*K,0,7);cx.fill();cx.strokeStyle='#d8d2c6';cx.lineWidth=.08*K;cx.beginPath();cx.arc(X,Y,2.6*K,0,7);cx.stroke();cx.beginPath();cx.arc(X,Y,1.15*K,0,7);cx.stroke();
+   const pal=['#5f7f99','#b39466','#6d8c7c','#a3705c','#c4b384','#76768f','#8ea3ad'];for(let k=0;k<28;k++){const a=k/28*Math.PI*2;cx.save();cx.translate(X+Math.cos(a)*1.9*K,Y+Math.sin(a)*1.9*K);cx.rotate(a);cx.fillStyle='#efe9dc';cx.fillRect(-.2*K,-.16*K,.4*K,.32*K);cx.fillStyle=pal[k%7];cx.fillRect(-.16*K,-.12*K,.32*K,.24*K);cx.restore()}
+   cx.fillStyle='#a49d91';cx.beginPath();cx.arc(X,Y,1.05*K,0,7);cx.fill()};
+  ring(70.3,18.3);ring(81.1,11.0);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  const deckM=stdM(0xffffff,0x2a2622,.5,.92,0);deckM.map=tex;const sideM=stdM(0xd5d9dd,0x24272b,.5,.45,.35);
+  const sh=new THREE.Shape();P.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const g=new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);
+  const pa=g.attributes.position,uv=g.attributes.uv;for(let k=0;k<pa.count;k++){const x=pa.getX(k),z=pa.getZ(k);pa.setY(k,pa.getY(k)-.3+arch(sOf(x,z)));uv.setXY(k,(x-X0)/WW,1-(z-Z0)/HH)}pa.needsUpdate=true;g.computeVertexNormals();
+  yume.add(new THREE.Mesh(g,[deckM,sideM]));
+  const rl=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];[p,q].forEach(([x,z])=>rl.push(x,arch(sOf(x,z))+.1,z))});const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rl,3));yume.add(new THREE.LineSegments(rg,tr(new THREE.LineBasicMaterial({color:0xe8ecef}),.8)));
+  const LP=[];let acc=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];acc+=Math.hypot(q[0]-p[0],q[1]-p[1]);const s=sOf(p[0],p[1]);if(acc>=1.6&&s>.5&&s<LEN-.5){acc=0;const t=tOf(p[0],p[1]),t2=t-Math.sign(t)*.2;LP.push([A.x+dv.x*s+nv.x*t2,A.y+dv.y*s+nv.y*t2,arch(s)])}});
+  const poleM=stdM(0x3b4149,0x111316,.4,.5,.4),topM=stdM(0x2c3036,0xffd9a0,0,.5,.3);topM.userData.ei=0;
+  const pg=new THREE.CylinderGeometry(.022,.03,.6,6);pg.translate(0,.3,0);const tg2=new THREE.CylinderGeometry(.09,.05,.16,6);tg2.translate(0,.66,0);
+  const ip=new THREE.InstancedMesh(pg,poleM,LP.length),it=new THREE.InstancedMesh(tg2,topM,LP.length),mm=new THREE.Matrix4(),gp=[],gc=[];
+  LP.forEach(([x,z,y],k)=>{mm.makeTranslation(x,y,z);ip.setMatrixAt(k,mm);it.setMatrixAt(k,mm);gp.push(x,y+.66,z);gc.push(1,.8,.5)});yume.add(ip,it);
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));const LG=new THREE.Points(lg,glowMat(.22,1));LG.frustumCulled=false;scene.add(LG);
+  things.push({f:y=>{const v=sm(1993,1993.6,y);setFade(yume,v);fadeGlow(LG,v*(1-DAY.value)*.9);topM.emissiveIntensity=1.4*(1-DAY.value)}});}
+ label('yume','夢の大橋',anchor(75.6,1.2,14.6),2);
+ const tg=new THREE.Group();const TELE_DATA=new URLSearchParams(location.search).has('lod2');if(!TELE_DATA)[[[16.37, 3.71], [16.58, 4.02], [16.64, 4.11], [16.77, 4.29], [23.58, 14.57], [32.24, 27.61], [35.36, 32.18]], [[20.47, 1.2], [20.64, 1.46], [21.84, 3.35], [22.9, 4.89], [23.07, 5.14], [23.23, 5.36], [23.45, 5.66]]].forEach((l,i)=>{if(l.length>1)tg.add(ribbon(l,i?.6:.9,1.2,.18))});scene.add(tg);
+ // テレポートブリッジの主塔(1996年、橋長341m・幅9m。正式名「スカイウェイ台場青海連絡橋」)。主塔は1本で青海側寄り(中央を湾岸道路が横切るため)、テレポート駅側へ傾く。
+ // 板状のまっすぐな柱+穴の開いた三角の根元、ケーブルは通路中央の1面で両側へ扇形。本数・位置・傾く向きは公開資料(ムーちゃん調べ)、傾き約20°・高さ約60mと根元の形は写真から読んだイメージ(2026-12-09 v37)
+ if(!TELE_DATA){const S0=new THREE.Vector2(16.77,4.29),E0=new THREE.Vector2(35.36,32.18),d=E0.clone().sub(S0),L=d.length();d.normalize();
+  const tm=stdM(0xe9ebec,0x2b2f33,.5,.45,.25);tm.side=THREE.DoubleSide;const cm=tr(new THREE.LineBasicMaterial({color:0xdfe4e8}),.75),cl=[];
+  const B=S0.clone().addScaledVector(d,L*.62),Y0=.4,TH=20*Math.PI/180,SL=6.2/Math.cos(TH),DK=1.22;
+  const d3=new THREE.Vector3(d.x,0,d.y),up=new THREE.Vector3(0,1,0),n3=new THREE.Vector3(-d.y,0,d.x),ax=d3.clone().multiplyScalar(Math.sin(TH)).addScaledVector(up,Math.cos(TH)),xx=d3.clone().multiplyScalar(Math.cos(TH)).addScaledVector(up,-Math.sin(TH));
+  const B3=new THREE.Vector3(B.x,Y0,B.y),P=(u,v)=>B3.clone().addScaledVector(d3,u).addScaledVector(up,v);
+  // 柱:付け根で幅3.4m・厚さ2m、先端で幅1.2m
+  const sg=new THREE.BoxGeometry(1,1,1);sg.translate(0,.5,0);{const q=sg.attributes.position;for(let k=0;k<q.count;k++){const t=q.getY(k),w=.34+(.12-.34)*t;q.setXYZ(k,q.getX(k)*w,t*SL,q.getZ(k)*.2)}sg.computeVertexNormals()}
+  const sh=new THREE.Mesh(sg,tm);sh.matrixAutoUpdate=false;sh.matrix.makeBasis(xx,ax,n3).setPosition(B3);tg.add(sh);
+  // 根元:北側へ広がる三角の板と縦長の穴
+  {const fs=new THREE.Shape([new THREE.Vector2(-1.9,0),new THREE.Vector2(.2,0),new THREE.Vector2(3.2*Math.tan(TH)+.15,3.2),new THREE.Vector2(3.2*Math.tan(TH)-.12,3.2)]);
+   const hole=new THREE.Path();hole.absellipse(-.05,1.25,.22,.75,0,Math.PI*2,false,-.32);fs.holes.push(hole);
+   const fg=new THREE.ExtrudeGeometry(fs,{depth:.2,bevelEnabled:false,curveSegments:10});fg.translate(0,0,-.1);const fm=new THREE.Mesh(fg,tm);fm.matrixAutoUpdate=false;fm.matrix.makeBasis(d3,up,n3).setPosition(B3);tg.add(fm)}
+  // ケーブル:柱の上半分から通路の中央へ、南側(傾く側)6本・北側(主径間側)7本
+  const top=k=>B3.clone().addScaledVector(ax,SL*(.52+k*.075));
+  for(let k=0;k<6;k++){const a=top(k),q=P(3.4+k*1.05,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
+  for(let k=0;k<7;k++){const a=top(Math.min(5.6,k*.95)),q=P(-2.4-k*1.25,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
+  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cl,3));tg.add(new THREE.LineSegments(cg,cm));}things.push({f:y=>setFade(tg,sm(1995,1995.6,y))});label('tele','テレポート橋',anchor(22.4,1.3,8.4),2);
+ const ao=ribbon([[59.7, 14.22], [60.08, 13.96], [73.74, 4.77], [75.92, 3.31], [80.28, 0.37]],2.2,.7,.25);scene.add(ao);things.push({f:y=>{setFade(ao,on(y,1987.3,2025.85));ao.userData.dead=y>2025.9}});const aa=anchor(69.9,0,7.3);label('aomibr','青海橋(2025年11月から撤去工事)',aa,1.5);things.push({f:y=>{aa.visible=ao.visible;aa.userData.dead=ao.userData.dead}});}
+// 大江戸温泉物語(2003〜2021年9月、青海2-6-3)。?lod2 のときは本物のデータ(PLATEAU 2020年度・2016年調査、lod2c.glb)を出すので、手作りの箱は ?lod2 なしのときだけ(v51)
+{const g=anchor(13.5,0,162.3);g.rotation.y=.367;if(!new URLSearchParams(location.search).has('lod2')){
+ const wallM=stdM(0xe8dfcc,0x8a5a24,.7,.85,0),roofM=stdM(0x3b3d42,0x0c0d10,.2,.7,.15),woodM=stdM(0x5a3a22,0x1a0e06,.2,.8,0),lampM=stdM(0xffb060,0xff8a30,2.4,.5,0);
+ const hip=(w,l,h)=>{const r=new THREE.CylinderGeometry(.22,.7071,1,4,1);r.rotateY(Math.PI/4);r.scale(w*1.1,h,l*1.06);return r};
+ [[0,-3.5,6.2,4,.9,.55],[0,.2,6.6,3.4,1.35,.8],[-.4,3.6,5.2,3.4,.8,.5]].forEach(([x,z,w,l,h,rh])=>{
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),wallM);b.position.set(x,h/2+.42,z);g.add(b);
+  const band=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.12,l+.04),woodM);band.position.set(x,h*.55+.42,z);g.add(band);
+  const rf=new THREE.Mesh(hip(w,l,rh),roofM);rf.position.set(x,h+.42+rh/2,z);g.add(rf);
+  for(let k=-1;k<=1;k+=2){const lp=new THREE.Mesh(new THREE.BoxGeometry(.28,.36,.28),lampM);lp.position.set(x+k*(w/2+.12),.62,z-l/2+.4);g.add(lp)}});
+ const gate=new THREE.Group();[-.7,.7].forEach(k=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.14,1,.14),woodM);p.position.set(k,.92,0);gate.add(p)});const gr=new THREE.Mesh(hip(1.9,.7,.3),roofM);gr.position.y=1.55;gate.add(gr);gate.position.set(-3.9,0,-1.2);gate.rotation.y=Math.PI/2;g.add(gate);
+ }
+ label('oedo','大江戸温泉物語',g,3.2);things.push({f:y=>setFade(g,on(y,2003.2,2021.68))})}
+// 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
+const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
+const inMain=(x,z)=>{let c=false;for(let i=0,j=MAIN.length-1;i<MAIN.length;j=i++){const[xi,zi]=MAIN[i],[xj,zj]=MAIN[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+const LB=[-254,-464,927,559];{const s=new THREE.Shape();MAIN.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const hp=new THREE.Path();hp.moveTo(LB[0],-LB[1]);hp.lineTo(LB[0],-LB[3]);hp.lineTo(LB[2],-LB[3]);hp.lineTo(LB[2],-LB[1]);hp.lineTo(LB[0],-LB[1]);s.holes.push(hp);const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,-.3,0);
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uF:{value:FOG*.5},uFog:{value:BG},uDay:DAY},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec3 c=vec3(.014,.019,.028)+vec3(.03,.034,.042)*pow(n(w.xz*.02),2.)*.7+vec3(.01,.012,.016)*n(w.xz*.09);c=mix(c,vec3(.4,.424,.448)+vec3(.03)*(n(w.xz*.02)-.5),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*(1.+1.2*uDay)));gl_FragColor=vec4(c,1.);}`}));scene.add(m)}
+// 東京のスカイライン(本土の上だけに並べる・位置はイメージ)
+const skyY={v:0};
+{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);
+ const sm2=new THREE.ShaderMaterial({uniforms:{uS:skyY,uF:{value:FOG*.32},uFog:{value:BG}},vertexShader:`varying vec3 vW;uniform float uS;void main(){vec4 p=instanceMatrix*vec4(position,1.);p.y*=uS;vW=(modelMatrix*p).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+ fragmentShader:`uniform float uF;uniform vec3 uFog;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);if(cl<1e-7)discard;vec3 n=cr/cl;float up=abs(n.y);vec3 c=vec3(.05,.07,.1)*(.5+.5*up);
+ if(up<.6){float u0=(vW.x+vW.z)*1.2,v0=vW.y*1.5;float s=fwidth(u0)+fwidth(v0);float a=smoothstep(.25,.7,s);vec2 w=floor(vec2(u0,v0));vec2 f=fract(vec2(u0,v0));
+ float win=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75);float r=h(w);vec3 wc=win*step(.5,r)*mix(vec3(1.,.75,.45),vec3(.7,.85,1.),step(.8,r))*(.6+1.1*h(w+2.));
+ c+=mix(wc,vec3(.2,.14,.08),a);}
+ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));c=clamp(c,0.,4.);gl_FragColor=vec4(c,1.);}`});
+ window.buildSky=list=>{const extra=[];let tries=0;while(extra.length<(coarse0?900:1600)&&tries<100000){tries++;const a=rnd()*Math.PI*2,r=260+Math.pow(rnd(),1.4)*1300,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inMain(x,z))continue;if(x>LB[0]&&x<LB[2]&&z>LB[1]&&z<LB[3])continue;if(Math.hypot(x+276,z+319)<8)continue;
+  let hh=2.5+Math.pow(rnd(),2.2)*12;for(const[cx,cz,cr,ch]of[[-300,-380,150,26],[-330,-560,170,22],[-60,-520,160,16]]){const dd=Math.hypot(x-cx,z-cz);if(dd<cr)hh=Math.max(hh,(1-dd/cr)*ch*(.4+.8*rnd()))}extra.push([x,z,2.5+rnd()*5,2.5+rnd()*5,hh,rnd()*.5])}
+ const all=list.concat(extra),im=new THREE.InstancedMesh(g,sm2,all.length);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),SC=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+ all.forEach((s,k)=>{Q.setFromAxisAngle(Y,s[5]);SC.set(s[2],s[4],s[3]);V.set(s[0],.4,s[1]);M.compose(V,Q,SC);im.setMatrixAt(k,M)});im.frustumCulled=false;scene.add(im);window.SKYIM={im,all};if(window.SKYCUTF)SKYCUTF()};
+ things.push({f:y=>{skyY.v=.02+.98*sm(1900,1990,y)}})}
+// 東京タワー(1958年〜)と東京スカイツリー(2012年〜)
+function tower(x,z,hgt,col,from,sides){const g=new THREE.Group(),pts=[];const lv=14;for(let i=0;i<=lv;i++){const yy=i/lv*hgt,rr=(1-Math.pow(i/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;for(let s=0;s<sides;s++){const a=s/sides*Math.PI*2+Math.PI/4,b=(s+1)/sides*Math.PI*2+Math.PI/4;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(b)*rr,yy,Math.sin(b)*rr));if(i<lv){const r2=(1-Math.pow((i+1)/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(a)*r2,yy+hgt/lv,Math.sin(a)*r2))}}}
+ g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),tr(new THREE.LineBasicMaterial({color:col}),1)));const tip=new THREE.Mesh(new THREE.SphereGeometry(hgt*.012,8,6),tr(new THREE.MeshBasicMaterial({color:0xff3030})));tip.position.y=hgt;g.add(tip);
+ g.position.set(x,0,z);scene.add(g);things.push({f:y=>setFade(g,sm(from-.3,from+.3,y))});return g}
+window.TTOWER=tower(-276,-319,33.3,0xff8a3d,1958.9,4);label('ttower','東京タワー',TTOWER,36);label('skytree','東京スカイツリー',tower(315,-892,63.4,0x9fd8ff,2012.4,3),66);
+// 車の光の流れ
+{const paths=[[[-230,4.8,-120],[-172,4.8,-100],[-140,5,-82],[-100,5,-68],[-40,4.6,-62],[-2,3.5,-50],[30,1.2,-30]],[[-30,1,10],[10,1,20],[60,1,0],[110,1,-20],[160,1,-30],[200,1,-40]],[[-40,1,60],[0,1,70],[40,1,80],[60,1,120],[50,1,160]]].map(p=>new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a))));
+ const LUT=paths.map(c=>c.getSpacedPoints(800));let segL=null,segCum=null;const N=coarse0?1400:2400,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
+ for(let i=0;i<N;i++){const pi=1,dir=rnd()<.5?1:-1;cars.push({pi,dir,u:rnd(),sp:(.012+rnd()*.01)*(pi?0.7:1),lane:dir*(.35+rnd()*.3)});const c=dir>0?[1,.92,.8]:[1,.15,.1];col.set(c,i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const pm=glowMat(.5,1);const P=new THREE.Points(g,pm);P.frustumCulled=false;scene.add(P);
+ const A=new THREE.Vector3(),B=new THREE.Vector3();
+ things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);fadeGlow(P,v);if(v<=0)return;const S2=window.SEGS;
+ if(S2&&!segL){segL=[];let s=0;for(let k=0;k<S2.length/5;k++){const l=Math.hypot(S2[k*5+2]-S2[k*5],S2[k*5+3]-S2[k*5+1]);s+=l;segL.push(s)}segCum=s;cars.forEach(c=>{if(c.pi>0){const r=rnd()*segCum;let k=0;while(segL[k]<r)k++;c.seg=k;c.sp=(.05+rnd()*.06)/Math.max(1,segL[k]-(k?segL[k-1]:0))*6}})}
+ cars.forEach((c,i)=>{c.u=(c.u+c.dir*c.sp*(dt||.016)+1)%1;if(c.seg!=null&&S2){const k=c.seg*5,x0=S2[k],z0=S2[k+1],x1=S2[k+2],z1=S2[k+3],wd=S2[k+4],dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1,off=c.lane*wd*.35;
+  pos[i*3]=x0+dx*c.u-dz/l*off;pos[i*3+1]=.62;pos[i*3+2]=z0+dz*c.u+dx/l*off;return}
+  const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true}})}
+const comp=OFF('noaa')?new EffectComposer(R):new EffectComposer(R,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),1.05,.55,.58);comp.addPass(bloom);comp.addPass(new OutputPass());
+const fx=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform sampler2D tDiffuse;uniform float t;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 d=vUv-.5;float r2=dot(d,d);vec2 o=d*r2*.012;vec3 c=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);
+c*=1.-smoothstep(.18,.62,r2)*.55;gl_FragColor=vec4(c,1.);}`});comp.addPass(fx);if(OFF('nofx'))fx.enabled=false;if(OFF('nobloom'))bloom.enabled=false;
+const CAM={overview:[[150,62,175],[20,4,-15]],forts:[[-18,26,-8],[-62,0,-46]],land:[[70,230,250],[20,0,-10]],bridge:[[-78,13,-28],[-118,8,-74]],expo:[[170,100,190],[100,0,10]],ariake:[[230,80,80],[135,6,-40]],fuji:[[30,22,72],[-16,8,36]],wheel:[[95,22,88],[57,7,40]],aomi:[[120,55,140],[40,2,60]],daiba:[[-95,45,120],[-25,3,40]],far:[[20,320,430],[10,0,-10]]};
+const cp=new THREE.Vector3(...CAM.overview[0]).multiplyScalar(1.3),cl=new THREE.Vector3(...CAM.overview[1]),tp=new THREE.Vector3(),tl=new THREE.Vector3();
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+let lw=0,lh=0;function size(force){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!force&&w===lw&&Math.abs(h-lh)<200)return;lw=w;lh=h;R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);L2.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.8?55:40;cam.updateProjectionMatrix();const sc=h*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));PTS.forEach(m=>m.uniforms.uScale.value=sc)}
+addEventListener('resize',()=>size(false));size(true);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
+// 年代別の航空写真(国土地理院「地理院タイル」の過去空中写真と全国最新写真。範囲はaerial.jpgと同じ。年のつまみで切り替え、2026-12-09)
+const AERS=[[1944,'aerial-1947.jpg'],[1956,'aerial-1965.jpg'],[1970.5,'aerial-1976.jpg'],[1978.5,'aerial-1981.jpg'],[1983,'aerial-1985.jpg'],[1986.5,'aerial-1988.jpg'],[1997.5,'aerial-2007.jpg'],[2014,'aerial.jpg']];
+// 写真はImageBitmapで読み、GPUへ送ったら元画像を捨てる(iPhoneのメモリ対策、2026-12-09 v38)
+const bmpTex=u=>typeof createImageBitmap==='undefined'?new THREE.TextureLoader().loadAsync(u):new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY'}).loadAsync(u).then(b=>{const t=new THREE.Texture(b);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{if(b.close)b.close();t.onUpdate=null};return t});
+const AERTX={};let aerOn=false,aerWant=null,aerCur=null,aerY=2026,z17P=null,aerT=0,aerBusy=false,aerGen=0;
+const aerFor=y=>{let f=null;AERS.forEach(([a,n])=>{if(y>=a)f=n});return f};
+// 写真は1枚ずつ読む。年が動いている間は読まず、止まってから0.35秒後に読む(閉じた時に複数枚を同時に読んで落ちていた、2026-12-09 v37)
+function aerApply(f){if(aerWant!==f||!AERTX[f])return;const old=aerCur;AERT.value=AERTX[f];HAS.value=1;aerCur=f;Z17.value=(f==='aerial.jpg'&&AER17.value)?1:0;if(old&&old!==f&&AERTX[old]){AERTX[old].dispose();delete AERTX[old]}}
+function aerPump(){if(aerBusy||!aerOn)return;const f=aerWant;if(!f)return;if(AERTX[f]){aerApply(f);return}aerBusy=true;const g=aerGen;
+ bmpTex(f+(f==='aerial.jpg'?'?v=56':'?v=33')).then(t=>{aerBusy=false;if(g!==aerGen||!aerOn||aerWant!==f){t.dispose();if(aerOn)aerPump();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AERTX[f]=t;aerApply(f)}).catch(e=>{aerBusy=false;console.error('aerial',f,e)})}
+function setAer(y){aerY=y;if(!aerOn)return;const f=aerFor(S.override??S.year);if(f===aerWant)return;aerWant=f;if(!f){HAS.value=0;return}
+ if(AERTX[f]){aerApply(f);return}clearTimeout(aerT);aerT=setTimeout(aerPump,350)}
+function loadAer(){if(aerOn)return;aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=bmpTex('aerial-z17.jpg?v=56').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
+// 地図を閉じたら写真を全部捨てて、地図を開く前のメモリに戻す
+// 近くだけ細かい写真(v46):v55から、お台場・青海・有明の中心部は東京都のオルソ画像(2023年春、o18/、海の部分は無いので地理院へ)。カメラが寄ったら、注視点のまわりの地理院タイルz18を6×6枚(1536px角)だけ読む(v50で4×4から拡大)。離れたら使わない、地図を閉じたら捨てる
+const MY0=Math.log(Math.tan(Math.PI/4+35.63*Math.PI/360));const T18={cv:null,tex:null,key:'',busy:false,fail:0,last:0,gen:0,st:''};
+function t18St(t){if(T18.st===t)return;T18.st=t;const b=document.getElementById('tbadge');if(b)b.textContent=b.dataset.base+(t?' / 細写真: '+t:'')}
+function t18Update(now){if(!aerOn||aerCur!=='aerial.jpg'||T18.fail>2||!window.ODBMAP||!ODBMAP.on){Z18.value=0;return}
+ if(now-T18.last<400)return;T18.last=now;const c=ODBMAP.ctl,dist=c.object.position.distanceTo(c.target);if(dist>75){Z18.value=0;return}
+ const lon=139.776+c.target.x/9048.0434,lat=35.63-c.target.z/11132.,n=262144;const fx=(lon+180)/360*n,fy=(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*n;
+ const x0=Math.round(fx)-3,y0=Math.round(fy)-3,key=x0+'/'+y0;if(T18.key===key){if(T18.tex)Z18.value=1;return}
+ if(T18.busy)return;if(T18.tex&&Math.abs(fx-(+T18.key.split('/')[0]+3))<1.8&&Math.abs(fy-(+T18.key.split('/')[1]+3))<1.8){Z18.value=1;return}
+ T18.busy=true;t18St('読込中');const g=T18.gen;const jobs=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)jobs.push(new Promise(r=>{const im=new Image();const tx=x0+i,ty=y0+j,gsi=`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/${tx}/${ty}.jpg`,loc=tx>=232844&&tx<232872&&ty>=103262&&ty<103290;im.crossOrigin='anonymous';im.onload=()=>r({im,i,j});im.onerror=()=>{if(im.src.indexOf('o18/')>=0){im.src=gsi}else r(null)};im.src=loc?`o18/${tx}_${ty}.jpg?v=55`:gsi}));
+ Promise.all(jobs).then(rs=>{T18.busy=false;if(g!==T18.gen||!aerOn)return;const ok=rs.filter(Boolean);if(ok.length<27){T18.fail++;t18St('失敗'+T18.fail+' ('+ok.length+'/36)');return}
+  if(!T18.cv){T18.cv=document.createElement('canvas');T18.cv.width=T18.cv.height=1536}const x=T18.cv.getContext('2d');x.fillStyle='#808890';x.fillRect(0,0,1536,1536);ok.forEach(({im,i,j})=>x.drawImage(im,i*256,j*256));
+  if(!T18.tex){T18.tex=new THREE.CanvasTexture(T18.cv);T18.tex.colorSpace=THREE.SRGBColorSpace;T18.tex.anisotropy=8}else T18.tex.needsUpdate=true;
+  AER18.value=T18.tex;T18.key=key;B18.value.set(x0/n*360-180-139.776,(x0+6)/n*360-180-139.776,Math.PI*(1-2*y0/n)-MY0,Math.PI*(1-2*(y0+6)/n)-MY0);Z18.value=1;t18St('OK')}).catch(e=>{T18.busy=false;T18.fail++;t18St('失敗 '+e.name)})}
+function t18Off(){T18.gen++;T18.busy=false;T18.key='';Z18.value=0;AER18.value=null;if(T18.tex){T18.tex.dispose();T18.tex=null}T18.cv=null}
+function aerOff(){t18Off();aerGen++;aerOn=false;aerWant=null;aerCur=null;clearTimeout(aerT);HAS.value=0;Z17.value=0;AERT.value=null;Object.keys(AERTX).forEach(k=>{AERTX[k].dispose();delete AERTX[k]});if(AER17.value){AER17.value.dispose();AER17.value=null}z17P=null}
+things.push({f:y=>setAer(y)});
+if(Q.has('day')){DAY.t=1;DAY.value=.999;loadAer()}
+// 地図モード:文章を隠して、地図を自由に回して見る(2026-12-08)
+const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MAP;
+{const c=MAP.ctl;c.enabled=false;c.enableDamping=true;c.dampingFactor=.08;c.minDistance=6;c.maxDistance=900;c.maxPolarAngle=1.48;c.screenSpacePanning=false;c.zoomSpeed=1.2;
+ const lb=document.getElementById('maplab');lb.addEventListener('click',()=>{MAP.lab=!MAP.lab;lb.textContent=MAP.lab?'名前を消す':'名前を出す';S.focus=MAP.lab?Object.keys(labels).join(','):'';lastFocus=null});
+ const db=document.getElementById('mapday');db.addEventListener('click',()=>{DAY.t=DAY.t?0:1;db.textContent=DAY.t?'夜にする':'昼にする';loadAer()});
+ const btn=document.getElementById('mapbtn'),cls=document.getElementById('mapclose'),sl=document.getElementById('mslider'),my=document.getElementById('myr');
+ const toY=v=>{const p=v/10;return p<15?1850+p/15*135:1985+(p-15)/85*60},toV=y=>{const p=y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;return Math.round(p*10)};
+ const setY=()=>{const y=toY(+sl.value);S.override=y;my.textContent=Math.floor(y)};
+ sl.addEventListener('input',setY);
+ // 自動で再生(v60):つまみを一定の速さで右へ動かす。1850〜1985年は約7秒、1985〜2045年は約40秒。触ると止まる。最後まで行ったら止まり、もう一度押すと最初から
+ const pb=document.getElementById('mplay');let pv=0,pOn=false,pT=0;const pStop=()=>{pOn=false;pb.classList.remove('on');pb.textContent='\u25B6\uFE0E';pb.setAttribute('aria-label','自動で再生')};
+ const pStep=now=>{if(!pOn||!MAP.on){pStop();return}const dt=Math.min(.1,(now-pT)/1000);pT=now;pv=Math.min(1000,pv+dt*21);sl.value=pv;setY();if(pv>=1000){pStop();return}requestAnimationFrame(pStep)};
+ pb.addEventListener('click',()=>{if(pOn){pStop();return}pv=+sl.value>=995?0:+sl.value;pOn=true;pb.classList.add('on');pb.textContent='❚❚';pb.setAttribute('aria-label','止める');pT=performance.now();requestAnimationFrame(pStep)});
+ ['pointerdown','touchstart'].forEach(ev=>sl.addEventListener(ev,()=>{if(pOn)pStop()},{passive:true}));
+ window.ODB_PSTOP=pStop;
+ btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();loadAer();db.textContent=DAY.t?'夜にする':'昼にする';MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
+ cls.addEventListener('click',()=>{if(!MAP.on)return;window.ODB_PSTOP&&ODB_PSTOP();MAP.on=false;DAY.t=0;aerOff();db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
+function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
+ if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
+ water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;YA.value=y;if(hMat){hMat.uniforms.uH.value=sm(1986,1990,y);if(window.HOLO)HOLO.visible=hMat.uniforms.uH.value>.001&&!OFF('noholo')}things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
+ const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
+ const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
+ if(!reduce&&!coarse){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
+ if(MAP.on){MAP.ctl.update();cp.copy(cam.position);cl.copy(MAP.ctl.target)}else{const e=reduce?1:1-Math.exp(-dt*1.6);cp.lerp(tp,e);cl.lerp(tl,e);cam.position.copy(cp);cam.lookAt(cl);}
+ if(S.focus!==lastFocus){lastFocus=S.focus;const f=new Set(S.focus.split(',').filter(Boolean));Object.entries(labels).forEach(([k,arr])=>arr.forEach(o=>{o.d.style.opacity=f.has(k)?1:0}))}
+ Object.values(labels).forEach(arr=>arr.forEach(o=>{o.d.classList.toggle('ghost',!!o.obj.userData.dead);if(MAP.on&&MAP.lab)o.d.style.opacity=(o.obj.userData.dead||!o.obj.visible)?0:1}));
+ {const hn=document.getElementById('mhint');if(hn&&window.ODBMAP&&ODBMAP.on){const y=S.override??S.year,old=DAY.t<.5&&y<2014&&y>=1944,tx=old?'昔の航空写真は右上の「昼にする」で見られます':'1本指で回す・2本指で拡大と移動。下のつまみで年を動かす';if(hn.textContent!==tx){hn.textContent=tx;hn.style.color=old?'#5fe1ff':''}}}
+ t18Update(performance.now());
+ {const ph=HAS.value>.5&&DAY.value>.5;FORTS.forEach(f=>{f.slab.visible=f.eg.visible=!ph;f.trs.visible=!ph&&!f.trs.userData.off})}
+ comp.render();L2.render(scene,cam);requestAnimationFrame(frame)}
+frame();cv.classList.add('on');
+</script>
+</body>
+</html>
