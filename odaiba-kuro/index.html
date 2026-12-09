@@ -685,13 +685,24 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
   things.push({f:y=>{const v=sm(1993,1993.6,y);setFade(yume,v);fadeGlow(LG,v*(1-DAY.value)*.9);topM.emissiveIntensity=1.4*(1-DAY.value)}});}
  label('yume','夢の大橋',anchor(75.6,1.2,14.6),2);
  const tg=new THREE.Group();[[[16.37, 3.71], [16.58, 4.02], [16.64, 4.11], [16.77, 4.29], [23.58, 14.57], [32.24, 27.61], [35.36, 32.18]], [[20.47, 1.2], [20.64, 1.46], [21.84, 3.35], [22.9, 4.89], [23.07, 5.14], [23.23, 5.36], [23.45, 5.66]]].forEach((l,i)=>{if(l.length>1)tg.add(ribbon(l,i?.6:.9,1.2,.18))});scene.add(tg);
- // テレポートブリッジの主塔(1996年、橋長341m・幅9mの3径間連続斜張橋)。斜めに伸びる角のような主塔2本と斜張ケーブル。形はイメージ(2026-12-09)
- {const S0=new THREE.Vector2(16.77,4.29),E0=new THREE.Vector2(35.36,32.18),d=E0.clone().sub(S0),L=d.length();d.normalize();const nv=new THREE.Vector2(-d.y,d.x);
-  const tm=stdM(0xe9ebec,0x2b2f33,.5,.45,.25),cm=tr(new THREE.LineBasicMaterial({color:0xdfe4e8}),.75),cl=[];
-  [[.32,-1],[.68,1]].forEach(([f,sg])=>{const b=S0.clone().addScaledVector(d,L*f),o=d.clone().multiplyScalar(sg);
-   const cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(b.x,.45,b.y),new THREE.Vector3(b.x+o.x*.3,3.2,b.y+o.y*.3),new THREE.Vector3(b.x+o.x*1.7,5.6,b.y+o.y*1.7));
-   const N=10;for(let k=0;k<N;k++){const p0=cv.getPoint(k/N),p1=cv.getPoint((k+1)/N),r0=.2-.15*k/N,r1=.2-.15*(k+1)/N,len=p0.distanceTo(p1);const g=new THREE.CylinderGeometry(r1,r0,len*1.04,10);const m=new THREE.Mesh(g,tm);m.position.copy(p0).lerp(p1,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p1.clone().sub(p0).normalize());tg.add(m)}
-   for(let k=0;k<6;k++){const a=cv.getPoint(.55+k*.08);[-1,1].forEach(dir=>{const ds=(dir*sg>0?1:-1)*(1.2+k*1.05),q=b.clone().addScaledVector(d,ds);[-.42,.42].forEach(w=>{cl.push(a.x,a.y,a.z,q.x+nv.x*w,1.22,q.y+nv.y*w)})})}});
+ // テレポートブリッジの主塔(1996年、橋長341m・幅9m。正式名「スカイウェイ台場青海連絡橋」)。主塔は1本で青海側寄り(中央を湾岸道路が横切るため)、テレポート駅側へ傾く。
+ // 板状のまっすぐな柱+穴の開いた三角の根元、ケーブルは通路中央の1面で両側へ扇形。本数・位置・傾く向きは公開資料(ムーちゃん調べ)、傾き約20°・高さ約60mと根元の形は写真から読んだイメージ(2026-12-09 v37)
+ {const S0=new THREE.Vector2(16.77,4.29),E0=new THREE.Vector2(35.36,32.18),d=E0.clone().sub(S0),L=d.length();d.normalize();
+  const tm=stdM(0xe9ebec,0x2b2f33,.5,.45,.25);tm.side=THREE.DoubleSide;const cm=tr(new THREE.LineBasicMaterial({color:0xdfe4e8}),.75),cl=[];
+  const B=S0.clone().addScaledVector(d,L*.62),Y0=.4,TH=20*Math.PI/180,SL=6.2/Math.cos(TH),DK=1.22;
+  const d3=new THREE.Vector3(d.x,0,d.y),up=new THREE.Vector3(0,1,0),n3=new THREE.Vector3(-d.y,0,d.x),ax=d3.clone().multiplyScalar(Math.sin(TH)).addScaledVector(up,Math.cos(TH)),xx=d3.clone().multiplyScalar(Math.cos(TH)).addScaledVector(up,-Math.sin(TH));
+  const B3=new THREE.Vector3(B.x,Y0,B.y),P=(u,v)=>B3.clone().addScaledVector(d3,u).addScaledVector(up,v);
+  // 柱:付け根で幅3.4m・厚さ2m、先端で幅1.2m
+  const sg=new THREE.BoxGeometry(1,1,1);sg.translate(0,.5,0);{const q=sg.attributes.position;for(let k=0;k<q.count;k++){const t=q.getY(k),w=.34+(.12-.34)*t;q.setXYZ(k,q.getX(k)*w,t*SL,q.getZ(k)*.2)}sg.computeVertexNormals()}
+  const sh=new THREE.Mesh(sg,tm);sh.matrixAutoUpdate=false;sh.matrix.makeBasis(xx,ax,n3).setPosition(B3);tg.add(sh);
+  // 根元:北側へ広がる三角の板と縦長の穴
+  {const fs=new THREE.Shape([new THREE.Vector2(-1.9,0),new THREE.Vector2(.2,0),new THREE.Vector2(3.2*Math.tan(TH)+.15,3.2),new THREE.Vector2(3.2*Math.tan(TH)-.12,3.2)]);
+   const hole=new THREE.Path();hole.absellipse(-.05,1.25,.22,.75,0,Math.PI*2,false,-.32);fs.holes.push(hole);
+   const fg=new THREE.ExtrudeGeometry(fs,{depth:.2,bevelEnabled:false,curveSegments:10});fg.translate(0,0,-.1);const fm=new THREE.Mesh(fg,tm);fm.matrixAutoUpdate=false;fm.matrix.makeBasis(d3,up,n3).setPosition(B3);tg.add(fm)}
+  // ケーブル:柱の上半分から通路の中央へ、南側(傾く側)6本・北側(主径間側)7本
+  const top=k=>B3.clone().addScaledVector(ax,SL*(.52+k*.075));
+  for(let k=0;k<6;k++){const a=top(k),q=P(3.4+k*1.05,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
+  for(let k=0;k<7;k++){const a=top(Math.min(5.6,k*.95)),q=P(-2.4-k*1.25,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
   const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cl,3));tg.add(new THREE.LineSegments(cg,cm));}things.push({f:y=>setFade(tg,sm(1995,1995.6,y))});label('tele','テレポート橋',anchor(22.4,1.3,8.4),2);
  const ao=ribbon([[59.7, 14.22], [60.08, 13.96], [73.74, 4.77], [75.92, 3.31], [80.28, 0.37]],2.2,.7,.25);scene.add(ao);things.push({f:y=>{setFade(ao,on(y,1987.3,2025.85));ao.userData.dead=y>2025.9}});const aa=anchor(69.9,0,7.3);label('aomibr','青海橋(2025年11月から撤去工事)',aa,1.5);things.push({f:y=>{aa.visible=ao.visible;aa.userData.dead=ao.userData.dead}});}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
@@ -745,13 +756,17 @@ addEventListener('resize',()=>size(false));size(true);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;const clock=new THREE.Clock();let lastFocus=null;
 // 年代別の航空写真(国土地理院「地理院タイル」の過去空中写真と全国最新写真。範囲はaerial.jpgと同じ。年のつまみで切り替え、2026-12-09)
 const AERS=[[1944,'aerial-1947.jpg'],[1956,'aerial-1965.jpg'],[1970.5,'aerial-1976.jpg'],[1978.5,'aerial-1981.jpg'],[1983,'aerial-1985.jpg'],[1986.5,'aerial-1988.jpg'],[1997.5,'aerial-2007.jpg'],[2014,'aerial.jpg']];
-const AERTX={};let aerOn=false,aerWant=null,aerCur=null,aerY=2026,z17P=null;
+const AERTX={};let aerOn=false,aerWant=null,aerCur=null,aerY=2026,z17P=null,aerT=0,aerBusy=false,aerGen=0;
 const aerFor=y=>{let f=null;AERS.forEach(([a,n])=>{if(y>=a)f=n});return f};
-function setAer(y){aerY=y;if(!aerOn)return;const f=aerFor(y);if(f===aerWant)return;aerWant=f;if(!f){HAS.value=0;return}
- const apply=()=>{if(aerWant!==f)return;const old=aerCur;AERT.value=AERTX[f];HAS.value=1;aerCur=f;Z17.value=(f==='aerial.jpg'&&AER17.value)?1:0;if(old&&old!==f&&AERTX[old]){AERTX[old].dispose();delete AERTX[old]}};
- if(AERTX[f]){apply();return}
- new THREE.TextureLoader().loadAsync(f+'?v=33').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(AERTX[f])t.dispose();else AERTX[f]=t;apply();if(aerWant!==f&&aerCur!==f&&AERTX[f]){AERTX[f].dispose();delete AERTX[f]}}).catch(e=>console.error('aerial',f,e))}
-function loadAer(){if(aerOn)return;aerOn=true;setAer(aerY);if(!z17P)z17P=new THREE.TextureLoader().loadAsync('aerial-z17.jpg?v=33').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
+// 写真は1枚ずつ読む。年が動いている間は読まず、止まってから0.35秒後に読む(閉じた時に複数枚を同時に読んで落ちていた、2026-12-09 v37)
+function aerApply(f){if(aerWant!==f||!AERTX[f])return;const old=aerCur;AERT.value=AERTX[f];HAS.value=1;aerCur=f;Z17.value=(f==='aerial.jpg'&&AER17.value)?1:0;if(old&&old!==f&&AERTX[old]){AERTX[old].dispose();delete AERTX[old]}}
+function aerPump(){if(aerBusy||!aerOn)return;const f=aerWant;if(!f)return;if(AERTX[f]){aerApply(f);return}aerBusy=true;const g=aerGen;
+ new THREE.TextureLoader().loadAsync(f+'?v=33').then(t=>{aerBusy=false;if(g!==aerGen||!aerOn||aerWant!==f){t.dispose();if(aerOn)aerPump();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AERTX[f]=t;aerApply(f)}).catch(e=>{aerBusy=false;console.error('aerial',f,e)})}
+function setAer(y){aerY=y;if(!aerOn)return;const f=aerFor(S.override??S.year);if(f===aerWant)return;aerWant=f;if(!f){HAS.value=0;return}
+ if(AERTX[f]){aerApply(f);return}clearTimeout(aerT);aerT=setTimeout(aerPump,350)}
+function loadAer(){if(aerOn)return;aerOn=true;aerWant=null;setAer(aerY);const g=aerGen;if(!z17P)z17P=new THREE.TextureLoader().loadAsync('aerial-z17.jpg?v=33').then(t=>{if(g!==aerGen||!aerOn){t.dispose();return}t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AER17.value=t;if(aerCur==='aerial.jpg')Z17.value=1}).catch(e=>console.error('aerial17',e))}
+// 地図を閉じたら写真を全部捨てて、地図を開く前のメモリに戻す
+function aerOff(){aerGen++;aerOn=false;aerWant=null;aerCur=null;clearTimeout(aerT);HAS.value=0;Z17.value=0;AERT.value=null;Object.keys(AERTX).forEach(k=>{AERTX[k].dispose();delete AERTX[k]});if(AER17.value){AER17.value.dispose();AER17.value=null}z17P=null}
 things.push({f:y=>setAer(y)});
 if(Q.has('day')){DAY.t=1;DAY.value=.999;loadAer()}
 // 地図モード:文章を隠して、地図を自由に回して見る(2026-12-08)
@@ -764,7 +779,7 @@ const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MA
  const setY=()=>{const y=toY(+sl.value);S.override=y;my.textContent=Math.floor(y)};
  sl.addEventListener('input',setY);
  btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();loadAer();db.textContent=DAY.t?'夜にする':'昼にする';MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
- cls.addEventListener('click',()=>{MAP.on=false;DAY.t=0;db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
+ cls.addEventListener('click',()=>{MAP.on=false;DAY.t=0;aerOff();db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
  if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;if(hMat)hMat.uniforms.uH.value=sm(1986,1990,y);things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
