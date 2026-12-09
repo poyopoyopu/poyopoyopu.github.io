@@ -740,6 +740,19 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  // コース南の平屋2棟(v59):OSMの building=retail(way 1263368462・1263368463、ムーちゃん抽出)の輪郭。前は位置と形がイメージの箱だった。高さ約4mはイメージ。ずれの補正(SH)はコースと同じ
  [[[47.54,47.73],[49.46,48.07],[49.4,48.43],[47.48,48.09]],[[52.14,50.42],[51.74,50.66],[50.69,48.89],[51.08,48.65]]].forEach((q,k)=>{const sh=new THREE.Shape();q.map(SH).forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.45,0);g.add(new THREE.Mesh(e,k?[pit,pitR]:[pit,pit]))});
  scene.add(g);const a=anchor(49.5,0,45.5);label('circuit','シティサーキット東京ベイ',a,2.2);things.push({f:y=>{const v=on(y,2023.82,2028.8);setFade(g,v);setFade(a,v);a.userData.dead=y>2028.85}})}
+// なくなった建物のうち大きいもの(v59)。PLATEAU 2020年度版(2016年調査)にあって2025年度版に無い建物から、台場・青海・有明の大きいものを選び、地理院の年代別写真と都の写真(2023年春)で建っていた時期を確かめた。
+// 輪郭は2020年度版の形を四角に整えたもの(展示棟・倉庫)。高さはデータの値。名前が分からない2棟は名札なし、年は写真から読んだ目安
+{const G0=.45,mk=(pts,h,wall,roof)=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,G0,0);return new THREE.Mesh(e,[roof,wall])};
+ const add=(list,a,b,lab)=>{const g=new THREE.Group();list.forEach(m=>g.add(m));scene.add(g);let an=null;if(lab){an=anchor(lab[0],0,lab[1]);label(lab[2],lab[3],an,lab[4])}things.push({f:y=>{const v=on(y,a,b);setFade(g,v);if(an){setFade(an,v);an.userData.dead=y>b+.1}}})};
+ // 東京ビッグサイト 青海展示棟(A・Bホール)。2019年3月竣工・4月から使用、2021年12月で営業終了(東京ビッグサイト年次報告)。仮設の展示場で、2023年春の写真では駐車場
+ const hw=stdM(0xe9ebec,0x40464c,.28,.65,0),hr=stdM(0xd7dade,0x3a4046,.3,.55,.05);
+ add([mk([[57.7,20.38],[50.71,9.86],[41.52,15.97],[48.51,26.49]],1.6,hw,hr),mk([[48.65,26.77],[41.7,15.96],[32.55,21.84],[39.5,32.65]],1.46,hw,hr)],2019.25,2021.99,[45.1,21.3,'aomihall','東京ビッグサイト 青海展示棟(仮設)',2.6]);
+ // 青海ふ頭の切妻屋根の倉庫(名前は不明)。1965年の写真では海、1976年には建っている。2019年ごろの写真にはあり、2023年春には更地
+ const ww=stdM(0xcfd2d4,0x30363c,.22,.8,0),wr=stdM(0x9aa1a8,0x22282e,.22,.6,.2);
+ add([mk([[120.32,90.8],[114.77,82.45],[108.41,86.68],[113.96,95.02]],1.37,ww,wr)],1972,2021,null);
+ // 有明3丁目の建物(名前は不明)。1988年の写真には無く、2007年と2019年ごろの写真にはあり、2023年春には更地
+ const bw=stdM(0xc9ccd0,0x2a3036,.24,.7,.05);
+ add([mk([[104.83,2.56],[103.54,3.43],[102.49,5.15],[102.51,5.48],[104.99,9.22],[108.2,9.28],[109.82,8.32],[110.31,6.09],[107.74,3.46]],2.02,bw,bw)],1998,2021.5,null)}
 // TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
 // 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。外観は実物の写真を見て寄せた(2026-12-08):
 // 銀色のパネルの層が外へ傾いて張り出しながら積み重なり、層の間は暗く引っ込む。2階はガラスのロビーと大きな庇、層の縁に青い光の線
