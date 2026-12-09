@@ -737,8 +737,8 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
   // 屋根の継ぎ目を短い辺の向きにそろえる
   const P=e.attributes.position,Uv=e.attributes.uv,ax=[2.85/5.14,4.28/5.14];for(let i=0;i<e.groups[0].count;i++){const x=P.getX(i),z=P.getZ(i);Uv.setXY(i,((x-50.21)*ax[0]+(z-45.77)*ax[1])*1.2,0)}
   g.add(new THREE.Mesh(e,[roof,gar]))}
- // コース南のピット・受付の小さな建物
- [[48.6,48.3,1.0,.7,.35,pit],[49.6,49.6,1.4,.4,.25,pitR]].forEach(([x,z,w,d,hh,m])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m);b.position.set(x,.45+hh/2,z);b.rotation.y=-.98;g.add(b)});
+ // コース南の平屋2棟(v59):OSMの building=retail(way 1263368462・1263368463、ムーちゃん抽出)の輪郭。前は位置と形がイメージの箱だった。高さ約4mはイメージ。ずれの補正(SH)はコースと同じ
+ [[[47.54,47.73],[49.46,48.07],[49.4,48.43],[47.48,48.09]],[[52.14,50.42],[51.74,50.66],[50.69,48.89],[51.08,48.65]]].forEach((q,k)=>{const sh=new THREE.Shape();q.map(SH).forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.45,0);g.add(new THREE.Mesh(e,k?[pit,pitR]:[pit,pit]))});
  scene.add(g);const a=anchor(49.5,0,45.5);label('circuit','シティサーキット東京ベイ',a,2.2);things.push({f:y=>{const v=on(y,2023.82,2028.8);setFade(g,v);setFade(a,v);a.userData.dead=y>2028.85}})}
 // TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
 // 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。外観は実物の写真を見て寄せた(2026-12-08):
@@ -801,6 +801,21 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  const line=new THREE.Mesh(new THREE.TubeGeometry(curve,1600,.15,6),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff}),.3));scene.add(line);
  const trains=[0,.37,.71].map(()=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(.35,2.4,4,8),tr(new THREE.MeshBasicMaterial({color:0xcff6ff})));m.rotation.order='YXZ';scene.add(m);return m});
  things.push({f:(y,t)=>{const v=sm(1995.5,1996.2,y);setFade(line,v);trains.forEach((m,i)=>{setFade(m,v);const u=(t*.004+i*.33)%1;m.position.copy(curve.getPointAt(u));m.lookAt(curve.getPointAt((u+.003)%1));m.rotateX(Math.PI/2)})}})}
+
+// 首都高(11号台場線・湾岸線)とりんかい線(v59)。線形は© OpenStreetMap contributors(ムーちゃん抽出のルートリレーション)。高さはOSMのlayerから(1段≒4m、イメージ)、継ぎ目は前後の高さでならした。
+// レインボーブリッジの上は橋のモデルがあるので描かない。地下・海底(東京港トンネル、りんかい線の大半)は地面の上に点線で通り道だけ示す。
+// 開通:台場線1993年8月(レインボーブリッジと同時)、湾岸線は東京港トンネル(大井〜13号地)が1976年8月。有明より東の区間は1980年を目安にした(確認できていない)。りんかい線は新木場〜東京テレポート1996年3月、天王洲アイルまで2001年3月
+fetch('lines.json?v=59').then(r=>r.json()).then(J=>{
+ const mk=(arr,col,op,dot,key,txt,lab)=>{const grp={};arr.forEach(([t,y,p])=>{const k=t+'_'+y;(grp[k]=grp[k]||{t,y,list:[]}).list.push(p)});
+  Object.values(grp).forEach(G=>{const g=new THREE.Group();
+   if(G.t===0){const m=tr(new THREE.MeshBasicMaterial({color:col,depthWrite:false}),op);G.list.forEach(p=>{if(p.length<2)return;const c=new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a)),false,'centripetal');g.add(new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(4,p.length*2),.13,5),m))})}
+   else{const P=[],C=[],cc=new THREE.Color(col);G.list.forEach(p=>{for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/dot));for(let k=0;k<n;k++){const u=k/n;P.push(a[0]+(b[0]-a[0])*u,.56,a[1]+(b[1]-a[1])*u);C.push(cc.r*.7,cc.g*.7,cc.b*.7)}}});
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));const pt=new THREE.Points(bg,glowMat(.2,1));pt.frustumCulled=false;g.add(pt)}
+   scene.add(g);things.push({f:y=>setFade(g,sm(G.y-.2,G.y+.15,y))})});
+  lab.forEach(([x,y,z,txt,y0])=>{const a=anchor(x,0,z);label(key+x,txt,a,y).element.style.opacity=0;things.push({f:yy=>setFade(a,sm(y0-.2,y0+.15,yy))})})};
+ mk(J.sh,0xffb25e,.42,1.4,'shuto','',[[-110,2.9,-75,'首都高速11号台場線',1993.65],[0,1.6,40,'首都高速湾岸線',1976.62]]);
+ mk(J.rk,0x6f9bff,.5,1.6,'rinkai','',[[80,1.2,-8,'りんかい線(地下)',1996.25]]);lastFocus=null;
+}).catch(e=>console.error('lines',e));
 
 // 五輪の会場・ガンダム
 {const g=new THREE.Group(),r=new THREE.Mesh(new THREE.TorusGeometry(6,.25,8,64),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff})));r.rotation.x=Math.PI/2;r.position.y=.7;g.add(r);
