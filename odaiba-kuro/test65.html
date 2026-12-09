@@ -541,7 +541,7 @@ async function loadLod2b(tex,dt){
    for(let t=0;t<ix.length;t+=3){const k3=[ix[t],ix[t+1],ix[t+2]];if(Math.abs(b.getX(k3[0])-BID)>.5)continue;let so=false,hi=false;
     k3.forEach(k=>{v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);if(v.z>-113.5)so=true;if(v.y>1.2)hi=true});if(so&&hi){ix[t+1]=ix[t];ix[t+2]=ix[t];n++}}
    if(n)g.index.needsUpdate=true});
-  const bm=stdM(0xd6d9dd,0x3a4048,.35,.7,.05),box=(x0,x1,z0,z1,y0,y1)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),bm);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);city.add(m)};
+  const g994=new THREE.Group();city.add(g994);things.push({f:y=>{const D=tMat.uniforms.uB.value.image.data,t0=D[BID*4]||2006;setFade(g994,sm(t0-.25,t0+.85,y))}});const bm=stdM(0xd6d9dd,0x3a4048,.35,.7,.05),box=(x0,x1,z0,z1,y0,y1)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),bm);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g994.add(m)};
   box(-178.34,-174.63,-113.88,-106.09,.27,.74);box(-178.43,-177.07,-115.22,-113.88,.27,10.28);box(-177.07,-174.72,-115.89,-113.88,.27,12.09)}
  // お台場ビッグトップ(2023年のシルク・ドゥ・ソレイユ公演の仮設テント群、青海1丁目R街区)はPLATEAU測量時にだけ建っていたので、2023年前半だけ出す(v49)
  {const D=tMat.uniforms.uB.value.image.data;[181,195,197,204,208,215,221,222,227,240,244,302,305,315,321].forEach(i=>{D[i*4]=2022.3;D[i*4+1]=2023.25});tMat.uniforms.uB.value.needsUpdate=true}
@@ -621,7 +621,7 @@ async function loadGround(){
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));lg.setAttribute('cls',new THREE.BufferAttribute(lc,1));lg.setIndex(new THREE.BufferAttribute(LI,1));
  const lm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uL:uLand,uF:{value:FOG*.8},uFog:{value:BG},uAer:AERT,uAer17:AER17,uZ17:Z17,uAer18:AER18,uZ18:Z18,uB18:B18,uDay:DAY,uHas:HAS,uYA:YA,uLotO:LOTO,uLotP:LOTP,uLY:LYT,uAO:AOT},vertexShader:'attribute float cls;uniform float uL;varying vec3 w;varying float vc,vsb;void main(){vsb=step(127.5,cls);float c0=cls-vsb*128.;float nw=step(63.5,c0);vc=c0-nw*64.;vec3 p=position;p.y-=nw*(1.-uL)*1.9;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
  fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;varying float vc,vsb;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
- void main(){if(vsb<.5&&landGone(w))discard;vec3 c=vec3(.03,.04,.055);if(abs(vc-17.)<.5||abs(vc-5.)<.5||abs(vc-3.)<.5)c=vec3(.012,.045,.028);else if(abs(vc-15.)<.5){c=vec3(.05,.053,.06);}else if(abs(vc-16.)<.5)c=vec3(.04,.04,.045);else if(vc>21.5)c=vec3(.035,.04,.05);
+ void main(){if(landGone(w))discard;vec3 c=vec3(.03,.04,.055);if(abs(vc-17.)<.5||abs(vc-5.)<.5||abs(vc-3.)<.5)c=vec3(.012,.045,.028);else if(abs(vc-15.)<.5){c=vec3(.05,.053,.06);}else if(abs(vc-16.)<.5)c=vec3(.04,.04,.045);else if(vc>21.5)c=vec3(.035,.04,.05);
  c+=vec3(.018,.022,.03)*pow(n(w.xz*.05),2.);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.14,.6),a*.8,uDay);else c=mix(c,vec3(.4,.424,.448),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
  const lmesh=new THREE.Mesh(lg,lm);lmesh.frustumCulled=false;city.add(lmesh);window.REFL_HIDE&&REFL_HIDE.push(lmesh);
  uLand.value=1;// v57:埋め立ては landyear.png で地点ごとに出す(全体を一度に沈める方式はやめた)
