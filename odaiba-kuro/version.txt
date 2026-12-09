@@ -1,1 +1,1 @@
-odaiba-kuro v41 fix-close-crash(mapbtn blur)
+odaiba-kuro v42 fix-close-crash(panel blur on touch)
