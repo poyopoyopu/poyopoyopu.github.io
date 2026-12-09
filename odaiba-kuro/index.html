@@ -396,11 +396,19 @@ const WS={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{valu
 vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`uniform sampler2D tDiffuse;uniform float t,uDay;varying vec4 vUv;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+// v59:水面。動く波の高さから向き(法線)を出して、映り込みのゆらぎ・フレネル・太陽と月のきらめきに使う。遠くは波を弱めてチラつきを抑える
+float wh(vec2 q){return n(q+vec2(t*.10,t*.06))*.62+n(q*2.3-vec2(t*.17,t*.04))*.38;}
 void main(){vec2 p=w.xz*.06;float v=n(p*2.+vec2(t*.12,t*.08))*.55+n(p*6.-vec2(t*.25,t*.05))*.45;float d=length(w.xz-cameraPosition.xz);
-vec2 off=vec2(n(w.xz*.35+vec2(t*.4,0.))-.5,n(w.xz*.35+vec2(7.,t*.35))-.5)*.035;vec4 uv=vUv;uv.xy+=off*uv.w;vec3 rf=texture2DProj(tDiffuse,uv).rgb;
-vec3 V=normalize(cameraPosition-w);float fr=.25+.75*pow(1.-max(V.y,0.),4.);
-vec3 c=mix(vec3(.008,.03,.06),vec3(.02,.08,.14),v);c+=rf*fr*.9;float g=smoothstep(.82,.97,v)*(1.-smoothstep(60.,420.,d));c+=vec3(.3,.6,.9)*g*.25;
-c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));vec3 dc=mix(vec3(.07,.2,.3),vec3(.12,.27,.36),v)+rf*fr*.45;dc=mix(dc,vec3(.5,.62,.74),smoothstep(300.,1800.,d));c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);}`};
+vec2 q=w.xz*.32;float e=.08,h0=wh(q),gx=(wh(q+vec2(e,0.))-h0)/e,gz=(wh(q+vec2(0.,e))-h0)/e;float near=1.-smoothstep(70.,520.,d);
+vec3 N=normalize(vec3(-gx*.55*near,1.,-gz*.55*near));vec3 V=normalize(cameraPosition-w);
+vec4 uv=vUv;uv.xy+=N.xz*(.03+.03*near)*uv.w;vec3 rf=texture2DProj(tDiffuse,uv).rgb;
+float fr=.2+.8*pow(1.-max(dot(V,N),0.),4.);vec3 R=reflect(-V,N);
+float mg=pow(max(dot(R,normalize(vec3(.25,.32,-.91))),0.),90.)*near;
+vec3 c=mix(vec3(.008,.03,.06),vec3(.018,.07,.125),v);c+=rf*fr*.9;c+=vec3(.55,.62,.75)*mg*.35;
+c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));
+float sg=pow(max(dot(R,normalize(vec3(-.45,.75,.35))),0.),140.)*(.35+.65*near);
+vec3 dc=mix(vec3(.1,.2,.26),vec3(.15,.27,.33),v*.7+h0*.3)*(.9+.2*N.y);dc+=rf*fr*.36;dc+=vec3(1.,.97,.9)*sg*.9;dc=mix(dc,vec3(.55,.63,.71),smoothstep(250.,1700.,d));
+c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);}`};
 const water=new Reflector(new THREE.PlaneGeometry(6000,6000),{clipBias:.003,textureWidth:Math.round(innerWidth*rs*Math.min(devicePixelRatio,2)),textureHeight:Math.round(innerHeight*rs*Math.min(devicePixelRatio,2)),color:0xffffff,shader:WS});
 water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);if(OFF('norefl')){water.onBeforeRender=()=>{};}
 // v59:反射は街をもう一度まるごと描くので重い。地面・道路・木・ホログラム・光の点は水面にほぼ映らない(波でぼける)ので反射の時だけ隠す。スマホは2フレームに1回だけ反射を描き直す
