@@ -355,8 +355,8 @@ const BG=new THREE.Color(0x040c16),FOG=.0021;
 const DAY={value:0,t:0},AERT={value:null},HAS={value:0},BGN=new THREE.Color(0x040c16),BGD=new THREE.Color(0x98a6b3);const AER17={value:null},Z17={value:0};const AER18={value:null},Z18={value:0},B18={value:new THREE.Vector4()};// なくなった建物の跡:v52〜v55は古い写真に写った屋根を埋めていたが、v55で写真を2023年春のものに替えたので不要になった
 const YA={value:2026};const LOTO={value:null},LOTP={value:null};
 // 跡地を描き足す処理(lot):温泉跡地・パレットタウン跡地は写真(2023年春)がもう更地なので不要。v56からは船の科学館の本館の跡だけ描く。
-// 本館は2024年2月から解体し、2025年夏には更地(写真の2023年春はまだ建っている)。2025年以降は、建物の輪郭(PLATEAU、1.4単位広げた)の中を、工事後の土と砕石の地面で塗る
-{const B=[-44.6,101.7,19.6,14.3],PL=[[-25.0,102.0],[-27.6,101.95],[-28.3,102.75],[-30.25,103.45],[-34.85,105.9],[-38.8,108.5],[-40.95,110.65],[-43.7,113.65],[-44.35,114.55],[-44.35,115.2],[-44.2,115.45],[-43.6,115.75],[-42.55,115.55],[-38.1,114.05],[-35.85,113.15],[-33.4,111.5],[-28.1,107.35],[-27.25,106.45],[-26.25,105.15],[-25.65,103.9],[-25.6,103.35]],cw=1024,ch=Math.round(1024*B[3]/B[2]),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+// 本館は2024年2月から解体し、2025年夏には更地(写真の2023年春はまだ建っている)。2025年以降は、船の形ではなく敷地全体(PLATEAUの土地利用で本館と周りの駐車場がまとまった区画)を、工事後の土と砕石の地面で塗る(v56b)
+{const B=[-45.8,99.8,23.0,18.0],PL=[[-26.0,100.5],[-26.65,100.1],[-27.35,100.1],[-27.8,100.3],[-39.85,108.45],[-39.5,109.05],[-39.5,109.85],[-41.65,111.8],[-45.45,114.6],[-43.6,117.55],[-36.7,112.85],[-36.0,112.85],[-35.85,113.05],[-34.2,111.95],[-33.5,111.95],[-33.2,112.1],[-23.65,105.7],[-23.2,104.95],[-23.3,104.15],[-24.35,102.7],[-25.25,102.4],[-25.35,101.5]],cw=1024,ch=Math.round(1024*B[3]/B[2]),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
  let sd=20250;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const X=p=>(p[0]-B[0])/B[2]*cw,Y=p=>(p[1]-B[1])/B[3]*ch;
  x.beginPath();PL.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.closePath();x.save();x.clip();x.fillStyle='#a49a86';x.fillRect(0,0,cw,ch);
  const oct=(n,rgb,a0,pw)=>{const s=document.createElement('canvas');s.width=n;s.height=Math.max(2,Math.round(n*ch/cw));const q=s.getContext('2d'),im=q.createImageData(s.width,s.height);for(let i=0;i<im.data.length;i+=4){const v=Math.pow(rnd(),pw);im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255*a0*v}q.putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(s,0,0,cw,ch)};
@@ -365,7 +365,7 @@ const YA={value:2026};const LOTO={value:null},LOTP={value:null};
  x.strokeStyle='rgba(90,84,72,.18)';x.lineWidth=5;for(let i=0;i<7;i++){x.beginPath();const a=rnd()*cw,b=rnd()*ch;x.moveTo(a,b);x.bezierCurveTo(a+rnd()*300-150,b+rnd()*200-100,a+rnd()*400-200,b+rnd()*200-100,a+rnd()*500-250,b+rnd()*240-120);x.stroke()}
  x.restore();x.beginPath();PL.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.closePath();x.lineWidth=3;x.strokeStyle='rgba(150,146,136,.9)';x.stroke();
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;LOTO.value=t}
-const AERGL='uniform sampler2D uAer,uAer17,uAer18;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA>2025.05){vec2 t=(p-vec2(-44.6,101.7))/vec2(19.6,14.3);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a*smoothstep(2025.05,2025.3,uYA));}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00042099400);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}return lot(w,c);}';
+const AERGL='uniform sampler2D uAer,uAer17,uAer18;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA>2025.05){vec2 t=(p-vec2(-45.8,99.8))/vec2(23.0,18.0);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a*smoothstep(2025.05,2025.3,uYA));}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00042099400);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}return lot(w,c);}';
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 const cam=new THREE.PerspectiveCamera(40,1,4,6000);
 const L2=new CSS2DRenderer({element:document.getElementById('lab')});
@@ -447,8 +447,8 @@ async function loadCity(){
  const {nv,ni,nb,nl}=meta.h;let o=0;const P=new Int16Array(buf,o,nv*3);o+=nv*6;const B=new Uint16Array(buf,o,nv);o+=nv*2;const I=new Uint32Array(buf,o,ni);o+=ni*4;const BI=new Float32Array(buf,o,nb*4);o+=nb*16;const BL=new Float32Array(buf,o,nl*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
  const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);
- // 船の科学館 本館(PLATEAU、建物番号116)と船首側の付属棟(138):2024年2月から解体、2025年夏には更地(日経・Wikipedia)。データには終わりの年が無いので、ここで2025年に消す(v56)
- tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;const tex0=tex.slice();
+ // 船の科学館 本館(PLATEAU、建物番号116)と船首側の付属棟(138)、南側の丸い低い建物(140、屋外展示の施設とみられる):2024年2月から解体、2025年夏には更地(日経・Wikipedia)。データには終わりの年が無いので、ここで2025年に消す(v56)
+ tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;tex[140*4+1]=2025.0;tex[134*4+1]=2025.0;const tex0=tex.slice();
  if(Q.has('lod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;if(Q.has('lod2')&&tMat)loadLod2b(tex,dt).catch(e=>console.error('lod2b',e));
  bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:{uDay:DAY,uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}},vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
@@ -677,10 +677,10 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
 // 南極観測船「宗谷」(船の科学館の屋外展示、1979年5月から公開。本館の解体後も展示を続けている)。v56で追加。
 // 輪郭は© OpenStreetMap contributors(way 173762751、historic=ship)。全長約84m・幅約16m。船体はアラートオレンジ、上部は白(乗りものニュース「白とオレンジの船体」)。
 // 甲板の上の配置(後ろからヘリ甲板・格納庫・メインマスト・煙突・船橋・フォアマスト・前甲板)は一般的な資料による概形。係留場所は今の位置で通している(昔は本館側だった)
-{const g=new THREE.Group(),Y0=-.15,HT=.68,P=[[-17.49,119.15],[-18.03,119.09],[-18.77,119.24],[-19.48,119.53],[-24.2,122.53],[-24.77,123.36],[-24.11,124.38],[-23.21,124.13],[-22.6,123.71],[-19.1,121.27],[-18.48,120.84],[-17.96,120.27],[-17.68,119.72]];
+{const g=new THREE.Group(),Y0=-.15,HT=.68,P0=[[-17.49,119.15],[-18.03,119.09],[-18.77,119.24],[-19.48,119.53],[-24.2,122.53],[-24.77,123.36],[-24.11,124.38],[-23.21,124.13],[-22.6,123.71],[-19.1,121.27],[-18.48,120.84],[-17.96,120.27],[-17.68,119.72]],P=P0.map(([x,z])=>[x+.1,z+.17]);
  const hullM=stdM(0xd8642a,0x3a1408,.35,.6,.1),deckM=stdM(0xbdb6a4,0x2a2620,.25,.85,0),whM=stdM(0xeef0ee,0x30363c,.3,.55,.05),ylM=stdM(0xe8a63c,0x3a2408,.3,.6,.05),bkM=stdM(0x22262a,0x050608,.2,.6,.1),glM=stdM(0x2a3440,0xb07a38,.5,.2,.4);[hullM,deckM,whM,ylM,bkM,glM].forEach(m=>m.side=THREE.DoubleSide);
  const sh=new THREE.Shape();P.forEach(([x,z],k)=>k?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:HT,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,Y0,0);g.add(new THREE.Mesh(e,[deckM,hullM]));
- const ST=[-24.45,123.75],BW=[-17.5,119.35],L=Math.hypot(BW[0]-ST[0],BW[1]-ST[1]),U=[(BW[0]-ST[0])/L,(BW[1]-ST[1])/L],ang=Math.atan2(-U[1],U[0]);
+ const ST=[-24.35,123.92],BW=[-17.4,119.52],L=Math.hypot(BW[0]-ST[0],BW[1]-ST[1]),U=[(BW[0]-ST[0])/L,(BW[1]-ST[1])/L],ang=Math.atan2(-U[1],U[0]);
  const D=Y0+HT,at=t=>[ST[0]+U[0]*L*t,ST[1]+U[1]*L*t];
  const box=(t0,t1,w,y0,hh,m)=>{const [a,b]=at((t0+t1)/2),o=new THREE.Mesh(new THREE.BoxGeometry(L*(t1-t0),hh,w),m);o.position.set(a,y0+hh/2,b);o.rotation.y=ang;g.add(o);return o};
  const cyl=(t,r,y0,hh,m)=>{const [a,b]=at(t),o=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r,hh,8),m);o.position.set(a,y0+hh/2,b);g.add(o)};
@@ -690,7 +690,7 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  cyl(.36,.045,D+.3,1.15,ylM);cyl(.73,.05,D+.2,1.5,ylM);cyl(.73,.11,D+1.25,.14,whM);   // メインマスト・フォアマスト(見張り台)
  box(.84,1.0,.9,D,.08,deckM);                     // 前甲板(一段高い)
  {const [a,b]=at(.1),r=new THREE.Mesh(new THREE.RingGeometry(.22,.26,24),whM);r.rotation.x=-Math.PI/2;r.position.set(a,D+.01,b);g.add(r)} // ヘリ甲板の印
- scene.add(g);const an=anchor(-21.0,0,121.6);label('soya','宗谷',an,1.6);
+ scene.add(g);const an=anchor(-20.9,0,121.8);label('soya','宗谷',an,1.6);
  things.push({f:y=>{const v=on(y,1979.33,null);setFade(g,v);setFade(an,v)}})}
 // シティサーキット東京ベイ(青海1-3、パレットタウン跡地の暫定利用、トムス運営)。敷地・屋外コースの中心線・ガレージ棟は© OpenStreetMap contributors(way 1259595829・1263368461・1263368460、ムーちゃん抽出 2026-12-09)
 // プレオープン2023年10月28日・グランドオープン12月17日。終わりは公式の明示なし(「5年間の期間限定営業」との報道)なので2028年秋は目安。ガレージ棟の高さとコースの幅・色はイメージ(v53)
