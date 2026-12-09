@@ -1,21 +1,21 @@
 {
- "updated_at": "2026-12-09T13:27:08+09:00",
- "updated_label": "12/09 13:27",
- "date": "2026-12-09",
- "date_label": "12/9（水）",
+ "updated_at": "2026-12-10T06:27:08+09:00",
+ "updated_label": "12/10 06:27",
+ "date": "2026-12-10",
+ "date_label": "12/10（木）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "9:00",
-   "no": "4"
+   "kind": "off"
   },
   "tomorrow": {
-   "kind": "off"
+   "kind": "work",
+   "start": "10:00",
+   "no": "3"
   },
   "next_off": {
    "date": "2026-12-10",
    "label": "12/10（木）",
-   "in_days": 1
+   "in_days": 0
   }
  },
  "route": {
@@ -30,34 +30,45 @@
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": []
+    "events": [
+     "第一生命 D.LEAGUE 26-27 REGULAR SEASON ROUND5"
+    ]
    },
    {
     "short": "Zepp",
-    "events": []
+    "events": [
+     "虹のコンキスタドール ONE-MAN LIVE「DIVER de FEVER!? 〜夢見心地♡カーニバル〜」"
+    ]
    },
    {
     "short": "SGC",
-    "events": []
+    "events": [
+     "MAN WITH A MISSION Presents Firestarter Tour 2026"
+    ]
    }
   ]
  },
  "weather": {
-  "text": "雨時々くもり",
-  "tmax": 14,
-  "tmin": 9,
-  "pop": 70,
-  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
+  "text": "雨昼前まで時々くもり",
+  "tmax": 10,
+  "tmin": 10,
+  "pop": 60,
+  "advice": "厚手のコート（傘を忘れずに）（風が強い）"
  },
- "plans": [],
- "look": "rain",
+ "plans": [
+  {
+   "time": "18:00",
+   "title": "J-WAVE『LISTEN. TO THE LIGHT』プレミアムビューイング＆トーク"
+  }
+ ],
+ "look": "off",
  "tomorrow": {
-  "date": "2026-12-10",
-  "date_label": "12/10（木）",
+  "date": "2026-12-11",
+  "date_label": "12/11（金）",
   "route": {
    "kind": "run",
-   "code": "T03",
-   "name": "セントラル広場〜テレポート",
+   "code": "T04",
+   "name": "出会い橋〜テレポート",
    "time": "12:00–18:00",
    "shuttle": false,
    "note": "アトラス特別便は運休"
@@ -73,38 +84,39 @@
     {
      "short": "Zepp",
      "events": [
-      "虹のコンキスタドール ONE-MAN LIVE「DIVER de FEVER!? 〜夢見心地♡カーニバル〜」"
+      "lecca Live Tour 2026「Lovers&Dreamers」"
      ]
     },
     {
      "short": "SGC",
      "events": [
-      "MAN WITH A MISSION Presents Firestarter Tour 2026"
+      "ももいろクローバーZ クリスマスツアー2026「ももクリDelivery」"
      ]
     }
    ]
   },
   "weather": {
-   "text": "雨時々くもり",
-   "tmax": 9,
-   "tmin": 6,
+   "text": "くもり明け方まで雨",
+   "tmax": 14,
+   "tmin": 7,
    "pop": 60,
-   "advice": "厚手のコート（傘を忘れずに）"
+   "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
   },
-  "plans": [
-   {
-    "time": "18:00",
-    "title": "J-WAVE『LISTEN. TO THE LIGHT』プレミアムビューイング＆トーク"
-   }
-  ],
-  "look": "off"
+  "plans": [],
+  "look": "rain"
  },
- "event": null,
+ "event": {
+  "type": "postcard",
+  "image": "postcard_shionomisaki",
+  "title": "潮岬灯台（和歌山）",
+  "body": "本州のいちばん南まで来ちゃった。おっちゃんが来る時の下見はバッチリ。灯台は9時から登れるよ",
+  "short": "本州のいちばん南から。下見バッチリ"
+ },
  "room": {
-  "away": false,
-  "status": "おうちにいるよ",
-  "return_label": null,
-  "dest_name": null,
+  "away": true,
+  "status": "お出かけ中（潮岬灯台）",
+  "return_label": "12/12に帰る予定",
+  "dest_name": "潮岬灯台",
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
