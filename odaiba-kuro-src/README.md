@@ -16,6 +16,8 @@ cat archives/gsi-aerial-z16.jpg.b64.part* | base64 -d > gsi-aerial-z16.jpg
 # 年代別航空写真・z17 も同様（aerial-1947.jpg.b64.part* 等）
 cat archives/tokyo-dt-ortho-z17.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17.jpg
 cat archives/tokyo-dt-ortho-z17-2x.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17-2x.jpg
+cat archives/tokyo-dt-ortho-z16.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z16.jpg
+cat archives/tokyo-dt-ortho-z17s.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17s.jpg
 ```
 
 `geojson/`（parks.geojson・parks_ll.json・wtr.geojson）と README はそのまま読める。
@@ -108,6 +110,8 @@ cat archives/tokyo-dt-ortho-z17-2x.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z1
 - 使用図郭：86図郭（09LD3823〜09LD4921。港区・江東区にまたがる）。元ファイルは図郭ごとにZIP配布で、入手元URLの形式は `https://gic-tokyo.s3.ap-northeast-1.amazonaws.com/2024/dig/ortho/<図郭番号>.zip`（例：…/09LD3867.zip）。データセット本体はG空間情報センター「東京都デジタルツイン実現プロジェクト 区部点群データ」 https://www.geospatial.jp/ckan/dataset/tokyopc-23ku-2024 （2026-12-09時点、G空間側のオルソ画像リソースページは404・東京都オープンデータカタログに「メンテナンス中」の注記あり。上記S3の直リンクは東京都デジタルツイン3Dビューアの索引タイル経由で取得）
 - ライセンス：**CC BY 4.0**（クリエイティブ・コモンズ 表示 4.0 国際）。出典表記は「出典：東京都デジタルツイン実現プロジェクト 区部点群データ（東京都）」の形で記載すること
 - 注意：水域は元データ側が白で記録されている範囲と、図郭の無い海上（黒）の範囲がある。陸地は全域カバー済み
+- 広域版 tokyo-dt-ortho-z16.jpg（2026-12-09追加）：四隅は地理院の広域版と同じ（北西 35.657296,139.740601／南東 35.603719,139.817505）、ズーム16相当 3584×3072px、使用図郭332。元データ（0.2m/px）を約1.9m/pxに縮小して作成
+- 南拡張版 tokyo-dt-ortho-z17s.jpg（2026-12-09追加）：北西 35.641673,139.762573／南東 **35.610392**,139.801025（z17版の南端35.614884から約500m南へ拡張）、3584×3587px、使用図郭106。大江戸温泉跡地の南端まで入っている
 
 ### シティサーキット東京ベイ（city-circuit.geojson、2026-12-09追加）
 - 形状の出典：OpenStreetMap（ODbL）。敷地＝way 1259595829（leisure=sports_centre）、屋外コース中心線＝way 1263368461（highway=raceway、104点）、ガレージ棟＝way 1263368460（building=garage）。屋内コースはガレージ棟内で、OSMに独立した形状なし
