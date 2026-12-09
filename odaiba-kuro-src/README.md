@@ -34,6 +34,7 @@ cat archives/gsi-aerial-z16.jpg.b64.part* | base64 -d > gsi-aerial-z16.jpg
 | rinkai-line.geojson（2026-12-09追加） | りんかい線（大崎〜新木場）の線形＋全8駅ポイント（OSM由来、緯度経度） |
 | shuto-expressway.geojson（2026-12-09追加） | 首都高 台場線（11号）＋湾岸線（B）の線形（OSM路線リレーション由来、緯度経度。湾岸線は東京湾北岸の範囲で切り取り） |
 | unicorn-gundam.geojson（2026-12-09追加） | 実物大ユニコーンガンダム立像の輪郭ポリゴン＋中心点（OSM由来） |
+| city-circuit.geojson（2026-12-09追加） | シティサーキット東京ベイの敷地・屋外コース・ガレージ棟（OSM由来）。開業日等の出典は下記参照 |
 
 ## 座標メモ
 
@@ -96,6 +97,12 @@ cat archives/gsi-aerial-z16.jpg.b64.part* | base64 -d > gsi-aerial-z16.jpg
 - rinkai-line.geojson：東京臨海高速鉄道りんかい線の way 31本（大崎〜新木場、トンネル区間は properties の tunnel/layer に保持）＋全8駅（大崎・大井町・品川シーサイド・天王洲アイル・東京テレポート・国際展示場・東雲・新木場）のポイント
 - shuto-expressway.geojson：路線リレーション「首都高速11号台場線」（id 4257564）と「首都高速湾岸線」（id 4256202）の member way。湾岸線は全線だと千葉〜横浜になるため、東京湾北岸（東経139.70〜139.86・北緯35.55〜35.68）に掛かる way だけに切り取った
 - unicorn-gundam.geojson：OSM way 328166155 の輪郭ポリゴンと中心点。中心点は **北緯35.6244414・東経139.7754890**、高さ **19.7m**（OSM heightタグ）、設置 2017-09-24
+
+### シティサーキット東京ベイ（city-circuit.geojson、2026-12-09追加）
+- 形状の出典：OpenStreetMap（ODbL）。敷地＝way 1259595829（leisure=sports_centre）、屋外コース中心線＝way 1263368461（highway=raceway、104点）、ガレージ棟＝way 1263368460（building=garage）。屋内コースはガレージ棟内で、OSMに独立した形状なし
+- 所在地：東京都江東区青海1-3（パレットタウン跡地、MEGA WEB跡地の一部）。運営はトムス
+- 開業：**プレオープン 2023-10-28／グランドオープン 2023-12-17**。出典：森ビル プレスリリース（2023-10-05、当初予定はグランドオープン11月23日と発表）https://www.mori.co.jp/press/release/ev/ 、実際のグランドオープン日は Wikipedia「CITY CIRCUIT TOKYO BAY」およびファッションプレス（2023-12-17）
+- 暫定利用の終了：**公式発表に終了日の明示なし**。森ビルの発表は「暫定的に賃貸」とのみ。運営側の説明として「5年間の期間限定営業」と報じられている（キッズイベント他）。2023年開業＋5年なら2028年ごろが目安だが、確定日ではない
 
 ### 緑ポリゴン（parks.geojson / parks_ll.json）
 - 出典：東京都「緑のオープンデータ」（都立＋区市町村立＋海上公園・開園区域）
