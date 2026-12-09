@@ -18,6 +18,9 @@ cat archives/tokyo-dt-ortho-z17.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17.j
 cat archives/tokyo-dt-ortho-z17-2x.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17-2x.jpg
 cat archives/tokyo-dt-ortho-z16.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z16.jpg
 cat archives/tokyo-dt-ortho-z17s.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17s.jpg
+cat archives/shadow-2026.png.b64.part* | base64 -d > shadow-2026.png
+cat archives/lod2-bright.glb.b64.part* | base64 -d > lod2-bright.glb
+cat archives/lod2c-bright.glb.b64.part* | base64 -d > lod2c-bright.glb
 ```
 
 `geojson/`（parks.geojson・parks_ll.json・wtr.geojson）と README はそのまま読める。
@@ -112,6 +115,20 @@ cat archives/tokyo-dt-ortho-z17s.jpg.b64.part* | base64 -d > tokyo-dt-ortho-z17s
 - 注意：水域は元データ側が白で記録されている範囲と、図郭の無い海上（黒）の範囲がある。陸地は全域カバー済み
 - 広域版 tokyo-dt-ortho-z16.jpg（2026-12-09追加）：四隅は地理院の広域版と同じ（北西 35.657296,139.740601／南東 35.603719,139.817505）、ズーム16相当 3584×3072px、使用図郭332。元データ（0.2m/px）を約1.9m/pxに縮小して作成
 - 南拡張版 tokyo-dt-ortho-z17s.jpg（2026-12-09追加）：北西 35.641673,139.762573／南東 **35.610392**,139.801025（z17版の南端35.614884から約500m南へ拡張）、3584×3587px、使用図郭106。大江戸温泉跡地の南端まで入っている
+
+### 建物の影（shadow-2026.png、2026-12-09追加）
+- PLATEAU 2025年度版の建物輪郭（lod0RoofEdge）と高さ（measuredHeight、欠損時はLOD2形状の高さで代用）から計算した、影の濃さだけの白黒画像（白＝影なし、黒＝影）。PNG 8bitグレースケール
+- 範囲・寸法は南拡張版オルソと同じ：北西 35.641673,139.762573／南東 35.610392,139.801025、3584×3587px、Webメルカトル・北上
+- **太陽：南西から（方位225°）、高度35°で固定**。影は北東へ、高さ×1.428倍の長さ。ぼかしなし
+- 建物セットは「今（2026年）」：PLATEAU 2025の2,425棟から、解体済みの船の科学館本館（2024年2月〜解体、2025年夏に更地）を除外。PLATEAU未収録の東京ドリームパークはOSM輪郭＋高さ51.79mで追加
+- トヨタアリーナ東京は建物輪郭の公開データが無いため影なし。橋梁・樹木の影もなし
+- 使い方の想定：地面写真に乗算（暗くするマスクとして重ねる）
+
+### テクスチャを明るくしたGLB（lod2-bright.glb／lod2c-bright.glb、2026-12-09追加）
+- サイト掲載中の lod2.glb（v22）と lod2c.glb（v52）の内蔵テクスチャ（JPEG）だけを明るくした版。形・名前・ファイル構成・圧縮済みジオメトリはバイト単位で元のまま（meshopt圧縮のデータ配置を保って画像バイトだけ差し替え）
+- 明るさの変換：各チャンネルに 輝度170以下は×1.3、それ以上は傾きを落として255で頭打ちにならないカーブ（170→221、255→255）を適用。白飛び回避のため
+- 実測の平均輝度：lod2 は 86.8→112.4（**×1.295**）、lod2c は 95.5→121.9（**×1.277**）。再エンコードはJPEG quality 78・4:2:0（元と同条件）
+- サイズ：lod2-bright.glb 4,480,274バイト（元 4,521,884）、lod2c-bright.glb 357,915バイト（元 382,872）
 
 ### シティサーキット東京ベイ（city-circuit.geojson、2026-12-09追加）
 - 形状の出典：OpenStreetMap（ODbL）。敷地＝way 1259595829（leisure=sports_centre）、屋外コース中心線＝way 1263368461（highway=raceway、104点）、ガレージ棟＝way 1263368460（building=garage）。屋内コースはガレージ棟内で、OSMに独立した形状なし
