@@ -35,7 +35,8 @@ p{margin:.55em 0}a{color:var(--aqua)}
 /* 「地図を見る」ボタンのぼかし(backdrop-filter)は外した。地図を閉じてこのボタンが再表示される瞬間に、動いている3D全体のぼかし直しでiPhoneのSafariごと落ちていた(?noblurで落ちないことを実機で確認、2026-12-09 v41) */
 @media(max-width:600px){.mapbtn{bottom:74px}}
 .mappanel{position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;padding:12px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,12,22,0),rgba(4,12,22,.92) 35%)}
-.mappanel .row{display:flex;align-items:center;gap:12px}.mappanel .myr{font:800 30px "Inter Tight",sans-serif;color:#fff;min-width:3.2em}
+.mappanel .row{display:flex;align-items:center;gap:12px}
+.mplay{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,20,34,.85);color:#fff;font:700 16px sans-serif;padding:0;line-height:44px;text-align:center;cursor:pointer}.mplay.on{background:#ff3d6e;border-color:#ff3d6e}.mappanel .myr{font:800 30px "Inter Tight",sans-serif;color:#fff;min-width:3.2em}
 .mappanel input{flex:1;accent-color:#ff3d6e;height:32px}.mappanel .hint{font:500 12px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-top:4px}
 .maplab{top:calc(100px + env(safe-area-inset-top))!important}.mapday{top:calc(146px + env(safe-area-inset-top))!important}
 .mapclose{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:8;display:none;font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(4,12,22,.85);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 16px;cursor:pointer}
@@ -84,7 +85,7 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <button class="mapclose" id="mapclose" type="button">ページに戻る</button>
 <button class="mapclose maplab" id="maplab" type="button">名前を出す</button>
 <button class="mapclose mapday" id="mapday" type="button">昼にする</button>
-<div class="mappanel" id="mappanel"><div class="row"><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
+<div class="mappanel" id="mappanel"><div class="row"><button class="mplay" id="mplay" type="button" aria-label="自動で再生">▶</button><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
 <div class="rail" aria-hidden="true"><i></i><span style="left:0">1850</span><span style="left:15%">1985</span><span style="left:57.5%">2010</span><span style="left:100%">2045</span><b id="dot"></b></div>
 
 <style>
@@ -403,11 +404,11 @@ vec2 q=w.xz*.32;float e=.08,h0=wh(q),gx=(wh(q+vec2(e,0.))-h0)/e,gz=(wh(q+vec2(0.
 vec3 N=normalize(vec3(-gx*.55*near,1.,-gz*.55*near));vec3 V=normalize(cameraPosition-w);
 vec4 uv=vUv;uv.xy+=N.xz*(.03+.03*near)*uv.w;vec3 rf=texture2DProj(tDiffuse,uv).rgb;
 float fr=.2+.8*pow(1.-max(dot(V,N),0.),4.);vec3 R=reflect(-V,N);
-float mg=pow(max(dot(R,normalize(vec3(.25,.32,-.91))),0.),90.)*near;
-vec3 c=mix(vec3(.008,.03,.06),vec3(.018,.07,.125),v);c+=rf*fr*.9;c+=vec3(.55,.62,.75)*mg*.35;
+float mg=pow(max(dot(R,normalize(vec3(.25,.32,-.91))),0.),28.)*near;
+vec3 c=mix(vec3(.008,.03,.06),vec3(.018,.07,.125),v);c+=rf*fr*.9;c+=vec3(.55,.62,.75)*mg*.12;
 c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));
-float sg=pow(max(dot(R,normalize(vec3(-.45,.75,.35))),0.),140.)*(.35+.65*near);
-vec3 dc=mix(vec3(.1,.2,.26),vec3(.15,.27,.33),v*.7+h0*.3)*(.9+.2*N.y);dc+=rf*fr*.36;dc+=vec3(1.,.97,.9)*sg*.9;dc=mix(dc,vec3(.55,.63,.71),smoothstep(250.,1700.,d));
+float sg=pow(max(dot(R,normalize(vec3(-.45,.75,.35))),0.),24.)*(.4+.6*near);// v60:細かい白い点に見えたので、きらめきを広く弱く
+vec3 dc=mix(vec3(.1,.2,.26),vec3(.15,.27,.33),v*.7+h0*.3)*(.9+.2*N.y);dc+=rf*fr*.36;dc+=vec3(1.,.97,.9)*sg*.16;dc=mix(dc,vec3(.55,.63,.71),smoothstep(250.,1700.,d));
 c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);}`};
 const water=new Reflector(new THREE.PlaneGeometry(6000,6000),{clipBias:.003,textureWidth:Math.round(innerWidth*rs*Math.min(devicePixelRatio,2)),textureHeight:Math.round(innerHeight*rs*Math.min(devicePixelRatio,2)),color:0xffffff,shader:WS});
 water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);if(OFF('norefl')){water.onBeforeRender=()=>{};}
@@ -1023,8 +1024,14 @@ const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MA
  const toY=v=>{const p=v/10;return p<15?1850+p/15*135:1985+(p-15)/85*60},toV=y=>{const p=y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;return Math.round(p*10)};
  const setY=()=>{const y=toY(+sl.value);S.override=y;my.textContent=Math.floor(y)};
  sl.addEventListener('input',setY);
+ // 自動で再生(v60):つまみを一定の速さで右へ動かす。1850〜1985年は約7秒、1985〜2045年は約40秒。触ると止まる。最後まで行ったら止まり、もう一度押すと最初から
+ const pb=document.getElementById('mplay');let pv=0,pOn=false,pT=0;const pStop=()=>{pOn=false;pb.classList.remove('on');pb.textContent='▶';pb.setAttribute('aria-label','自動で再生')};
+ const pStep=now=>{if(!pOn||!MAP.on){pStop();return}const dt=Math.min(.1,(now-pT)/1000);pT=now;pv=Math.min(1000,pv+dt*21);sl.value=pv;setY();if(pv>=1000){pStop();return}requestAnimationFrame(pStep)};
+ pb.addEventListener('click',()=>{if(pOn){pStop();return}pv=+sl.value>=995?0:+sl.value;pOn=true;pb.classList.add('on');pb.textContent='❚❚';pb.setAttribute('aria-label','止める');pT=performance.now();requestAnimationFrame(pStep)});
+ ['pointerdown','touchstart'].forEach(ev=>sl.addEventListener(ev,()=>{if(pOn)pStop()},{passive:true}));
+ window.ODB_PSTOP=pStop;
  btn.addEventListener('click',()=>{MAP.on=true;c.enabled=true;c.target.copy(cl);cam.near=1;cam.updateProjectionMatrix();sl.value=toV(S.shown);setY();loadAer();db.textContent=DAY.t?'夜にする':'昼にする';MAP.prevFocus=S.focus;MAP.lab=false;lb.textContent='名前を出す';S.focus='';document.body.classList.add('mapmode');document.documentElement.classList.add('mapmode')});
- cls.addEventListener('click',()=>{if(!MAP.on)return;MAP.on=false;DAY.t=0;aerOff();db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
+ cls.addEventListener('click',()=>{if(!MAP.on)return;window.ODB_PSTOP&&ODB_PSTOP();MAP.on=false;DAY.t=0;aerOff();db.textContent='昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
  if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;YA.value=y;if(hMat){hMat.uniforms.uH.value=sm(1986,1990,y);if(window.HOLO)HOLO.visible=hMat.uniforms.uH.value>.001&&!OFF('noholo')}things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
