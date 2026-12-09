@@ -127,7 +127,7 @@ main{position:relative;z-index:2}
 <div class="step" data-year="1996.7" data-cam="ariake" data-cap="りんかい線・ビッグサイト" data-focus="bigsight"><div class="card"><div class="d">1996年</div><h3>電車と、コミケが来た</h3><p>りんかい線の第一期(新木場〜天王洲アイル)が開業。夏には晴海の閉鎖に伴い、コミックマーケットが東京ビッグサイトへ移った。C50は2日間で35万人。</p></div></div>
 <div class="step" data-year="1997.4" data-cam="fuji" data-cap="フジテレビ移転" data-focus="fuji"><div class="card"><div class="d">1997年4月</div><h3>フジテレビが台場へ</h3><p>本社が台場2丁目へ移転。球体の展望室は、この街の顔になった。</p></div></div>
 <div class="step" data-year="1999.7" data-cam="wheel" data-cap="パレットタウン開業" data-focus="wheel,megaweb"><div class="card"><div class="d">1999年</div><h3>パレットタウン誕生</h3><p>MEGA WEB、Zepp Tokyo、ヴィーナスフォート、高さ115mの大観覧車が一斉に開業した。</p><p>実はこの土地、最初は都の暫定利用で、貸付期間10年の事業用借地権。<b>2010年6月までに撤去して返す予定</b>だった。</p></div></div>
-<div class="step" data-year="2003.5" data-cam="aomi" data-cap="りんかい線全線・大江戸温泉" data-focus=""><div class="card"><div class="d">2002〜2003年</div><h3>街が埋まっていく</h3><p>2002年にりんかい線が全線開業し、埼京線と直通運転を始めた。2003年には大江戸温泉物語が開業し、年間約100万人が訪れる施設になる。</p></div></div>
+<div class="step" data-year="2003.5" data-cam="aomi" data-cap="りんかい線全線・大江戸温泉" data-focus="oedo"><div class="card"><div class="d">2002〜2003年</div><h3>街が埋まっていく</h3><p>2002年にりんかい線が全線開業し、埼京線と直通運転を始めた。2003年には大江戸温泉物語が開業し、年間約100万人が訪れる施設になる。</p></div></div>
 <div class="step" data-year="2009.55" data-cam="daiba" data-cap="実物大ガンダム" data-focus="gundam09,diver"><div class="card"><div class="d">2009年夏</div><h3>18mのガンダムが立つ</h3><p>潮風公園に全高18mのRX-78-2が立ち、約50日間で約415万人が来た。2012年にはダイバーシティ東京プラザの前へ、2017年からはユニコーンガンダムになった。</p></div></div>
 <div class="step" data-year="2021.55" data-cam="daiba" data-cap="東京2020の会場に" data-focus="olympic"><div class="card"><div class="d">東京2020</div><h3>海がオリンピック会場に</h3><p>お台場海浜公園でトライアスロンとマラソンスイミング、潮風公園でビーチバレー。都の評価書には、仮設施設は大会後にすべて撤去して元に戻すと書かれていた。</p></div></div>
 
@@ -723,6 +723,17 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
   for(let k=0;k<7;k++){const a=top(Math.min(5.6,k*.95)),q=P(-2.4-k*1.25,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
   const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cl,3));tg.add(new THREE.LineSegments(cg,cm));}things.push({f:y=>setFade(tg,sm(1995,1995.6,y))});label('tele','テレポート橋',anchor(22.4,1.3,8.4),2);
  const ao=ribbon([[59.7, 14.22], [60.08, 13.96], [73.74, 4.77], [75.92, 3.31], [80.28, 0.37]],2.2,.7,.25);scene.add(ao);things.push({f:y=>{setFade(ao,on(y,1987.3,2025.85));ao.userData.dead=y>2025.9}});const aa=anchor(69.9,0,7.3);label('aomibr','青海橋(2025年11月から撤去工事)',aa,1.5);things.push({f:y=>{aa.visible=ao.visible;aa.userData.dead=ao.userData.dead}});}
+// 大江戸温泉物語(2003〜2021年9月、青海2-6-3)。位置と向きは航空写真の屋根に合わせた、形と高さはイメージ(v48)
+{const g=anchor(13.5,0,162.3);g.rotation.y=.367;
+ const wallM=stdM(0xe8dfcc,0x8a5a24,.7,.85,0),roofM=stdM(0x3b3d42,0x0c0d10,.2,.7,.15),woodM=stdM(0x5a3a22,0x1a0e06,.2,.8,0),lampM=stdM(0xffb060,0xff8a30,2.4,.5,0);
+ const hip=(w,l,h)=>{const r=new THREE.CylinderGeometry(.22,.7071,1,4,1);r.rotateY(Math.PI/4);r.scale(w*1.1,h,l*1.06);return r};
+ [[0,-3.5,6.2,4,.9,.55],[0,.2,6.6,3.4,1.35,.8],[-.4,3.6,5.2,3.4,.8,.5]].forEach(([x,z,w,l,h,rh])=>{
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),wallM);b.position.set(x,h/2+.42,z);g.add(b);
+  const band=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.12,l+.04),woodM);band.position.set(x,h*.55+.42,z);g.add(band);
+  const rf=new THREE.Mesh(hip(w,l,rh),roofM);rf.position.set(x,h+.42+rh/2,z);g.add(rf);
+  for(let k=-1;k<=1;k+=2){const lp=new THREE.Mesh(new THREE.BoxGeometry(.28,.36,.28),lampM);lp.position.set(x+k*(w/2+.12),.62,z-l/2+.4);g.add(lp)}});
+ const gate=new THREE.Group();[-.7,.7].forEach(k=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.14,1,.14),woodM);p.position.set(k,.92,0);gate.add(p)});const gr=new THREE.Mesh(hip(1.9,.7,.3),roofM);gr.position.y=1.55;gate.add(gr);gate.position.set(-3.9,0,-1.2);gate.rotation.y=Math.PI/2;g.add(gate);
+ label('oedo','大江戸温泉物語',g,3.2);things.push({f:y=>setFade(g,on(y,2003.2,2021.68))})}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
 const inMain=(x,z)=>{let c=false;for(let i=0,j=MAIN.length-1;i<MAIN.length;j=i++){const[xi,zi]=MAIN[i],[xj,zj]=MAIN[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
