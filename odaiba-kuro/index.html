@@ -259,7 +259,7 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <h2><small>SOURCES</small>出典</h2>
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <ol class="src" id="src"></ol>
- <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みと東京タワー・スカイツリーの位置と形はイメージ。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。取り壊された大江戸温泉物語(2021年閉館)とパレットタウン東側(MEGA WEBなど、2022年に取り壊し)の建物だけ、23区(2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
+ <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みとスカイツリーの位置と形はイメージ(建物を3Dの本物のデータで表示しているときは、東京タワーと芝浦・海岸・港南のJR線より海側の建物もPLATEAU港区2025年度のデータ。芝浦側は軽くするため壁の模様を粗くしてあり、年のデータが無いのでどの年でも今の姿)。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。取り壊された大江戸温泉物語(2021年閉館)とパレットタウン東側(MEGA WEBなど、2022年に取り壊し)の建物だけ、23区(2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
 
 <script>
@@ -501,22 +501,24 @@ async function loadLod2(tex,tex0,H){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
- tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uP0:{value:0},uBK:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF,uDay,uP0,uBK;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
+  fragmentShader:`precision highp float;uniform sampler2D map;uniform float uF,uDay,uP0,uBK,uW,uGlow;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
 vec3 t=texture2D(map,vUv).rgb;if(uP0>.5&&vUv.x<.0157&&vUv.y<.0079)t=(vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47))*(uBK>.5?1.:1.29);
 // v58:テクスチャを明るく(ムーちゃん作 lod2/lod2c-bright。周辺9メッシュ lod2b は同じカーブをここで掛ける)。窓明かりの判定は明るくする前の明るさで行い、夜の灯り方を変えない
 float lum=dot(t,vec3(.3,.59,.11));if(uBK>.5){vec3 s=clamp((t-.6667)/.3333,0.,1.);t=mix(t*1.3,.8667+.1333*(2.*s-s*s),step(.6667,t));}else lum/=1.29;
 float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 td=pow(t,vec3(.62))*1.05+vec3(.05,.055,.065);vec3 c=mix(t*lt*.2,td*lt*1.18,uDay);
 // 夜の窓明かり(2026-12-08):壁の暗い所(ガラス)だけ、階ごとの格子でランダムに灯す
-if(uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.z,n.x));float u0=dot(vW.xz,tg)*2.6,v0=vW.y*2.86;vec2 cel=floor(vec2(u0,v0)),f=fract(vec2(u0,v0));
+if(uGlow<.5&&uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.z,n.x));float u0=dot(vW.xz,tg)*2.6,v0=vW.y*2.86;vec2 cel=floor(vec2(u0,v0)),f=fract(vec2(u0,v0));
  float e=clamp(fwidth(u0)+fwidth(v0),.02,.5),win=smoothstep(.12-e,.12+e,f.x)*smoothstep(.88+e,.88-e,f.x)*smoothstep(.22-e,.22+e,f.y)*smoothstep(.82+e,.82-e,f.y);
- float r=fract(sin(dot(cel+floor(vW.xz*.2)*7.,vec2(127.1,311.7)))*43758.5453);float gl=smoothstep(.42,.18,lum);
+ float r=fract(sin(dot(cel+floor(vW.xz*.2)*7.,vec2(127.1,311.7)))*43758.5453);float gl=max(smoothstep(.42,.18,lum),uW);
  vec3 wc=mix(vec3(1.,.74,.45),vec3(.65,.82,1.),step(.82,r))*(.45+.7*fract(r*13.));float far=smoothstep(.9,.35,e);
  c+=wc*mix(win,.28,1.-far)*step(.56,r)*gl*(1.-uDay)*.85;}
+// 東京タワーの夜のライトアップ(v64):テクスチャの色をオレンジに光らせる
+if(uGlow>.5)c=mix(c,t*vec3(1.7,.85,.42)+vec3(.16,.06,.02),(1.-uDay)*.9);
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
  const seen=new Set();
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
@@ -564,6 +566,26 @@ async function loadLod2c(tex,dt){
   if(b){o.updateWorldMatrix(true,false);const P=o.geometry.attributes.position,v=new THREE.Vector3(),hi=[];let tg=-1;for(let i=0;i<P.count;i++){if(Math.round(b.getX(i))!==1507)continue;v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if((v.y>2.5&&v.x>30&&v.x<35)||(v.y>1.9&&v.x>30.9&&v.x<32.5&&v.z>26.1&&v.z<27.5))hi.push(i);else if(v.y>1.55&&v.y<1.7&&v.x>30&&v.x<33&&tg<0)tg=i}
    if(hi.length&&tg>=0){const tx=P.getX(tg),ty=P.getY(tg),tz=P.getZ(tg);hi.forEach(i=>P.setXYZ(i,tx,ty,tz));P.needsUpdate=true;o.geometry.computeBoundingSphere()}}});
  seen.forEach(i=>{if(i>=0&&i<1506)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2C=gl.scene;
+ loadLod2d().catch(e=>console.error('lod2d',e));
+}
+// 芝浦・海岸・港南(JR線より海側、7メッシュ4,591棟)と東京タワー(PLATEAU 港区2025年度、ムーちゃん作 lod2d.glb・tower.glb)。lod2cの後に裏で読む(v64、2026-12-09)
+// テクスチャは明るくした後(lod2と同じ)。LOD1だけの建物(テクスチャなし)は灰色#8B9094で、夜は窓明かりを少し灯す。芝浦側には年のデータが無いので、どの年でも今の姿で出す
+// 東京タワーは番号1508で1958年12月から。線で描いたイメージのタワーは外す(ラベルは残す)。芝浦側の上に並べていたイメージの街並み(箱)は、本物の建物と重なる所だけ消す
+async function loadLod2d(){
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const [gd,gt]=await Promise.all([ld.loadAsync('lod2d.glb?v=64'),ld.loadAsync('tower.glb?v=64')]);
+ {const D=tMat.uniforms.uB.value.image.data;D.set([1958.9,9999,1.84,0],1508*4);tMat.uniforms.uB.value.needsUpdate=true}
+ const gray=new THREE.DataTexture(new Uint8Array([139,144,148,255]),1,1);gray.colorSpace=THREE.SRGBColorSpace;gray.needsUpdate=true;
+ const occ=new Set(),v=new THREE.Vector3(),CS=4;
+ const fix=(sc,id,mark)=>sc.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uBK={value:0};m.uniforms.uP0={value:0};m.uniforms.uW={value:mp?0:.5};m.uniforms.map.value=mp||gray;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;
+  if(mp){mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4}o.material.dispose();o.material=m;o.frustumCulled=true;
+  const P=o.geometry.attributes.position;o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(P.count).fill(id),1));
+  if(mark){o.updateWorldMatrix(true,false);for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);occ.add(Math.floor(v.x/CS)+','+Math.floor(v.z/CS))}}});
+ fix(gd.scene,-1,true);fix(gt.scene,1508,false);gt.scene.traverse(o=>{if(o.isMesh)o.material.uniforms.uGlow={value:1}});city.add(gd.scene,gt.scene);window.LOD2D=gd.scene;window.TOWER=gt.scene;
+ if(window.TTOWER)TTOWER.children.filter(c=>!c.isCSS2DObject).forEach(c=>TTOWER.remove(c));
+ window.SKYCUTF=()=>{if(!window.SKYIM)return;const {im,all}=SKYIM,M=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);let n=0;
+  all.forEach((b,k)=>{const r=Math.max(b[2],b[3])*.75;let hit=false;for(let dx=-r;dx<=r&&!hit;dx+=CS)for(let dz=-r;dz<=r&&!hit;dz+=CS)if(occ.has(Math.floor((b[0]+dx)/CS)+','+Math.floor((b[1]+dz)/CS)))hit=true;
+   if(hit){im.setMatrixAt(k,Z);n++}});im.instanceMatrix.needsUpdate=true;window.SKYCUT=n};SKYCUTF();
 }
 const uLand={value:0};
 // 木(v46):東京都「緑のオープンデータ」の公園と第六台場の中で、航空写真が木の茂みに見える場所(tools/trees.py)
@@ -961,13 +983,13 @@ const skyY={v:0};
  window.buildSky=list=>{const extra=[];let tries=0;while(extra.length<(coarse0?900:1600)&&tries<100000){tries++;const a=rnd()*Math.PI*2,r=260+Math.pow(rnd(),1.4)*1300,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inMain(x,z))continue;if(x>LB[0]&&x<LB[2]&&z>LB[1]&&z<LB[3])continue;if(Math.hypot(x+276,z+319)<8)continue;
   let hh=2.5+Math.pow(rnd(),2.2)*12;for(const[cx,cz,cr,ch]of[[-300,-380,150,26],[-330,-560,170,22],[-60,-520,160,16]]){const dd=Math.hypot(x-cx,z-cz);if(dd<cr)hh=Math.max(hh,(1-dd/cr)*ch*(.4+.8*rnd()))}extra.push([x,z,2.5+rnd()*5,2.5+rnd()*5,hh,rnd()*.5])}
  const all=list.concat(extra),im=new THREE.InstancedMesh(g,sm2,all.length);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),SC=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
- all.forEach((s,k)=>{Q.setFromAxisAngle(Y,s[5]);SC.set(s[2],s[4],s[3]);V.set(s[0],.4,s[1]);M.compose(V,Q,SC);im.setMatrixAt(k,M)});im.frustumCulled=false;scene.add(im)};
+ all.forEach((s,k)=>{Q.setFromAxisAngle(Y,s[5]);SC.set(s[2],s[4],s[3]);V.set(s[0],.4,s[1]);M.compose(V,Q,SC);im.setMatrixAt(k,M)});im.frustumCulled=false;scene.add(im);window.SKYIM={im,all};if(window.SKYCUTF)SKYCUTF()};
  things.push({f:y=>{skyY.v=.02+.98*sm(1900,1990,y)}})}
 // 東京タワー(1958年〜)と東京スカイツリー(2012年〜)
 function tower(x,z,hgt,col,from,sides){const g=new THREE.Group(),pts=[];const lv=14;for(let i=0;i<=lv;i++){const yy=i/lv*hgt,rr=(1-Math.pow(i/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;for(let s=0;s<sides;s++){const a=s/sides*Math.PI*2+Math.PI/4,b=(s+1)/sides*Math.PI*2+Math.PI/4;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(b)*rr,yy,Math.sin(b)*rr));if(i<lv){const r2=(1-Math.pow((i+1)/lv,.55))*hgt*(sides===4?.16:.035)+hgt*.008;pts.push(new THREE.Vector3(Math.cos(a)*rr,yy,Math.sin(a)*rr),new THREE.Vector3(Math.cos(a)*r2,yy+hgt/lv,Math.sin(a)*r2))}}}
  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),tr(new THREE.LineBasicMaterial({color:col}),1)));const tip=new THREE.Mesh(new THREE.SphereGeometry(hgt*.012,8,6),tr(new THREE.MeshBasicMaterial({color:0xff3030})));tip.position.y=hgt;g.add(tip);
  g.position.set(x,0,z);scene.add(g);things.push({f:y=>setFade(g,sm(from-.3,from+.3,y))});return g}
-label('ttower','東京タワー',tower(-276,-319,33.3,0xff8a3d,1958.9,4),36);label('skytree','東京スカイツリー',tower(315,-892,63.4,0x9fd8ff,2012.4,3),66);
+window.TTOWER=tower(-276,-319,33.3,0xff8a3d,1958.9,4);label('ttower','東京タワー',TTOWER,36);label('skytree','東京スカイツリー',tower(315,-892,63.4,0x9fd8ff,2012.4,3),66);
 // 車の光の流れ
 {const paths=[[[-230,4.8,-120],[-172,4.8,-100],[-140,5,-82],[-100,5,-68],[-40,4.6,-62],[-2,3.5,-50],[30,1.2,-30]],[[-30,1,10],[10,1,20],[60,1,0],[110,1,-20],[160,1,-30],[200,1,-40]],[[-40,1,60],[0,1,70],[40,1,80],[60,1,120],[50,1,160]]].map(p=>new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a))));
  const LUT=paths.map(c=>c.getSpacedPoints(800));let segL=null,segCum=null;const N=coarse0?1400:2400,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
