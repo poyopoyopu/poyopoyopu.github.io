@@ -498,10 +498,13 @@ async function loadCity(){
 }
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
 let tMat=null;
+// v66b:写真付きモデルの建物番号が、灰色の箱(city.bin)の番号とずれている9棟(フジテレビ本社など)。直さないと箱が消えずに重なり、壁に横じまの灰色の面が出る。形の重なりで突き合わせた対応表
+const BIDFIX={lod2:{554:540,747:666,727:585,649:717},lod2b:{235:203,1244:1235,846:889,199:308,1100:1140}};
+const fixBid=(sc,map)=>sc.traverse(o=>{const b=o.isMesh&&o.geometry.attributes._bid;if(!b)return;for(let i=0;i<b.count;i++){const n=map[b.getX(i)];if(n!==undefined)b.setX(i,n)}});
 async function loadLod2(tex,tex0,H){
  LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
  tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
@@ -532,7 +535,7 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=ve
 // 周辺9メッシュ(台場・青海・有明の周り、PLATEAU 2025年度LOD2テクスチャ)。中心の後に裏で読む(2026-12-09)
 async function loadLod2b(tex,dt){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();fixBid(gl.scene,BIDFIX.lod2b);
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uBK={value:1};m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2B=gl.scene;
@@ -597,7 +600,7 @@ async function loadLod2d(){
  ld.loadAsync('brid-shibaura.glb?v=65').then(gb=>{let p0=true;gb.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));m.uniforms.uSY={value:1962};m.uniforms.uBK={value:1};m.uniforms.uP0={value:p0?1:0};p0=false;m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});city.add(gb.scene);window.BRIDS=gb.scene;
   // v66:ループとレインボーブリッジ本体(PLATEAU港区2025 橋梁LOD2、53393660のループ10橋・53393661/62全部・53393652(テレポートブリッジ以外))をテクスチャ付きで。1993年から
   ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});
-   city.add(gr.scene);window.BRIDR=gr.scene;Promise.resolve(window.BRIDLP).then(g=>{if(g)g.removeFromParent()});if(window.RBTOWERS)RBTOWERS.forEach(t=>t.removeFromParent())}).catch(e=>console.error('brid-rainbow.glb',e))}).catch(e=>{console.error('brid-shibaura.glb',e);loadBrid('brid-shibaura',y=>sm(1961.5,1962.4,y))});gt.scene.traverse(o=>{if(o.isMesh)o.material.uniforms.uGlow={value:1}});city.add(gd.scene,gt.scene);window.LOD2D=gd.scene;window.TOWER=gt.scene;
+   cutAomi(gr.scene);city.add(gr.scene);window.BRIDR=gr.scene;Promise.resolve(window.BRIDLP).then(g=>{if(g)g.removeFromParent()});if(window.RBTOWERS)RBTOWERS.forEach(t=>t.removeFromParent())}).catch(e=>console.error('brid-rainbow.glb',e))}).catch(e=>{console.error('brid-shibaura.glb',e);loadBrid('brid-shibaura',y=>sm(1961.5,1962.4,y))});gt.scene.traverse(o=>{if(o.isMesh)o.material.uniforms.uGlow={value:1}});city.add(gd.scene,gt.scene);window.LOD2D=gd.scene;window.TOWER=gt.scene;
  if(window.TTOWER)TTOWER.children.filter(c=>!c.isCSS2DObject).forEach(c=>TTOWER.remove(c));
  window.SKYCUTF=()=>{if(!window.SKYIM)return;const {im,all}=SKYIM,M=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);let n=0;
   all.forEach((b,k)=>{const r=Math.max(b[2],b[3])*.75;let hit=false;for(let dx=-r;dx<=r&&!hit;dx+=CS)for(let dz=-r;dz<=r&&!hit;dz+=CS)if(occ.has(Math.floor((b[0]+dx)/CS)+','+Math.floor((b[1]+dz)/CS)))hit=true;
@@ -672,6 +675,11 @@ const GRID=-0.986;
 function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s}
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
+// v66b:写真付きの建物と同じ明るさの付け方をする材質(足した球と高架が浮いて見えないように)。col はシェーダー内で t(素の色)と e(空の映り込み)を決める
+const lookMat=body=>new THREE.ShaderMaterial({uniforms:{uDay:DAY,uF:{value:FOG},uFog:{value:BG}},vertexShader:'varying vec3 vW,vN,vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`precision highp float;uniform float uDay,uF;uniform vec3 uFog;varying vec3 vW,vN,vL;void main(){vec3 n=normalize(vN),t,e=vec3(0.);`+body+`
+float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 td=pow(t,vec3(.62))*1.05+vec3(.05,.055,.065);vec3 c=mix(t*lt*.2,td*lt*1.18,uDay)+e*uDay;
+float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
 // TOYOTA ARENA TOKYO(MEGA WEB跡地、2025年10月開業)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。敷地は© OpenStreetMap contributors(way 328162164)。
 // v62(2026-12-09):建物の輪郭(メインアリーナの楕円 約123×141m・南棟・西棟)を、ムーちゃんが完成後の航空写真(Esri World Imagery、2025年撮影)からトレースしたもの(±5m程度)に置き換えた。北東の小棟はOSM way 1120987245。
 // v62c(2026-12-09):南棟・西棟の高さ。公式の施設案内(東京都ユニークベニュー)で、西棟屋上のJOINT PARKと南棟屋上のadidas SPORTS PARKはどちらも4階(屋外)。屋上の高さをそろえて約15m(4階の床の高さの推計)にした。正確な高さは非公開のため推計。
@@ -873,8 +881,28 @@ async function loadBrid(name,fade){const M=await (await fetch(name+'.json?v=65')
 window.BRIDLP=loadBrid('brid-loop',y=>sm(1992.4,1993.3,y)).catch(e=>console.error('brid-loop',e));
 // ?lod2 のときはテクスチャ付き(brid-shibaura.glb、loadLod2dの後で読む)。それ以外は灰色の軽い版
 if(!new URLSearchParams(location.search).has('lod2'))loadBrid('brid-shibaura',y=>sm(1961.5,1962.4,y)).catch(e=>console.error('brid-shibaura',e));
+// v66b:青海橋(1987年開通、2016年閉鎖、2025年に撤去工事開始。公式の工期は2027年3月まで)は、PLATEAU 2025年度の橋梁データにまだ入っている。
+// その三角形だけを別のメッシュに分けて、2025年11月より後は出さない。橋の線(OSM)からの距離で選ぶ(隣の細い管の橋と夢の大橋は残る)
+function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3(),cut=[];sc.updateMatrixWorld(true);
+ sc.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const g=o.geometry,P=g.attributes.position,ix=g.index.array,keep=[],out=[];
+  const near=k=>{v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);const x=v.x-A[0],z=v.z-A[1],s=x*d[0]+z*d[1],t=-x*d[1]+z*d[0];return s>-4&&s<28.5&&t>-1.45&&t<1.6};
+  for(let i=0;i<ix.length;i+=3){const a=ix[i],b=ix[i+1],c=ix[i+2];(near(a)&&near(b)&&near(c)?out:keep).push(a,b,c)}
+  if(!out.length)return;g.setIndex(keep);const g2=g.clone();g2.setIndex(out);const m=new THREE.Mesh(g2,o.material);m.applyMatrix4(o.matrixWorld);cut.push(m)});
+ cut.forEach(m=>{city.add(m);things.push({f:y=>{m.visible=y>1992.6&&y<2025.85}})})}
 // ゆりかもめ(線形はOpenStreetMapのリレーション「ゆりかもめ」、2026-12-08。高さはイメージ)
 {const curve=new THREE.CatmullRomCurve3([[-163.9,1.34,-177.8],[-164.4,1.34,-175.1],[-164.8,1.34,-172.2],[-165.1,1.39,-168.8],[-165.2,1.54,-165.4],[-164.7,2.11,-134.1],[-164.7,2.14,-130.5],[-164.2,2.73,-99.6],[-164.2,2.73,-97.4],[-164.1,2.79,-89.9],[-164.1,2.89,-83.6],[-164.2,2.91,-81.5],[-164.4,2.94,-80.2],[-164.6,3.04,-79.1],[-164.9,3.0,-77.9],[-165.3,2.97,-76.9],[-165.8,2.97,-75.7],[-166.4,2.98,-74.5],[-167,2.99,-73.5],[-167.8,2.99,-72.5],[-168.7,3,-71.5],[-169.8,2.99,-70.6],[-171,3,-69.7],[-172.3,3.02,-68.9],[-173.5,3.02,-68.4],[-174.8,3.04,-67.9],[-176.1,3.05,-67.6],[-177.4,3.07,-67.4],[-179,3.07,-67.4],[-180.4,3.08,-67.5],[-181.9,3.09,-67.8],[-183.2,3.1,-68.2],[-184.6,3.11,-68.8],[-185.9,3.2,-69.5],[-186.9,3.21,-70.2],[-187.9,3.13,-71.1],[-188.7,3.14,-71.9],[-189.5,3.22,-72.8],[-190.1,3.14,-73.8],[-190.8,3.17,-74.8],[-191.3,3.2,-75.9],[-191.7,3.24,-77],[-192,3.15,-78.3],[-192.2,3.16,-79.5],[-192.3,3.17,-80.7],[-192.3,3.17,-82],[-192.2,3.27,-83.3],[-191.9,3.19,-84.6],[-191.6,3.2,-85.7],[-191.1,3.2,-86.8],[-190.6,3.23,-87.9],[-189.9,3.26,-89],[-189.1,3.29,-90],[-188.3,3.32,-91],[-187.3,3.35,-91.8],[-186.2,3.39,-92.6],[-185.1,3.43,-93.3],[-184,3.46,-93.9],[-182.8,3.48,-94.3],[-181.5,3.52,-94.7],[-180.2,3.56,-95],[-179.2,3.58,-95.1],[-178,3.61,-95.1],[-176.9,3.64,-95.1],[-175.5,3.68,-94.9],[-174.3,3.71,-94.8],[-172.8,3.75,-94.5],[-170.8,3.79,-94],[-168.8,3.86,-93.4],[-166,3.99,-92.6],[-163.2,4.14,-91.6],[-160.6,4.28,-90.7],[-158,4.47,-89.6],[-152.1,4.47,-87.2],[-80,4.43,-59.2],[-71.7,3.68,-56.1],[-70.3,3.51,-55.6],[-68.9,3.33,-55.2],[-67.6,3.16,-54.8],[-66.3,2.99,-54.5],[-63.9,2.68,-54.1],[-61.6,2.4,-53.9],[-59.7,2.19,-53.8],[-57.6,1.98,-53.8],[-55.7,1.82,-54],[-54.1,1.71,-54.2],[-52.4,1.61,-54.5],[-50.8,1.55,-55],[-49.3,1.51,-55.4],[-47.6,1.5,-56],[-45.8,1.5,-56.6],[-44.3,1.5,-57.2],[-42.9,1.5,-57.8],[-41.2,1.5,-58.5],[-26,1.5,-65.3],[-22.8,1.5,-66.7],[-21.1,1.5,-67.3],[-19.3,1.5,-67.9],[-17.5,1.5,-68.4],[-15.8,1.5,-68.7],[-13.9,1.5,-69],[-12.2,1.5,-69.1],[-10.6,1.5,-69.2],[-9.2,1.5,-69.2],[-7.7,1.5,-69.1],[-6.3,1.5,-69],[-4.8,1.5,-68.7],[-3.6,1.5,-68.4],[-2.3,1.5,-68.1],[-1.2,1.5,-67.7],[-0.1,1.5,-67.2],[1,1.5,-66.8],[2.1,1.5,-66.2],[3.1,1.5,-65.6],[4.1,1.5,-65],[5.2,1.5,-64.2],[5.9,1.5,-63.6],[6.9,1.5,-62.8],[7.7,1.5,-62],[8.5,1.5,-61.3],[9.2,1.5,-60.5],[10,1.5,-59.6],[10.6,1.5,-58.7],[12.1,1.5,-56.6],[19.3,1.5,-45.9],[22,1.5,-41.8],[26.8,1.5,-34.5],[32.3,1.5,-26.2],[34.1,1.5,-23.5],[35.1,1.5,-21.8],[35.5,1.5,-21.1],[35.9,1.5,-20.1],[36.2,1.5,-19.3],[36.4,1.5,-18.5],[36.6,1.5,-17.9],[36.9,1.5,-16.5],[37,1.5,-15.8],[37,1.5,-14.9],[37,1.5,-14.1],[37,1.5,-13.3],[36.9,1.5,-12.6],[36.7,1.5,-11.6],[36.6,1.5,-10.8],[36.2,1.5,-9.6],[35.7,1.5,-8.3],[35.2,1.5,-7.3],[34.9,1.5,-6.7],[34.5,1.5,-6.1],[33.9,1.5,-5.3],[33.4,1.5,-4.6],[32.8,1.5,-3.9],[31.8,1.5,-2.9],[30.6,1.5,-2],[29.4,1.5,-1.1],[28.3,1.5,-0.4],[25.7,1.5,1.4],[21.5,1.5,4.3],[8.1,1.5,13.1],[6.8,1.5,13.9],[4.7,1.5,15.2],[-1.3,1.5,19.2],[-7.2,1.5,23.1],[-23.4,1.5,34],[-31.1,1.5,39],[-35.8,1.5,42.4],[-38.6,1.5,44.3],[-41.3,1.5,46.2],[-43.4,1.5,47.7],[-44.5,1.5,48.4],[-45.8,1.5,49.2],[-46.5,1.5,49.8],[-47.9,1.5,50.7],[-48.5,1.5,51.5],[-49.2,1.5,52.3],[-49.7,1.5,53.3],[-50.2,1.5,54.2],[-50.6,1.5,55.4],[-50.8,1.5,56.3],[-50.9,1.5,57.3],[-51,1.5,58.1],[-50.9,1.5,59.2],[-50.7,1.5,60.2],[-50.3,1.5,61.3],[-49.8,1.5,62.5],[-49.1,1.5,63.7],[-47.9,1.5,65.6],[-46.2,1.5,68.2],[-40.3,1.5,77.1],[-39.1,1.5,78.8],[-37.6,1.5,80.7],[-36.6,1.5,81.8],[-34.5,1.5,84.2],[-32.1,1.5,86.9],[-30.5,1.5,89],[-29.1,1.5,90.8],[-27.8,1.5,93],[-26,1.5,95.5],[-24,1.5,98.7],[-20.2,1.5,104.4],[1.8,1.5,137.6],[3.3,1.5,139.7],[4.4,1.5,140.9],[5.4,1.5,141.9],[6.5,1.5,142.8],[8,1.5,143.8],[9,1.5,144.3],[10.4,1.5,144.8],[12,1.5,145.3],[13.6,1.5,145.5],[15.3,1.5,145.5],[16.8,1.5,145.4],[18.3,1.5,145.1],[19.3,1.5,144.9],[20.5,1.5,144.4],[22,1.5,143.7],[23.7,1.5,142.7],[27,1.5,140.5],[30.9,1.5,138],[33.7,1.5,136],[37.5,1.5,133.2],[38.8,1.5,132.1],[39.8,1.5,130.9],[40.5,1.5,129.9],[41.1,1.5,128.3],[41.5,1.5,127.1],[41.6,1.5,125.7],[41.5,1.5,124.6],[41.4,1.5,123.2],[40.9,1.5,121.7],[38.3,1.5,117.8],[36.9,1.5,115.7],[36,1.5,114.2],[35.3,1.5,112.8],[34.5,1.5,110.9],[26.3,1.5,88.8],[25.7,1.5,86.9],[25.3,1.5,85.1],[24.9,1.5,83.2],[24.8,1.5,81.9],[24.9,1.5,80],[25,1.5,79],[25.3,1.5,77.8],[25.5,1.5,76.9],[26.1,1.5,75.7],[26.5,1.5,74.9],[27.2,1.5,73.7],[28.3,1.5,72.3],[29.3,1.5,71.1],[30.6,1.5,69.9],[32.4,1.5,68.5],[36.4,1.5,65.8],[39.4,1.5,63.7],[42.3,1.5,61.7],[44.1,1.5,60.5],[45.2,1.5,59.7],[47.2,1.5,58.4],[49,1.5,57.1],[50.2,1.5,56.3],[54.7,1.5,53.5],[58.2,1.5,51.3],[62.4,1.5,48.5],[68.8,1.5,44.3],[76.3,1.5,39.2],[83.6,1.5,34.4],[91,1.5,29.4],[101.5,1.5,22.4],[108.7,1.5,17.6],[117.6,1.5,11.7],[126.6,1.5,5.6],[129.4,1.5,3.8],[132.4,1.5,1.6],[134.3,1.5,0.2],[137.7,1.5,-2.1],[138.8,1.5,-2.9],[140.3,1.5,-3.9],[146.9,1.5,-8.2],[150.3,1.5,-10.2],[164.2,1.5,-19.5],[165,1.5,-20.1],[165.8,1.5,-20.6],[166.6,1.5,-21.4],[167.2,1.5,-22.1],[167.8,1.5,-23.1],[168.2,1.5,-23.9],[168.6,1.5,-24.8],[168.9,1.5,-26],[169,1.5,-26.7],[169,1.5,-27.5],[168.9,1.5,-28.5],[168.8,1.5,-29.4],[168.6,1.5,-30.3],[168.3,1.5,-31],[167.8,1.5,-32],[167.4,1.5,-32.9],[165.4,1.5,-35.8],[158.3,1.5,-46.6],[156.9,1.5,-48.7],[155.7,1.5,-50.4],[155.2,1.5,-51.3],[153,1.5,-54.4],[151.8,1.5,-56.7],[149.8,1.5,-60.4],[145.5,1.5,-67.1],[130.5,1.5,-89.8],[122.8,1.5,-101.4],[119.8,1.5,-105.6],[117.4,1.5,-109.2],[115.3,1.5,-112.3],[113.9,1.5,-114.3],[110.2,1.5,-120.2],[107.3,1.5,-124.8],[93.9,1.5,-145],[82.5,1.5,-162.1],[81.7,1.5,-163.4],[81.2,1.5,-164.4],[80.9,1.5,-165.1],[80.7,1.5,-166],[80.7,1.5,-166.6],[80.7,1.5,-167.4],[80.8,1.5,-168.1],[81.1,1.5,-168.9],[81.4,1.5,-169.6],[81.8,1.5,-170.3],[82.4,1.5,-171],[83.5,1.5,-171.9],[85.3,1.5,-173.4],[88.2,1.5,-175.8],[90,1.5,-177.4],[93.2,1.5,-180]].map(a=>new THREE.Vector3(...a)));
+// v66b:ゆりかもめの高架で、PLATEAUの橋梁データが無い区間(台場〜有明、有明〜豊洲)を、線形に沿った桁と橋脚で埋める。?lod2 のときだけ。有明〜豊洲は2006年3月開業
+if(new URLSearchParams(location.search).has('lod2')){const mat=lookMat('t=vec3(.50,.52,.55);');
+ const build=(a,b,from)=>{const L=curve.getLength(),N=2400;const d2=p=>[p.x,p.z];const near=q=>{let best=0,bd=1e9;for(let i=0;i<=N;i++){const p=curve.getPointAt(i/N),d=(p.x-q[0])**2+(p.z-q[1])**2;if(d<bd){bd=d;best=i/N}}return best};
+  let u0=near(a),u1=near(b);if(u0>u1)[u0,u1]=[u1,u0];const n=Math.max(2,Math.ceil((u1-u0)*L/.8)),g=new THREE.Group(),W=.42,TOP=.05,BOT=-.17,V=[],I=[];
+  const sec=[[-W,TOP+.08],[-W+.07,TOP+.08],[-W+.07,TOP],[W-.07,TOP],[W-.07,TOP+.08],[W,TOP+.08],[W*.7,BOT],[-W*.7,BOT]];
+  for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n,p=curve.getPointAt(u),t=curve.getTangentAt(u),sx=-t.z,sz=t.x,l=Math.hypot(sx,sz)||1;sec.forEach(([o,h])=>V.push(p.x+sx/l*o,p.y+h,p.z+sz/l*o))}
+  const K=sec.length;for(let i=0;i<n;i++)for(let k=0;k<K;k++){const A=i*K+k,B=i*K+(k+1)%K,C=A+K,D=B+K;I.push(A,C,B,B,C,D)}
+  let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(V,3));geo.setIndex(I);geo=geo.toNonIndexed();geo.computeVertexNormals();const dm=new THREE.Mesh(geo,mat);dm.material.side=THREE.DoubleSide;g.add(dm);
+  const np=Math.max(1,Math.round((u1-u0)*L/3));for(let i=0;i<=np;i++){const u=u0+(u1-u0)*i/np,p=curve.getPointAt(u),t=curve.getTangentAt(u),h=p.y+BOT-.2;if(h<.2)continue;const m=new THREE.Mesh(new THREE.BoxGeometry(.2,h,.2),mat);m.position.set(p.x,.2+h/2,p.z);m.rotation.y=Math.atan2(t.x,t.z);g.add(m)}
+  scene.add(g);things.push({f:y=>{g.visible=y>from}})};
+ build([-5.9,126],[47.9,57.9],1995.8);build([164.9,-36.6],[92.8,-179.7],2006.2);
+ [[27.2,.4,24.2,2.5],[-39.8,45.1,-42.7,47.2],[-26.8,94.4,-24.5,97.9],[137.3,-1.8,140.3,-3.9]].forEach(([x0,z0,x1,z1])=>build([x0,z0],[x1,z1],1995.8))}
  const line=new THREE.Mesh(new THREE.TubeGeometry(curve,1600,.15,6),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff}),.3));scene.add(line);
  const trains=[0,.37,.71].map(()=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(.35,2.4,4,8),tr(new THREE.MeshBasicMaterial({color:0xcff6ff})));m.rotation.order='YXZ';scene.add(m);return m});
  things.push({f:(y,t)=>{const v=sm(1995.5,1996.2,y);setFade(line,v);trains.forEach((m,i)=>{setFade(m,v);const u=(t*.004+i*.33)%1;m.position.copy(curve.getPointAt(u));m.lookAt(curve.getPointAt((u+.003)%1));m.rotateX(Math.PI/2)})}})}
@@ -921,13 +949,18 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
 
 // 出会い橋まわり(v61):PLATEAUの橋(建物番号732、セントラル広場側〜東京テレポート側)はテクスチャ版に床が無く、左右の壁だけが浮いて見えていた。床(高さ約12.4m)と、両端から地面へ下りる坂(長さ約30m、イメージ)を足す。
 // 地面はデータの都合で平らなので、坂は実物とは違う。PALETTE RIDEの線もこの橋の真ん中を通るように直した
-{const C=[14.37,55.48],A=[.818,-.575],N=[.575,.818],HL=4.88,RL=3,W=2.9,YD=1.24,G=.5,m=stdM(0xa7a399,0x22201b,.22,.85,0);m.side=THREE.DoubleSide;
+{const C=[14.37,55.48],A=[.818,-.575],N=[.575,.818],LD=new URLSearchParams(location.search).has('lod2'),HL=LD?5.1:4.88,RL=3,W=LD?3.4:2.9,YD=LD?1.36:1.24,G=.5,
+ // v66b:?lod2 では橋の床(brid-rainbow、高さ12.2〜13.4m)が白く浮き、足した坂もベージュで浮いていたので、少し上にかぶせて舗装の灰色にそろえる
+ m=LD?lookMat(`vec2 r=vW.xz-vec2(14.37,55.48);float s=dot(r,vec2(.818,-.575)),o=dot(r,vec2(.575,.818));
+float nz=fract(sin(dot(floor(vec2(s,o)*5.),vec2(127.1,311.7)))*43758.5453);t=vec3(.17,.17,.165)*(.88+.22*nz);
+t=mix(t,vec3(.2,.15,.12)*(.9+.2*nz),1.-step(.55,abs(o)));t=mix(t,vec3(.36,.37,.37),step(1.45,abs(o)));
+t*=1.-.18*step(.93,fract(s*1.6));if(abs(n.y)<.5)t=vec3(.2,.21,.22);`):stdM(0xa7a399,0x22201b,.22,.85,0);m.side=THREE.DoubleSide;
  const P=(t,o,y)=>[C[0]+A[0]*t+N[0]*o,y,C[1]+A[1]*t+N[1]*o];const q=[];const quad=(a,b,c,d)=>q.push(...a,...b,...c,...a,...c,...d);
  const prof=[[-HL-RL,G],[-HL,YD],[HL,YD],[HL+RL,G]];
  for(let i=0;i<3;i++){const [t0,y0]=prof[i],[t1,y1]=prof[i+1];quad(P(t0,-W/2,y0),P(t1,-W/2,y1),P(t1,W/2,y1),P(t0,W/2,y0));quad(P(t0,-W/2,y0-.08),P(t0,W/2,y0-.08),P(t1,W/2,y1-.08),P(t1,-W/2,y1-.08));
-  [-1,1].forEach(sd=>quad(P(t0,sd*W/2,y0),P(t0,sd*W/2,y0-.08),P(t1,sd*W/2,y1-.08),P(t1,sd*W/2,y1)))}
+  [-1,1].forEach(sd=>{quad(P(t0,sd*W/2,y0),P(t0,sd*W/2,y0-.08),P(t1,sd*W/2,y1-.08),P(t1,sd*W/2,y1));if(LD)quad(P(t0,sd*W/2,y0),P(t1,sd*W/2,y1),P(t1,sd*W/2,y1+.1),P(t0,sd*W/2,y0+.1))})}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q,3));g.computeVertexNormals();const dk=new THREE.Mesh(g,m);scene.add(dk);
- things.push({f:y=>setFade(dk,sm(1997.3,1997.6,y))})}
+ things.push({f:y=>{if(LD)dk.visible=y>1997.4;else setFade(dk,sm(1997.3,1997.6,y))}})}
 
 // OSMにだけある橋(夢の大橋・テレポート橋・青海橋。形は© OpenStreetMap contributors、高さはイメージ、2026-12-08)
 {const mat=new THREE.MeshStandardMaterial({color:0xc9c2b6,roughness:.9,emissive:0x2a2724,emissiveIntensity:.5});
@@ -988,7 +1021,7 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
   for(let k=0;k<6;k++){const a=top(k),q=P(3.4+k*1.05,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
   for(let k=0;k<7;k++){const a=top(Math.min(5.6,k*.95)),q=P(-2.4-k*1.25,0);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
   const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cl,3));tg.add(new THREE.LineSegments(cg,cm));}things.push({f:y=>setFade(tg,sm(1995,1995.6,y))});label('tele','テレポート橋',anchor(22.4,1.3,8.4),2);
- const ao=ribbon([[59.7, 14.22], [60.08, 13.96], [73.74, 4.77], [75.92, 3.31], [80.28, 0.37]],2.2,.7,.25);scene.add(ao);things.push({f:y=>{setFade(ao,on(y,1987.3,2025.85));ao.userData.dead=y>2025.9}});const aa=anchor(69.9,0,7.3);label('aomibr','青海橋(2025年11月から撤去工事)',aa,1.5);things.push({f:y=>{aa.visible=ao.visible;aa.userData.dead=ao.userData.dead}});}
+ const ao=ribbon([[59.7, 14.22], [60.08, 13.96], [73.74, 4.77], [75.92, 3.31], [80.28, 0.37]],2.2,.7,.25);scene.add(ao);const LDAO=new URLSearchParams(location.search).has('lod2');things.push({f:y=>{setFade(ao,on(y,1987.3,2025.85));ao.userData.dead=y>2025.9;if(LDAO&&y>1992.6)ao.visible=false}});const aa=anchor(69.9,0,7.3);label('aomibr','青海橋(2025年11月から撤去工事)',aa,1.5);things.push({f:y=>{aa.visible=y>1987.3&&y<2025.85;aa.userData.dead=ao.userData.dead}});}
 // 大江戸温泉物語(2003〜2021年9月、青海2-6-3)。?lod2 のときは本物のデータ(PLATEAU 2020年度・2016年調査、lod2c.glb)を出すので、手作りの箱は ?lod2 なしのときだけ(v51)
 {const g=anchor(13.5,0,162.3);g.rotation.y=.367;if(!new URLSearchParams(location.search).has('lod2')){
  const wallM=stdM(0xe8dfcc,0x8a5a24,.7,.85,0),roofM=stdM(0x3b3d42,0x0c0d10,.2,.7,.15),woodM=stdM(0x5a3a22,0x1a0e06,.2,.8,0),lampM=stdM(0xffb060,0xff8a30,2.4,.5,0);
@@ -1002,7 +1035,11 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
  }
  label('oedo','大江戸温泉物語',g,3.2);things.push({f:y=>setFade(g,on(y,2003.2,2021.68))})}
 // v66:フジテレビの球体展望室(直径約32m)。PLATEAUの形は角ばった多面体なので、その中心(元データの頂点から球を当てはめ)に滑らかな球をかぶせる。1997年から
-{const m=new THREE.Mesh(new THREE.SphereGeometry(1.64,48,32),stdM(0xd5dae0,0x20262e,.3,.35,.55));m.position.set(-12.115,11.148,33.459);scene.add(m);window.FUJISPH=m;things.push({f:y=>{m.visible=y>1997.2}})}
+{const m=new THREE.Mesh(new THREE.SphereGeometry(1.64,64,48),lookMat(`vec3 q=normalize(vL);float lon=atan(q.z,q.x)*28./6.2832,lat=asin(clamp(q.y,-1.,1.))*18./3.1416;
+float gx=abs(fract(lon)-.5),gy=abs(fract(lat)-.5);float line=max(smoothstep(.5-fwidth(lon)*1.5,.5,gx),smoothstep(.5-fwidth(lat)*1.5,.5,gy));
+t=vec3(.27,.31,.36)*(1.-.22*line)*(.96+.08*fract(sin(dot(floor(vec2(lon,lat)),vec2(12.9,78.2)))*43758.5));
+float win=smoothstep(-.2,-.17,q.y)*(1.-smoothstep(-.02,.01,q.y));t=mix(t,vec3(.07,.11,.17),win*(1.-.5*line));
+e=vec3(.05,.07,.1)*pow(max(q.y,0.),2.);`));m.position.set(-12.115,11.148,33.459);scene.add(m);window.FUJISPH=m;things.push({f:y=>{m.visible=y>1997.2}})}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 // v65:PLATEAUの土地利用がある範囲(台場側533936と芝浦側533935の切り抜き)では、このイメージの板を描かない。運河や海が灰色の板で埋まっていた
 const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
