@@ -337,7 +337,7 @@ let inLife=false;const lifeIO=new IntersectionObserver(es=>{inLife=es[0].isInter
 sl.addEventListener('input',()=>{draw();if(inLife){S.override=+sl.value+.5;cap.textContent=sl.value+'年のお台場'}});draw();
 
 // 出典
-const SRC=['© OpenStreetMap contributors(ODbL)「ゆりかもめ」の線形、TOYOTA ARENA TOKYOの敷地とTOKYO DREAM PARKの建物の輪郭','PALETTE RIDE公式サイト「ルート」(運行ルートの概略)','出典:東京都デジタルツイン実現プロジェクト 区部点群データ(東京都)のオルソ画像(2023年3〜4月撮影、CC BY 4.0、つなぎ合わせ・海の部分を地理院写真で補う加工をして地図の地面に使用)','国土地理院「地理院タイル」全国最新写真(シームレス)と過去の空中写真(1945〜50年ごろ米軍撮影・1961〜69年・1974〜78年・1979〜83年・1984〜86年・1987〜90年・2007年以降)','国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度:建物・橋・道路・土地利用)と東京都23区(2022年度:建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','AV Watch「実物大ユニコーンガンダム立像、8月31日展示終了」(2026年)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)','Time Out Tokyo「Tokyo could be getting its own version of the Las Vegas Sphere」(2026年4月、報道)','IQ Magazine「Is a Sphere on the way for Tokyo?」(2026年3月31日の会見の報道)'];
+const SRC=['© OpenStreetMap contributors(ODbL)「ゆりかもめ」の線形、TOYOTA ARENA TOKYOの敷地とTOKYO DREAM PARKの建物の輪郭','TOYOTA ARENA TOKYOの建物の輪郭:Esri World Imagery(2025年撮影)をもとにトレース(Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community)','首都高速道路の開通年:Wikipedia「首都高速湾岸線」','PALETTE RIDE公式サイト「ルート」(運行ルートの概略)','出典:東京都デジタルツイン実現プロジェクト 区部点群データ(東京都)のオルソ画像(2023年3〜4月撮影、CC BY 4.0、つなぎ合わせ・海の部分を地理院写真で補う加工をして地図の地面に使用)','国土地理院「地理院タイル」全国最新写真(シームレス)と過去の空中写真(1945〜50年ごろ米軍撮影・1961〜69年・1974〜78年・1979〜83年・1984〜86年・1987〜90年・2007年以降)','国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度:建物・橋・道路・土地利用)と東京都23区(2022年度:建物・橋)','港区「地名の歴史(芝浦港南地区)」','港区「お台場海浜公園の水質調査」','港区「広報みなと 2026年12月5日特別号」','東京港埠頭「台場の歴史」(海上公園なび)','東京都港湾局「臨海副都心まちづくり推進計画 第一部 基本方針」','東京都港湾局「同 第六部<4>土地処分」','東京都港湾局「既利用地の施設概要(令和7年4月現在)」','東京都港湾局「広大な土地はどうやって生まれた?」(りんかいBOX)','東京都港湾局「有明北地区1-6・1-7区画 進出事業予定者の決定」(2026年9月8日)','東京都「シンボルプロムナード公園で次世代モビリティの運行を開始」(2025年9月30日)','東京都「東京2020大会 フォローアップ報告書(お台場海浜公園)」','東京都「東京ベイeSGまちづくり戦略2022」','東京都都市整備局「臨海部地域公共交通計画の概要」(2026年3月)','東京都総務局統計部「住民基本台帳による世帯と人口 令和8年1月」','東京臨海副都心まちづくり協議会・港湾局「臨海副都心カーボンニュートラル戦略」(2024年9月)','国土交通省「定期借地権の解説」','東京臨海高速鉄道「企業情報」','フジテレビ「沿革」','森ビル「パレットタウン営業終了」(2021年7月21日)','森ビル「VenusFort Thankful Carnival」(2021年11月4日)','森ビル「イマーシブ・テーマパークとEVカートサーキット施設が開業」(2023年10月5日)','森ビル「麻布台ヒルズにチームラボボーダレス」(2023年11月20日)','トヨタ自動車「Closure of MEGA WEB」(2021年7月21日)','トヨタ自動車ほか「TOYOTA ARENA TOKYO 竣工」(2025年7月1日)','サノヤスHD「パレットタウン大観覧車の営業終了」(2021年7月21日)','テレビ朝日「TOKYO DREAM PARK」(2025年9月25日)','テレビ朝日「TOKYO DREAM PARK 竣工」(2026年2月16日)','住友不動産「東京ガーデンシアター」(2020年7月17日)','日本科学未来館「来春のリニューアル概要」(2026年8月26日)','ジャパン・ホテル・リート投資法人「ヒルトン東京お台場 改装工事」(2026年1月22日)','CAセガジョイポリス「ジョイポリススポーツX」','アイ・ケイ・ケイHD「The Tokyo Bay Resort PLAISIR」','バンダイナムコHDほか「実物大ユニコーンガンダム立像」(2017年3月5日)','AV Watch「実物大ユニコーンガンダム立像、8月31日展示終了」(2026年)','NTTドコモ「お台場エリアで5G実証実験に成功」(2017年11月6日)','ITmedia NEWS「大江戸温泉物語 9月閉館」(2021年6月23日)','Impress Watch「船の科学館、本館が解体」(2024年1月27日)','琉球新報「イマーシブ・フォート東京が閉業へ」(2025年12月25日)','帝国データバンク「お台場オワコン説は本当か」(2026年11月25日)','PRESIDENT Online 小川裕夫(2026年11月22日、論評)','デイリー新潮(2026年12月5日、論評)','HotelBank「大江戸温泉物語の跡地」(二次資料)','Wikipedia「世界都市博覧会」(二次資料)','Time Out Tokyo「Tokyo could be getting its own version of the Las Vegas Sphere」(2026年4月、報道)','IQ Magazine「Is a Sphere on the way for Tokyo?」(2026年3月31日の会見の報道)'];
 document.getElementById('src').innerHTML=SRC.map(s=>`<li>${s.replace(/</g,'&lt;')}</li>`).join('');
 }
 </script>
@@ -627,7 +627,8 @@ function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.li
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
 // TOYOTA ARENA TOKYO(MEGA WEB跡地、2025年10月開業)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。敷地は© OpenStreetMap contributors(way 328162164)。
-// v55(2026-12-09)で作り直し:おっちゃんが送ってくれたGoogleマップの航空写真のスクショを、地理院写真の観覧車跡の円形スロープと運河の桟橋で位置合わせして、
+// v62(2026-12-09):建物の輪郭(メインアリーナの楕円 約123×141m・南棟・西棟)を、ムーちゃんが完成後の航空写真(Esri World Imagery、2025年撮影)からトレースしたもの(±5m程度)に置き換えた。北東の小棟はOSM way 1120987245。南棟・西棟の高さは不明(イメージ)。
+// それより前の経緯 v55(2026-12-09)で作り直し:おっちゃんが送ってくれたGoogleマップの航空写真のスクショを、地理院写真の観覧車跡の円形スロープと運河の桟橋で位置合わせして、
 // 屋根の楕円(短径約106m・長径約126m、傾き)と、西の三角の棟・南のネット屋根の棟・その南の細長い棟の輪郭を写し取った(写真そのものは使っていない)。
 // 屋根は青みがかった金属の緩いドーム(写真の色に合わせた)、壁は縦の白いルーバーと足元のガラス。三角の棟の屋上はJOINT PARK、南の棟の屋上はネットで囲ったコート
 {const g=new THREE.Group(),G0=.45,D2=m=>{m.side=THREE.DoubleSide;return m},PO=m=>{m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-3;return m};
@@ -651,7 +652,7 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
   darkM=D2(M({c:0x4a5670,e:0x101828,ei:.25,ro:.5,me:.2})),boxM=D2(M({c:0xcfd3d7,e:0x30363c,ei:.2,ro:.7})),lawnM=D2(M({c:0x7c9a5a,e:0x16301a,ei:.3,ro:.95})),
   treeM=M({c:0x3e5c38,e:0x0c2a16,ei:.35,ro:.9}),sitM=PO(D2(M({map:sitT,e:0x24221e,ei:.2,ro:.95})));
  // 楕円(屋根の外形)。中心・半径・傾きは写真から(地理院写真と同じ座標)
- const EC=[62.73,35.57],EA=5.29,EB=6.315,ET=2.4994,cT=Math.cos(ET),sT=Math.sin(ET);
+ const EC=[61.94,36.62],EA=6.141,EB=7.038,ET=2.6475,cT=Math.cos(ET),sT=Math.sin(ET);
  const ep=(s,k)=>{const lx=EA*k*Math.cos(s),lz=EB*k*Math.sin(s);return [EC[0]+lx*cT-lz*sT,EC[1]+lx*sT+lz*cT]};
  const toL=(x,z)=>{const dx=x-EC[0],dz=z-EC[1];return [(dx*cT+dz*sT)/EA,(-dx*sT+dz*cT)/EB]};
  const N=128,WT=G0+2.55,RE=G0+2.72,RC=G0+3.15;
@@ -670,7 +671,7 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
   const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));b.setIndex(ix);b.computeVertexNormals();A.add(new THREE.Mesh(b,roofM))}
  A.add(new THREE.Mesh(ringG(.97,1.0,RE+.01),eaveM));              // 屋根のふちの白い見切り
  // 屋上の設備(写真で見える位置):北西の天窓と、東側の機械類
- const onRoof=(x,z,w,d,h,m,rot=-.6)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,roofY(x,z)+h/2-.02,z);b.rotation.y=rot;A.add(b)};
+ const onRoof=(x0,z0,w,d,h,m,rot=-.6)=>{const x=x0-.79,z=z0+1.05;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,roofY(x,z)+h/2-.02,z);b.rotation.y=rot;A.add(b)};
  onRoof(59.7,31.1,1.3,.45,.06,darkM,-.5);onRoof(65.6,31.8,.4,.5,.18,boxM);onRoof(66.7,33.5,.45,.55,.18,boxM);onRoof(67.2,34.5,.4,.5,.16,boxM);onRoof(67.5,35.5,.3,.35,.14,boxM);
  onRoof(65.6,39.3,.9,.5,.12,darkM,-.6);onRoof(66.4,38.6,.5,.4,.12,darkM,-.6);
  // 正面(南西、三角の棟との間)の黒いガラスの入口
@@ -684,23 +685,16 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
  // 敷地の舗装(OSMの敷地)。下の写真は工事前なので、開業後は舗装で覆う
  {const S=[[63.77,27.28],[49.08,37.09],[57.21,49.27],[71.1,39.99],[71.32,38.8]];g.add(flatS(shp(S),G0+.06,sitM))}
  // 三角の棟(サブアリーナ。屋上はJOINT PARK)。西の角はガラスの円弧
- const TH=1.55;{const sh=new THREE.Shape();sh.moveTo(51.75,-36.75);sh.lineTo(56.9,-32.55);sh.lineTo(58.6,-35.5);sh.lineTo(58.0,-41.0);sh.lineTo(55.1,-41.95);sh.lineTo(51.7,-38.6);sh.quadraticCurveTo(50.55,-37.55,51.75,-36.75);
+ const TH=1.55;{const sh=shp([[52.76, 38.47], [56.45, 37.98], [57.13, 39.54], [57.13, 41.57], [55.48, 42.84], [53.73, 43.03], [52.57, 41.48]]);
   const m=ext(sh,TH,G0,[paveM,triWM]);g.add(m);
-  const ed=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:14}).rotateX(-Math.PI/2).translate(0,G0+TH,0),wallM);g.add(ed);
-  // 屋上:一段下がった南側と、植え込み・木
-  const lo=new THREE.Shape();lo.moveTo(52.2,-36.6);lo.lineTo(56.6,-37.7);lo.lineTo(57.7,-40.6);lo.lineTo(55.2,-41.5);lo.lineTo(52.1,-38.5);lo.lineTo(52.2,-36.6);g.add(flatS(lo,G0+TH+.005,PO(D2(M({c:0xc9c9c0,e:0x2a2822,ei:.22,ro:.9})))));
-  [[[53.2,-35.9],[54.6,-34.8],[55.0,-35.3],[53.6,-36.4]],[[55.4,-34.4],[56.5,-33.6],[56.8,-34.1],[55.7,-34.9]],[[54.0,-39.4],[55.3,-38.9],[55.6,-39.6],[54.3,-40.1]]].forEach(q=>g.add(flatS(shp(q.map(([a,b])=>[a,-b])),G0+TH+.02,PO(lawnM))));
-  [[53.4,36.2],[54.2,35.4],[55.6,34.4],[56.2,34.0],[54.4,39.7],[55.4,39.4]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),treeM);t.scale.y=.85;t.position.set(x,G0+TH+.22,z);g.add(t)});
-  // 西の角のガラスの円弧
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.86,.86,TH-.08,24,1,true,Math.PI*1.12,Math.PI*.78),glsM);c.position.set(51.98,G0+(TH-.08)/2,37.66);g.add(c)}
+  const ed=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:14}).rotateX(-Math.PI/2).translate(0,G0+TH,0),wallM);g.add(ed)}
  // 南の棟(屋上はネットで囲ったコート)
- {const S=[[55.17,42.97],[59.83,41.17],[60.89,43.5],[57.34,45.83]],h=1.15;g.add(ext(shp(S),h,G0,[netM,wallM]));
-  const fr=[];for(let i=0;i<4;i++){const [a,b]=S[i],[c,d]=S[(i+1)%4];fr.push(new THREE.Vector3(a,G0+h+.35,b),new THREE.Vector3(c,G0+h+.35,d));fr.push(new THREE.Vector3(a,G0+h,b),new THREE.Vector3(a,G0+h+.35,b))}
+ {const S=[[55.68, 41.87], [59.46, 41.77], [61.99, 42.25], [63.73, 43.32], [64.32, 45.26], [61.99, 48.13], [57.91, 47.4], [56.55, 46.33], [55.19, 45.6], [55.0, 42.93]],h=1.15;g.add(ext(shp(S),h,G0,[netM,wallM]));
+  const fr=[];for(let i=0;i<S.length;i++){const [a,b]=S[i],[c,d]=S[(i+1)%S.length];fr.push(new THREE.Vector3(a,G0+h+.35,b),new THREE.Vector3(c,G0+h+.35,d));fr.push(new THREE.Vector3(a,G0+h,b),new THREE.Vector3(a,G0+h+.35,b))}
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr),tr(new THREE.LineBasicMaterial({color:0xf2f4f6}),.45)))}
- // その南の細長い棟(灰色の折板屋根)と、アリーナとの間の低い棟
- g.add(ext(shp([[57.4,46.04],[62.48,44.24],[63.0,45.51],[57.93,47.42]]),.8,G0,[ribM,wallM]));
- g.add(ext(shp([[59.85,41.15],[61.7,40.35],[62.5,42.25],[60.9,43.45]]),1.35,G0,[darkM,wallM]));
- scene.add(g);const an=anchor(62.7,0,35.6);label('arena','TOYOTA ARENA TOKYO',an,4.2);
+ // 北東の小棟(OSM way 1120987245の輪郭)。高さはイメージ
+ g.add(ext(shp([[66.66, 23.82], [67.07, 23.56], [67.91, 24.82], [67.96, 24.89], [67.55, 25.16], [67.5, 25.09]]),.6,G0,[boxM,wallM]));
+ scene.add(g);const an=anchor(61.9,0,36.6);label('arena','TOYOTA ARENA TOKYO',an,4.2);
  things.push({f:y=>{const v=on(y,2025.75,null);setFade(g,v);setFade(an,v)}})}
 // 南極観測船「宗谷」(船の科学館の屋外展示、1979年5月から公開。本館の解体後も展示を続けている)。v56で追加。
 // 輪郭は© OpenStreetMap contributors(way 173762751、historic=ship)。全長約84m・幅約16m。船体はアラートオレンジ、上部は白(乗りものニュース「白とオレンジの船体」)。
