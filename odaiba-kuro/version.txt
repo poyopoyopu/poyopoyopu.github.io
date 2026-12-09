@@ -1,1 +1,1 @@
-odaiba-kuro v52 lot-mask teleport-bridge-data
+odaiba-kuro v52b lot-inpaint
