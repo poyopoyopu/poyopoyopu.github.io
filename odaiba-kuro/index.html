@@ -517,14 +517,27 @@ async function loadLod2c(tex,dt){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2c.glb?v=52');const seen=new Set();
  {const D=tMat.uniforms.uB.value.image.data;D.set([2003.2,2021.68,.7,0],1506*4);D.set([1995.3,9999,.4,0],1507*4);tMat.uniforms.uB.value.needsUpdate=true}
- // テレポートブリッジ(v52):通路・展望の出っ張り・主塔はPLATEAU 2025年度の橋梁LOD2(番号1507)。ケーブルはデータに無いので、主塔の上半分から通路の中央へ足す(南の傾く側6本・北側7本、v37と同じ本数)
- {const T0=new THREE.Vector3(33.89,1.23,29.33),T1=new THREE.Vector3(33.47,9.40,29.57),d3=new THREE.Vector3(35.36-16.77,0,32.18-4.29).normalize(),DK=1.85,cl=[];
-  const top=k=>T0.clone().lerp(T1,.55+k*.08);
-  for(let k=0;k<6;k++){const a=top(k),q=T0.clone().addScaledVector(d3,.6+k*.42);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
-  for(let k=0;k<7;k++){const a=top(Math.min(5.6,k*.95)),q=T0.clone().addScaledVector(d3,-2.2-k*1.5);cl.push(a.x,a.y,a.z,q.x,DK,q.z)}
-  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cl,3));const cab=new THREE.LineSegments(cg,tr(new THREE.LineBasicMaterial({color:0xdfe4e8}),.75));city.add(cab);things.push({f:y=>setFade(cab,sm(1995.6,1996.1,y))})}
+ // テレポートブリッジ(v55で主塔を作り直し):通路と展望の出っ張りはPLATEAU 2025年度の橋梁LOD2(番号1507)。データの主塔はただの細い板なので消して(下で頂点を根元へ寄せる)、ここで作る。
+ // 位置・高さ(通路から約77m)・傾き(青海側へ約24°)はデータの主塔のまま。形はおっちゃんが送ってくれた写真に寄せた:橋の向きに幅のある白い刃の形で、
+ // 根元は後ろ側へ大きく広がり、足元に丸い開口、下の方に縦長のスリット。先は細くとがる。ケーブルは前の縁の7か所から1面で両側へ扇形(傾く側5本・反対側7本)、写真どおり濃い灰色
+ {const B=new THREE.Vector3(31.56,1.62,26.6),d3=new THREE.Vector3(35.36-16.77,0,32.18-4.29).normalize(),up=new THREE.Vector3(0,1,0),n3=new THREE.Vector3(-d3.z,0,d3.x),TG=new THREE.Group();
+  const P=(s,hh,n=0)=>B.clone().addScaledVector(d3,s).addScaledVector(up,hh).addScaledVector(n3,n);
+  const wm=stdM(0xf0f2f3,0x30363c,.45,.4,.15);wm.side=THREE.DoubleSide;
+  const sh=new THREE.Shape();sh.moveTo(-1.1,0);sh.quadraticCurveTo(.55,1.7,3.37,7.64);sh.lineTo(3.52,7.8);sh.quadraticCurveTo(2.2,3.75,.45,0);sh.lineTo(-1.1,0);
+  {const o=new THREE.Path();o.absellipse(-.28,.36,.3,.36,0,Math.PI*2,false,0);sh.holes.push(o)}
+  {const o=new THREE.Path();o.absellipse(.86,2.05,.085,.6,0,Math.PI*2,false,-.42);sh.holes.push(o)}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:true,bevelThickness:.04,bevelSize:.035,bevelSegments:3,curveSegments:24});g.translate(0,0,-.1);
+  const m=new THREE.Mesh(g,wm);m.matrixAutoUpdate=false;m.matrix.makeBasis(d3,up,n3).setPosition(B);TG.add(m);
+  const cm=stdM(0x6c737a,0x14181c,.3,.5,.3),am=stdM(0x3a4048,0x0a0c10,.3,.5,.2),Y=new THREE.Vector3(0,1,0);
+  const tube=(a,b,r)=>{const L=a.distanceTo(b),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,5,1,true),cm);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(Y,b.clone().sub(a).normalize());TG.add(c)};
+  const anc=[];for(let k=0;k<7;k++){const hh=3.55+k*.62,s=.45+(3.07/7.8)*hh+.9*Math.sin(Math.PI*hh/7.8)*.12-.06;anc.push([s,hh]);const d=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.26),am);d.matrixAutoUpdate=false;d.matrix.makeBasis(d3,up,n3).setPosition(P(s,hh));TG.add(d)}
+  const DY=.06;anc.forEach(([s,hh],k)=>{tube(P(s,hh),P(-2.5-k*1.5,DY),.022);if(k>=2)tube(P(s,hh),P(4.1+(k-2)*.85,DY),.022)});
+  city.add(TG);things.push({f:y=>setFade(TG,sm(1995.3,1995.9,y))})}
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=false;
-  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i));
+  // データの主塔(1507番で通路の上2.5より高い頂点)と、根元の箱(主塔の付け根)を、通路の高さの1点へ寄せて消す(v55)
+  if(b){o.updateWorldMatrix(true,false);const P=o.geometry.attributes.position,v=new THREE.Vector3(),hi=[];let tg=-1;for(let i=0;i<P.count;i++){if(Math.round(b.getX(i))!==1507)continue;v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if((v.y>2.5&&v.x>30&&v.x<35)||(v.y>1.9&&v.x>30.9&&v.x<32.5&&v.z>26.1&&v.z<27.5))hi.push(i);else if(v.y>1.55&&v.y<1.7&&v.x>30&&v.x<33&&tg<0)tg=i}
+   if(hi.length&&tg>=0){const tx=P.getX(tg),ty=P.getY(tg),tz=P.getZ(tg);hi.forEach(i=>P.setXYZ(i,tx,ty,tz));P.needsUpdate=true;o.geometry.computeBoundingSphere()}}});
  seen.forEach(i=>{if(i>=0&&i<1506)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2C=gl.scene;
 }
 const uLand={value:0};
