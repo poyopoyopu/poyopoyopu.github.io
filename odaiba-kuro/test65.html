@@ -515,7 +515,7 @@ void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(c
 vec3 t=texture2D(map,vUv).rgb;if(uP0>.5&&vUv.x<.0157&&vUv.y<.0079)t=(vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47))*(uBK>.5?1.:1.29);
 // v58:テクスチャを明るく(ムーちゃん作 lod2/lod2c-bright。周辺9メッシュ lod2b は同じカーブをここで掛ける)。窓明かりの判定は明るくする前の明るさで行い、夜の灯り方を変えない
 vec3 t0=t;float lum=dot(t,vec3(.3,.59,.11));if(uBK>.5){vec3 s=clamp((t-.6667)/.3333,0.,1.);t=mix(t*1.3,.8667+.1333*(2.*s-s*s),step(.6667,t));}else lum/=1.29;
-float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 td=pow(t,vec3(.62))*1.05+vec3(.05,.055,.065);vec3 c=mix(t*lt*.2,td*lt*1.18,uDay);
+float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);float ld=.4+.52*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.08*abs(n.y);vec3 td=pow(t,vec3(.8))*.98+vec3(.025,.03,.04);vec3 c=mix(t*lt*.2,td*ld*1.22,uDay);
 // 橋と高架(uRd):建物と同じ持ち上げ方だと下の航空写真より白く浮くので、素の写真の濃さを基準にする。真っ白な面は明るさを抑える
 if(uRd>.5){float up=smoothstep(.45,.75,abs(n.y));vec3 r=t0*mix(.62+.38*lt,.82,up);float L=dot(r,vec3(.3,.59,.11));if(L>.4)r*=(.4+(L-.4)*.3)/L;c=mix(r*.17,r,uDay);}
 // 夜の窓明かり(2026-12-08):壁の暗い所(ガラス)だけ、階ごとの格子でランダムに灯す
@@ -642,6 +642,10 @@ async function loadGround(){
   const pm=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,uniforms:Object.assign({},lm.uniforms),vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
    fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;void main(){if(uYA<1975.)discard;vec3 c=vec3(.05,.053,.06);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.16,.5),a*.8,uDay);else c=mix(c,vec3(.42,.43,.44),uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
   const pms=new THREE.Mesh(pg,pm);city.add(pms);window.PIERS=pms}
+ if(window.DEAI_T){DEAI_T.material=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:Object.assign({},lm.uniforms),vertexShader:'varying vec3 w,nn;void main(){nn=normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+  fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w,nn;void main(){vec3 c;if(abs(nn.y)>.5){c=vec3(.05,.053,.06);vec3 a=aer(w);if(a.x>=0.)c=mix(mix(c,a*.16,.5),a*.8,uDay);else c=mix(c,vec3(.42,.43,.44),uDay);}
+  else{float lt=.5+.3*max(dot(normalize(nn),normalize(vec3(-.4,.8,.3))),0.);float st=1.-.12*step(.94,fract(w.y*3.));c=mix(vec3(.02),vec3(.46,.46,.44)*lt*st,uDay);}
+  float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`})}
  uLand.value=1;// v57:埋め立ては landyear.png で地点ごとに出す(全体を一度に沈める方式はやめた)
  // 道路(PLATEAU 道路モデル)
  const rp=new Float32Array(meta.rv*3);for(let i=0;i<meta.rv;i++){rp[i*3]=RV[i*2]*.05;rp[i*3+1]=.47;rp[i*3+2]=RV[i*2+1]*.05}
@@ -685,7 +689,7 @@ function cutBall(sc){const v=new THREE.Vector3();sc.updateMatrixWorld(true);sc.t
 // v66b:写真付きの建物と同じ明るさの付け方をする材質(足した球と高架が浮いて見えないように)。col はシェーダー内で t(素の色)と e(空の映り込み)を決める
 const lookMat=body=>new THREE.ShaderMaterial({uniforms:{uDay:DAY,uF:{value:FOG},uFog:{value:BG}},vertexShader:'varying vec3 vW,vN,vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
  fragmentShader:`precision highp float;uniform float uDay,uF;uniform vec3 uFog;varying vec3 vW,vN,vL;void main(){vec3 n=normalize(vN),t,e=vec3(0.);`+body+`
-float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);vec3 td=pow(t,vec3(.62))*1.05+vec3(.05,.055,.065);vec3 c=mix(t*lt*.2,td*lt*1.18,uDay)+e*uDay;
+float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);float ld=.4+.52*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.08*abs(n.y);vec3 td=pow(t,vec3(.8))*.98+vec3(.025,.03,.04);vec3 c=mix(t*lt*.2,td*ld*1.22,uDay)+e*uDay;
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
 // TOYOTA ARENA TOKYO(MEGA WEB跡地、2025年10月開業)。最高高さ35m・建物高さ28m(建築計画のお知らせ、ムーちゃん調べ)。敷地は© OpenStreetMap contributors(way 328162164)。
 // v62(2026-12-09):建物の輪郭(メインアリーナの楕円 約123×141m・南棟・西棟)を、ムーちゃんが完成後の航空写真(Esri World Imagery、2025年撮影)からトレースしたもの(±5m程度)に置き換えた。北東の小棟はOSM way 1120987245。
@@ -966,11 +970,17 @@ t*=1.-.18*step(.93,fract(s*1.6));if(abs(n.y)<.5)t=vec3(.2,.21,.22);`):stdM(0xa7a
  const prof=[[-HL-RL,G],[-HL,YD],[HL,YD],[HL+RL,G]];
  for(let i=0;i<3;i++){if(LD&&i!==1)continue;const [t0,y0]=prof[i],[t1,y1]=prof[i+1];quad(P(t0,-W/2,y0),P(t1,-W/2,y1),P(t1,W/2,y1),P(t0,W/2,y0));quad(P(t0,-W/2,y0-.08),P(t0,W/2,y0-.08),P(t1,W/2,y1-.08),P(t1,-W/2,y1-.08));
   [-1,1].forEach(sd=>{quad(P(t0,sd*W/2,y0),P(t0,sd*W/2,y0-.08),P(t1,sd*W/2,y1-.08),P(t1,sd*W/2,y1));if(LD)quad(P(t0,sd*W/2,y0),P(t1,sd*W/2,y1),P(t1,sd*W/2,y1+.1),P(t0,sd*W/2,y0+.1))})}
- // v66c:?lod2 の両端は、浮いた板の坂ではなく地面まで詰まった階段(幅は床より狭く、両側に壁)。段数・長さはイメージ
- if(LD){const NS=14,SL=2.4,SW=1.7,GY=.46;[-1,1].forEach(e=>{for(let k=0;k<NS;k++){const a=e*(HL+SL*k/NS),b=e*(HL+SL*(k+1)/NS),h=YD-(YD-GY)*(k+.5)/NS,h2=YD-(YD-GY)*(k+1.5)/NS;
-  quad(P(a,-SW/2,h),P(b,-SW/2,h),P(b,SW/2,h),P(a,SW/2,h));quad(P(b,-SW/2,h),P(b,-SW/2,Math.max(GY,h2)),P(b,SW/2,Math.max(GY,h2)),P(b,SW/2,h));
-  [-1,1].forEach(sd=>quad(P(a,sd*SW/2,GY),P(b,sd*SW/2,GY),P(b,sd*SW/2,h),P(a,sd*SW/2,h)))}
-  [-1,1].forEach(sd=>quad(P(e*HL,sd*SW/2,YD),P(e*(HL+SL),sd*SW/2,GY),P(e*(HL+SL),sd*SW/2,GY+.1),P(e*HL,sd*SW/2,YD+.1)))})}
+ // v66d:?lod2 の両端。実物は両側の広場が道路より高い所にあり、橋はその広場どうしをつなぐ(下を道路が通る)。データの地面は平らなので、
+ // 階段ではなく、橋の床の高さの広場(上面は航空写真、側面はコンクリート)を両端に置く。広場の広さはイメージ
+ if(LD){const TL=2.2,TW=4.6,GY=.44,tq=[];const tqd=(a,b,c,d)=>tq.push(...a,...b,...c,...a,...c,...d);
+  [-1,1].forEach(e=>{const a=e*(HL-.05),b=e*(HL+TL),y=YD-.005;const p=(t,o,yy)=>P(t,o,yy);
+   tqd(p(a,-TW/2,y),p(a,TW/2,y),p(b,TW/2,y),p(b,-TW/2,y));
+   tqd(p(b,-TW/2,y),p(b,TW/2,y),p(b,TW/2,GY),p(b,-TW/2,GY));
+   [-1,1].forEach(sd=>tqd(p(a,sd*TW/2,GY),p(b,sd*TW/2,GY),p(b,sd*TW/2,y),p(a,sd*TW/2,y)));
+   [-1,1].forEach(sd=>{const o0=sd*W/2,o1=sd*TW/2;tqd(p(a,o0,GY),p(a,o1,GY),p(a,o1,y),p(a,o0,y))})});
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(tq,3));tg.computeVertexNormals();
+  const tm=new THREE.Mesh(tg,lookMat('t=vec3(.36,.36,.35);'));tm.material.side=THREE.DoubleSide;scene.add(tm);window.DEAI_T=tm;
+  things.push({f:y=>{tm.visible=y>1997.4}})}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q,3));g.computeVertexNormals();const dk=new THREE.Mesh(g,m);scene.add(dk);
  things.push({f:y=>{if(LD)dk.visible=y>1997.4;else setFade(dk,sm(1997.3,1997.6,y))}})}
 
@@ -1048,11 +1058,15 @@ t*=1.-.18*step(.93,fract(s*1.6));if(abs(n.y)<.5)t=vec3(.2,.21,.22);`):stdM(0xa7a
  }
  label('oedo','大江戸温泉物語',g,3.2);things.push({f:y=>setFade(g,on(y,2003.2,2021.68))})}
 // v66:フジテレビの球体展望室(直径約32m)。PLATEAUの形は角ばった多面体なので、その中心(元データの頂点から球を当てはめ)に滑らかな球をかぶせる。1997年から
-{const m=new THREE.Mesh(new THREE.SphereGeometry(1.64,64,48),lookMat(`vec3 q=normalize(vL);float lon=atan(q.z,q.x)*28./6.2832,lat=asin(clamp(q.y,-1.,1.))*18./3.1416;
-float gx=abs(fract(lon)-.5),gy=abs(fract(lat)-.5);float line=max(smoothstep(.5-fwidth(lon)*1.5,.5,gx),smoothstep(.5-fwidth(lat)*1.5,.5,gy));
-t=vec3(.27,.31,.36)*(1.-.22*line)*(.96+.08*fract(sin(dot(floor(vec2(lon,lat)),vec2(12.9,78.2)))*43758.5));
-float win=smoothstep(-.2,-.17,q.y)*(1.-smoothstep(-.02,.01,q.y));t=mix(t,vec3(.07,.11,.17),win*(1.-.5*line));
-e=vec3(.05,.07,.1)*pow(max(q.y,0.),2.);`));m.position.set(-12.115,11.148,33.459);scene.add(m);window.FUJISPH=m;things.push({f:y=>{m.visible=y>1997.2}})}
+{const m=new THREE.Mesh(new THREE.SphereGeometry(1.64,96,64),lookMat(`vec3 q=normalize(vL);float lon=atan(q.z,q.x)*40./6.2832,lat=asin(clamp(q.y,-1.,1.))*24./3.1416;
+float gx=abs(fract(lon)-.5),gy=abs(fract(lat)-.5);float line=max(smoothstep(.5-fwidth(lon),.5,gx),smoothstep(.5-fwidth(lat),.5,gy))*.5;
+float pn=fract(sin(dot(floor(vec2(lon,lat)),vec2(12.9,78.2)))*43758.5);
+vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float fr=.35+.65*pow(1.-max(dot(-V,n),0.),3.);
+vec3 sky=mix(vec3(.22,.23,.25),vec3(.50,.55,.62),smoothstep(-.05,.5,Rf.y));sky=mix(vec3(.16,.16,.15),sky,smoothstep(-.25,.02,Rf.y));
+float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),60.);
+float win=smoothstep(-.2,-.18,q.y)*(1.-smoothstep(-.03,-.01,q.y));
+t=vec3(.20,.21,.23)*(.9+.2*pn)*(1.-.35*line);t=mix(t,vec3(.05,.07,.1),win);
+e=(sky*fr*(1.-.4*win)*(1.-.3*line)+vec3(1.,.97,.9)*sp*1.2)*.5;`));m.position.set(-12.115,11.148,33.459);scene.add(m);window.FUJISPH=m;things.push({f:y=>{m.visible=y>1997.2}})}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 // v65:PLATEAUの土地利用がある範囲(台場側533936と芝浦側533935の切り抜き)では、このイメージの板を描かない。運河や海が灰色の板で埋まっていた
 const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
