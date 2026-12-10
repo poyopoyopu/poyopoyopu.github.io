@@ -221,3 +221,10 @@ PLATEAU 2025年度版 dem（第2次メッシュ533936、TIN）を、台場・青
 - archives/plateau2025-bldg-72-73-83.zip.b64.part00〜20 → plateau2025-bldg-72-73-83.zip（70,676,253バイト）
   - bldg GML＋テクスチャ：53393672（586枚）・53393673（606枚）・53393683（1,215枚）
 - ファイル数とサイズは配布ZIPの目録と全件照合済み
+
+## PLATEAU 2025 bldg 53393663（有明）＋ dem 63（2026-12-10）
+
+- archives/plateau2025-bldg-63.zip.b64.part00〜05 → plateau2025-bldg-63.zip（16,922,218バイト）
+  - bldg GML＋テクスチャ631枚（PLATEAU 2025年度版・江東区、udx/bldg の階層のまま）。旧版の gml-bldg-brid.zip 収録分とは別版なので、2025版で取り直した
+- archives/dem-53393663-koto.zip.b64.part00 → dem-53393663-koto.zip（1,317,364バイト）
+  - 江東区版 dem のメッシュ53393663分の切り抜き（TINのまま、三角形87,597枚）。前回の dem 切り抜き（41/42/51/52/53）に入っていなかった分
