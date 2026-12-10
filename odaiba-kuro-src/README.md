@@ -191,3 +191,9 @@ PLATEAU 港区 2025年度版 CityGML（未加工。ただし luse のみ下記�
   - 使用図郭は272枚（09LD系、港区・品川区・中央区・江東区）。図郭の無い海上部分は黒で記録されている範囲がある
 - rainbow-bridge-tower.md：レインボーブリッジ主塔の形の資料メモ（高さ126m・頂部アーチ状横梁などの公開資料＋PLATEAU brid LOD2からの実測値）
 - geojson/shibaura-piers.geojson：芝浦ループまわりの桟橋（OpenStreetMap、man_made=pier 11件＝面9・線2。範囲 緯度35.632〜35.641・経度139.752〜139.762。leisure=marina・mooring・waterway=dock は範囲内に無し）。出典：© OpenStreetMap contributors（ODbL）
+
+## brid テクスチャ追加（台場・青海まわり、2026-12-10）
+
+- archives/brid-appearance-central.zip.b64.part00〜04 → brid-appearance-central.zip（16,697,429バイト、120ファイル）
+  - PLATEAU 2025年度版 brid の appearance テクスチャ。53393641（港区、28枚）・53393651（港区、39枚）・53393653（江東区、53枚）。パスは `udx/brid/<メッシュ>_brid_6697_appearance/` のまま
+  - gml-bldg-brid.zip に GML だけで画像が無かった分の補完（有明ジャンクション・台場／青海の歩道橋用）
