@@ -399,6 +399,13 @@ async function loadDem(){const m=await (await fetch('dem67.json?v=2')).json();co
   fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){if(landGone(w))discard;vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 nn=cl>1e-7?cr/cl:vec3(0,1,0);float up=abs(nn.y);
   vec3 c=vec3(.045,.05,.058)+vec3(.006)*(h(floor(w.xz*40.))-.5);vec3 a=aer(w);float sh=mix(.72,1.,smoothstep(.35,.85,up));if(a.x>=0.)c=mix(mix(c,a*.15,.5),a*.8*sh,uDay);else c=mix(c,vec3(.4,.424,.448)*sh,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
  const ms=new THREE.Mesh(g,mat);ms.frustumCulled=false;city.add(ms);window.TERRAIN=ms;window.REFL_HIDE&&REFL_HIDE.push(ms);
+ // v67:地形demには橋・デッキが入っていないので、道路をまたぐ歩行者デッキが溝(凹)に見えていた。有明3丁目(コナミの北西)の広場デッキを、都の写真(2023年春)の輪郭で板として足す。上面の高さは両側の広場のdem(約10m)にそろえ、厚さ約1.2m
+ {const D=[[102.61,-5.44],[108.71,-9.19],[110.05,-6.77],[104.39,-3.42]],T=1.012,B=.89,pos=[];const tri=(a,b,c)=>pos.push(...a,...b,...c);
+  const t=D.map(([x,z])=>[x,T,z]),b=D.map(([x,z])=>[x,B,z]);tri(t[0],t[1],t[2]);tri(t[0],t[2],t[3]);tri(b[0],b[2],b[1]);tri(b[0],b[3],b[2]);
+  for(let i=0;i<4;i++){const j=(i+1)%4;tri(t[i],b[i],b[j]);tri(t[i],b[j],t[j])}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));dg.computeVertexNormals();
+  const dk=new THREE.Mesh(dg,aerMat('vec3(.42,.43,.45)'));city.add(dk);window.DECK_ARIAKE=dk;
+  if(typeof things!=='undefined')things.push({f:y=>{dk.visible=y>1996}})}
  if(window.FLAME){const y=demH(FLAME.position.x,FLAME.position.z);if(y)FLAME.position.y=y-.45}}
 function aerMat(side,th=.7){return new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:Object.assign({uF:{value:FOG*.85},uFog:{value:BG}},AERU),
  vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
