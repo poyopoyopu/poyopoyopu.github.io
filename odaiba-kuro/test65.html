@@ -704,7 +704,7 @@ const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshSta
 // v66c:フジテレビの球は、元データでは球の形がそのまま下まで伸びた筒になっている(実物に筒は無い)。筒とドームの面を抜く(球は別に足している)
 function cutBall(sc){const v=new THREE.Vector3();sc.updateMatrixWorld(true);sc.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const P=o.geometry.attributes.position,ix=o.geometry.index.array,keep=[];let n=0;
  for(let i=0;i<ix.length;i+=3){let inn=true,top=-1e9;for(let k=0;k<3&&inn;k++){v.fromBufferAttribute(P,ix[i+k]).applyMatrix4(o.matrixWorld);if(Math.hypot(v.x+12.115,v.z-33.459)>1.72)inn=false;top=Math.max(top,v.y)}
-  if(inn&&top>4)n++;else keep.push(ix[i],ix[i+1],ix[i+2])}
+  if(inn)n++;else keep.push(ix[i],ix[i+1],ix[i+2])}// v66g:筒の下の底(お椀形)も抜く。球の下は実物では吹き抜け
  if(n)o.geometry.setIndex(keep)})}
 // v66b:写真付きの建物と同じ明るさの付け方をする材質(足した球と高架が浮いて見えないように)。col はシェーダー内で t(素の色)と e(空の映り込み)を決める
 const lookMat=body=>new THREE.ShaderMaterial({uniforms:{uDay:DAY,uF:{value:FOG},uFog:{value:BG}},vertexShader:'varying vec3 vW,vN,vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
