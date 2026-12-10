@@ -534,13 +534,13 @@ async function loadCity(){
  LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
 }
 // v67c:iPhoneで読み込みの途中に落ちる件(メモリの上限ぎりぎり)。①写真付きのファイルは同時に読まず1個ずつ、前のが画面に載ってから次へ(ローディングは長くなる)
-// ②iPhoneでは遠くの建物(lod2b周辺・lod2d芝浦)と橋の写真を縦横半分に縮める(メモリは1/4)。近くの中心・有明・豊洲・駅まわりはそのまま。?full で縮めない、?half でPCでも縮める
+// ②iPhoneでは写真を縦横半分に縮める(メモリは1/4)。v67d:それでもガンダムのあたりで落ちたので、お台場の中心(lod2)以外の建物・橋と、航空写真(都の2023年版z17以外)も縮める。?full で縮めない、?half でPCでも縮める
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 const HALF=Q.has('half')||(IOS&&!Q.has('full'));let LQ=Promise.resolve();
 async function halfTex(gl){const S=new Set();gl.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)S.add(o.material.map)});
  for(const t of S){const im=t.image;if(!im||!im.width||im.width<=512)continue;const w=im.width>>1,h=im.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
   try{t.image=await createImageBitmap(c)}catch(e){t.image=c}if(t.image!==c){c.width=c.height=0}if(im.close)im.close();t.needsUpdate=true}}
-function qL(ld){const f=ld.loadAsync.bind(ld);ld.loadAsync=(u,p)=>{const r=LQ.then(()=>f(u,p)).then(async g=>{if(HALF&&/^(lod2b|lod2d|brid-)/.test(u))await halfTex(g);return g});
+function qL(ld){const f=ld.loadAsync.bind(ld);ld.loadAsync=(u,p)=>{const r=LQ.then(()=>f(u,p)).then(async g=>{if(HALF&&/^(lod2[b-f]|tower|brid-)/.test(u))await halfTex(g);return g});
  LQ=r.catch(()=>{}).then(()=>new Promise(res=>setTimeout(res,IOS?700:150)));return r}}
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
 let tMat=null;
@@ -1327,7 +1327,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=match
 // 年代別の航空写真(国土地理院「地理院タイル」の過去空中写真と全国最新写真。範囲はaerial.jpgと同じ。年のつまみで切り替え、2026-12-09)
 const AERS=[[1944,'aerial-1947.jpg'],[1956,'aerial-1965.jpg'],[1970.5,'aerial-1976.jpg'],[1978.5,'aerial-1981.jpg'],[1983,'aerial-1985.jpg'],[1986.5,'aerial-1988.jpg'],[1997.5,'aerial-2007.jpg'],[2014,'aerial.jpg']];
 // 写真はImageBitmapで読み、GPUへ送ったら元画像を捨てる(iPhoneのメモリ対策、2026-12-09 v38)
-const bmpTex=u=>typeof createImageBitmap==='undefined'?new THREE.TextureLoader().loadAsync(u):new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY'}).loadAsync(u).then(b=>{const t=new THREE.Texture(b);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{if(b.close)b.close();t.onUpdate=null};return t});
+const bmpTex=u=>typeof createImageBitmap==='undefined'?new THREE.TextureLoader().loadAsync(u):new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY'}).loadAsync(u).then(async b=>{if(HALF&&!/z17/.test(u)&&b.width>1024){const w=b.width>>1,h=b.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);try{const nb=await createImageBitmap(c);b.close();b=nb}catch(e){}c.width=c.height=0}const t=new THREE.Texture(b);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{if(b.close)b.close();t.onUpdate=null};return t});
 const AERTX={};let aerOn=false,aerWant=null,aerCur=null,aerY=2026,z17P=null,aerT=0,aerBusy=false,aerGen=0;
 const aerFor=y=>{let f=null;AERS.forEach(([a,n])=>{if(y>=a)f=n});return f};
 // 写真は1枚ずつ読む。年が動いている間は読まず、止まってから0.35秒後に読む(閉じた時に複数枚を同時に読んで落ちていた、2026-12-09 v37)
