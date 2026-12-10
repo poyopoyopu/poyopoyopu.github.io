@@ -389,16 +389,22 @@ const DEMT={value:(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,0]),
 // v66k:地形の面は格子の中心どうしを結ぶので、縁の半マス(約2.5m)が空いて海の色が線になって見えていた。縁から半マス以内は平らな地面を残して隙間を埋める
 const DEMGL='uniform sampler2D uDM;uniform vec4 uDB;bool demOn(vec3 w){vec2 t=(w.xz-uDB.xy)/uDB.zw,e=.3/uDB.zw;return t.x>e.x&&t.x<1.-e.x&&t.y>e.y&&t.y<1.-e.y&&texture2D(uDM,t+e).r>.5&&texture2D(uDM,t-e).r>.5&&texture2D(uDM,t+vec2(e.x,-e.y)).r>.5&&texture2D(uDM,t+vec2(-e.x,e.y)).r>.5;}';
 window.DEM=null;function demH(x,z){const D=window.DEM;if(!D)return null;const fx=(x-D.x0)/D.c-.5,fz=(z-D.z0)/D.c-.5,i=Math.floor(fx),j=Math.floor(fz);let s=0,ws=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=D.w||jj>=D.h)continue;const v=D.q[jj*D.w+ii];if(!v)continue;const wt=(a?fx-i:1-(fx-i))*(b?fz-j:1-(fz-j))+1e-4;s+=v*wt;ws+=wt}return ws?s/ws/D.scale:null}
-async function loadDem(){const m=await (await fetch('dem67.json?v=2')).json();const r=await fetch('dem67.bin.gz?v=2');const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const q=new Uint16Array(buf);
+async function loadDem(){const m=await (await fetch('dem67.json?v=3')).json();const r=await fetch('dem67.bin.gz?v=3');const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const q=new Uint16Array(buf);
  const D=Object.assign({q},m);window.DEM=D;const W=m.w,H=m.h,c=m.c;
  const mk=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mk[i]=q[i]?255:0;const t=new THREE.DataTexture(mk,W,H,THREE.RedFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;DEMT.value=t;DEMB.value.set(m.x0,m.z0,W*c,H*c);
- const id=new Int32Array(W*H).fill(-1),P=[];let n=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=q[j*W+i];if(!v)continue;id[j*W+i]=n++;P.push(m.x0+(i+.5)*c,v/m.scale,m.z0+(j+.5)*c)}
- const I=[];for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=id[j*W+i],b=id[j*W+i+1],cc=id[(j+1)*W+i],d=id[(j+1)*W+i+1];if(a>=0&&b>=0&&cc>=0&&d>=0){I.push(a,cc,b,b,cc,d)}else{const v=[a,b,d,cc].filter(k=>k>=0);if(v.length===3)I.push(v[0],v[2],v[1])}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(I):new Uint16Array(I),1));
+ // v67b:豊洲まで広げたら三角形が約2.5倍になり、iPhoneがスクロール中に落ちた。元の範囲(z>=-38)は0.5m格子のまま、南の追加分(豊洲・有明北)は1m格子に間引く。組み立ても型付き配列にしてメモリの山を小さくする
+ const jS=Math.max(0,Math.min(H-1,Math.round((-38-m.z0)/c)));
+ const cnt=(j0,j1,st)=>{let n=0,t=0;for(let j=j0;j<=j1;j+=st)for(let i=0;i<W;i+=st)if(q[j*W+i])n++;for(let j=j0;j+st<=j1;j+=st)for(let i=0;i+st<W;i+=st)t+=2;return[n,t]};
+ const part=(j0,j1,st)=>{const [nv,nt]=cnt(j0,j1,st),P=new Float32Array(nv*3),I=new Uint32Array(nt*3),id=new Int32Array(W*H);let n=0,k=0;
+  for(let j=j0;j<=j1;j+=st)for(let i=0;i<W;i+=st){const v=q[j*W+i];if(!v){id[j*W+i]=-1;continue}id[j*W+i]=n;P[n*3]=m.x0+(i+.5)*c;P[n*3+1]=v/m.scale;P[n*3+2]=m.z0+(j+.5)*c;n++}
+  for(let j=j0;j+st<=j1;j+=st)for(let i=0;i+st<W;i+=st){const z=j*W+i,a=q[z]?id[z]:-1,b=q[z+st]?id[z+st]:-1,cc=q[z+st*W]?id[z+st*W]:-1,d=q[z+st*W+st]?id[z+st*W+st]:-1;
+   if(a>=0&&b>=0&&cc>=0&&d>=0){I[k++]=a;I[k++]=cc;I[k++]=b;I[k++]=b;I[k++]=cc;I[k++]=d}else{const v=[a,b,d,cc].filter(x=>x>=0);if(v.length===3){I[k++]=v[0];I[k++]=v[2];I[k++]=v[1]}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(n>65535?I.slice(0,k):new Uint16Array(I.subarray(0,k)),1));return g};
+ const parts=[part(jS,H-1,1)];if(jS>0)parts.push(part(0,jS,2));
  const mat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:Object.assign({uF:{value:FOG*.8},uFog:{value:BG}},AERU,{uUBG:{value:1}}),vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){if(landGone(w))discard;vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 nn=cl>1e-7?cr/cl:vec3(0,1,0);float up=abs(nn.y);
   vec3 c=vec3(.045,.05,.058)+vec3(.006)*(h(floor(w.xz*40.))-.5);vec3 a=aer(w);float sh=mix(.72,1.,smoothstep(.35,.85,up));if(a.x>=0.)c=mix(mix(c,a*.15,.5),a*.8*sh,uDay);else c=mix(c,vec3(.4,.424,.448)*sh,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
- const ms=new THREE.Mesh(g,mat);ms.frustumCulled=false;city.add(ms);window.TERRAIN=ms;window.REFL_HIDE&&REFL_HIDE.push(ms);
+ const ms=new THREE.Group();parts.forEach(g=>{const p=new THREE.Mesh(g,mat);p.frustumCulled=false;ms.add(p)});city.add(ms);window.TERRAIN=ms;window.REFL_HIDE&&REFL_HIDE.push(ms);
  // v67:地形demには橋・デッキが入っていないので、道路をまたぐ歩行者デッキが溝(凹)に見えていた。有明3丁目(コナミの北西)の広場デッキを、都の写真(2023年春)の輪郭で板として足す。上面の高さは両側の広場のdem(約10m)にそろえ、厚さ約1.2m
  {const D=[[102.61,-5.44],[108.71,-9.19],[110.05,-6.77],[104.39,-3.42]],T=1.012,B=.89,pos=[];const tri=(a,b,c)=>pos.push(...a,...b,...c);
   const t=D.map(([x,z])=>[x,T,z]),b=D.map(([x,z])=>[x,B,z]);tri(t[0],t[1],t[2]);tri(t[0],t[2],t[3]);tri(b[0],b[2],b[1]);tri(b[0],b[3],b[2]);
