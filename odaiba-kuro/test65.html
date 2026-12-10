@@ -654,7 +654,7 @@ async function loadTrees(){
 }
 async function loadGround(){
  await loadDem().catch(e=>console.error('dem',e));
- const meta=await (await fetch('ground65.json?v=65')).json();const res=await fetch('ground65.bin.gz?v=65');const total=meta.gz;let got=0;
+ const meta=await (await fetch('ground65.json?v=66i')).json();const res=await fetch('ground65.bin.gz?v=66i');const total=meta.gz;let got=0;
  const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.8+.15*got/total,`土地と道路を読み込み中 ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`);c.enqueue(ch)}});
  const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  let o=0;const LV=new Int16Array(buf,o,meta.lv*2);o+=meta.lv*4;const LC=new Uint8Array(buf,o,meta.lv);o+=meta.lv;o+=(4-o%4)%4;const LI=new Uint32Array(buf,o,meta.li);o+=meta.li*4;
