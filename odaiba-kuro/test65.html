@@ -384,11 +384,11 @@ const LYT={value:(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255])
 const AERGL='uniform sampler2D uAer,uAer17,uAer18,uAO;uniform float uDay,uHas,uZ17,uZ18,uYA;uniform vec4 uB18;uniform sampler2D uLY,uBM;float landYear(vec3 w){{vec2 bt=(w.xz-vec2(-200.,-160.))/vec2(400.,290.);if(bt.x>0.&&bt.x<1.&&bt.y>0.&&bt.y<1.&&texture2D(uBM,bt).r>.5)return 9999.;}{vec2 q=w.xz-vec2(-92.28,-63.80);float bs=dot(q,vec2(-0.93110,-0.36477)),bo=abs(-0.93110*q.y-(-0.36477)*q.x);if(bs>-3.&&bs<58.&&bo<2.2)return 9999.;}if((w.x>-196.&&w.x<-161.&&w.z>-101.&&w.z<-64.)||(w.x>-134.&&w.x<-72.&&w.z>-88.&&w.z<-55.))return 1992.6;float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return 1800.;return 1850.+texture2D(uLY,vec2(u,1.-v)).r*150.;}float lyh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}bool landGone(vec3 w){return uYA<landYear(w)+(lyh(floor(w.xz*3.))-.5)*1.5;}uniform sampler2D uLotO,uLotP;vec3 lot(vec3 w,vec3 c){vec2 p=w.xz;if(uYA<2023.02||uYA>2023.53){vec2 t=(p-vec2(3.738,62.254))/vec2(15.047,16.989);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotP,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a);}}if(uYA>2025.05){vec2 t=(p-vec2(-45.8,99.8))/vec2(23.0,18.0);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture2D(uLotO,vec2(t.x,1.-t.y));c=mix(c,L.rgb,L.a*smoothstep(2025.05,2025.3,uYA));}}return c;}vec3 aer(vec3 w){if(uHas<.5)return vec3(-1.);float dl=w.x/9048.0434;float r=-w.z/11132.*.01745329252;float yy=r*1.2303212+.4408991*r*r;float u=(dl+.035399)/.076904;float v=(.00058623139-yy)/(.00058623139+.00056424330);if(u<0.||u>1.||v<0.||v>1.)return vec3(-1.);vec3 c=texture2D(uAer,vec2(u,1.-v)).rgb;if(max(c.r,max(c.g,c.b))<.03)return vec3(-1.);float e=smoothstep(0.,.045,min(min(u,1.-u),min(v,1.-v)));c=mix(vec3(.5,.53,.56),c,e);if(uZ17>.5){float u2=(dl+.013427)/.038452;float v2=(.00025067446-yy)/(.00025067446+.00042099400);if(u2>.002&&u2<.998&&v2>.002&&v2<.998){float e2=smoothstep(.0,.06,min(min(u2,1.-u2),min(v2,1.-v2)));c=mix(c,texture2D(uAer17,vec2(u2,1.-v2)).rgb,e2);}}if(uZ18>.5){float u3=(dl-uB18.x)/(uB18.y-uB18.x);float v3=(uB18.z-yy)/(uB18.z-uB18.w);if(u3>0.&&u3<1.&&v3>0.&&v3<1.){float e3=smoothstep(0.,.08,min(min(u3,1.-u3),min(v3,1.-v3)));c=mix(c,texture2D(uAer18,vec2(u3,1.-v3)).rgb,e3);}}if(uZ17>.5){float u4=(dl+.013427)/.038452;float v4=(.00025067446-yy)/(.00025067446+.00042099400);if(u4>0.&&u4<1.&&v4>0.&&v4<1.)c*=texture2D(uAO,vec2(u4,1.-v4)).r;}return lot(w,c);}';
 // v66e:足した橋・高架を地面になじませる。上を向いた面は地面と同じ航空写真、横の面はコンクリート(下ほど暗い)
 const AERU={uAer:AERT,uAer17:AER17,uZ17:Z17,uAer18:AER18,uZ18:Z18,uB18:B18,uHas:HAS,uYA:YA,uLotO:LOTO,uLotP:LOTP,uLY:LYT,uBM:BMT,uAO:AOT,uDay:DAY};
-function aerMat(side){return new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:Object.assign({uF:{value:FOG*.85},uFog:{value:BG}},AERU),
+function aerMat(side,th=.7){return new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:Object.assign({uF:{value:FOG*.85},uFog:{value:BG}},AERU),
  vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
  fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;void main(){vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);float up=abs(n.y);
  vec3 sd=`+side+`;float lt=.55+.4*max(dot(n*sign(n.y+1e-4),normalize(vec3(-.4,.8,.3))),0.);float ao=mix(.62,1.,smoothstep(.45,2.2,w.y));vec3 cs=mix(sd*.12,sd*lt*ao,uDay);
- vec3 c=cs;if(up>.7){vec3 a=aer(w);vec3 ct=a.x>=0.?mix(a*.16,a*.8,uDay):mix(sd*.12,sd*1.05,uDay);c=mix(cs,ct,smoothstep(.7,.85,up));}
+ vec3 c=cs;if(up>`+th.toFixed(2)+`){vec3 a=aer(w);vec3 ct=a.x>=0.?mix(a*.16,a*.8,uDay):mix(sd*.12,sd*1.05,uDay);c=mix(cs,ct,smoothstep(`+th.toFixed(2)+`,`+(th+.15).toFixed(2)+`,up));}
  float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`})}
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 const cam=new THREE.PerspectiveCamera(40,1,4,6000);
@@ -515,18 +515,26 @@ async function loadLod2(tex,tex0,H){
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutBall(gl.scene);
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
  tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uAT:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
-  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
-void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{g=smoothstep(uSY-.25,uSY+.85,uY);}
+  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG,vFj;
+void main(){vUv=uv;vFj=step(abs(_bid-540.),.5);vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{g=smoothstep(uSY-.25,uSY+.85,uY);}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
+  fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG,vFj;
 void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
 vec3 t=texture2D(map,vUv).rgb;bool ph=uP0>.5&&vUv.x<.0157&&vUv.y<.0079;if(ph)t=(vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47))*(uBK>.5?1.:1.29);
 // v58:テクスチャを明るく(ムーちゃん作 lod2/lod2c-bright。周辺9メッシュ lod2b は同じカーブをここで掛ける)。窓明かりの判定は明るくする前の明るさで行い、夜の灯り方を変えない
+// v66f:フジテレビ本社(建物番号540)は、写真の壁がにじんで見えるので、実物に近いアルミパネルとガラスの格子をきれいに描き直す(1階約4.9m・柱間約6.4mのイメージ)。暗い所(格子の奥)は写真の暗さを残す
+if(vFj>.5){float pl=dot(t,vec3(.3,.59,.11));vec3 q;if(abs(n.y)>.6){vec2 g=abs(fract(vW.xz/.32)-.5);q=vec3(.60,.61,.62)*(1.-.12*step(.47,max(g.x,g.y)));}
+ else{vec2 tg=normalize(vec2(-n.z,n.x));float u=dot(vW.xz,tg)/.64,v=(vW.y-.45)/.49;vec2 f=fract(vec2(u,v));float e=clamp(fwidth(u)+fwidth(v),.01,.3);
+  float ln=max(smoothstep(.03+e,.03,min(f.x,1.-f.x)),smoothstep(.05+e,.05,min(f.y,1.-f.y)));float win=smoothstep(.1-e,.1+e,f.x)*smoothstep(.9+e,.9-e,f.x)*smoothstep(.22-e,.22+e,f.y)*smoothstep(.86+e,.86-e,f.y)*(1.-.75*smoothstep(.04,.0,abs(f.x-.5)));
+  float hv=fract(sin(dot(floor(vec2(u,v)),vec2(17.3,91.7)))*43758.5);vec3 gl=mix(vec3(.13,.16,.21),vec3(.30,.36,.44),hv*.6+.2*f.y);
+  q=mix(vec3(.74,.75,.77),gl,win*(1.-step(.92,hv)*.0));q*=1.-.28*ln;}
+ t=mix(q,vec3(.09,.11,.14)+t*.15,smoothstep(.32,.16,pl));}
 vec3 t0=t;float lum=dot(t,vec3(.3,.59,.11));if(uBK>.5){vec3 s=clamp((t-.6667)/.3333,0.,1.);t=mix(t*1.3,.8667+.1333*(2.*s-s*s),step(.6667,t));}else lum/=1.29;
 float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);float ld=.4+.52*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.08*abs(n.y);vec3 td=pow(t,vec3(.8))*.98+vec3(.025,.03,.04);vec3 c=mix(t*lt*.2,td*ld*1.22,uDay);
 // 橋と高架(uRd):建物と同じ持ち上げ方だと下の航空写真より白く浮くので、素の写真の濃さを基準にする。真っ白な面は明るさを抑える
-if(uRd>.5){float up=smoothstep(.45,.75,abs(n.y));vec3 r=t0*mix(.62+.38*lt,.82,up);float L=dot(r,vec3(.3,.59,.11));if(L>.4)r*=(.4+(L-.4)*.3)/L;if(ph)r*=.8;r*=mix(.7,1.,smoothstep(.45,2.5,vW.y));c=mix(r*.17,r,uDay);
-if(uAT>.5&&abs(n.y)>.72){vec3 a=aer(vW);if(a.x>=0.)c=mix(c,mix(a*.16,a*.8,uDay),smoothstep(.72,.88,abs(n.y)));}}
+if(uRd>.5){float up=smoothstep(.45,.75,abs(n.y));vec3 r=t0*mix(.62+.38*lt,.82,up);float L=dot(r,vec3(.3,.59,.11));if(L>.34)r*=(.34+(L-.34)*.18)/L;if(ph)r*=.8;r*=mix(.7,1.,smoothstep(.45,2.5,vW.y));c=mix(r*.17,r,uDay);
+bool gc=ph||length(t0-vec3(.188,.195,.209))<.02;
+if(uAT>.5&&gc&&abs(n.y)>.72){vec3 a=aer(vW);if(a.x>=0.)c=mix(c,mix(a*.16,a*.8,uDay),smoothstep(.72,.88,abs(n.y)));}}
 // 夜の窓明かり(2026-12-08):壁の暗い所(ガラス)だけ、階ごとの格子でランダムに灯す
 if(uNW<.5&&uGlow<.5&&uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.z,n.x));float u0=dot(vW.xz,tg)*2.6,v0=vW.y*2.86;vec2 cel=floor(vec2(u0,v0)),f=fract(vec2(u0,v0));
  float e=clamp(fwidth(u0)+fwidth(v0),.02,.5),win=smoothstep(.12-e,.12+e,f.x)*smoothstep(.88+e,.88-e,f.x)*smoothstep(.22-e,.22+e,f.y)*smoothstep(.82+e,.82-e,f.y);
@@ -981,14 +989,15 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
   [-1,1].forEach(sd=>{quad(P(t0,sd*W/2,y0),P(t0,sd*W/2,y0-.08),P(t1,sd*W/2,y1-.08),P(t1,sd*W/2,y1));if(LD)quad(P(t0,sd*W/2,y0),P(t1,sd*W/2,y1),P(t1,sd*W/2,y1+.1),P(t0,sd*W/2,y0+.1))})}
  // v66d:?lod2 の両端。実物は両側の広場が道路より高い所にあり、橋はその広場どうしをつなぐ(下を道路が通る)。データの地面は平らなので、
  // 階段ではなく、橋の床の高さの広場(上面は航空写真、側面はコンクリート)を両端に置く。広場の広さはイメージ
- if(LD){const TL=2.2,TW=4.6,GY=.44,tq=[];const tqd=(a,b,c,d)=>tq.push(...a,...b,...c,...a,...c,...d);
-  [-1,1].forEach(e=>{const a=e*(HL-.05),b=e*(HL+TL),y=YD-.005;const p=(t,o,yy)=>P(t,o,yy);
-   tqd(p(a,-TW/2,y),p(a,TW/2,y),p(b,TW/2,y),p(b,-TW/2,y));
-   tqd(p(b,-TW/2,y),p(b,TW/2,y),p(b,TW/2,GY),p(b,-TW/2,GY));
-   [-1,1].forEach(sd=>tqd(p(a,sd*TW/2,GY),p(b,sd*TW/2,GY),p(b,sd*TW/2,y),p(a,sd*TW/2,y)));
-   [-1,1].forEach(sd=>{const o0=sd*W/2,o1=sd*TW/2;tqd(p(a,o0,GY),p(a,o1,GY),p(a,o1,y),p(a,o0,y))})});
+ if(LD){const TL=2.2,TW=4.6,GY=.44,SL=1.3,tq=[];const tqd=(a,b,c,d)=>tq.push(...a,...b,...c,...a,...c,...d);
+  // v66f:箱だと浮いて見えたので、外側3面は緩い土手(法面)にして、上も法面も航空写真を貼る。道路側の面だけ橋台の壁
+  [-1,1].forEach(e=>{const a=e*(HL-.05),b=e*(HL+TL),b2=e*(HL+TL+SL),y=YD-.005,w=TW/2,w2=TW/2+SL;
+   tqd(P(a,-w,y),P(a,w,y),P(b,w,y),P(b,-w,y));
+   tqd(P(b,-w,y),P(b,w,y),P(b2,w2,GY),P(b2,-w2,GY));
+   [-1,1].forEach(sd=>{tqd(P(a,sd*w,y),P(b,sd*w,y),P(b2,sd*w2,GY),P(a,sd*w2,GY))});
+   [-1,1].forEach(sd=>{tqd(P(a,sd*W/2,GY),P(a,sd*w2,GY),P(a,sd*w,y),P(a,sd*W/2,y))})});
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(tq,3));tg.computeVertexNormals();
-  const tm=new THREE.Mesh(tg,aerMat('vec3(.34,.35,.33)'));tm.material.side=THREE.DoubleSide;scene.add(tm);window.DEAI_T=tm;
+  const tm=new THREE.Mesh(tg,aerMat('vec3(.30,.31,.29)',.3));tm.material.side=THREE.DoubleSide;scene.add(tm);window.DEAI_T=tm;
   things.push({f:y=>{tm.visible=y>1997.4}})}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q,3));g.computeVertexNormals();const dk=new THREE.Mesh(g,m);scene.add(dk);
  things.push({f:y=>{if(LD)dk.visible=y>1997.4;else setFade(dk,sm(1997.3,1997.6,y))}})}
@@ -1076,6 +1085,12 @@ float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),60.);
 float win=smoothstep(-.2,-.18,q.y)*(1.-smoothstep(-.03,-.01,q.y));
 t=vec3(.20,.21,.23)*(.9+.2*pn)*(1.-.35*line);t=mix(t,vec3(.05,.07,.1),win);
 e=(sky*fr*(1.-.4*win)*(1.-.3*line)+vec3(1.,.97,.9)*sp*1.2)*.5;`));m.position.set(-12.115,11.148,33.459);scene.add(m);window.FUJISPH=m;things.push({f:y=>{m.visible=y>1997.2}})}
+// v66f:自由の炎(マルク・クチュリエ作、高さ27m、2000年。位置はWikipedia「Flame of Freedom」の座標)。黒い柱の上に金箔の炎。形の細部はイメージ
+{const g=new THREE.Group(),FX=-18.6,FZ=65.0;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,1.55,16),lookMat('t=vec3(.06,.06,.065);e=vec3(.04,.045,.05)*max(n.y,0.);'));pole.position.set(0,.45+.775,0);g.add(pole);
+ const pts=[];for(let i=0;i<=24;i++){const u=i/24,r=.27*Math.sin(Math.PI*Math.pow(u,.55))*(1-u*.5)+.008;pts.push(new THREE.Vector2(r,u*1.15))}
+ const fg=new THREE.LatheGeometry(pts,40);const P=fg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),a=Math.atan2(P.getZ(i),P.getX(i)),r=Math.hypot(P.getX(i),P.getZ(i)),tw=y*2.4,rr=r*(1+.28*Math.sin(a*3+y*5));P.setXYZ(i,Math.cos(a+tw)*rr+y*y*.12,y,Math.sin(a+tw)*rr)}fg.computeVertexNormals();
+ const fl=new THREE.Mesh(fg,lookMat(`vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),18.);t=vec3(.42,.27,.05);e=vec3(.42,.29,.07)*(.25+.55*smoothstep(-.2,.6,Rf.y))+vec3(1.,.8,.4)*sp*.8;`));fl.position.set(0,.45+1.5,0);g.add(fl);
+ g.position.set(FX,0,FZ);scene.add(g);window.FLAME=g;label('flame','自由の炎',fl,1.3);things.push({f:y=>{g.visible=y>2000.8}})}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 // v65:PLATEAUの土地利用がある範囲(台場側533936と芝浦側533935の切り抜き)では、このイメージの板を描かない。運河や海が灰色の板で埋まっていた
 const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
