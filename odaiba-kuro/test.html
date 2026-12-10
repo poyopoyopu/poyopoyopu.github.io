@@ -533,6 +533,15 @@ async function loadCity(){
  await loadGround();loadTrees().catch(e=>console.error('trees',e));
  LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
 }
+// v67c:iPhoneで読み込みの途中に落ちる件(メモリの上限ぎりぎり)。①写真付きのファイルは同時に読まず1個ずつ、前のが画面に載ってから次へ(ローディングは長くなる)
+// ②iPhoneでは遠くの建物(lod2b周辺・lod2d芝浦)と橋の写真を縦横半分に縮める(メモリは1/4)。近くの中心・有明・豊洲・駅まわりはそのまま。?full で縮めない、?half でPCでも縮める
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+const HALF=Q.has('half')||(IOS&&!Q.has('full'));let LQ=Promise.resolve();
+async function halfTex(gl){const S=new Set();gl.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)S.add(o.material.map)});
+ for(const t of S){const im=t.image;if(!im||!im.width||im.width<=512)continue;const w=im.width>>1,h=im.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+  try{t.image=await createImageBitmap(c)}catch(e){t.image=c}if(t.image!==c){c.width=c.height=0}if(im.close)im.close();t.needsUpdate=true}}
+function qL(ld){const f=ld.loadAsync.bind(ld);ld.loadAsync=(u,p)=>{const r=LQ.then(()=>f(u,p)).then(async g=>{if(HALF&&/^(lod2b|lod2d|brid-)/.test(u))await halfTex(g);return g});
+ LQ=r.catch(()=>{}).then(()=>new Promise(res=>setTimeout(res,IOS?700:150)));return r}}
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
 let tMat=null;
 // v66b:写真付きモデルの建物番号が、灰色の箱(city.bin)の番号とずれている9棟(フジテレビ本社など)。直さないと箱が消えずに重なり、壁に横じまの灰色の面が出る。形の重なりで突き合わせた対応表
@@ -541,7 +550,7 @@ const fixBid=(sc,map)=>sc.traverse(o=>{const b=o.isMesh&&o.geometry.attributes._
 async function loadLod2(tex,tex0,H){
  LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutFuji(gl.scene);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutFuji(gl.scene);
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
  tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uAT:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
@@ -576,7 +585,7 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=ve
 // 周辺9メッシュ(台場・青海・有明の周り、PLATEAU 2025年度LOD2テクスチャ)。中心の後に裏で読む(2026-12-09)
 async function loadLod2b(tex,dt){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();fixBid(gl.scene,BIDFIX.lod2b);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();fixBid(gl.scene,BIDFIX.lod2b);
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uBK={value:1};m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2B=gl.scene;
@@ -598,7 +607,7 @@ async function loadLod2b(tex,dt){
 // 読めたら、lod2bのうち同じ建物(同じ番号、番号のない面はメッシュの範囲)の面を消して入れ替える。明るさのカーブはlod2-brightと同じ
 async function loadLod2f(tex,dt,gb){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2f.glb?v=66n');const seen=new Set();
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2f.glb?v=66n');const seen=new Set();
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uBK={value:1};m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(Math.round(b.getX(i)))});
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;
@@ -611,7 +620,7 @@ async function loadLod2f(tex,dt,gb){
 // パレットタウン側は今までの白い建物(1499〜1505番)と同じ番号なので、出る年・消える年はそのまま。大江戸温泉は新しい番号1506
 async function loadLod2c(tex,dt){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2c.glb?v=58');const seen=new Set();
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2c.glb?v=58');const seen=new Set();
  {const D=tMat.uniforms.uB.value.image.data;D.set([2003.2,2021.68,.7,0],1506*4);D.set([1995.3,9999,.4,0],1507*4);tMat.uniforms.uB.value.needsUpdate=true}
  // テレポートブリッジ(v55で主塔を作り直し):通路と展望の出っ張りはPLATEAU 2025年度の橋梁LOD2(番号1507)。データの主塔はただの細い板なので消して(下で頂点を根元へ寄せる)、ここで作る。
  // 位置・高さ(通路から約77m)・傾き(青海側へ約24°)はデータの主塔のまま。形はおっちゃんが送ってくれた写真に寄せた:橋の向きに幅のある白い刃の形で、
@@ -641,7 +650,7 @@ async function loadLod2c(tex,dt){
 // ゆりかもめの高架が手作りだった区間の橋梁(53393642・63・72・73・83)をテクスチャ付きで。建物の年のデータは無いので、豊洲の再開発に合わせてざっくり2006年(ゆりかもめ豊洲延伸)から出す
 async function loadLod2e(occ,fix){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);
  const [ge,gb]=await Promise.all([ld.loadAsync('lod2e.glb?v=66j'),ld.loadAsync('brid-yuri.glb?v=66j')]);
  const tex=(sc,f)=>{let p0=true;sc.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));
   m.uniforms.uBK={value:1};m.uniforms.uP0={value:p0?1:0};p0=false;m.uniforms.uW={value:0};f(m);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;
@@ -661,7 +670,7 @@ async function loadLod2e(occ,fix){
 // 東京タワーは番号1508で1958年12月から。線で描いたイメージのタワーは外す(ラベルは残す)。芝浦側の上に並べていたイメージの街並み(箱)は、本物の建物と重なる所だけ消す
 async function loadLod2d(){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const [gd,gt]=await Promise.all([ld.loadAsync('lod2d.glb?v=64'),ld.loadAsync('tower.glb?v=64')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const [gd,gt]=await Promise.all([ld.loadAsync('lod2d.glb?v=64'),ld.loadAsync('tower.glb?v=64')]);
  {const D=tMat.uniforms.uB.value.image.data;D.set([1958.9,9999,1.84,0],1508*4);tMat.uniforms.uB.value.needsUpdate=true}
  const gray=new THREE.DataTexture(new Uint8Array([139,144,148,255]),1,1);gray.colorSpace=THREE.SRGBColorSpace;gray.needsUpdate=true;
  const occ=new Set(),v=new THREE.Vector3(),CS=4;
