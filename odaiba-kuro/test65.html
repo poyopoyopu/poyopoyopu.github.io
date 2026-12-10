@@ -527,23 +527,16 @@ const fixBid=(sc,map)=>sc.traverse(o=>{const b=o.isMesh&&o.geometry.attributes._
 async function loadLod2(tex,tex0,H){
  LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutBall(gl.scene);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutFuji(gl.scene);
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
  tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uAT:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
-  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG,vFj;
-void main(){vUv=uv;vFj=step(abs(_bid-540.),.5);vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{g=smoothstep(uSY-.25,uSY+.85,uY);}
+  vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
+void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{g=smoothstep(uSY-.25,uSY+.85,uY);}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG,vFj;
+  fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
 vec3 t=texture2D(map,vUv).rgb;bool ph=uP0>.5&&vUv.x<.0157&&vUv.y<.0079;if(ph)t=(vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47))*(uBK>.5?1.:1.29);
 // v58:テクスチャを明るく(ムーちゃん作 lod2/lod2c-bright。周辺9メッシュ lod2b は同じカーブをここで掛ける)。窓明かりの判定は明るくする前の明るさで行い、夜の灯り方を変えない
-// v66f:フジテレビ本社(建物番号540)は、写真の壁がにじんで見えるので、実物に近いアルミパネルとガラスの格子をきれいに描き直す(1階約4.9m・柱間約6.4mのイメージ)。暗い所(格子の奥)は写真の暗さを残す
-if(vFj>.5){float pl=dot(t,vec3(.3,.59,.11));vec3 q;if(abs(n.y)>.6){vec2 g=abs(fract(vW.xz/.32)-.5);q=vec3(.60,.61,.62)*(1.-.12*step(.47,max(g.x,g.y)));}
- else{vec2 tg=normalize(vec2(-n.z,n.x));float u=dot(vW.xz,tg)/.64,v=(vW.y-.45)/.49;vec2 f=fract(vec2(u,v));float e=clamp(fwidth(u)+fwidth(v),.01,.3);
-  float ln=max(smoothstep(.03+e,.03,min(f.x,1.-f.x)),smoothstep(.05+e,.05,min(f.y,1.-f.y)));float win=smoothstep(.1-e,.1+e,f.x)*smoothstep(.9+e,.9-e,f.x)*smoothstep(.22-e,.22+e,f.y)*smoothstep(.86+e,.86-e,f.y)*(1.-.75*smoothstep(.04,.0,abs(f.x-.5)));
-  float hv=fract(sin(dot(floor(vec2(u,v)),vec2(17.3,91.7)))*43758.5);vec3 gl=mix(vec3(.13,.16,.21),vec3(.30,.36,.44),hv*.6+.2*f.y);
-  q=mix(vec3(.74,.75,.77),gl,win*(1.-step(.92,hv)*.0));q*=1.-.28*ln;}
- t=mix(q,vec3(.09,.11,.14)+t*.15,smoothstep(.32,.16,pl));}
 vec3 t0=t;float lum=dot(t,vec3(.3,.59,.11));if(uBK>.5){vec3 s=clamp((t-.6667)/.3333,0.,1.);t=mix(t*1.3,.8667+.1333*(2.*s-s*s),step(.6667,t));}else lum/=1.29;
 float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);float ld=.4+.52*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.08*abs(n.y);vec3 td=pow(t,vec3(.8))*.98+vec3(.025,.03,.04);vec3 c=mix(t*lt*.2,td*ld*1.22,uDay);
 // 橋と高架(uRd):建物と同じ持ち上げ方だと下の航空写真より白く浮くので、素の写真の濃さを基準にする。真っ白な面は明るさを抑える
@@ -564,7 +557,7 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=ve
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
  // 置き換えた建物は、元の白っぽい建物から消す(消える年を大昔にする)
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});
- city.add(gl.scene);window.LOD2=gl.scene;
+ city.add(gl.scene);window.LOD2=gl.scene;buildFuji();
 }
 // 周辺9メッシュ(台場・青海・有明の周り、PLATEAU 2025年度LOD2テクスチャ)。中心の後に裏で読む(2026-12-09)
 async function loadLod2b(tex,dt){
@@ -717,11 +710,62 @@ const GRID=-0.986;
 function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s}
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
-// v66c:フジテレビの球は、元データでは球の形がそのまま下まで伸びた筒になっている(実物に筒は無い)。筒とドームの面を抜く(球は別に足している)
-function cutBall(sc){const v=new THREE.Vector3();sc.updateMatrixWorld(true);sc.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const P=o.geometry.attributes.position,ix=o.geometry.index.array,keep=[];let n=0;
- for(let i=0;i<ix.length;i+=3){let inn=true,top=-1e9;for(let k=0;k<3&&inn;k++){v.fromBufferAttribute(P,ix[i+k]).applyMatrix4(o.matrixWorld);if(Math.hypot(v.x+12.115,v.z-33.459)>1.72)inn=false;top=Math.max(top,v.y)}
-  if(inn)n++;else keep.push(ix[i],ix[i+1],ix[i+2])}// v66g:筒の下の底(お椀形)も抜く。球の下は実物では吹き抜け
- if(n)o.geometry.setIndex(keep)})}
+// v66h:フジテレビ本社(建物番号540)は写真付きモデルの形をやめて手で組む(球の下の筒や、塔の間の「奥が塗りつぶし」を無くすため)。モデル側の540の面は全部抜く
+function cutFuji(sc){sc.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const B=o.geometry.attributes._bid;if(!B)return;const ix=o.geometry.index.array,keep=[];for(let i=0;i<ix.length;i+=3)if(Math.abs(B.getX(ix[i])-540)>.5)keep.push(ix[i],ix[i+1],ix[i+2]);if(keep.length<ix.length)o.geometry.setIndex(keep)})}
+// 寸法は PLATEAU の写真テクスチャを正面・背面から展開して読み取った(1単位=約10m)。局所座標:x=奥行き(−が北西の正面、+が台場駅側)、z=建物の長手、y=高さ
+function buildFuji(){
+ const S0={alu:[],aluD:[],glass:[],roof:[]};
+ const box=(k,x0,x1,y0,y1,z0,z1)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0).toNonIndexed();g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);S0[k].push(g)};
+ // 格子つきの建物:ガラスの箱の外に、柱と床の帯を実際の凹凸として付ける
+ const FL=.49,Y0=.45;
+ const frame=(x0,x1,z0,z1,y0,y1,bz,bx,sp=.13)=>{const d=.07;box('glass',x0+d,x1-d,y0,y1-.02,z0+d,z1-d);
+  const cols=(a,b,w)=>{const n=Math.max(1,Math.round((b-a)/w)),r=[];for(let i=0;i<=n;i++)r.push(a+(b-a-.09)*i/n);return r};
+  cols(z0,z1,bz).forEach(z=>{box('alu',x0,x0+d+.01,y0,y1,z,z+.09);box('alu',x1-d-.01,x1,y0,y1,z,z+.09)});
+  cols(x0,x1,bx).forEach(x=>{box('alu',x,x+.09,y0,y1,z0,z0+d+.01);box('alu',x,x+.09,y0,y1,z1-d-.01,z1)});
+  for(let y=y0;y<y1-.2;y+=FL){box('alu',x0+.01,x1-.01,y,y+sp,z0+.012,z0+d);box('alu',x0+.01,x1-.01,y,y+sp,z1-d,z1-.012);box('alu',x0+.012,x0+d,y,y+sp,z0+d,z1-d);box('alu',x1-d,x1-.012,y,y+sp,z0+d,z1-d)}
+  box('alu',x0,x1,y1-.1,y1,z0,z1);box('roof',x0+.1,x1-.1,y1,y1+.01,z0+.1,z1-.1)};
+ // 屋上の枠だけの2層(アンテナが透けて見える部分)
+ const crown=(x0,x1,z0,z1,y0,y1)=>{for(let i=0;i<=9;i++){const z=z0+(z1-z0-.09)*i/9;box('alu',x0,x0+.09,y0,y1,z,z+.09);box('alu',x1-.09,x1,y0,y1,z,z+.09)}
+  for(let i=1;i<6;i++){const x=x0+(x1-x0-.09)*i/6;box('alu',x,x+.09,y0,y1,z0,z0+.09);box('alu',x,x+.09,y0,y1,z1-.09,z1)}
+  [(y0+y1)/2,y1-.09].forEach(y=>{box('alu',x0,x1,y,y+.09,z0,z0+.09);box('alu',x0,x1,y,y+.09,z1-.09,z1);box('alu',x0,x0+.09,y,y+.09,z0,z1);box('alu',x1-.09,x1,y,y+.09,z0,z1)})};
+ // 左右の塔(高さ:z−側 約119m、z+側 約114m)
+ frame(-3.1,2.15,-7.1,-2.9,Y0,11.4,.42,.42);crown(-3.1,2.15,-7.1,-2.9,11.4,12.35);
+ frame(-.7,2.3,7,13.7,Y0,11.8,.48,.43);
+ // 台場駅側の黒いガラスの縦の筒(z+側の塔)
+ [[8.7,9.5],[10.9,11.9]].forEach(([a,b])=>{box('glass',2.3,2.75,Y0,11.8,a,b);[a,(a+b)/2-.03,b-.06].forEach(z=>box('alu',2.74,2.79,Y0,11.95,z,z+.06));for(let y=Y0+FL;y<11.8;y+=FL*2)box('alu',2.3,2.77,y,y+.05,a,b)});
+ // 空中回廊 3本(窓の列+屋上の通路)
+ [[5.55,6.0],[8.05,8.55],[10.7,11.2]].forEach(([a,b])=>{box('glass',.55,1.35,a+.1,b-.1,-2.9,7);box('alu',.45,1.45,a,a+.12,-2.9,7);box('alu',.45,1.45,b-.12,b,-2.9,7);box('roof',.5,1.4,b,b+.01,-2.9,7);
+  for(let z=-2.9;z<7;z+=.31){box('alu',.5,.56,a+.1,b-.1,z,z+.1);box('alu',1.34,1.4,a+.1,b-.1,z,z+.1)}
+  [.46,1.43].forEach(x=>box('alu',x,x+.02,b,b+.14,-2.9,7))});
+ // 太い柱(正面側と背面側の2列)と、回廊の位置の節
+ [[5.0,.42],[2.1,.22],[0,.42],[-1.05,.42]].forEach(([z,w])=>[.38,1.42].forEach(x=>{box('alu',x-w/2,x+w/2,Y0,11.35,z-w/2,z+w/2);box('aluD',x-w/2-.012,x+w/2+.012,Y0,11.3,z-.025,z+.025);
+  [5.55,8.05,10.7].forEach(y=>box('alu',x-w/2-.07,x+w/2+.07,y-.08,y+.02,z-w/2-.07,z+w/2+.07))}));
+ // 正面のエレベーターの塔(黒いガラス)
+ box('glass',-.15,.42,3.6,12.25,3.65,4.4);[3.65,4.0,4.35].forEach(z=>box('alu',-.19,-.14,3.6,12.35,z,z+.05));for(let y=3.6;y<12.2;y+=FL)box('alu',-.17,.44,y,y+.04,3.63,4.42);box('alu',-.22,.48,12.25,12.45,3.58,4.47);
+ // 低層部:塔の間のスタジオ棟、正面の段、駅側のルーバーの棟
+ frame(-.7,2.15,-2.9,7,Y0,3.6,.43,.43);
+ frame(-2.55,-.7,-2.9,7,Y0,3.25,.62,.45);frame(-2.7,-1.5,7,9.6,Y0,2.25,.5,.45);
+ box('glass',2.2,3.3,Y0,3.1,-5.9,8.4);for(let y=Y0+.1;y<2.2;y+=.14)box('alu',3.3,3.36,y,y+.07,-5.9,8.4);for(let z=-5.9;z<=8.4;z+=.55){box('alu',3.3,3.4,Y0,2.3,z,z+.09);box('alu',2.2,3.4,2.9,3.14,z,z+.07)}
+ box('alu',2.2,3.42,2.3,2.55,-5.9,8.4);box('roof',2.2,3.3,3.1,3.12,-5.9,8.4);
+ // 屋上のアンテナ類
+ [[-.6,-6.7,12.35,13.15,.14],[.4,-6.7,12.35,12.8,.2],[.2,13.2,11.8,12.8,.2],[1.4,13.2,11.8,12.5,.25]].forEach(([x,z,a,b,r])=>{const g=new THREE.CylinderGeometry(r,r,b-a,12).toNonIndexed();g.translate(x,(a+b)/2,z);S0.aluD.push(g)});
+ // 球を受ける輪と腕
+ {const g=new THREE.CylinderGeometry(1.05,.8,.22,40).toNonIndexed();g.translate(0,9.62,0);S0.alu.push(g)}[-1.05,0].forEach(z=>box('alu',-.1,.45,9.3,9.55,z-.1,z+.1));
+ // 材質:写真の建物と同じ陰影。ガラスは空の映り込みと、夜の窓明かり
+ const mat=(body)=>{const m=lookMat('vec3 gw=vec3(0.);'+body);m.fragmentShader=m.fragmentShader.replace('+e*uDay;','+e*uDay+gw*(1.-uDay);');m.side=THREE.DoubleSide;return m};
+ const M={alu:mat('t=vec3(.52,.54,.57);'),aluD:mat('t=vec3(.30,.32,.35);'),roof:mat('t=vec3(.26,.28,.28);'),
+  glass:mat(`float u=abs(n.x)>abs(n.z)?vW.z+vW.x*.3:vW.x+vW.z*.3;vec2 cc=vec2(u/.31,(vW.y-.45)/.49);float h=fract(sin(dot(floor(cc),vec2(17.3,91.7)))*43758.5);
+t=mix(vec3(.10,.14,.19),vec3(.22,.28,.36),h*.7);vec3 V=normalize(vW-cameraPosition),R=reflect(V,n);e=mix(vec3(.06,.08,.10),vec3(.22,.30,.42),smoothstep(-.2,.6,R.y))*(.25+.75*pow(1.-abs(dot(V,n)),2.));
+vec2 f=fract(cc);gw=(abs(n.y)<.5?1.:0.)*step(.58,h)*step(.15,f.x)*step(f.x,.85)*step(.3,f.y)*step(f.y,.8)*mix(vec3(1.,.74,.45),vec3(.65,.82,1.),step(.85,h))*.75;`)};
+ const g=new THREE.Group();
+ const add=(list,m)=>{let n=0;list.forEach(q=>n+=q.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;list.forEach(q=>{P.set(q.attributes.position.array,o);N.set(q.attributes.normal.array,o);o+=q.attributes.position.array.length;q.dispose()});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));g.add(new THREE.Mesh(G,m))};
+ Object.keys(S0).forEach(k=>add(S0[k],M[k]));
+ // 正面の斜めのエスカレーターの筒
+ const tube=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),L=d.length();const put=(geo,m,t)=>{const x=new THREE.Mesh(geo,m);x.position.copy(A).addScaledVector(d,t);x.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());g.add(x)};
+  put(new THREE.CylinderGeometry(r,r,L,14,1,true),M.glass,.5);for(let i=0;i<=Math.round(L/.38);i++)put(new THREE.CylinderGeometry(r+.025,r+.025,.07,14,1,true),M.alu,i/Math.round(L/.38))};
+ tube([-2.8,3.35,-.9],[-2.8,.7,3.5],.24);tube([-2.8,2.0,4.1],[-2.8,.65,5.8],.18);
+ g.position.set(-12.115,0,33.459);g.rotation.y=-56.5*Math.PI/180;scene.add(g);window.FUJI=g;things.push({f:y=>{g.visible=y>1997.2}});g.visible=S.shown>1997.2}
 // v66b:写真付きの建物と同じ明るさの付け方をする材質(足した球と高架が浮いて見えないように)。col はシェーダー内で t(素の色)と e(空の映り込み)を決める
 const lookMat=body=>new THREE.ShaderMaterial({uniforms:{uDay:DAY,uF:{value:FOG},uFog:{value:BG}},vertexShader:'varying vec3 vW,vN,vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
  fragmentShader:`precision highp float;uniform float uDay,uF;uniform vec3 uFog;varying vec3 vW,vN,vL;void main(){vec3 n=normalize(vN),t,e=vec3(0.);`+body+`
@@ -990,9 +1034,13 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
 
 // PALETTE RIDE(公式サイトのルート図「セントラル広場〜東京テレポート〜トヨタアリーナ〜夢の大橋〜有明」を写したもの。セントラル広場の輪・直線・公園の中の細長い楕円は、おっちゃんが実際の走行ルートを描き込んだスクショに合わせた(2026-12-09)。±20m程度、2026-12-09)
 {const curve=new THREE.CatmullRomCurve3([[-5.95,0.60,69.62],[-5.10,0.60,69.32],[-4.59,0.60,69.00],[-4.08,0.60,68.69],[-3.57,0.60,68.37],[-3.06,0.60,68.06],[-2.55,0.60,67.74],[-2.04,0.60,67.43],[-1.53,0.60,67.11],[-1.02,0.60,66.80],[-0.50,0.60,66.48],[0.01,0.60,66.17],[0.52,0.60,65.86],[1.03,0.60,65.54],[1.57,0.60,65.18],[2.12,0.60,64.82],[2.67,0.60,64.46],[3.21,0.60,64.09],[3.76,0.60,63.73],[4.30,0.60,63.37],[4.85,0.60,63.01],[5.39,0.60,62.65],[5.94,0.60,62.29],[6.48,0.60,61.92],[7.01,0.60,61.53],[7.54,0.60,61.15],[8.06,0.60,60.76],[8.46,0.68,60.18],[8.74,0.82,59.44],[9.28,0.97,59.06],[9.81,1.11,58.69],[10.35,1.26,58.31],[10.89,1.27,57.93],[11.42,1.27,57.55],[11.96,1.27,57.17],[12.50,1.27,56.80],[13.03,1.27,56.42],[13.57,1.27,56.04],[14.10,1.27,55.67],[14.64,1.27,55.29],[15.18,1.27,54.91],[15.71,1.27,54.54],[16.25,1.27,54.16],[16.79,1.27,53.78],[17.32,1.27,53.41],[17.86,1.27,53.03],[18.38,1.26,52.66],[18.92,1.12,52.28],[19.45,0.97,51.91],[19.99,0.82,51.53],[20.61,0.68,51.25],[21.10,0.60,50.80],[21.54,0.60,50.29],[21.99,0.60,49.78],[22.33,0.60,49.27],[22.66,0.60,48.76],[23.00,0.60,48.25],[23.33,0.60,47.74],[23.66,0.60,47.22],[24.00,0.60,46.71],[24.33,0.60,46.20],[24.79,0.60,45.70],[25.24,0.60,45.20],[25.69,0.60,44.70],[26.15,0.60,44.20],[26.67,0.60,43.80],[27.19,0.60,43.41],[27.72,0.60,43.01],[28.24,0.60,42.62],[28.77,0.60,42.23],[29.29,0.60,41.83],[29.81,0.60,41.44],[30.34,0.60,41.04],[30.86,0.60,40.65],[31.38,0.60,40.25],[31.96,0.60,39.93],[32.53,0.60,39.61],[33.10,0.60,39.28],[33.67,0.60,38.96],[34.24,0.60,38.64],[34.81,0.60,38.31],[35.38,0.60,37.99],[35.95,0.60,37.66],[36.52,0.60,37.34],[37.09,0.60,37.02],[37.65,0.60,36.68],[38.22,0.60,36.35],[38.78,0.60,36.01],[39.34,0.60,35.68],[39.91,0.60,35.35],[40.47,0.60,35.01],[41.04,0.60,34.68],[41.60,0.60,34.34],[42.16,0.60,34.01],[42.73,0.60,33.67],[43.30,0.60,33.36],[43.88,0.60,33.05],[44.46,0.60,32.74],[45.04,0.60,32.42],[45.61,0.60,32.11],[46.19,0.60,31.80],[46.77,0.60,31.49],[47.35,0.60,31.17],[47.93,0.60,30.86],[48.50,0.60,30.55],[49.09,0.60,30.25],[49.69,0.60,29.96],[50.28,0.60,29.67],[50.87,0.60,29.38],[51.46,0.60,29.08],[52.05,0.60,28.79],[52.64,0.60,28.50],[53.23,0.60,28.20],[53.82,0.60,27.91],[54.31,0.60,27.50],[54.79,0.60,27.09],[55.28,0.60,26.67],[55.76,0.60,26.26],[56.25,0.60,25.85],[56.74,0.60,25.44],[57.22,0.60,25.03],[57.71,0.60,24.62],[58.19,0.60,24.20],[58.68,0.60,23.79],[59.16,0.60,23.38],[59.65,0.88,22.97],[60.42,0.90,22.50],[61.18,0.93,22.02],[61.94,0.95,21.54],[62.70,0.97,21.06],[63.47,0.99,20.59],[64.23,1.01,20.11],[64.99,1.03,19.63],[65.76,1.05,19.15],[66.52,1.06,18.68],[67.28,1.08,18.20],[68.05,1.09,17.72],[68.81,1.10,17.25],[69.57,1.11,16.77],[70.34,1.12,16.29],[71.10,1.12,15.81],[71.86,1.13,15.34],[72.63,1.13,14.86],[73.39,1.14,14.38],[74.15,1.14,13.90],[74.92,1.14,13.43],[75.68,1.14,12.95],[76.44,1.14,12.47],[77.21,1.13,12.00],[77.97,1.13,11.52],[78.73,1.12,11.04],[79.50,1.11,10.56],[80.26,1.11,10.09],[81.02,1.09,9.61],[81.79,1.08,9.13],[82.55,1.07,8.65],[83.31,1.06,8.18],[84.08,1.04,7.70],[84.84,1.02,7.22],[85.60,1.00,6.75],[86.37,0.99,6.27],[87.13,0.96,5.79],[87.89,0.94,5.31],[88.66,0.92,4.84],[89.42,0.89,4.36],[90.18,0.87,3.88],[90.95,0.84,3.40],[91.27,0.83,3.26],[91.62,0.82,3.20],[91.97,0.81,3.23],[92.31,0.80,3.36],[92.60,0.80,3.56],[92.82,0.80,3.84],[92.97,0.80,4.16],[93.03,0.80,4.51],[92.99,0.81,4.86],[92.87,0.82,5.20],[92.66,0.83,5.49],[92.39,0.84,5.71],[91.63,0.87,6.18],[90.88,0.89,6.66],[90.12,0.92,7.13],[89.37,0.94,7.60],[88.61,0.96,8.07],[87.86,0.99,8.55],[87.10,1.01,9.02],[86.34,1.02,9.49],[85.59,1.04,9.96],[84.83,1.06,10.44],[84.08,1.07,10.91],[83.32,1.08,11.38],[82.57,1.09,11.85],[81.81,1.10,12.33],[81.05,1.11,12.80],[80.30,1.12,13.27],[79.54,1.13,13.74],[78.79,1.13,14.22],[78.03,1.14,14.69],[77.28,1.14,15.16],[76.52,1.14,15.63],[75.77,1.14,16.11],[75.01,1.14,16.58],[74.25,1.14,17.05],[73.50,1.13,17.52],[72.74,1.13,18.00],[71.99,1.12,18.47],[71.23,1.11,18.94],[70.48,1.10,19.41],[69.72,1.09,19.89],[68.97,1.08,20.36],[68.21,1.07,20.83],[67.45,1.05,21.30],[66.70,1.04,21.78],[65.94,1.02,22.25],[65.19,1.00,22.72],[64.43,0.98,23.19],[63.68,0.96,23.67],[62.92,0.94,24.14],[62.16,0.91,24.61],[61.41,0.89,25.08],[61.45,0.88,25.60],[61.42,0.87,26.15],[60.80,0.60,26.27],[60.17,0.60,26.39],[59.55,0.60,26.51],[58.92,0.60,26.63],[58.30,0.60,26.75],[57.68,0.60,26.87],[57.05,0.60,26.99],[56.43,0.60,27.11],[56.07,0.60,27.61],[55.72,0.60,28.11],[55.36,0.60,28.61],[55.01,0.60,29.11],[54.65,0.60,29.61],[54.30,0.60,30.12],[53.94,0.60,30.62],[53.59,0.60,31.12],[53.16,0.60,31.56],[52.74,0.60,31.99],[52.32,0.60,32.43],[51.89,0.60,32.87],[51.47,0.60,33.31],[51.05,0.60,33.75],[50.62,0.60,34.18],[50.20,0.60,34.62],[49.77,0.60,35.06],[49.35,0.60,35.50],[48.93,0.60,35.94],[48.46,0.60,36.31],[47.98,0.60,36.68],[47.51,0.60,37.06],[47.04,0.60,37.43],[46.57,0.60,37.81],[46.10,0.60,38.18],[45.62,0.60,38.55],[45.15,0.60,38.93],[44.68,0.60,39.30],[44.21,0.60,39.68],[43.74,0.60,40.05],[43.26,0.60,40.42],[42.76,0.60,40.78],[42.27,0.60,41.14],[41.77,0.60,41.50],[41.27,0.60,41.86],[40.77,0.60,42.21],[40.27,0.60,42.57],[39.77,0.60,42.93],[39.27,0.60,43.29],[38.77,0.60,43.64],[38.27,0.60,44.00],[37.78,0.60,44.36],[37.28,0.60,44.72],[36.78,0.60,45.08],[36.28,0.60,45.43],[35.78,0.60,45.79],[35.28,0.60,46.15],[34.70,0.60,46.46],[34.13,0.60,46.77],[33.55,0.60,47.09],[32.97,0.60,47.40],[32.39,0.60,47.71],[31.81,0.60,48.03],[31.24,0.60,48.34],[30.66,0.60,48.65],[30.08,0.60,48.96],[29.50,0.60,49.28],[28.85,0.60,49.47],[28.20,0.60,49.67],[27.54,0.60,49.87],[26.89,0.60,50.07],[26.24,0.60,50.27],[25.58,0.60,50.47],[24.93,0.60,50.67],[24.35,0.60,50.85],[23.78,0.60,51.04],[23.20,0.60,51.22],[22.63,0.60,51.40],[22.05,0.60,51.59],[21.48,0.60,51.77],[20.64,0.71,51.59],[19.93,0.84,51.57],[19.45,0.97,51.91],[18.92,1.12,52.28],[18.38,1.26,52.66],[17.84,1.27,53.04],[17.31,1.27,53.42],[16.76,1.27,53.80],[16.23,1.27,54.18],[15.69,1.27,54.55],[15.15,1.27,54.93],[14.62,1.27,55.31],[14.08,1.27,55.68],[13.55,1.27,56.06],[13.01,1.27,56.44],[12.47,1.27,56.81],[11.94,1.27,57.19],[11.40,1.27,57.57],[10.87,1.27,57.94],[10.33,1.26,58.32],[9.80,1.11,58.69],[9.26,0.96,59.07],[8.74,0.82,59.47],[8.72,0.67,60.58],[8.45,0.60,61.34],[7.92,0.60,61.73],[7.40,0.60,62.12],[6.87,0.60,62.51],[6.32,0.60,62.87],[5.78,0.60,63.23],[5.23,0.60,63.59],[4.69,0.60,63.95],[4.14,0.60,64.32],[3.60,0.60,64.68],[3.05,0.60,65.04],[2.51,0.60,65.40],[1.96,0.60,65.76],[1.41,0.60,66.12],[0.90,0.60,66.44],[0.39,0.60,66.75],[-0.12,0.60,67.07],[-0.63,0.60,67.38],[-1.14,0.60,67.70],[-1.65,0.60,68.01],[-2.16,0.60,68.33],[-2.67,0.60,68.64],[-3.18,0.60,68.96],[-3.70,0.60,69.27],[-4.21,0.60,69.59],[-4.72,0.60,69.90],[-5.33,0.60,69.76],[-5.57,0.60,70.28],[-5.29,0.60,70.99],[-5.10,0.60,71.72],[-5.00,0.60,72.47],[-5.00,0.60,73.23],[-5.11,0.60,73.98],[-5.31,0.60,74.71],[-5.60,0.60,75.41],[-5.98,0.60,76.07],[-6.45,0.60,76.67],[-6.99,0.60,77.20],[-7.59,0.60,77.66],[-8.25,0.60,78.04],[-8.95,0.60,78.32],[-9.69,0.60,78.52],[-10.44,0.60,78.61],[-11.20,0.60,78.61],[-11.95,0.60,78.50],[-12.68,0.60,78.30],[-13.38,0.60,78.01],[-14.04,0.60,77.63],[-14.64,0.60,77.16],[-15.17,0.60,76.62],[-15.63,0.60,76.02],[-16.00,0.60,75.36],[-16.29,0.60,74.66],[-16.48,0.60,73.92],[-16.58,0.60,73.17],[-16.58,0.60,72.41],[-16.47,0.60,71.66],[-16.27,0.60,70.93],[-15.98,0.60,70.23],[-15.60,0.60,69.57],[-15.13,0.60,68.98],[-14.59,0.60,68.44],[-13.99,0.60,67.98],[-13.33,0.60,67.61],[-12.63,0.60,67.32],[-11.89,0.60,67.13],[-11.14,0.60,67.03],[-10.38,0.60,67.04],[-9.63,0.60,67.14],[-8.90,0.60,67.34],[-8.20,0.60,67.63],[-7.54,0.60,68.02],[-6.94,0.60,68.48],[-6.41,0.60,69.02]].map(a=>new THREE.Vector3(...a)),true);
- const path=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(1200)),tr(new THREE.LineDashedMaterial({color:0x5fe1ff,dashSize:1,gapSize:1}),.6));path.computeLineDistances();scene.add(path);
+ // v66h:地面を本物の高さ(dem)にしたら線がデッキの下に埋まって消えたので、demより上に持ち上げる(橋の上は元の高さの方が高いのでそのまま)。線は細くて見えにくいので管にする
+ const path=new THREE.Mesh(new THREE.BufferGeometry(),tr(new THREE.MeshBasicMaterial({color:0x2fd4ff}),.85));scene.add(path);let route=curve,onDem=false;
+ const build=()=>{const N=900,P=curve.getSpacedPoints(N).slice(0,N),h=P.map(p=>{const d=demH(p.x,p.z);return Math.max(p.y,d??0)});
+  const Q=P.map((p,i)=>{let m=h[i],s=0;for(let k=-4;k<=4;k++)s+=h[(i+k+N)%N];return new THREE.Vector3(p.x,Math.max(m,s/9)+.1,p.z)});
+  route=new THREE.CatmullRomCurve3(Q,true);path.geometry.dispose();path.geometry=new THREE.TubeGeometry(route,N,.09,5,true)};build();
  const cars=[0,.5].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.3,.25),tr(new THREE.MeshBasicMaterial({color:0x8ff0ff})));scene.add(m);return m});const a=anchor(43.4,0,29.2);label('pride','PALETTE RIDE',a,3);
- things.push({f:(y,t)=>{const v=on(y,2025.78,null);setFade(path,v);setFade(a,v);cars.forEach((m,i)=>{setFade(m,v);const u=(t*.012+i*.5)%1;m.position.copy(curve.getPointAt(u));m.lookAt(curve.getPointAt((u+.01)%1))})}})}
+ things.push({f:(y,t)=>{if(!onDem&&window.DEM){onDem=true;build()}const v=on(y,2025.78,null);setFade(path,v);setFade(a,v);cars.forEach((m,i)=>{setFade(m,v);const u=(t*.012+i*.5)%1;m.position.copy(route.getPointAt(u));m.position.y+=.1;const q=route.getPointAt((u+.01)%1);q.y+=.1;m.lookAt(q)})}})}
 
 // 出会い橋まわり(v61):PLATEAUの橋(建物番号732、セントラル広場側〜東京テレポート側)はテクスチャ版に床が無く、左右の壁だけが浮いて見えていた。床(高さ約12.4m)と、両端から地面へ下りる坂(長さ約30m、イメージ)を足す。
 // 地面はデータの都合で平らなので、坂は実物とは違う。PALETTE RIDEの線もこの橋の真ん中を通るように直した
@@ -1101,11 +1149,11 @@ float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),60.);
 float win=smoothstep(-.2,-.18,q.y)*(1.-smoothstep(-.03,-.01,q.y));
 t=vec3(.20,.21,.23)*(.9+.2*pn)*(1.-.35*line);t=mix(t,vec3(.05,.07,.1),win);
 e=(sky*fr*(1.-.4*win)*(1.-.3*line)+vec3(1.,.97,.9)*sp*1.2)*.5;`));m.position.set(-12.115,11.148,33.459);scene.add(m);window.FUJISPH=m;things.push({f:y=>{m.visible=y>1997.2}})}
-// v66f:自由の炎(マルク・クチュリエ作、高さ27m、2000年。位置はWikipedia「Flame of Freedom」の座標)。黒い柱の上に金箔の炎。形の細部はイメージ
-{const g=new THREE.Group(),FX=-18.6,FZ=65.0;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,1.55,16),lookMat('t=vec3(.06,.06,.065);e=vec3(.04,.045,.05)*max(n.y,0.);'));pole.position.set(0,.45+.775,0);g.add(pole);
- const pts=[];for(let i=0;i<=24;i++){const u=i/24,r=.27*Math.sin(Math.PI*Math.pow(u,.55))*(1-u*.5)+.008;pts.push(new THREE.Vector2(r,u*1.15))}
- const fg=new THREE.LatheGeometry(pts,40);const P=fg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),a=Math.atan2(P.getZ(i),P.getX(i)),r=Math.hypot(P.getX(i),P.getZ(i)),tw=y*2.4,rr=r*(1+.28*Math.sin(a*3+y*5));P.setXYZ(i,Math.cos(a+tw)*rr+y*y*.12,y,Math.sin(a+tw)*rr)}fg.computeVertexNormals();
- const fl=new THREE.Mesh(fg,lookMat(`vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),18.);t=vec3(.42,.27,.05);e=vec3(.42,.29,.07)*(.25+.55*smoothstep(-.2,.6,Rf.y))+vec3(1.,.8,.4)*sp*.8;`));fl.position.set(0,.45+1.5,0);g.add(fl);
+// v66h:自由の炎(マルク・クチュリエ作、2000年)。台座約6m+金色の本体約21m=約27m。位置はWikipedia「Flame of Freedom」の座標。炎の細かい形は写真で未確認(イメージ)
+{const g=new THREE.Group(),FX=-18.6,FZ=65.0;const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,.6,24),lookMat('t=vec3(.38,.38,.39);'));base.position.set(0,.45+.3,0);g.add(base);
+ const pts=[];for(let i=0;i<=48;i++){const u=i/48,r=u<.3?.07+.2*Math.sin(u/.3*Math.PI/2):.27*Math.pow(Math.cos((u-.3)/.7*Math.PI/2),.9)+.006;pts.push(new THREE.Vector2(r,u*2.1))}
+ const fg=new THREE.LatheGeometry(pts,48);const P=fg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),u=y/2.1,x=P.getX(i),z=P.getZ(i),a=u*2.2,X=x,Z=z*.5;P.setXYZ(i,X*Math.cos(a)-Z*Math.sin(a)+.16*Math.sin(u*Math.PI*1.7)*u,y,X*Math.sin(a)+Z*Math.cos(a))}fg.computeVertexNormals();
+ const fl=new THREE.Mesh(fg,lookMat(`vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),18.);t=vec3(.42,.27,.05);e=vec3(.42,.29,.07)*(.25+.55*smoothstep(-.2,.6,Rf.y))+vec3(1.,.8,.4)*sp*.8;`));fl.material.side=THREE.DoubleSide;fl.position.set(0,.45+.6,0);g.add(fl);
  g.position.set(FX,0,FZ);scene.add(g);window.FLAME=g;label('flame','自由の炎',fl,1.3);things.push({f:y=>{g.visible=y>2000.8}})}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 // v65:PLATEAUの土地利用がある範囲(台場側533936と芝浦側533935の切り抜き)では、このイメージの板を描かない。運河や海が灰色の板で埋まっていた
