@@ -731,7 +731,7 @@ function rrS(w,d,r){const s=new THREE.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.li
 function rrX(w,d,r,h,y=0,hole=0,bev=0){const s=rrS(w,d,r);if(hole)s.holes.push(rrS(w-hole*2,d-hole*2,Math.max(.05,r-hole)));const g=new THREE.ExtrudeGeometry(s,bev?{depth:h,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:5,curveSegments:12}:{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
 const EMI=[];const stdM=(color,em,ei,ro=.6,me=.1)=>{const m=tr(new THREE.MeshStandardMaterial({color,emissive:em,emissiveIntensity:ei,roughness:ro,metalness:me}));m.userData.ei=ei;EMI.push(m);return m};
 // v66h:フジテレビ本社(建物番号540)は写真付きモデルの形をやめて手で組む(球の下の筒や、塔の間の「奥が塗りつぶし」を無くすため)。モデル側の540の面は全部抜く
-function cutFuji(sc){sc.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const B=o.geometry.attributes._bid;if(!B)return;const ix=o.geometry.index.array,keep=[];for(let i=0;i<ix.length;i+=3)if(Math.abs(B.getX(ix[i])-540)>.5)keep.push(ix[i],ix[i+1],ix[i+2]);if(keep.length<ix.length)o.geometry.setIndex(keep)})}
+function cutFuji(sc){sc.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const B=o.geometry.attributes._bid;if(!B)return;const ix=o.geometry.index.array,keep=[];for(let i=0;i<ix.length;i+=3)if(Math.abs(B.getX(ix[i])-540)>.5&&Math.abs(B.getX(ix[i])-541)>.5)keep.push(ix[i],ix[i+1],ix[i+2]);if(keep.length<ix.length)o.geometry.setIndex(keep)})}
 // 寸法は PLATEAU の写真テクスチャを正面・背面から展開して読み取った(1単位=約10m)。局所座標:x=奥行き(−が北西の正面、+が台場駅側)、z=建物の長手、y=高さ
 function buildFuji(){
  const S0={alu:[],aluD:[],glass:[],roof:[]};
@@ -786,10 +786,7 @@ vec2 f=fract(cc);gw=(abs(n.y)<.5?1.:0.)*step(.58,h)*step(.15,f.x)*step(f.x,.85)*
  const add=(list,m)=>{let n=0;list.forEach(q=>n+=q.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;list.forEach(q=>{P.set(q.attributes.position.array,o);N.set(q.attributes.normal.array,o);o+=q.attributes.position.array.length;q.dispose()});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));g.add(new THREE.Mesh(G,m))};
  Object.keys(S0).forEach(k=>add(S0[k],M[k]));
- // 正面の斜めのエスカレーターの筒
- const tube=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),L=d.length();const put=(geo,m,t)=>{const x=new THREE.Mesh(geo,m);x.position.copy(A).addScaledVector(d,t);x.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());g.add(x)};
-  put(new THREE.CylinderGeometry(r,r,L,14,1,true),M.glass,.5);for(let i=0;i<=Math.round(L/.38);i++)put(new THREE.CylinderGeometry(r+.025,r+.025,.07,14,1,true),M.alu,i/Math.round(L/.38))};
- tube([-2.8,3.35,-.9],[-2.8,.7,3.5],.24);tube([-2.8,2.0,4.1],[-2.8,.65,5.8],.18);
+ // v66k:正面の大階段は手作りしない。PLATEAUの橋梁データ(brid-central.glb)に写真付きの本物の形があり、建物番号541(同じ場所の写真を貼った箱)が隠していたので、541を cutFuji で抜くだけにする
  g.position.set(-12.115,0,33.459);g.rotation.y=-56.5*Math.PI/180;scene.add(g);window.FUJI=g;things.push({f:y=>{g.visible=y>1997.2}});g.visible=S.shown>1997.2}
 // v66b:写真付きの建物と同じ明るさの付け方をする材質(足した球と高架が浮いて見えないように)。col はシェーダー内で t(素の色)と e(空の映り込み)を決める
 const lookMat=body=>new THREE.ShaderMaterial({uniforms:{uDay:DAY,uF:{value:FOG},uFog:{value:BG}},vertexShader:'varying vec3 vW,vN,vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
