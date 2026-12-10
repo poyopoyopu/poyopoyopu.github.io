@@ -579,6 +579,20 @@ async function loadLod2b(tex,dt){
  // お台場ビッグトップ(2023年のシルク・ドゥ・ソレイユ公演の仮設テント群、青海1丁目R街区)はPLATEAU測量時にだけ建っていたので、2023年前半だけ出す(v49)
  {const D=tMat.uniforms.uB.value.image.data;[181,195,197,204,208,215,221,222,227,240,244,302,305,315,321].forEach(i=>{D[i*4]=2022.3;D[i*4+1]=2023.25});tMat.uniforms.uB.value.needsUpdate=true}
  loadLod2c(tex,dt).catch(e=>console.error('lod2c',e));
+ loadLod2f(tex,dt,gl.scene).catch(e=>console.error('lod2f',e));
+}
+// v66n:有明(メッシュ53393653・63、ビッグサイト〜有明ガーデン・有明アリーナ)をテクスチャを細かくして作り直した版(約3m/画素→lod2bの倍以上)。
+// 読めたら、lod2bのうち同じ建物(同じ番号、番号のない面はメッシュの範囲)の面を消して入れ替える。明るさのカーブはlod2-brightと同じ
+async function loadLod2f(tex,dt,gb){
+ const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);const gl=await ld.loadAsync('lod2f.glb?v=66n');const seen=new Set();
+ let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uBK={value:1};m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
+  const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(Math.round(b.getX(i)))});
+ seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;
+ {const v=new THREE.Vector3();gb.updateMatrixWorld(true);gb.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,b=g.attributes._bid;if(!b||!g.index)return;const P=g.attributes.position,ix=g.index.array;let n=0;
+  for(let t=0;t<ix.length;t+=3){const id=Math.round(b.getX(ix[t]));let cut=id>=0&&seen.has(id);if(id<0){v.fromBufferAttribute(P,ix[t]).applyMatrix4(o.matrixWorld);cut=v.x>104.1&&v.x<205.8&&v.z>-129.9&&v.z<55.6}
+   if(cut){ix[t+1]=ix[t];ix[t+2]=ix[t];n++}}if(n)g.index.needsUpdate=true})}
+ city.add(gl.scene);window.LOD2F=gl.scene;
 }
 // なくなった建物(PLATEAU 2020年度版=2016年調査、LOD2テクスチャ)。大江戸温泉物語の17棟と、パレットタウン東側(MEGA WEBなど)の7棟だけ(v51)。v52でテレポートブリッジ(2025年度の橋梁データ)も同じファイルに入れた
 // パレットタウン側は今までの白い建物(1499〜1505番)と同じ番号なので、出る年・消える年はそのまま。大江戸温泉は新しい番号1506
