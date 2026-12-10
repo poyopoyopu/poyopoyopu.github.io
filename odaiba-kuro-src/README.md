@@ -244,3 +244,9 @@ PLATEAU 2025年度版 dem（第2次メッシュ533936、TIN）を、台場・青
 - archives/dem-53393673-koto.zip.b64.part00 → dem-53393673-koto.zip（916,693バイト、三角形59,765枚）
 - archives/dem-53393683-koto.zip.b64.part00 → dem-53393683-koto.zip（962,146バイト、三角形64,010枚）
   - いずれも江東区版 dem の切り抜き（TINのまま、63と同じ方式）
+
+## dem 53393662・82（2026-12-10）
+
+- archives/dem-53393662-koto.zip.b64.part00 → dem-53393662-koto.zip（三角形53,842枚）
+- archives/dem-53393682-koto.zip.b64.part00 → dem-53393682-koto.zip（三角形60,307枚）
+  - 江東区版 dem の切り抜き（TINのまま）。両メッシュとも重心が範囲の四辺まで届いており、空白は運河・水面部分のみで区境の欠けは無し（隣区版の追加なし）
