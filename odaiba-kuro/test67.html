@@ -1113,6 +1113,9 @@ fetch('lines65.json?v=65').then(r=>r.json()).then(J=>{
  mk(J.rk,0x6f9bff,.5,1.6,'rinkai','',[[80,1.2,-8,'りんかい線(地下)',1996.25]]);lastFocus=null;
 }).catch(e=>console.error('lines',e));
 
+// v67:ゆりかもめの駅名(16駅)。位置はムーちゃんのyurikamome.geojson(© OpenStreetMap contributors)。開業:新橋〜有明1995年11月、汐留2002年11月、有明〜豊洲2006年3月。2019年3月に「船の科学館」→「東京国際クルーズターミナル」、「国際展示場正門」→「東京ビッグサイト」に改称
+{const ST=[['新橋',-146.22,-393.63,1995.83,null],['汐留',-144.95,-366.47,2002.84,null],['竹芝',-127.40,-267.06,1995.83,null],['日の出',-153.00,-213.18,1995.83,null],['芝浦ふ頭',-164.95,-130.58,1995.83,null],['お台場海浜公園',25.33,1.00,1995.83,null],['台場',-41.53,45.75,1995.83,null],['東京国際クルーズターミナル',-26.42,95.74,1995.83,'船の科学館'],['テレコムセンター',31.13,138.37,1995.83,null],['青海',47.32,58.78,1995.83,null],['東京ビッグサイト',139.07,-2.45,1995.83,'国際展示場正門'],['有明',156.80,-50.43,1995.83,null],['有明テニスの森',115.72,-112.54,2006.24,null],['市場前',88.49,-175.44,2006.24,null],['新豊洲',128.39,-208.72,2006.24,null],['豊洲',175.80,-264.38,2006.24,null]];
+ ST.forEach(([n,x,z,y0,old])=>{const g=anchor(x,1.6,z),l=label('yuristation',(old||n)+'駅',g,1.2);const d=l.element;things.push({f:y=>{const v=y>=y0;g.visible=v;l.visible=v;const t=(old&&y<2019.2?old:n)+'駅';if(d.textContent!==t)d.textContent=t}})})}
 // 五輪の会場・ガンダム
 {const g=new THREE.Group(),r=new THREE.Mesh(new THREE.TorusGeometry(6,.25,8,64),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff})));r.rotation.x=Math.PI/2;r.position.y=.7;g.add(r);
  for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),tr(new THREE.MeshBasicMaterial({color:0xffd34d})));const a=i/6*Math.PI*2;b.position.set(Math.cos(a)*9,.6,Math.sin(a)*9);g.add(b)}g.position.set(-14,0,-8);scene.add(g);label('olympic','トライアスロン会場',g,3);things.push({f:y=>setFade(g,on(y,2021.4,2021.75))})}
