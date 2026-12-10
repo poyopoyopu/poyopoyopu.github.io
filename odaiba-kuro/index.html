@@ -389,7 +389,7 @@ const DEMT={value:(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,0]),
 // v66k:地形の面は格子の中心どうしを結ぶので、縁の半マス(約2.5m)が空いて海の色が線になって見えていた。縁から半マス以内は平らな地面を残して隙間を埋める
 const DEMGL='uniform sampler2D uDM;uniform vec4 uDB;bool demOn(vec3 w){vec2 t=(w.xz-uDB.xy)/uDB.zw,e=.3/uDB.zw;return t.x>e.x&&t.x<1.-e.x&&t.y>e.y&&t.y<1.-e.y&&texture2D(uDM,t+e).r>.5&&texture2D(uDM,t-e).r>.5&&texture2D(uDM,t+vec2(e.x,-e.y)).r>.5&&texture2D(uDM,t+vec2(-e.x,e.y)).r>.5;}';
 window.DEM=null;function demH(x,z){const D=window.DEM;if(!D)return null;const fx=(x-D.x0)/D.c-.5,fz=(z-D.z0)/D.c-.5,i=Math.floor(fx),j=Math.floor(fz);let s=0,ws=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=D.w||jj>=D.h)continue;const v=D.q[jj*D.w+ii];if(!v)continue;const wt=(a?fx-i:1-(fx-i))*(b?fz-j:1-(fz-j))+1e-4;s+=v*wt;ws+=wt}return ws?s/ws/D.scale:null}
-async function loadDem(){const m=await (await fetch('dem67.json?v=2')).json();const r=await fetch('dem67.bin.gz?v=2');const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const q=new Uint16Array(buf);
+async function loadDem(){const m=await (await fetch('dem.json?v=66h')).json();const r=await fetch('dem.bin.gz?v=66h');const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const q=new Uint16Array(buf);
  const D=Object.assign({q},m);window.DEM=D;const W=m.w,H=m.h,c=m.c;
  const mk=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mk[i]=q[i]?255:0;const t=new THREE.DataTexture(mk,W,H,THREE.RedFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;DEMT.value=t;DEMB.value.set(m.x0,m.z0,W*c,H*c);
  const id=new Int32Array(W*H).fill(-1),P=[];let n=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=q[j*W+i];if(!v)continue;id[j*W+i]=n++;P.push(m.x0+(i+.5)*c,v/m.scale,m.z0+(j+.5)*c)}
@@ -399,13 +399,6 @@ async function loadDem(){const m=await (await fetch('dem67.json?v=2')).json();co
   fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){if(landGone(w))discard;vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 nn=cl>1e-7?cr/cl:vec3(0,1,0);float up=abs(nn.y);
   vec3 c=vec3(.045,.05,.058)+vec3(.006)*(h(floor(w.xz*40.))-.5);vec3 a=aer(w);float sh=mix(.72,1.,smoothstep(.35,.85,up));if(a.x>=0.)c=mix(mix(c,a*.15,.5),a*.8*sh,uDay);else c=mix(c,vec3(.4,.424,.448)*sh,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
  const ms=new THREE.Mesh(g,mat);ms.frustumCulled=false;city.add(ms);window.TERRAIN=ms;window.REFL_HIDE&&REFL_HIDE.push(ms);
- // v67:地形demには橋・デッキが入っていないので、道路をまたぐ歩行者デッキが溝(凹)に見えていた。有明3丁目(コナミの北西)の広場デッキを、都の写真(2023年春)の輪郭で板として足す。上面の高さは両側の広場のdem(約10m)にそろえ、厚さ約1.2m
- {const D=[[102.61,-5.44],[108.71,-9.19],[110.05,-6.77],[104.39,-3.42]],T=1.012,B=.89,pos=[];const tri=(a,b,c)=>pos.push(...a,...b,...c);
-  const t=D.map(([x,z])=>[x,T,z]),b=D.map(([x,z])=>[x,B,z]);tri(t[0],t[1],t[2]);tri(t[0],t[2],t[3]);tri(b[0],b[2],b[1]);tri(b[0],b[3],b[2]);
-  for(let i=0;i<4;i++){const j=(i+1)%4;tri(t[i],b[i],b[j]);tri(t[i],b[j],t[j])}
-  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));dg.computeVertexNormals();
-  const dk=new THREE.Mesh(dg,aerMat('vec3(.42,.43,.45)'));city.add(dk);window.DECK_ARIAKE=dk;
-  if(typeof things!=='undefined')things.push({f:y=>{dk.visible=y>1996}})}
  if(window.FLAME){const y=demH(FLAME.position.x,FLAME.position.z);if(y)FLAME.position.y=y-.45}}
 function aerMat(side,th=.7){return new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:Object.assign({uF:{value:FOG*.85},uFog:{value:BG}},AERU),
  vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
@@ -1113,9 +1106,6 @@ fetch('lines65.json?v=65').then(r=>r.json()).then(J=>{
  mk(J.rk,0x6f9bff,.5,1.6,'rinkai','',[[80,1.2,-8,'りんかい線(地下)',1996.25]]);lastFocus=null;
 }).catch(e=>console.error('lines',e));
 
-// v67:ゆりかもめの駅名(16駅)。位置はムーちゃんのyurikamome.geojson(© OpenStreetMap contributors)。開業:新橋〜有明1995年11月、汐留2002年11月、有明〜豊洲2006年3月。2019年3月に「船の科学館」→「東京国際クルーズターミナル」、「国際展示場正門」→「東京ビッグサイト」に改称
-{const ST=[['新橋',-146.22,-393.63,1995.83,null],['汐留',-144.95,-366.47,2002.84,null],['竹芝',-127.40,-267.06,1995.83,null],['日の出',-153.00,-213.18,1995.83,null],['芝浦ふ頭',-164.95,-130.58,1995.83,null],['お台場海浜公園',25.33,1.00,1995.83,null],['台場',-41.53,45.75,1995.83,null],['東京国際クルーズターミナル',-26.42,95.74,1995.83,'船の科学館'],['テレコムセンター',31.13,138.37,1995.83,null],['青海',47.32,58.78,1995.83,null],['東京ビッグサイト',139.07,-2.45,1995.83,'国際展示場正門'],['有明',156.80,-50.43,1995.83,null],['有明テニスの森',115.72,-112.54,2006.24,null],['市場前',88.49,-175.44,2006.24,null],['新豊洲',128.39,-208.72,2006.24,null],['豊洲',175.80,-264.38,2006.24,null]];
- ST.forEach(([n,x,z,y0,old])=>{const g=anchor(x,1.6,z),l=label('yuristation',(old||n)+'駅',g,1.2);const d=l.element;things.push({f:y=>{const v=y>=y0;g.visible=v;l.visible=v;const t=(old&&y<2019.2?old:n)+'駅';if(d.textContent!==t)d.textContent=t}})})}
 // 五輪の会場・ガンダム
 {const g=new THREE.Group(),r=new THREE.Mesh(new THREE.TorusGeometry(6,.25,8,64),tr(new THREE.MeshBasicMaterial({color:0x5fe1ff})));r.rotation.x=Math.PI/2;r.position.y=.7;g.add(r);
  for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),tr(new THREE.MeshBasicMaterial({color:0xffd34d})));const a=i/6*Math.PI*2;b.position.set(Math.cos(a)*9,.6,Math.sin(a)*9);g.add(b)}g.position.set(-14,0,-8);scene.add(g);label('olympic','トライアスロン会場',g,3);things.push({f:y=>setFade(g,on(y,2021.4,2021.75))})}
