@@ -545,7 +545,7 @@ async function loadCity(){
  const av=meta.av||[],ag=new THREE.BufferGeometry(),ap=new Float32Array(av.length*3),ac=new Float32Array(av.length*3);av.forEach((a,i)=>ap.set([a[0],a[1],a[2]],i*3));ag.setAttribute('position',new THREE.BufferAttribute(ap,3));ag.setAttribute('color',new THREE.BufferAttribute(ac,3));
  const am=glowMat(1.6,1);const AP=new THREE.Points(ag,am);AP.frustumCulled=false;scene.add(AP);
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
- await loadGround();loadTrees().catch(e=>console.error('trees',e));
+ await loadGround();loadTrees().catch(e=>console.error('trees',e));try{loadChuo()}catch(e){console.error('chuo',e)}
  LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
 }
 // v67c:iPhoneで読み込みの途中に落ちる件(メモリの上限ぎりぎり)。①写真付きのファイルは同時に読まず1個ずつ、前のが画面に載ってから次へ(ローディングは長くなる)
@@ -567,7 +567,7 @@ async function loadLod2(tex,tex0,H){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutFuji(gl.scene);
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
- tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uAT:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY,...AERU,uUBG:{value:0}},
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uAT:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{float sy=_bid<-1.5?2002.8:uSY;g=smoothstep(sy-.25,sy+.85,uY);}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -592,6 +592,8 @@ if(uNW<.5&&uGlow<.5&&uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.
 // 東京タワーの夜のライトアップ(v64):テクスチャの色をオレンジに光らせる
 if(uGlow>.5)c=mix(c,t*vec3(1.7,.85,.42)+vec3(.16,.06,.02),(1.-uDay)*.9);
 float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=vec4(c,1.);}`});
+ // v72:航空写真の設定は複製せず共有する(複製すると写真がGPUに二重に載り、使い終えた画像の複製で警告も出ていた)。clone()も共有のまま渡す
+ {const AK=Object.keys(AERU);Object.assign(tMat.uniforms,AERU,{uUBG:{value:0}});const pc=THREE.ShaderMaterial.prototype.clone;tMat.clone=function(){const keep=this.uniforms,f={};Object.keys(keep).forEach(k=>{if(!AK.includes(k))f[k]=keep[k]});this.uniforms=f;const m=pc.call(this);this.uniforms=keep;Object.assign(m.uniforms,AERU,{uUBG:{value:0}});m.clone=tMat.clone;return m}}
  const seen=new Set();
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
@@ -725,13 +727,33 @@ async function loadLod2d(){
  ld.loadAsync('lod2g.glb?v=69').then(gg=>{fix(gg.scene,-1,true);gg.scene.traverse(o=>{if(o.isMesh&&/shio/.test((o.name||'')+(o.parent&&o.parent.name||'')))o.material.uniforms.uSY.value=2003});city.add(gg.scene);window.LOD2G=gg.scene;SKYCUTF()}).catch(e=>console.error('lod2g',e));
 }
 const uLand={value:0};
+// v72:中央区(銀座・築地・月島など)と新橋の西側は、土地のデータ(港区・江東区のPLATEAU)が無く海になっていた。地理院の写真z16(2816×2304)を敷き、写真から水面と判断した所(chuo-land.png)だけ抜く。
+// 既存の土地(高さ0.45)より下(0.30)に置くので(浜離宮は元のデータの池を残すため抜く)、データのある所はそちらが勝つ。昔の年(写真が今のものではない時)は出さない
+function loadChuo(){const Zm=2**16,X0=58206,Y0=25804,NX=11,NY=9,M35=Math.log(Math.tan(Math.PI/4+35.63*Math.PI/360)),lon=t=>t*360/Zm-180,mY=t=>Math.PI*(1-2*t/Zm);
+ const B=new THREE.Vector4(lon(X0)-139.776,lon(X0+NX)-139.776,mY(Y0)-M35,mY(Y0+NY)-M35);const zOf=yy=>{const a=.4408991,b=1.2303212,r=(-b+Math.sqrt(b*b+4*a*yy))/(2*a);return -r/.01745329252*11132};
+ const x0=B.x*9048.0434,x1=B.y*9048.0434,z0=zOf(B.z),z1=zOf(B.w);const T={value:null},Mk={value:null},Y=window.ODB;
+ const g=new THREE.PlaneGeometry(x1-x0,z0-z1);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,.30,(z0+z1)/2);
+ const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uT:T,uM:Mk,uB:{value:B},uDay:DAY,uYA:YA,uF:{value:FOG*.8},uFog:{value:BG}},
+  vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+  fragmentShader:'uniform sampler2D uT,uM;uniform vec4 uB;uniform float uDay,uYA,uF;uniform vec3 uFog;varying vec3 w;void main(){if(uYA<2010.)discard;if(w.x>-142.&&w.x<-78.&&w.z>-392.&&w.z<-296.)discard;float dl=w.x/9048.0434,r=-w.z/11132.*.01745329252,yy=r*1.2303212+.4408991*r*r;vec2 t=vec2((dl-uB.x)/(uB.y-uB.x),(uB.z-yy)/(uB.z-uB.w));if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)discard;if(texture2D(uM,vec2(t.x,1.-t.y)).r<.5)discard;vec3 c=texture2D(uT,vec2(t.x,1.-t.y)).rgb;c=mix(c*vec3(.10,.12,.16),c,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}'});
+ const mesh=new THREE.Mesh(g,m);mesh.visible=false;scene.add(mesh);window.CHUO=mesh;window.REFL_HIDE&&REFL_HIDE.push(mesh);
+ new THREE.TextureLoader().load('chuo-land.png?v=72',t=>{t.colorSpace=THREE.NoColorSpace;Mk.value=t;if(T.value)mesh.visible=true});
+ bmpTex('aerial-chuo-z16.jpg?v=72').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;T.value=t;if(Mk.value)mesh.visible=true}).catch(e=>console.error('chuo',e))}
 // 木(v46):東京都「緑のオープンデータ」の公園と第六台場の中で、航空写真が木の茂みに見える場所(tools/trees.py)
 async function loadTrees(){
- const b=await (await fetch('trees.bin?v=47')).arrayBuffer();let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let n=b.byteLength/5|0;const XY=new Int16Array(b,0,n*2),SC=new Uint8Array(b,n*4,n);if(coarse0)n=Math.min(n,5000);
- const g=new THREE.IcosahedronGeometry(.3,0);g.scale(1,1.15,1);g.translate(0,.36,0);
- const m=new THREE.MeshLambertMaterial({color:0xffffff});
+ // v72:新橋〜芝浦の分(浜離宮・旧芝離宮・街路樹など)を足す。地理院z17の写真で緑が濃い所を6m格子で拾った(trees-n.bin、約4,900本、既存と重なる所は除く)
+ const [b,b2]=await Promise.all([fetch('trees.bin?v=47').then(r=>r.arrayBuffer()),fetch('trees-n.bin?v=72').then(r=>r.ok?r.arrayBuffer():new ArrayBuffer(0)).catch(()=>new ArrayBuffer(0))]);
+ const part=bb=>{const n=bb.byteLength/5|0;return {n,XY:new Int16Array(bb,0,n*2),SC:new Uint8Array(bb,n*4,n)}};const P1=part(b),P2=part(b2);
+ let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let n=P1.n+P2.n;if(coarse0)n=Math.min(n,10000);
+ // v72:木の形。角ばった20面体をやめ、頂点を共有させてなめらかな陰にし、少し凸凹させる。下側ほど暗く(葉の茂みの中の影)、上は日が当たって明るい
+ const {mergeVertices}=await import('three/addons/utils/BufferGeometryUtils.js');
+ let g=new THREE.IcosahedronGeometry(.3,1);g.deleteAttribute('normal');g.deleteAttribute('uv');g=mergeVertices(g);{const P=g.attributes.position,col=new Float32Array(P.count*3);let s2=5;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
+  for(let i=0;i<P.count;i++){const k=.86+r2()*.24;P.setXYZ(i,P.getX(i)*k,P.getY(i)*k*(P.getY(i)<0?.7:1),P.getZ(i)*k);const t=(P.getY(i)+.3)/.6,v=.45+.65*Math.max(0,Math.min(1,t));col[i*3]=col[i*3+1]=col[i*3+2]=v}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals()}
+ g.scale(1,1.1,1);g.translate(0,.38,0);
+ const m=new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true});
  const im=new THREE.InstancedMesh(g,m,n);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S3=new THREE.Vector3(),E=new THREE.Euler(),C=new THREE.Color();
- for(let i=0;i<n;i++){const s=.55+SC[i]/255*.75;{const tx=XY[i*2]*.05,tz=XY[i*2+1]*.05,ty=demH(tx,tz);V.set(tx,ty!=null?ty-.04:.42,tz)}E.set(0,rnd()*6.28,0);Q.setFromEuler(E);S3.set(s,s*(.85+rnd()*.35),s);M.compose(V,Q,S3);im.setMatrixAt(i,M);C.setHSL(.25+rnd()*.07,.35+rnd()*.2,.16+rnd()*.08);im.setColorAt(i,C)}
+ for(let i=0;i<n;i++){const P=i<P1.n?P1:P2,k=i<P1.n?i:i-P1.n;const s=.55+P.SC[k]/255*.75;{const tx=P.XY[k*2]*.05,tz=P.XY[k*2+1]*.05,ty=demH(tx,tz);V.set(tx,ty!=null?ty-.04:.42,tz)}E.set((rnd()-.5)*.2,rnd()*6.28,(rnd()-.5)*.2);Q.setFromEuler(E);S3.set(s,s*(.8+rnd()*.4),s*(.9+rnd()*.2));M.compose(V,Q,S3);im.setMatrixAt(i,M);C.setHSL(.24+rnd()*.08,.32+rnd()*.22,.15+rnd()*.09);im.setColorAt(i,C)}
  im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.computeBoundingSphere();city.add(im);window.TREES=im;window.REFL_HIDE&&REFL_HIDE.push(im);
  FORTS.forEach(f=>f.trs.userData.off=1);
  things.push({f:y=>{im.visible=y>=1995}});
