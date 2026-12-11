@@ -1212,8 +1212,9 @@ if(new URLSearchParams(location.search).has('lod2')){const mat=aerMat('vec3(.42,
  // ゆりかもめモード(v68):5本目の電車の屋根の上に乗って、新橋〜豊洲を駅に止まりながら行き来する。1本指で見回す、2本指で寄る・離れる。カーブでは見ている向きも電車と一緒に回る
  {const ybtn=document.getElementById('mapyuri'),sbtn=document.getElementById('mapspd'),tgt=new THREE.Vector3(),prev=new THREE.Vector3(),hd=new THREE.Vector3(),hd0=new THREE.Vector3(),tmp=new THREE.Vector3();let RS=null,hOld=null;
   const name=s=>s?((s[4]&&(S.override??S.year)<2019.2?s[4]:s[0])):'';
-  RIDE.re=y=>{RS=sched(y,3.2,1.2,4);let best=0,bd=1e9;for(let i=0;i<RS.C;i+=.5){const p=RS.pos(i);const d=Math.abs(p.s-RIDE.s)+(p.d===RIDE.d?0:1e3);if(d<bd){bd=d;best=i}}RIDE.tau=best};
-  RIDE.step=(y,dt)=>{RIDE.tau+=dt*(RIDE.fast?4:1);const p=RS.pos(RIDE.tau);RIDE.s=p.s;RIDE.d=p.d;RIDE.cur=p;place(NT,p.s,p.d);
+  RIDE.re=y=>{RS=sched(y,1.7,.35,8);let best=0,bd=1e9;for(let i=0;i<RS.C;i+=.5){const p=RS.pos(i);const d=Math.abs(p.s-RIDE.s)+(p.d===RIDE.d?0:1e3);if(d<bd){bd=d;best=i}}RIDE.tau=best};
+  RIDE.step=(y,dt)=>{RIDE.dts=RIDE.dts==null?dt:RIDE.dts+(Math.min(dt,.05)-RIDE.dts)*.1;dt=RIDE.dts;RIDE.tau+=dt*(RIDE.fast?4:1);// v74:ガクガク対策。速度を実物に近い最高約60km/h・ゆっくり加減速に(前は約115km/h)。コマの間隔のばらつきをならしてから進める
+   const p=RS.pos(RIDE.tau);RIDE.s=p.s;RIDE.d=p.d;RIDE.cur=p;place(NT,p.s,p.d);
    // 先頭から2両目の屋根の上を見る点にする
    // v70:ガタガタ対策。見る点は前後±1.5(約15m)の7点の平均、向きは前後±2.5(約25m)の2点を結ぶ向きにして線の細かい凸凹を消し、
    // さらに高さは約0.6秒、向きは約0.5秒かけてゆっくり追う(カーブで急に振られない)
@@ -1233,7 +1234,7 @@ if(new URLSearchParams(location.search).has('lod2')){const mat=aerMat('vec3(.42,
    // いまの注視点にいちばん近い駅から、遠い方の終点へ向かって出発
    const st=stopsFor(y);let bi=0,bd=1e9;st.forEach((s,i)=>{const d=(s[1]-c.target.x)**2+(s[2]-c.target.z)**2;if(d<bd){bd=d;bi=i}});RIDE.d=bi<st.length/2?1:-1;RIDE.s=st[bi].u*RL+RIDE.d*(NC*(CL+CG)/2);RIDE.re(y);
    RIDE.on=true;hOld=null;RIDE.ha=0;const p=RS.pos(RIDE.tau);at((p.s-p.d*(CL+CG)*1.3)/RL,p.d,tgt,hd);tgt.y+=.4;prev.copy(tgt);
-   cam.position.copy(tgt).addScaledVector(hd,-1.25).addScaledVector(UP,.22);c.target.copy(tgt);c.minDistance=.35;c.maxDistance=14;c.enablePan=false;cam.near=.08;cam.updateProjectionMatrix();c.update();
+   cam.position.copy(tgt).addScaledVector(hd,-1.25).addScaledVector(UP,.22);c.target.copy(tgt);c.minDistance=.35;c.maxDistance=14;c.enablePan=false;cam.near=.15;cam.updateProjectionMatrix();c.update();
    ybtn.classList.add('on');ybtn.textContent='降りる';document.body.classList.add('ridemode');RIDE.fast=false;sbtn.textContent='早送り'});
   sbtn.addEventListener('click',e=>{e.stopPropagation();RIDE.fast=!RIDE.fast;sbtn.textContent=RIDE.fast?'ふつうの速さ':'早送り'});
   document.getElementById('mapclose').addEventListener('click',off,true)}
@@ -1500,7 +1501,8 @@ function loadAer(){if(aerOn)return;aerOn=true;loadAerX();loadAerN();aerWant=null
 // 近くだけ細かい写真(v46):v55から、お台場・青海・有明の中心部は東京都のオルソ画像(2023年春、o18/、海の部分は無いので地理院へ。v66で芝浦側 x232814〜232845・y103236〜103294 を追加)。カメラが寄ったら、注視点のまわりの地理院タイルz18を6×6枚(1536px角)だけ読む(v50で4×4から拡大)。離れたら使わない、地図を閉じたら捨てる
 const MY0=Math.log(Math.tan(Math.PI/4+35.63*Math.PI/360));const T18={cv:null,tex:null,key:'',busy:false,fail:0,last:0,gen:0,st:''};
 function t18St(t){if(T18.st===t)return;T18.st=t;const b=document.getElementById('tbadge');if(b)b.textContent=b.dataset.base+(t?' / 細写真: '+t:'')}
-function t18Update(now){if(!aerOn||aerCur!=='aerial.jpg'||T18.fail>2||!window.ODBMAP||!ODBMAP.on){Z18.value=0;return}
+function t18Update(now){if(window.RIDE&&RIDE.on){Z18.value=0;return}// v74:ゆりかもめに乗っている間は細かい写真を読み直さない(動くたびに36枚を貼り替えて止まっていた)
+ if(!aerOn||aerCur!=='aerial.jpg'||T18.fail>2||!window.ODBMAP||!ODBMAP.on){Z18.value=0;return}
  if(now-T18.last<400)return;T18.last=now;const c=ODBMAP.ctl,dist=c.object.position.distanceTo(c.target);if(dist>75){Z18.value=0;return}
  const lon=139.776+c.target.x/9048.0434,lat=35.63-c.target.z/11132.,n=262144;const fx=(lon+180)/360*n,fy=(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*n;
  const x0=Math.round(fx)-3,y0=Math.round(fy)-3,key=x0+'/'+y0;if(T18.key===key){if(T18.tex)Z18.value=1;return}
