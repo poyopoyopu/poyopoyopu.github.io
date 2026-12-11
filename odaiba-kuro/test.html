@@ -536,7 +536,7 @@ async function loadCity(){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
  const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);
  // 船の科学館 本館(PLATEAU、建物番号116)と船首側の付属棟(138)、南側の丸い低い建物(140、屋外展示の施設とみられる):2024年2月から解体、2025年夏には更地(日経・Wikipedia)。データには終わりの年が無いので、ここで2025年に消す(v56)
- tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;tex[140*4+1]=2025.0;tex[134*4+1]=2025.0;const tex0=tex.slice();
+ tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;tex[140*4+1]=2025.0;tex[134*4+1]=2025.0;tex[136*4]=1e5;const tex0=tex.slice();
  if(!Q.has('nolod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;if(!Q.has('nolod2')&&tMat)loadLod2b(tex,dt).catch(e=>console.error('lod2b',e));
  bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:Object.assign({},AERU,{uUBG:{value:0},uDay:DAY,uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}}),vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
@@ -1430,6 +1430,42 @@ e=(sky*fr*(1.-.4*win)*(1.-.3*line)+vec3(1.,.97,.9)*sp*1.2)*.5;`));m.position.set
  const fg=new THREE.LatheGeometry(pts,48);const P=fg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),u=y/2.1,x=P.getX(i),z=P.getZ(i),a=u*2.2,X=x,Z=z*.5;P.setXYZ(i,X*Math.cos(a)-Z*Math.sin(a)+.16*Math.sin(u*Math.PI*1.7)*u,y,X*Math.sin(a)+Z*Math.cos(a))}fg.computeVertexNormals();
  const fl=new THREE.Mesh(fg,lookMat(`vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),18.);t=vec3(.42,.27,.05);e=vec3(.42,.29,.07)*(.25+.55*smoothstep(-.2,.6,Rf.y))+vec3(1.,.8,.4)*sp*.8;`));fl.material.side=THREE.DoubleSide;fl.position.set(0,.45+.6,0);g.add(fl);
  g.position.set(FX,0,FZ);scene.add(g);window.FLAME=g;label('flame','自由の炎',fl,1.3);things.push({f:y=>{g.visible=y>2000.8}})}
+// v77:東京国際クルーズターミナル(2020年9月10日開業、4階建て・最高高さ35m)。PLATEAUはLOD1の白い箱だけなので、箱(city.binの136番)を消して手で組む。
+// 輪郭はPLATEAUの箱の頂点(長さ約129m×幅約42m)。大屋根は公表の意匠(波頭・船の帆・反り屋根)を寄せたイメージで、細かい寸法は推定
+{const g=new THREE.Group(),A=[-45.14,132.58],B=[-38.0,143.34],L=Math.hypot(B[0]-A[0],B[1]-A[1]),U=[(B[0]-A[0])/L,(B[1]-A[1])/L],N=[-U[1],U[0]];
+ const O=[A[0]+N[0]*2.1,A[1]+N[1]*2.1],P=(u,v,y)=>[O[0]+U[0]*u+N[0]*v,y,O[1]+U[1]*u+N[1]*v];
+ const D2=m=>{m.side=THREE.DoubleSide;return m},gls=D2(stdM(0x5f7890,0x7a5a30,.4,.2,.5)),wht=D2(stdM(0xe8ebee,0x3a4048,.25,.55,.05)),roof=D2(stdM(0xb9c2cb,0x2c343e,.3,.45,.35)),dk=D2(stdM(0x2a323c,0x10141a,.3,.7,.2));
+ const grid=(nu,nv,f,m)=>{const pos=[],idx=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){pos.push(...f(i/nu,j/nv));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=i*(nv+1)+j-1;idx.push(a,b,a+1,b,b+1,a+1)}}const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));e.setIndex(idx);const f2=e.toNonIndexed();f2.computeVertexNormals();g.add(new THREE.Mesh(f2,m))};
+ const box=(u0,u1,v0,v1,y0,y1,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(u1-u0,y1-y0,v1-v0),m),c=P((u0+u1)/2,(v0+v1)/2,(y0+y1)/2);b.position.set(...c);b.rotation.y=-Math.atan2(U[1],U[0]);g.add(b)};
+ // 1〜4階:ガラスの胴と各階の白い床の帯、縦の柱
+ box(.5,L-.5,-1.65,1.65,.22,2.35,gls);[.22,.8,1.35,1.9].forEach(y=>box(.35,L-.35,-1.85,1.85,y,y+.1,wht));
+ for(let u=.7;u<L-.5;u+=.9)[-1.78,1.78].forEach(v=>box(u,u+.07,v-.04,v+.04,.22,2.35,wht));
+ // 大屋根:両端が跳ね上がる反り屋根。長手の中ほどに波頭の盛り上がりを2つ
+ const ry=(s,t)=>{const e=Math.pow(Math.abs(s*2-1),2.4),c=Math.abs(t*2-1);return 2.62+.72*e+.22*Math.pow(Math.sin(s*Math.PI*2),2)*(1-c)-.2*c*c+.12*c*c*e};
+ const rp=(s,t,dy)=>P(-.35+s*(L+.7),-2.35+t*4.7,ry(s,t)+dy);
+ grid(48,10,(s,t)=>rp(s,t,.16),roof);grid(48,10,(s,t)=>rp(s,t,0),dk);
+ [0,1].forEach(t=>grid(48,1,(s,k)=>rp(s,t,k*.16),wht));[0,1].forEach(s=>grid(10,1,(t,k)=>rp(s,t,k*.16),wht));
+ // 屋根を支える斜めの柱(帆の形)
+ for(let i=1;i<6;i++){const s=i/6;[-1.95,1.95].forEach(v=>{const a=new THREE.Vector3(...P(-.35+s*(L+.7),v,.22)),b=new THREE.Vector3(...P(-.35+s*(L+.7)+(s<.5?-.45:.45),v*1.05,ry(s,v<0?.08:.92))),d=b.clone().sub(a),c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,d.length(),6),wht);c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(c)})}
+ // 建物が載る桟橋(都の航空写真2023年春の白い床の輪郭)
+ {const sh=new THREE.Shape();[[-55.28, 129.49], [-47.52, 127.56], [-46.16, 130.27], [-34.61, 148.65], [-37.81, 150.59], [-32.66, 158.81], [-35.09, 159.97], [-41.89, 149.62]].forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.02,0);g.add(new THREE.Mesh(e,stdM(0x9aa0a6,0x20262c,.2,.85,.02)))}
+ const an=new THREE.Object3D();an.position.set(...P(L/2,0,0));g.add(an);scene.add(g);window.CRUISE=g;label('cruise','東京国際クルーズターミナル',an,4.2);things.push({f:y=>setFade(g,on(y,2020.7,null))})}
+// v77:ライブドア アーバンスポーツパーク(正式名称:有明アーバンスポーツパーク、有明1-13-7、約3.1ha、2024年10月12日全面開業)。データも2023年春の写真も開業前なので手で足す。
+// 敷地の形と施設の並びは公開情報と写真の更地から決めたイメージ(実測ではない)
+{const g=new THREE.Group(),pl=(P,h,y,m)=>{const sh=new THREE.Shape();P.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,y,0);g.add(new THREE.Mesh(e,m))};
+ const bx=([x,z],a,h,b,y,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,h,b),m);o.position.set(x,y+h/2,z);o.rotation.y=.56;g.add(o)};
+ const turf=stdM(0x6f8a52,0x16301a,.3,.95,0),conc=stdM(0xb9b6ae,0x2a2824,.25,.9,0),track=stdM(0xb4553f,0x3a140c,.3,.85,0),court=stdM(0x3b6ea8,0x0e2238,.35,.8,0),wall=stdM(0xe4e6e8,0x4a3a20,.35,.6,.05),wood=stdM(0x8a6a48,0x241608,.3,.9,0);
+ pl([[77.27, -93.47], [78.73, -103.15], [91.83, -111.71], [96.93, -103.39], [88.68, -99.03], [82.37, -90.81]],.06,.42,turf);
+ // 陸上のトラック(だ円)
+ {const c=[83.1, -98.55],r=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,40),track);r.rotation.x=-Math.PI/2;r.rotation.z=.56;r.scale.x=1.7;r.position.set(c[0],.5,c[1]);r.material.side=THREE.DoubleSide;g.add(r)}
+ bx([84.31, -102.42],3.6,.08,2.4,.46,conc);                    // スケートボードパーク
+ [[-.9,0],[.6,.4],[1.1,-.5]].forEach(([dx,dz])=>{const c=[84.31, -102.42],b=new THREE.Mesh(new THREE.TorusGeometry(.42,.09,8,24),conc);b.rotation.x=Math.PI/2;b.position.set(c[0]+dx,.56,c[1]+dz);g.add(b)});
+ [[88.68, -105.32],[90.38, -106.39]].forEach(c=>bx(c,1.4,.07,1.1,.46,court));   // 3×3バスケ・ピックルボール
+ bx([92.08, -108.23],2.6,.8,1.4,.46,wall);                     // ボルダー棟
+ [[93.05, -105.32],[94.5, -103.63]].forEach(c=>bx(c,1.6,.35,.9,.46,wall));     // 商業区画の低い建物
+ // ロープアスレチックの塔
+ {const [x,z]=[87.22, -106.78];for(let i=0;i<3;i++)for(let j=0;j<2;j++)bx([x+i*.55-.55,z+j*.5],.07,1.2,.07,.46,wood);[.9,1.62].forEach(y=>bx([x,z+.25],1.5,.05,.8,y,wood))}
+ const an=new THREE.Object3D();{const c=[87.22, -103.39];an.position.set(c[0],0,c[1])}g.add(an);scene.add(g);window.USPORT=g;let up=false;things.push({f:()=>{if(!up&&window.DEM){up=true;let h=0;[[77.3,-93.5],[78.7,-103.2],[84.3,-102.4],[91.8,-111.7],[96.9,-103.4],[88.7,-99],[82.4,-90.8],[86,-103]].forEach(([x,z])=>h=Math.max(h,demH(x,z)??0));g.position.y=Math.max(0,h-.4)}}});label('usport','アーバンスポーツパーク',an,2.4);things.push({f:y=>setFade(g,on(y,2024.8,null))})}
 // 本土(芝浦・品川・築地・豊洲・東雲側。形はおおまかなイメージ)
 // v65:PLATEAUの土地利用がある範囲(台場側533936と芝浦側533935の切り抜き)では、このイメージの板を描かない。運河や海が灰色の板で埋まっていた
 const MAIN=[[-2600,-2600],[2600,-2600],[2600,90],[345,90],[345,-150],[60,-165],[-140,-165],[-150,620],[-210,2600],[-2600,2600]];
