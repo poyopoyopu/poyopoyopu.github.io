@@ -1429,15 +1429,22 @@ function tower(x,z,hgt,col,from,sides){const g=new THREE.Group(),pts=[];const lv
 window.TTOWER=tower(-276,-319,33.3,0xff8a3d,1958.9,4);label('ttower','東京タワー',TTOWER,36);label('skytree','東京スカイツリー',tower(315,-892,63.4,0x9fd8ff,2012.4,3),66);
 // 車の光の流れ
 {const paths=[[[-230,4.8,-120],[-172,4.8,-100],[-140,5,-82],[-100,5,-68],[-40,4.6,-62],[-2,3.5,-50],[30,1.2,-30]],[[-30,1,10],[10,1,20],[60,1,0],[110,1,-20],[160,1,-30],[200,1,-40]],[[-40,1,60],[0,1,70],[40,1,80],[60,1,120],[50,1,160]]].map(p=>new THREE.CatmullRomCurve3(p.map(a=>new THREE.Vector3(...a))));
- const LUT=paths.map(c=>c.getSpacedPoints(800));let segL=null,segCum=null;const N=coarse0?1400:2400,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
+ const LUT=paths.map(c=>c.getSpacedPoints(800));let segL=null,segCum=null;const N=coarse0?2000:3600,pos=new Float32Array(N*3),col=new Float32Array(N*3),cars=[];
  for(let i=0;i<N;i++){const pi=1,dir=rnd()<.5?1:-1;cars.push({pi,dir,u:rnd(),sp:(.012+rnd()*.01)*(pi?0.7:1),lane:dir*(.35+rnd()*.3)});const c=dir>0?[1,.92,.8]:[1,.15,.1];col.set(c,i*3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const pm=glowMat(.5,1);const P=new THREE.Points(g,pm);P.frustumCulled=false;scene.add(P);
  const A=new THREE.Vector3(),B=new THREE.Vector3();
- things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);fadeGlow(P,v);if(v<=0)return;const S2=window.SEGS;
+ // v72:昼は光の点の代わりに車の形を走らせる(1台 約4.4m×1.8m、色は白・銀・黒が多め、ときどき紺や赤やタクシーの黄緑)。位置は夜の光と同じ動き
+ const CB=[];{const bx=(w,h,l,y,z)=>{const q=new THREE.BoxGeometry(w,h,l);q.translate(0,y,z);CB.push(q.toNonIndexed())};bx(.17,.055,.44,.045,0);bx(.15,.055,.24,.1,-.02)}
+ const cg=(()=>{let n=0;CB.forEach(q=>n+=q.attributes.position.count);const P3=new Float32Array(n*3),N3=new Float32Array(n*3);let o=0;CB.forEach(q=>{P3.set(q.attributes.position.array,o*3);N3.set(q.attributes.normal.array,o*3);o+=q.attributes.position.count});const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(P3,3));q.setAttribute('normal',new THREE.BufferAttribute(N3,3));return q})();
+ const CM=new THREE.InstancedMesh(cg,new THREE.MeshLambertMaterial({color:0xffffff}),N);CM.frustumCulled=false;CM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);CM.visible=false;scene.add(CM);window.REFL_HIDE&&REFL_HIDE.push(CM);
+ {const C=new THREE.Color(),pal=[[0xe9eaec,.34],[0xb8bcc2,.2],[0x16181c,.2],[0x6d7179,.1],[0x1f2f55,.06],[0x8e1c1c,.04],[0x9fc37a,.06]];for(let i=0;i<N;i++){let r=rnd(),k=0;while(k<pal.length-1&&r>pal[k][1]){r-=pal[k][1];k++}C.setHex(pal[k][0]);CM.setColorAt(i,C)}CM.instanceColor.needsUpdate=true}
+ const CMx=new THREE.Matrix4(),CQ=new THREE.Quaternion(),CV=new THREE.Vector3(),CS1=new THREE.Vector3(1,1,1),CY=new THREE.Vector3(0,1,0),CZ=new THREE.Matrix4().makeScale(0,0,0);
+ things.push({f:(y,t,dt)=>{const v=sm(1993,1997,y);fadeGlow(P,v*(1-DAY.value));const day=DAY.value>.5&&v>0;CM.visible=day;if(v<=0)return;const S2=window.SEGS;
  if(S2&&!segL){segL=[];let s=0;for(let k=0;k<S2.length/5;k++){const l=Math.hypot(S2[k*5+2]-S2[k*5],S2[k*5+3]-S2[k*5+1]);s+=l;segL.push(s)}segCum=s;cars.forEach(c=>{if(c.pi>0){const r=rnd()*segCum;let k=0;while(segL[k]<r)k++;c.seg=k;c.sp=(.05+rnd()*.06)/Math.max(1,segL[k]-(k?segL[k-1]:0))*6}})}
  cars.forEach((c,i)=>{c.u=(c.u+c.dir*c.sp*(dt||.016)+1)%1;if(c.seg!=null&&S2){const k=c.seg*5,x0=S2[k],z0=S2[k+1],x1=S2[k+2],z1=S2[k+3],wd=S2[k+4],dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1,off=c.lane*wd*.35;
-  pos[i*3]=x0+dx*c.u-dz/l*off;pos[i*3+1]=.62;pos[i*3+2]=z0+dz*c.u+dx/l*off;return}
-  const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true}})}
+  pos[i*3]=x0+dx*c.u-dz/l*off;pos[i*3+1]=.62;pos[i*3+2]=z0+dz*c.u+dx/l*off;if(day){CV.set(pos[i*3],.47,pos[i*3+2]);CQ.setFromAxisAngle(CY,Math.atan2(dx*c.dir,dz*c.dir));CMx.compose(CV,CQ,CS1);CM.setMatrixAt(i,CMx)}return}
+  if(day)CM.setMatrixAt(i,CZ);
+  const L=LUT[c.pi],f=c.u*(L.length-1),k0=Math.floor(f),k1=Math.min(k0+1,L.length-1);A.copy(L[k0]).lerp(L[k1],f-k0);B.copy(L[k1]).sub(L[k0]);pos[i*3]=A.x-B.z*c.lane*.5;pos[i*3+1]=A.y+.15;pos[i*3+2]=A.z+B.x*c.lane*.5});g.attributes.position.needsUpdate=true;if(day)CM.instanceMatrix.needsUpdate=true}})}
 const comp=OFF('noaa')?new EffectComposer(R):new EffectComposer(R,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),1.05,.55,.58);comp.addPass(bloom);comp.addPass(new OutputPass());
 const fx=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},uDay:DAY},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`uniform sampler2D tDiffuse;uniform float t,uDay;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
