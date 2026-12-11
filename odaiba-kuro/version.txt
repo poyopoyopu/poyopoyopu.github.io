@@ -1,1 +1,1 @@
-odaiba-kuro v73 day-look-trees-chuo-cars-teamlab
+odaiba-kuro v73 real-city-default (no ?lod2 needed)
