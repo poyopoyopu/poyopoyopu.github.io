@@ -542,7 +542,7 @@ const HALF=Q.has('half')||(IOS&&!Q.has('full'));let LQ=Promise.resolve();
 async function halfTex(gl){const S=new Set();gl.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)S.add(o.material.map)});
  for(const t of S){const im=t.image;if(!im||!im.width||im.width<=512)continue;const w=im.width>>1,h=im.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
   try{t.image=await createImageBitmap(c)}catch(e){t.image=c}if(t.image!==c){c.width=c.height=0}if(im.close)im.close();t.needsUpdate=true}}
-function qL(ld){const f=ld.loadAsync.bind(ld);ld.loadAsync=(u,p)=>{const r=LQ.then(()=>f(u,p)).then(async g=>{if(HALF&&/^(lod2[b-f]|tower|brid-)/.test(u))await halfTex(g);return g});
+function qL(ld){const f=ld.loadAsync.bind(ld);ld.loadAsync=(u,p)=>{const r=LQ.then(()=>f(u,p)).then(async g=>{if(HALF&&/^(lod2[b-g]|tower|brid-)/.test(u))await halfTex(g);return g});
  LQ=r.catch(()=>{}).then(()=>new Promise(res=>setTimeout(res,IOS?700:150)));return r}}
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
 let tMat=null;
@@ -630,7 +630,7 @@ async function loadLod2c(tex,dt){
  {const B=new THREE.Vector3(31.56,1.62,26.6),d3=new THREE.Vector3(35.36-16.77,0,32.18-4.29).normalize(),up=new THREE.Vector3(0,1,0),n3=new THREE.Vector3(-d3.z,0,d3.x),TG=new THREE.Group();
   const P=(s,hh,n=0)=>B.clone().addScaledVector(d3,s).addScaledVector(up,hh).addScaledVector(n3,n);
   const wm=stdM(0xf0f2f3,0x30363c,.45,.4,.15);wm.side=THREE.DoubleSide;
-  const sh=new THREE.Shape();sh.moveTo(-1.1,0);sh.quadraticCurveTo(.55,1.7,3.37,7.64);sh.lineTo(3.52,7.8);sh.quadraticCurveTo(2.2,3.75,.45,0);sh.lineTo(-1.1,0);
+  const sh=new THREE.Shape();sh.moveTo(-1.1,-1);sh.lineTo(-1.1,0);sh.quadraticCurveTo(.55,1.7,3.37,7.64);sh.lineTo(3.52,7.8);sh.quadraticCurveTo(2.2,3.75,.45,0);sh.lineTo(.45,-1);sh.lineTo(-1.1,-1);
   {const o=new THREE.Path();o.absellipse(-.28,.36,.3,.36,0,Math.PI*2,false,0);sh.holes.push(o)}
   {const o=new THREE.Path();o.absellipse(.86,2.05,.085,.6,0,Math.PI*2,false,-.42);sh.holes.push(o)}
   const g=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:true,bevelThickness:.04,bevelSize:.035,bevelSegments:3,curveSegments:24});g.translate(0,0,-.1);
@@ -639,6 +639,10 @@ async function loadLod2c(tex,dt){
   const tube=(a,b,r)=>{const L=a.distanceTo(b),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,5,1,true),cm);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(Y,b.clone().sub(a).normalize());TG.add(c)};
   const anc=[];for(let k=0;k<7;k++){const hh=3.55+k*.62,s=.45+(3.07/7.8)*hh+.9*Math.sin(Math.PI*hh/7.8)*.12-.06;anc.push([s,hh]);const d=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.26),am);d.matrixAutoUpdate=false;d.matrix.makeBasis(d3,up,n3).setPosition(P(s,hh));TG.add(d)}
   const DY=.06;anc.forEach(([s,hh],k)=>{tube(P(s,hh),P(-2.5-k*1.5,DY),.022);if(k>=2)tube(P(s,hh),P(4.1+(k-2)*.85,DY),.022)});
+  // v69:ムーちゃんが東京都の点群(2023年計測)で測った値に合わせる。塔頂は標高94.2m(元のままで合っていた)。足は通路で止めず地面(標高6.2m)まで伸ばし、
+  // 塔頂の横ずれ(根元から約31m)に合うよう、橋の向きの横方向だけ0.82倍に縮める(ケーブルも一緒に)
+  {const k=.82,M=new THREE.Matrix4().set(1+(k-1)*d3.x*d3.x,0,(k-1)*d3.x*d3.z,0, 0,1,0,0, (k-1)*d3.z*d3.x,0,1+(k-1)*d3.z*d3.z,0, 0,0,0,1);
+   TG.matrixAutoUpdate=false;TG.matrix.makeTranslation(B.x,B.y,B.z).multiply(M).multiply(new THREE.Matrix4().makeTranslation(-B.x,-B.y,-B.z))}
   city.add(TG);things.push({f:y=>setFade(TG,sm(1995.3,1995.9,y))})}
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i));
@@ -699,6 +703,9 @@ async function loadLod2d(){
   all.forEach((b,k)=>{const r=Math.max(b[2],b[3])*.75;let hit=false;for(let dx=-r;dx<=r&&!hit;dx+=CS)for(let dz=-r;dz<=r&&!hit;dz+=CS)if(occ.has(Math.floor((b[0]+dx)/CS)+','+Math.floor((b[1]+dz)/CS)))hit=true;
    if(hit){im.setMatrixAt(k,Z);n++}});im.instanceMatrix.needsUpdate=true;window.SKYCUT=n};SKYCUTF();
  loadLod2e(occ,fix).catch(e=>console.error('lod2e',e));
+ // v69:新橋・汐留・竹芝まわり(PLATEAU港区2025 建物5メッシュ53393690/91/81/80・53394600、ゆりかもめの線から350m以内で、いまの建物と重ならない953棟)。
+ // クロちゃんがPLATEAUから直接取得して作った lod2g.glb。年のデータが無いので1970年から(汐留の再開発地区の分だけ2003年から)。上に並べていたイメージの街並みは、重なる所だけ消す
+ ld.loadAsync('lod2g.glb?v=69').then(gg=>{fix(gg.scene,-1,true);gg.scene.traverse(o=>{if(o.isMesh&&/shio/.test((o.name||'')+(o.parent&&o.parent.name||'')))o.material.uniforms.uSY.value=2003});city.add(gg.scene);window.LOD2G=gg.scene;SKYCUTF()}).catch(e=>console.error('lod2g',e));
 }
 const uLand={value:0};
 // 木(v46):東京都「緑のオープンデータ」の公園と第六台場の中で、航空写真が木の茂みに見える場所(tools/trees.py)
