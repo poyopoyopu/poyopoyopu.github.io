@@ -560,7 +560,8 @@ async function loadCity(){
 // v67c:iPhoneで読み込みの途中に落ちる件(メモリの上限ぎりぎり)。①写真付きのファイルは同時に読まず1個ずつ、前のが画面に載ってから次へ(ローディングは長くなる)
 // ②iPhoneでは写真を縦横半分に縮める(メモリは1/4)。v67d:それでもガンダムのあたりで落ちたので、お台場の中心(lod2)以外の建物・橋と、航空写真(都の2023年版z17以外)も縮める。?full で縮めない、?half でPCでも縮める
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
-const HALF=Q.has('half')||(IOS&&!Q.has('full'));let LQ=Promise.resolve();
+// v78:リアルさを優先して、iPhoneでも写真を縮めない(おっちゃんの方針 2026-12-11)。重くて見られない人用の軽い版は ?half
+const HALF=Q.has('half');let LQ=Promise.resolve();
 async function halfTex(gl){const S=new Set();gl.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)S.add(o.material.map)});
  for(const t of S){const im=t.image;if(!im||!im.width||im.width<=512)continue;const w=im.width>>1,h=im.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
   try{t.image=await createImageBitmap(c)}catch(e){t.image=c}if(t.image!==c){c.width=c.height=0}if(im.close)im.close();t.needsUpdate=true}}
