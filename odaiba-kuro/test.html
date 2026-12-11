@@ -1146,7 +1146,8 @@ if(new URLSearchParams(location.search).has('lod2')){const mat=aerMat('vec3(.42,
  const IB=im(carG,bm,(NT+1)*NC),IW=im(winG,wm,(NT+1)*NC),IC=im(cabG,bm,(NT+1)*2),ICW=im(cabWG,wm,(NT+1)*2),TRN=[IB,IW,IC,ICW];
  const M=new THREE.Matrix4(),Q2=new THREE.Vector3(),Z0=new THREE.Matrix4().makeScale(0,0,0),Rf=new THREE.Matrix4().makeRotationY(Math.PI);
  // 1編成を置く。s=先頭の位置(線路の長さで)、d=向き。先頭車は前を、最後尾は後ろを向く
- const place=(k,s,d)=>{for(let c=0;c<NC;c++){const sc=s-d*(c*(CL+CG)+CL/2),u=sc/RL;at(u,d,P,T);at(u+d*.4/RL,d,Q2,T2);M.lookAt(Q2,P,UP);M.setPosition(P);IB.setMatrixAt(k*NC+c,M);IW.setMatrixAt(k*NC+c,M);
+ const Q3=new THREE.Vector3();// v70:車体の向きは前後の台車の位置(1両の長さ)で決める(0.4先の点だと線のわずかな凸凹で車体が揺れていた)
+ const place=(k,s,d)=>{for(let c=0;c<NC;c++){const sc=s-d*(c*(CL+CG)+CL/2),u=sc/RL;at(u,d,P,T);at(u+d*CL*.45/RL,d,Q2,T2);at(u-d*CL*.45/RL,d,Q3,T2);M.lookAt(Q2,Q3,UP);M.setPosition(P);IB.setMatrixAt(k*NC+c,M);IW.setMatrixAt(k*NC+c,M);
    if(c===0){const m2=M.clone().multiply(new THREE.Matrix4().makeTranslation(0,0,CL/2-.08));IC.setMatrixAt(k*2,m2);ICW.setMatrixAt(k*2,m2)}
    if(c===NC-1){const m2=M.clone().multiply(Rf).multiply(new THREE.Matrix4().makeTranslation(0,0,CL/2-.08));IC.setMatrixAt(k*2+1,m2);ICW.setMatrixAt(k*2+1,m2)}}};
  const hide=k=>{for(let c=0;c<NC;c++){IB.setMatrixAt(k*NC+c,Z0);IW.setMatrixAt(k*NC+c,Z0)}IC.setMatrixAt(k*2,Z0);IC.setMatrixAt(k*2+1,Z0);ICW.setMatrixAt(k*2,Z0);ICW.setMatrixAt(k*2+1,Z0)};
@@ -1173,9 +1174,14 @@ if(new URLSearchParams(location.search).has('lod2')){const mat=aerMat('vec3(.42,
   RIDE.re=y=>{RS=sched(y,3.2,1.2,4);let best=0,bd=1e9;for(let i=0;i<RS.C;i+=.5){const p=RS.pos(i);const d=Math.abs(p.s-RIDE.s)+(p.d===RIDE.d?0:1e3);if(d<bd){bd=d;best=i}}RIDE.tau=best};
   RIDE.step=(y,dt)=>{RIDE.tau+=dt*(RIDE.fast?4:1);const p=RS.pos(RIDE.tau);RIDE.s=p.s;RIDE.d=p.d;RIDE.cur=p;place(NT,p.s,p.d);
    // 先頭から2両目の屋根の上を見る点にする
-   at((p.s-p.d*(CL+CG)*1.3)/RL,p.d,tgt,hd);tgt.y+=.4;const c=MAP.ctl;
-   if(hOld){const a=Math.atan2(hOld.x,hOld.z),b=Math.atan2(hd.x,hd.z);let da=b-a;da=Math.atan2(Math.sin(da),Math.cos(da));tmp.subVectors(cam.position,prev).applyAxisAngle(UP,da);cam.position.copy(tgt).add(tmp)}else cam.position.add(tmp.subVectors(tgt,prev));
-   c.target.copy(tgt);prev.copy(tgt);hOld=(hOld||new THREE.Vector3()).copy(hd);
+   // v70:ガタガタ対策。見る点は前後±1.5(約15m)の7点の平均、向きは前後±2.5(約25m)の2点を結ぶ向きにして線の細かい凸凹を消し、
+   // さらに高さは約0.6秒、向きは約0.5秒かけてゆっくり追う(カーブで急に振られない)
+   const u0=(p.s-p.d*(CL+CG)*1.3)/RL,c=MAP.ctl,k=1-Math.exp(-dt/.6),kh=1-Math.exp(-dt/.5);
+   tgt.set(0,0,0);for(let i=-3;i<=3;i++){at(u0+i*.5/RL,p.d,tmp,T2);tgt.add(tmp)}tgt.multiplyScalar(1/7);tgt.y+=.4;
+   at(u0+p.d*2.5/RL,p.d,hd,T2);at(u0-p.d*2.5/RL,p.d,tmp,T2);hd.sub(tmp);
+   const ang=Math.atan2(hd.x,hd.z);
+   if(hOld){let da=Math.atan2(Math.sin(ang-RIDE.ha),Math.cos(ang-RIDE.ha))*kh;RIDE.ha+=da;tgt.y=prev.y+(tgt.y-prev.y)*k;tmp.subVectors(cam.position,prev).applyAxisAngle(UP,da);cam.position.copy(tgt).add(tmp)}else{RIDE.ha=ang;cam.position.add(tmp.subVectors(tgt,prev))}
+   c.target.copy(tgt);prev.copy(tgt);hOld=1;
    const hn=document.getElementById('mhint');const tx=p.at?`${name(p.at)}駅に停車中`+(p.next?`　次は ${name(p.next)}`:''):`次は ${name(p.next)}`;const full='ゆりかもめ　'+tx+'(1本指で見回す・2本指で寄る)';if(hn&&hn.textContent!==full)hn.textContent=full};
   const off=()=>{if(!RIDE.on)return;RIDE.on=false;ybtn.classList.remove('on');ybtn.textContent='ゆりかもめに乗る';document.body.classList.remove('ridemode');const c=MAP.ctl;c.minDistance=6;c.maxDistance=900;c.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
    tmp.subVectors(cam.position,c.target).setLength(14);cam.position.copy(c.target).add(tmp);c.update();hide(NT)};
@@ -1185,7 +1191,7 @@ if(new URLSearchParams(location.search).has('lod2')){const mat=aerMat('vec3(.42,
    const y=Math.max(1996.2,S.override??S.shown),c=MAP.ctl;
    // いまの注視点にいちばん近い駅から、遠い方の終点へ向かって出発
    const st=stopsFor(y);let bi=0,bd=1e9;st.forEach((s,i)=>{const d=(s[1]-c.target.x)**2+(s[2]-c.target.z)**2;if(d<bd){bd=d;bi=i}});RIDE.d=bi<st.length/2?1:-1;RIDE.s=st[bi].u*RL+RIDE.d*(NC*(CL+CG)/2);RIDE.re(y);
-   RIDE.on=true;hOld=null;const p=RS.pos(RIDE.tau);at((p.s-p.d*(CL+CG)*1.3)/RL,p.d,tgt,hd);tgt.y+=.4;prev.copy(tgt);
+   RIDE.on=true;hOld=null;RIDE.ha=0;const p=RS.pos(RIDE.tau);at((p.s-p.d*(CL+CG)*1.3)/RL,p.d,tgt,hd);tgt.y+=.4;prev.copy(tgt);
    cam.position.copy(tgt).addScaledVector(hd,-1.25).addScaledVector(UP,.22);c.target.copy(tgt);c.minDistance=.35;c.maxDistance=14;c.enablePan=false;cam.near=.08;cam.updateProjectionMatrix();c.update();
    ybtn.classList.add('on');ybtn.textContent='降りる';document.body.classList.add('ridemode');RIDE.fast=false;sbtn.textContent='早送り'});
   sbtn.addEventListener('click',e=>{e.stopPropagation();RIDE.fast=!RIDE.fast;sbtn.textContent=RIDE.fast?'ふつうの速さ':'早送り'});
