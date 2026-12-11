@@ -280,7 +280,7 @@ const EXP={city:1.49,dem:.4,ground:1.21,lod2:4.48,lod2b:5.12,lod2f:4.46,lod2c:.3
 const IT={};let TOT=0,stage='準備中',cityOK=false,lFin=false,idle=0;for(const k in EXP){IT[k]=0;TOT+=EXP[k]}
 const lShow=()=>{let g=0,n=0;for(const k in EXP){g+=IT[k]*EXP[k];if(IT[k]>=1)n++}if(!lFin)lp=Math.max(lp,.03+.95*g/TOT);lmsg.textContent=stage+'　'+g.toFixed(1)+' / '+TOT.toFixed(1)+' MB';return n===Object.keys(EXP).length};
 const lFinish=()=>{if(lFin)return;lFin=true;lp=1;lmsg.textContent='できあがり';try{sessionStorage.removeItem('odkReload')}catch(e){}setTimeout(()=>LD.classList.add('out'),600)};
-window.LOAD={set(p,m){if(m)stage=m;lShow()},p(k,f){if(!(k in IT)||!(f>=0))return;IT[k]=Math.max(IT[k],Math.min(1,f));lShow()},
+window.LOAD={state(){const d=[],w=[];for(const k in IT){if(IT[k]>=1)d.push(k);else if(IT[k]>0)w.push(k+' '+Math.round(IT[k]*100)+'%')}return '段階:'+stage+'\n読み込み中:'+(w.join(', ')||'なし')+'\n済み('+d.length+'/'+Object.keys(IT).length+'):'+d.join(' ')},set(p,m){if(m)stage=m;lShow()},p(k,f){if(!(k in IT)||!(f>=0))return;IT[k]=Math.max(IT[k],Math.min(1,f));lShow()},
  done(){cityOK=true;if(document.documentElement.classList.contains('nogl'))lFinish()}};
 // 全部そろったら開く。来なかったファイルがあっても、読み込みが2.5秒止まったら開く(念のため街ができてから90秒で必ず開く)
 setInterval(()=>{if(lFin||!cityOK)return;const all=lShow();idle=(window.QN||0)===0?idle+.5:0;if(all||idle>=2.5||(window.CITYT&&performance.now()-CITYT>9e4))lFinish()},500);
@@ -377,8 +377,8 @@ const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('
 const IOS0=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:!(IOS0&&!OFF('noaa')),powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
 // v79e:テスト版だけ。3Dが真っ暗になったとき、原因を画面に出す(描画の消失=iPhone側で打ち切り / エラー=コードの失敗)
-if(/test/.test(location.pathname)){let el;const say=m=>{if(!el){el=document.createElement('pre');el.style.cssText='position:fixed;left:8px;top:40%;right:8px;z-index:2147483647;margin:0;padding:8px 10px;font:12px/1.5 monospace;color:#fff;background:rgba(140,20,40,.92);border-radius:8px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(el)}if(el.textContent.length<500)el.textContent+=m+'\n'},sec=()=>Math.round(performance.now()/1000)+'秒';
- cv.addEventListener('webglcontextlost',()=>say('3Dの描画が消失 '+sec()));cv.addEventListener('webglcontextrestored',()=>say('3Dの描画が復帰 '+sec()));
+if(/test/.test(location.pathname)){let el;const say=m=>{if(!el){el=document.createElement('pre');el.style.cssText='position:fixed;left:8px;top:40%;right:8px;z-index:2147483647;margin:0;padding:8px 10px;font:12px/1.5 monospace;color:#fff;background:rgba(140,20,40,.92);border-radius:8px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(el)}if(el.textContent.length<1200)el.textContent+=m+'\n'},sec=()=>Math.round(performance.now()/1000)+'秒';
+ cv.addEventListener('webglcontextlost',()=>{say('3Dの描画が消失 '+sec());try{say(LOAD.state()+'\n画面の部品 '+(R?R.info.render.calls+'回描画 / 写真'+R.info.memory.textures+'枚 / 形'+R.info.memory.geometries:'?'))}catch(e){say('状態不明 '+e.message)}});cv.addEventListener('webglcontextrestored',()=>say('3Dの描画が復帰 '+sec()));
  addEventListener('error',e=>say('エラー '+sec()+' '+e.message+' ('+e.lineno+'行)'));addEventListener('unhandledrejection',e=>say('失敗 '+sec()+' '+(e.reason&&e.reason.message||e.reason)))}
 R.setPixelRatio(Math.min(devicePixelRatio,IOS0?1.5:1.75));
 // v79f:それでも消失したら、復帰後は写真が戻らない(黒くなる)ので1回だけ自動で読み込み直す。2回目は案内だけ出す
