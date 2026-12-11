@@ -1,27 +1,29 @@
 {
- "updated_at": "2026-12-10T13:27:17+09:00",
- "updated_label": "12/10 13:27",
- "date": "2026-12-10",
- "date_label": "12/10（木）",
+ "updated_at": "2026-12-11T13:27:07+09:00",
+ "updated_label": "12/11 13:27",
+ "date": "2026-12-11",
+ "date_label": "12/11（金）",
  "shift": {
   "today": {
-   "kind": "off"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "10:00",
    "no": "3"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "9:00",
+   "no": "1"
+  },
   "next_off": {
-   "date": "2026-12-10",
-   "label": "12/10（木）",
-   "in_days": 0
+   "date": "2026-12-14",
+   "label": "12/14（月）",
+   "in_days": 3
   }
  },
  "route": {
   "kind": "run",
-  "code": "T03",
-  "name": "セントラル広場〜テレポート",
+  "code": "T04",
+  "name": "出会い橋〜テレポート",
   "time": "12:00–18:00",
   "shuttle": false,
   "note": "アトラス特別便は運休"
@@ -37,54 +39,49 @@
    {
     "short": "Zepp",
     "events": [
-     "虹のコンキスタドール ONE-MAN LIVE「DIVER de FEVER!? 〜夢見心地♡カーニバル〜」"
+     "lecca Live Tour 2026「Lovers&Dreamers」"
     ]
    },
    {
     "short": "SGC",
     "events": [
-     "MAN WITH A MISSION Presents Firestarter Tour 2026"
+     "ももいろクローバーZ クリスマスツアー2026「ももクリDelivery」"
     ]
    }
   ]
  },
  "weather": {
-  "text": "くもり昼過ぎから雨",
-  "tmax": 9,
-  "tmin": 7,
-  "pop": 70,
-  "advice": "厚手のコート（傘を忘れずに）（風が強い）"
+  "text": "くもり",
+  "tmax": 12,
+  "tmin": 6,
+  "pop": 10,
+  "advice": "上着必須（ジャケット・コート）"
  },
- "plans": [
-  {
-   "time": "18:00",
-   "title": "J-WAVE『LISTEN. TO THE LIGHT』プレミアムビューイング＆トーク"
-  }
- ],
- "look": "off",
+ "plans": [],
+ "look": "coat",
  "tomorrow": {
-  "date": "2026-12-11",
-  "date_label": "12/11（金）",
+  "date": "2026-12-12",
+  "date_label": "12/12（土）",
   "route": {
    "kind": "run",
    "code": "T04",
    "name": "出会い橋〜テレポート",
    "time": "12:00–18:00",
-   "shuttle": false,
-   "note": "アトラス特別便は運休"
+   "shuttle": false
   },
   "venues": {
    "venues": [
     {
      "short": "トヨタアリーナ",
      "events": [
-      "第一生命 D.LEAGUE 26-27 REGULAR SEASON ROUND5"
+      "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs レバンガ北海道"
      ]
     },
     {
      "short": "Zepp",
      "events": [
-      "lecca Live Tour 2026「Lovers&Dreamers」"
+      "Hello! Project 研修生発表会 2026 12月 ～光星～",
+      "ロージークロニクル ライブツアー2026 BOOKMARK－FROST & FLAME"
      ]
     },
     {
@@ -96,22 +93,16 @@
    ]
   },
   "weather": {
-   "text": "くもり明け方まで雨",
-   "tmax": 13,
+   "text": "くもり",
+   "tmax": 15,
    "tmin": 8,
-   "pop": 60,
-   "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
+   "pop": 20,
+   "advice": "上着必須（ジャケット・コート）"
   },
   "plans": [],
-  "look": "rain"
+  "look": "coat"
  },
- "event": {
-  "type": "postcard",
-  "image": "postcard_shionomisaki",
-  "title": "潮岬灯台（和歌山）",
-  "body": "本州のいちばん南まで来ちゃった。おっちゃんが来る時の下見はバッチリ。灯台は9時から登れるよ",
-  "short": "本州のいちばん南から。下見バッチリ"
- },
+ "event": null,
  "room": {
   "away": true,
   "status": "お出かけ中（潮岬灯台）",
