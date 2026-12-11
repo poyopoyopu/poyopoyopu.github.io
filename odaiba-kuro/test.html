@@ -371,7 +371,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{// v76:本物の街(PLATEAU)を標準にした。?lod2 は付けなくてよい(付いていても同じ)。昔の簡単な街は ?nolod2。札は確認用のtest.htmlと、試しのスイッチを付けたときだけ出す
- const on=['nophoto','noz17','small','nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','nolod2','ktx2','nomip','lin','keep','bptc'].filter(k=>Q.has(k)),TP=/test/.test(location.pathname);if(on.length||TP){const b=document.createElement('div');b.id='tbadge';b.dataset.base=(TP?'テスト版':'テスト')+(on.length?': '+on.join(' / '):'');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
+ const on=['nodeck','nophoto','noz17','small','nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','nolod2','ktx2','nomip','lin','keep','bptc'].filter(k=>Q.has(k)),TP=/test/.test(location.pathname);if(on.length||TP){const b=document.createElement('div');b.id='tbadge';b.dataset.base=(TP?'テスト版':'テスト')+(on.length?': '+on.join(' / '):'');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
 const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},p(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
 // v79f:iPhoneで読み込み21秒目に3Dの描画が消失→復帰後は写真が戻らず地面が黒くなった(画面処理のメモリ不足)。iPhoneだけ、①画面そのもののなめらか処理を切る(後段の処理で同じことをしているので二重だった) ②画面の細かさを1.75→1.5倍にしてメモリを減らす
 const IOS0=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
@@ -765,7 +765,7 @@ async function loadLod2d(){
  // v65:芝浦側の高架・橋(PLATEAU港区2025 橋梁LOD2、7メッシュ+1橋)をテクスチャ付きで。窓明かりは付けない(uNW)
  ld.loadAsync('brid-shibaura.glb?v=65').then(gb=>{let p0=true;gb.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));m.uniforms.uSY={value:1962};m.uniforms.uBK={value:1};m.uniforms.uP0={value:p0?1:0};p0=false;m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});city.add(gb.scene);window.BRIDS=gb.scene;
   // v66:ループとレインボーブリッジ本体(PLATEAU港区2025 橋梁LOD2、53393660のループ10橋・53393661/62全部・53393652(テレポートブリッジ以外))をテクスチャ付きで。1993年から
-  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uTr={value:1};m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});
+  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uTr={value:1};m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});if(window.RBCUT)window.RBCUTN=RBCUT(gr.scene);
    // v66e:台場・青海・有明の歩道橋など(brid 53393641/51/53)は、brid-rainbow では写真が無く灰色だった。ムーちゃんが届けた写真で作り直した brid-central.glb を重ね、brid-rainbow の同じ面(頂点が一致する三角形)は描かない
    // v66k:brid-central には建物番号(_BID)が無く、無いと0番の建物の年で出し消しされて一部の歩道橋が消えていた。-1を入れて uSY(1993年〜)で出す
    const cvt=o=>{if(!o.isMesh)return;if(!o.geometry.attributes._bid)o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));const mp=o.material.map,m=tMat.clone();m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;if(mp){mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4}o.material.dispose();o.material=m;o.frustumCulled=true};
@@ -1239,6 +1239,44 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
  /* v66i:新橋側と台場北側はPLATEAUの高架と二重だったので外した *//* v66j:青海側と有明〜豊洲はPLATEAUの高架(brid-yuri.glb)に置き換えた */
  [[27.2,.4,24.2,2.5],[-39.8,45.1,-42.7,47.2],[-26.8,94.4,-24.5,97.9],[137.3,-1.8,140.3,-3.9]].forEach(([x0,z0,x1,z1])=>build([x0,z0],[x1,z1],1995.8))}
  const RL=rail.getLength(),TW=.2,UP=new THREE.Vector3(0,1,0);
+ // v82:レインボーブリッジ下段の路面を作り込む。PLATEAUの写真は近くで見るとにじんで汚いので、ゆりかもめの線を中心に、実物の並び(真ん中にゆりかもめ・両側に一般道の片側2車線・外側に遊歩道)で面を作って上にかぶせる。
+ // 寸法は実物の目安(車線3.5m、遊歩道約2.5m)で、細かい位置はイメージ。範囲はループの先〜台場側の陸に上がるまで(?nodeck で出さない)
+ if(!Q.has('nodeck')){const DECK=window.RBDECK=new THREE.Group();
+  const mk=(u0,u1)=>{const P=[],C=[],n=Math.ceil((u1-u0)*RL/.25),S=[],p=new THREE.Vector3(),t=new THREE.Vector3();let cum=0;
+   for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n;rail.getPointAt(u,p);rail.getTangentAt(u,t);const sx=-t.z,sz=t.x,l=Math.hypot(sx,sz)||1;if(i)cum+=Math.hypot(p.x-S[i-1][0],p.z-S[i-1][2]);S.push([p.x,p.y,p.z,sx/l,sz/l,cum])}
+   const q=(A,B,c2,D,c)=>{[A,B,c2,B,D,c2].forEach(v=>{P.push(v[0],v[1],v[2]);C.push(c[0],c[1],c[2])})};
+   const pt=(s,o,y)=>[s[0]+s[3]*o,s[1]+y,s[2]+s[4]*o];
+   const strip=(o0,o1,y,c,dash)=>{for(let i=0;i<n;i++){const a=S[i],b=S[i+1];if(dash&&((a[5]+b[5])/2)%(dash[0]+dash[1])>dash[0])continue;q(pt(a,o0,y),pt(a,o1,y),pt(b,o0,y),pt(b,o1,y),c)}};
+   const side=(o,y0,y1,c)=>{for(let i=0;i<n;i++){const a=S[i],b=S[i+1];q(pt(a,o,y0),pt(a,o,y1),pt(b,o,y0),pt(b,o,y1),c)}};
+   const wall=(o0,o1,y,h,c)=>{strip(o0,o1,y+h,c);side(o0,y,y+h,c);side(o1,y,y+h,c)};
+   const ASP=[.15,.16,.17],LN=[.82,.82,.8],YL=[.85,.66,.2],CON=[.47,.48,.49],RUN=[.58,.58,.57],WAL=[.62,.63,.64],WK=[.5,.47,.43];
+   // 真ん中:ゆりかもめの走行路(2線)。タイヤが通る帯を明るく
+   strip(-.45,.45,-.006,CON);[-TW,TW].forEach(c=>{strip(c-.11,c-.05,-.002,RUN);strip(c+.05,c+.11,-.002,RUN)});strip(-.012,.012,-.002,WAL);
+   [-1,1].forEach(g=>{
+    wall(g*.45,g*.5,-.006,.07,WAL);// 走行路と車道の間の壁
+    strip(g*.5,g*1.35,-.008,ASP);// 車道(片側2車線)
+    strip(g*.52,g*.535,-.006,LN);strip(g*1.315,g*1.33,-.006,LN);// 外側線
+    strip(g*.918,g*.932,-.006,LN,[.5,.5]);// 車線の境(5m引いて5m空ける)
+    wall(g*1.35,g*1.37,-.008,.025,WAL);strip(g*1.37,g*1.6,.017,WK);// 縁石と遊歩道
+    wall(g*1.6,g*1.63,.017,.1,WAL)});// 外側の手すり壁
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return geo};
+  const dm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY},
+   vertexShader:'attribute vec3 color;varying vec3 w,vc;void main(){vc=color;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+   fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;varying vec3 w,vc;void main(){vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
+   float lt=.6+.4*max(dot(n*sign(n.y+1e-4),normalize(vec3(-.4,.8,.3))),0.);float gr=.94+.06*fract(sin(dot(floor(w.xz*40.),vec2(12.9898,78.233)))*43758.5453);
+   vec3 c=mix(vc*.1,vc*lt*gr,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
+  const m=new THREE.Mesh(mk(.300,.415),dm);DECK.add(m);scene.add(DECK);things.push({f:y=>{DECK.visible=y>1993.4}});
+  // PLATEAUの下段の床(ほぼ水平の面)のうち、作った路面の範囲にあるものは描かない(写真のにじんだ床が路面の上に突き出て見えていた)。上段(首都高)と柱・手すりは残す
+  {const NS=600,RS=[];const p=new THREE.Vector3(),t=new THREE.Vector3();for(let i=0;i<=NS;i++){const u=.300+.115*i/NS;rail.getPointAt(u,p);rail.getTangentAt(u,t);RS.push([p.x,p.y,p.z,-t.z,t.x])}
+   window.RBCUT=sc=>{sc.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();let cut=0;
+    sc.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,P=g.attributes.position,I=g.index,cnt=I?I.count:P.count,keep=[];
+     for(let k=0;k<cnt;k+=3){const ia=I?I.getX(k):k,ib=I?I.getX(k+1):k+1,ic=I?I.getX(k+2):k+2;a.fromBufferAttribute(P,ia).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(P,ib).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(P,ic).applyMatrix4(o.matrixWorld);
+      n.crossVectors(e1.subVectors(b,a),e2.subVectors(c,a));const nl=n.length();let drop=false;
+      if(nl>1e-9&&Math.abs(n.y)/nl>.7){const x=(a.x+b.x+c.x)/3,y=(a.y+b.y+c.y)/3,z=(a.z+b.z+c.z)/3;let bi=-1,bd=4;for(let r=0;r<=NS;r+=2){const d=(RS[r][0]-x)**2+(RS[r][2]-z)**2;if(d<bd){bd=d;bi=r}}
+       if(bi>=0){for(let r=Math.max(0,bi-3);r<=Math.min(NS,bi+3);r++){const d=(RS[r][0]-x)**2+(RS[r][2]-z)**2;if(d<bd){bd=d;bi=r}}const R=RS[bi],l=Math.hypot(R[3],R[4])||1,lo=Math.abs(((x-R[0])*R[3]+(z-R[2])*R[4])/l),dy=y-R[1];
+        const along=Math.abs(((x-R[0])*R[4]-(z-R[2])*R[3])/l);if(lo<1.75&&along<.6&&dy>-.75&&dy<.3)drop=true}}
+      if(drop)cut++;else keep.push(ia,ib,ic)}
+     if(keep.length<cnt)g.setIndex(keep)});return cut}}}
  // 駅(位置はムーちゃんのyurikamome.geojson)。線路の上での位置uを出しておく
  const YST=window.YST=[['新橋',-146.22,-393.63,1995.83,null],['汐留',-144.95,-366.47,2002.84,null],['竹芝',-127.40,-267.06,1995.83,null],['日の出',-153.00,-213.18,1995.83,null],['芝浦ふ頭',-164.95,-130.58,1995.83,null],['お台場海浜公園',25.33,1.00,1995.83,null],['台場',-41.53,45.75,1995.83,null],['東京国際クルーズターミナル',-26.42,95.74,1995.83,'船の科学館'],['テレコムセンター',31.13,138.37,1995.83,null],['青海',47.32,58.78,1995.83,null],['東京ビッグサイト',139.07,-2.45,1995.83,'国際展示場正門'],['有明',156.80,-50.43,1995.83,null],['有明テニスの森',115.72,-112.54,2006.24,null],['市場前',88.49,-175.44,2006.24,null],['新豊洲',128.39,-208.72,2006.24,null],['豊洲',175.80,-264.38,2006.24,null]];
  {const N=4000,sp=rail.getSpacedPoints(N);YST.forEach(s=>{let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-s[1])**2+(p.z-s[2])**2;if(d<bd){bd=d;b=i}});s.u=b/N});YST[0].u=Math.max(YST[0].u,.004);YST[15].u=Math.min(YST[15].u,.996)}
