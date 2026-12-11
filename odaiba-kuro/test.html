@@ -555,7 +555,7 @@ async function loadCity(){
  const am=glowMat(1.6,1);const AP=new THREE.Points(ag,am);AP.frustumCulled=false;scene.add(AP);
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
  await loadGround();loadTrees().catch(e=>console.error('trees',e));try{loadChuo()}catch(e){console.error('chuo',e)}
- LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>LOAD.done()));
+ LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>{LOAD_T=Math.round(performance.now()/1000)+'秒で完了';LOAD.done()}));
 }
 // v67c:iPhoneで読み込みの途中に落ちる件(メモリの上限ぎりぎり)。①写真付きのファイルは同時に読まず1個ずつ、前のが画面に載ってから次へ(ローディングは長くなる)
 // ②iPhoneでは写真を縦横半分に縮める(メモリは1/4)。v67d:それでもガンダムのあたりで落ちたので、お台場の中心(lod2)以外の建物・橋と、航空写真(都の2023年版z17以外)も縮める。?full で縮めない、?half でPCでも縮める
@@ -569,7 +569,7 @@ async function halfTex(gl){const S=new Set();gl.scene.traverse(o=>{if(o.isMesh&&
   try{t.image=await createImageBitmap(c)}catch(e){t.image=c}if(t.image!==c){c.width=c.height=0}if(im.close)im.close();t.needsUpdate=true}}
 // v79 ?ktx2:写真付きの建物・橋を圧縮版(*.k.glb、basis_universalのETC1S)で読む。iPhoneで黒くなった原因を切り分けるため、画面の右下に診断を出す
 // 切り分け用の追加: &lin=色の設定(sRGB)を上書きしない / &nomip=縮小版の写真(ミップマップ)を使わない / &keep=GPUに送った後も手元のデータを捨てない
-let KTXP=null;const KTXT=[];const KTXD={lost:0,err:0,fail:[]};
+var LOAD_T='';let KTXP=null;const KTXT=[];const KTXD={lost:0,err:0,fail:[]};
 const ktx=()=>KTXP||(KTXP=import('three/addons/loaders/KTX2Loader.js').then(({KTX2Loader})=>new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/').setWorkerLimit(IOS?1:3).detectSupport(R)).then(k=>{
  // v79c:three r160は並べ替えの不具合で、ETC1SでもBPTCを最優先で選ぶ。iPhone 17はBPTCに「対応」と答えるが、実機では画面が消失(メモリ不足と推定)して真っ黒になった。
  // iPhoneではBPTC/S3TCを使わせず、Appleの画面処理がそのまま扱えるETC2にする。&bptc で前の動き
@@ -580,11 +580,11 @@ const prepKtx=gl=>{gl.scene.traverse(o=>{const t=o.isMesh&&o.material&&o.materia
  if(Q.has('lin'))Object.defineProperty(t,'colorSpace',{get:()=>t.userData.cs0,set:()=>{}});
  if(!Q.has('keep')){const free=()=>{for(const m of t.mipmaps)m.data=new Uint8Array(0)};Object.defineProperty(t,'onUpdate',{get:()=>free,set:()=>{}})}})};
 function ktxDiag(){const gl=R.getContext(),el=document.createElement('pre');el.style.cssText='position:fixed;left:6px;top:96px;z-index:2147483647;max-width:70vw;margin:0;padding:6px 8px;font:10px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.72);border-radius:6px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(el);
- R.domElement.addEventListener('webglcontextlost',()=>KTXD.lost++);
+ R.domElement.addEventListener('webglcontextlost',()=>{KTXD.lost++;KTXD.at=KTXD.at||(Math.round(performance.now()/1000)+'秒・圧縮写真'+KTXT.length+'枚の時点')});
  const FN={};['RGB_ETC1_Format','RGB_ETC2_Format','RGBA_ETC2_EAC_Format','RGBA_ASTC_4x4_Format','RGBA_BPTC_Format','RGB_S3TC_DXT1_Format','RGBA_S3TC_DXT5_Format','RGB_PVRTC_4BPPV1_Format','RGBA_PVRTC_4BPPV1_Format','RGBAFormat'].forEach(k=>{if(THREE[k]!=null)FN[THREE[k]]=k.replace('_Format','')});
  const ex=(gl.getSupportedExtensions()||[]).filter(e=>/compress|srgb/i.test(e)).map(e=>e.replace(/^(WEBGL|EXT)_/,'')).join(' ');
- const up=()=>{const e=gl.getError();if(e)KTXD.err++;const by={};KTXT.forEach(t=>{const m=t.mipmaps[0]||{};const k=(FN[t.format]||t.format)+' '+(t.colorSpace||'none')+'(元'+(t.userData.cs0||'none')+') mip'+t.mipmaps.length+'/'+t.userData.mip0;by[k]=by[k]||{n:0,w:m.width,h:m.height};by[k].n++});
-  el.textContent='KTX2診断 '+(Q.has('lin')?'lin ':'')+(Q.has('nomip')?'nomip ':'')+(Q.has('keep')?'keep ':'')+'\n圧縮写真 '+KTXT.length+'枚 / 失敗 '+KTXD.fail.length+(KTXD.fail.length?' ('+KTXD.fail.slice(0,2).join('; ')+')':'')+'\n'+Object.entries(by).map(([k,v])=>k+' ×'+v.n+' 例'+v.w+'x'+v.h).join('\n')+'\nGLエラー '+KTXD.err+' / 画面の消失 '+KTXD.lost+'\n対応: '+ex};
+ const up=()=>{const e=gl.getError();if(e){KTXD.err++;KTXD.codes=(KTXD.codes||[]);if(KTXD.codes.length<4)KTXD.codes.push(e)}const by={};KTXT.forEach(t=>{const m=t.mipmaps[0]||{};const k=(FN[t.format]||t.format)+' '+(t.colorSpace||'none')+'(元'+(t.userData.cs0||'none')+') mip'+t.mipmaps.length+'/'+t.userData.mip0;by[k]=by[k]||{n:0,w:m.width,h:m.height};by[k].n++});
+  el.textContent='KTX2診断 '+(Q.has('lin')?'lin ':'')+(Q.has('nomip')?'nomip ':'')+(Q.has('keep')?'keep ':'')+'\n圧縮写真 '+KTXT.length+'枚 / 失敗 '+KTXD.fail.length+(KTXD.fail.length?' ('+KTXD.fail.slice(0,2).join('; ')+')':'')+'\n'+Object.entries(by).map(([k,v])=>k+' ×'+v.n+' 例'+v.w+'x'+v.h).join('\n')+'\nGLエラー '+KTXD.err+(KTXD.codes?' ('+KTXD.codes.join(',')+')':'')+' / 画面の消失 '+KTXD.lost+(KTXD.at?' ('+KTXD.at+')':'')+'\n読み込み '+(LOAD_T||'途中')+'\n対応: '+ex};
  up();setInterval(up,1500)}
 if(KTX){if(document.readyState==='complete')setTimeout(ktxDiag,500);else addEventListener('load',()=>setTimeout(ktxDiag,500))}
 function qL(ld){const f0=ld.loadAsync.bind(ld);const f=KTX?async(u,p)=>{try{ld.setKTX2Loader(await ktx());const g=await f0(u.replace(/\.glb(\?.*)?$/,'.k.glb?v=79'),p);prepKtx(g);return g}catch(e){console.error('ktx2',u,e);KTXD.fail.push(u.split('/').pop()+':'+(e&&e.message||e).toString().slice(0,60))}return f0(u,p)}:f0;
