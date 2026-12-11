@@ -1277,6 +1277,10 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    [[0,RB0,1995.8],[RB1,uA,1995.8],[uA,1,2006.2]].forEach(([u0,u1,yr])=>{const k=B(u0,u1);track(k);[-1,1].forEach(g=>{k.wall(g*.42,g*.45,-.006,.09,WAL,nearSt);k.side(g*.45,-.17,-.006,CON)});
     const m=new THREE.Mesh(k.geo(),dm);DECK.add(m);things.push({f:y=>{m.visible=y>yr}})})}
   scene.add(DECK);
+  // v84:航空写真に写っている高架(影と傾きで横にずれて写る)が、3Dの線路とずれて二重に見えていた。線路の中心から左右約10mの帯を「高架の下」の型に足して、そこの地面は写真を使わず舗装の色にする(帯そのものは描かない)
+  {const P=[],n=Math.ceil(RL/.5),p=new THREE.Vector3(),t=new THREE.Vector3(),W=1.0,pts=[];for(let i=0;i<=n;i++){const u=i/n;rail.getPointAt(u,p);rail.getTangentAt(u,t);const sx=-t.z,sz=t.x,l=Math.hypot(sx,sz)||1;pts.push([p.x+sx/l*W,p.y-.35,p.z+sz/l*W,p.x-sx/l*W,p.y-.35,p.z-sz/l*W])}
+   for(let i=0;i<n;i++){const a=pts[i],b=pts[i+1];P.push(a[0],a[1],a[2],a[3],a[4],a[5],b[0],b[1],b[2],a[3],a[4],a[5],b[3],b[4],b[5],b[0],b[1],b[2])}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));window.BRIDYR=new THREE.Mesh(g,new THREE.MeshBasicMaterial())}
   // PLATEAUの床(ほぼ水平の面)のうち、作った面の範囲にあるものは描かない(写真のにじんだ床が上に突き出て見えていた)。首都高の上段や柱・手すりは残す
   {const NS=6000,RS=[],GR=new Map(),p=new THREE.Vector3(),t=new THREE.Vector3();for(let i=0;i<=NS;i++){const u=i/NS;rail.getPointAt(u,p);rail.getTangentAt(u,t);RS.push([p.x,p.y,p.z,-t.z,t.x,u]);const key=Math.floor(p.x/2)+','+Math.floor(p.z/2);if(!GR.has(key))GR.set(key,[]);GR.get(key).push(i)}
    const cutter=rule=>sc=>{sc.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();let cut=0;
@@ -1657,7 +1661,7 @@ let aerXP=null;function loadAerX(){if(aerXP)return;const Z=15,X0=29099,Y0=12905,
 // 型は underbr.png ではなく、ページが実際に描いている橋だけを真下(地下5m)から見上げる正射カメラで1回撮った深さ画像(2048px角)。いちばん手前=いちばん低い面の高さが分かる。年の判定で消えている橋は写らない
 {const N=2048,rt=new THREE.WebGLRenderTarget(N,N,{depthBuffer:true});rt.depthTexture=new THREE.DepthTexture(N,N);rt.depthTexture.type=THREE.UnsignedIntType;rt.depthTexture.minFilter=rt.depthTexture.magFilter=THREE.NearestFilter;rt.texture.minFilter=rt.texture.magFilter=THREE.LinearFilter;rt.texture.generateMipmaps=false;
  const B=UBB.value,cam=new THREE.OrthographicCamera(-B.z/2,B.z/2,B.w/2,-B.w/2,.1,40);cam.position.set(B.x+B.z/2,-5,B.y+B.w/2);cam.up.set(0,0,1);cam.lookAt(B.x+B.z/2,10,B.y+B.w/2);cam.updateMatrixWorld(true);
- let n=-1,tries=0;const K=['BRIDC','BRIDR','BRIDS','BRIDY','BRIDLP'];
+ let n=-1,tries=0;const K=['BRIDC','BRIDR','BRIDS','BRIDY','BRIDLP','BRIDYR'];
  const each=(v,f)=>{if(!v)return;if(v.traverse)v.traverse(f);else if(Array.isArray(v))v.forEach(x=>each(x,f));else if(v.scene)each(v.scene,f);else if(typeof v==='object')Object.values(v).forEach(x=>x&&x.isObject3D&&x.traverse(f))};
  const bm=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
  // 橋だけを入れた専用の場面で撮る(ページの場面をそのまま撮ると地面や水まで写り、橋の材質も見上げでは消えるため)
