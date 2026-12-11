@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1796963272,
+ "updated_at_epoch": 1797024480,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 1.88,
-  "load5": 1.0,
-  "load15": 0.39,
+  "load1": 2.97,
+  "load5": 1.47,
+  "load15": 0.6,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 6481,
-   "available_mb": 1516,
-   "used_pct": 81
+   "used_mb": 6791,
+   "available_mb": 1207,
+   "used_pct": 85
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 56.0,
-   "free_gb": 104.6,
+   "used_gb": 55.9,
+   "free_gb": 104.7,
    "used_pct": 35
   },
-  "boot_epoch": 1796963162,
-  "uptime_hours": 0.0
+  "boot_epoch": 1797024240,
+  "uptime_hours": 0.1
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-10T13:27:14+09:00"
+  "ai_usage_updated_at": "2026-12-11T13:27:02+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,8 +46,8 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1796938012,
-    "last_status": "failed"
+    "last_run_epoch": 1797024412,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-collect-pm",
@@ -55,14 +55,14 @@
     "schedule": "毎日 13:26",
     "group": "基盤",
     "last_run_epoch": 1796963204,
-    "last_status": "running"
+    "last_status": "failed"
    },
    {
     "id": "ai-usage-stale-watch",
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796899946,
+    "last_run_epoch": 1796986346,
     "last_status": "succeeded"
    },
    {
@@ -94,7 +94,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796903072,
+    "last_run_epoch": 1796989459,
     "last_status": "succeeded"
    },
    {
@@ -110,7 +110,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1796913892,
+    "last_run_epoch": 1797000292,
     "last_status": "succeeded"
    },
    {
@@ -230,7 +230,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796899946,
+    "last_run_epoch": 1796986346,
     "last_status": "succeeded"
    },
    {
@@ -270,16 +270,16 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1796927934,
-    "last_status": "failed"
+    "last_run_epoch": 1797009269,
+    "last_status": "succeeded"
    },
    {
     "id": "memory-backup-nightly",
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1796910809,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797009269,
+    "last_status": "failed"
    },
    {
     "id": "meute-lottery-deadline-reminder",
@@ -366,7 +366,7 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1796936845,
+    "last_run_epoch": 1797024290,
     "last_status": "succeeded"
    },
    {
@@ -374,7 +374,7 @@
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796899447,
+    "last_run_epoch": 1796985848,
     "last_status": "succeeded"
    },
    {
@@ -494,7 +494,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796907735,
+    "last_run_epoch": 1796994135,
     "last_status": "succeeded"
    },
    {
@@ -539,6 +539,6 @@
    }
   ],
   "count": 63,
-  "snapshot_epoch": 1796963271
+  "snapshot_epoch": 1797024478
  }
 }

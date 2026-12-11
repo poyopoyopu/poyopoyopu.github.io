@@ -1,23 +1,23 @@
 {
- "updated_at": "2026-12-11T13:27:07+09:00",
- "updated_label": "12/11 13:27",
- "date": "2026-12-11",
- "date_label": "12/11（金）",
+ "updated_at": "2026-12-12T06:27:02+09:00",
+ "updated_label": "12/12 06:27",
+ "date": "2026-12-12",
+ "date_label": "12/12（土）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "10:00",
-   "no": "3"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "9:00",
    "no": "1"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "10:00",
+   "no": "10"
+  },
   "next_off": {
    "date": "2026-12-14",
    "label": "12/14（月）",
-   "in_days": 3
+   "in_days": 2
   }
  },
  "route": {
@@ -25,21 +25,21 @@
   "code": "T04",
   "name": "出会い橋〜テレポート",
   "time": "12:00–18:00",
-  "shuttle": false,
-  "note": "アトラス特別便は運休"
+  "shuttle": false
  },
  "venues": {
   "venues": [
    {
     "short": "トヨタアリーナ",
     "events": [
-     "第一生命 D.LEAGUE 26-27 REGULAR SEASON ROUND5"
+     "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs レバンガ北海道"
     ]
    },
    {
     "short": "Zepp",
     "events": [
-     "lecca Live Tour 2026「Lovers&Dreamers」"
+     "Hello! Project 研修生発表会 2026 12月 ～光星～",
+     "ロージークロニクル ライブツアー2026 BOOKMARK－FROST & FLAME"
     ]
    },
    {
@@ -52,16 +52,16 @@
  },
  "weather": {
   "text": "くもり",
-  "tmax": 12,
-  "tmin": 6,
-  "pop": 10,
-  "advice": "上着必須（ジャケット・コート）"
+  "tmax": 14,
+  "tmin": 8,
+  "pop": 20,
+  "advice": "上着必須（ジャケット・コート）（風が強い）"
  },
  "plans": [],
  "look": "coat",
  "tomorrow": {
-  "date": "2026-12-12",
-  "date_label": "12/12（土）",
+  "date": "2026-12-13",
+  "date_label": "12/13（日）",
   "route": {
    "kind": "run",
    "code": "T04",
@@ -80,8 +80,7 @@
     {
      "short": "Zepp",
      "events": [
-      "Hello! Project 研修生発表会 2026 12月 ～光星～",
-      "ロージークロニクル ライブツアー2026 BOOKMARK－FROST & FLAME"
+      "jo0ji one-man tour 2026「いかり」"
      ]
     },
     {
@@ -93,21 +92,26 @@
    ]
   },
   "weather": {
-   "text": "くもり",
-   "tmax": 15,
-   "tmin": 8,
-   "pop": 20,
-   "advice": "上着必須（ジャケット・コート）"
+   "text": "くもり夜遅く雨",
+   "tmax": 11,
+   "tmin": 6,
+   "pop": 60,
+   "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
   },
-  "plans": [],
-  "look": "coat"
+  "plans": [
+   {
+    "time": "",
+    "title": "カペラステークス"
+   }
+  ],
+  "look": "rain"
  },
  "event": null,
  "room": {
-  "away": true,
-  "status": "お出かけ中（潮岬灯台）",
-  "return_label": "12/12に帰る予定",
-  "dest_name": "潮岬灯台",
+  "away": false,
+  "status": "ただいま！おみやげが増えたよ",
+  "return_label": null,
+  "dest_name": null,
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
@@ -128,8 +132,12 @@
    {
     "image": "postcard_shionomisaki",
     "name": "灯台の置物"
+   },
+   {
+    "image": "postcard_shionomisaki",
+    "name": "灯台の置物"
    }
   ],
-  "count": 5
+  "count": 6
  }
 }

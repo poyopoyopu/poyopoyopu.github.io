@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-11T13:27:02+09:00",
- "updated_label": "12/11 13:27",
+ "updated_at": "2026-12-12T06:27:01+09:00",
+ "updated_label": "12/12 06:27",
  "services": [
   {
    "id": "codex",
@@ -10,8 +10,8 @@
    "reset_epoch": 1799197119,
    "reset_label": "1/6 09:58",
    "reset_credits": 2,
-   "reset_credit_expires_epoch": null,
-   "reset_credit_expires_label": null,
+   "reset_credit_expires_epoch": 1797104497,
+   "reset_credit_expires_label": "12/13 04:41",
    "sub": null,
    "stale": false
   },
@@ -19,21 +19,14 @@
    "id": "claude_code",
    "name": "クロちゃん",
    "window_label": "週間",
-   "remaining_pct": 91,
-   "reset_epoch": 1797541200,
-   "reset_label": "12/18 06:00",
-   "tickets": [
-    {
-     "label": "フル",
-     "short": "フル",
-     "expires_md": "12/11",
-     "expires_epoch": 1797001200
-    }
-   ],
+   "remaining_pct": 77,
+   "reset_epoch": 1797541199,
+   "reset_label": "12/18 05:59",
+   "tickets": [],
    "sub": {
     "label": "5時間枠",
-    "remaining_pct": 50,
-    "reset_epoch": 1796967000
+    "remaining_pct": 100,
+    "reset_epoch": null
    },
    "stale": false
   },
@@ -41,9 +34,9 @@
    "id": "muse",
    "name": "ムーちゃん",
    "window_label": "週間",
-   "remaining_pct": 0,
-   "reset_epoch": 1796967660,
-   "reset_label": "12/11 14:41",
+   "remaining_pct": 96,
+   "reset_epoch": 1797573180,
+   "reset_label": "12/18 14:53",
    "sub": null,
    "stale": false
   }
