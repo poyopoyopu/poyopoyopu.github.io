@@ -608,7 +608,8 @@ if(KTX){if(document.readyState==='complete')setTimeout(ktxDiag,500);else addEven
 function freeTex(g){g.scene.traverse(o=>{const t=o.isMesh&&o.material&&o.material.map;if(!t||t.onUpdate||t.isCompressedTexture)return;t.onUpdate=()=>{const im=t.image;t.onUpdate=null;if(im&&im.close){t.image={width:im.width,height:im.height};im.close()}}})}
 function qL(ld){const f0=ld.loadAsync.bind(ld);const f=KTX?async(u,p)=>{try{ld.setKTX2Loader(await ktx());const g=await f0(u.replace(/\.glb(\?.*)?$/,'.k.glb?v=79'),p);prepKtx(g);return g}catch(e){console.error('ktx2',u,e);KTXD.fail.push(u.split('/').pop()+':'+(e&&e.message||e).toString().slice(0,60))}return f0(u,p)}:f0;
  ld.loadAsync=(u,p)=>{const key=u.split('?')[0].replace(/\.glb$/,'');window.QN=(window.QN||0)+1;
-  const r=LQ.then(()=>f(u,e=>{if(e&&e.total)LOAD.p(key,e.loaded/e.total*.95);p&&p(e)})).then(async g=>{if((HALF&&/^(lod2[b-g]|tower|brid-)/.test(u))||Q.has('small'))await halfTex(g);if(IOS)freeTex(g);return g});
+  const r=LQ.then(()=>f(u,e=>{if(e&&e.total)LOAD.p(key,e.loaded/e.total*.95);p&&p(e)})).then(async g=>{if(window.YGCUT&&!/^brid-(rainbow|yuri)/.test(u))YGCUT(g.scene);// v85:ほかの建物・橋のデータにも高架の床が入っていて、作った軌道と重なって縞模様やすき間になっていたので同じように消す
+  if((HALF&&/^(lod2[b-g]|tower|brid-)/.test(u))||Q.has('small'))await halfTex(g);if(IOS)freeTex(g);return g});
   r.then(()=>LOAD.p(key,1),()=>LOAD.p(key,1)).then(()=>{window.QN--});
  LQ=r.catch(()=>{}).then(()=>new Promise(res=>setTimeout(res,IOS?700:150)));return r}}
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
@@ -765,7 +766,7 @@ async function loadLod2d(){
  // v65:芝浦側の高架・橋(PLATEAU港区2025 橋梁LOD2、7メッシュ+1橋)をテクスチャ付きで。窓明かりは付けない(uNW)
  ld.loadAsync('brid-shibaura.glb?v=65').then(gb=>{let p0=true;gb.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));m.uniforms.uSY={value:1962};m.uniforms.uBK={value:1};m.uniforms.uP0={value:p0?1:0};p0=false;m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});city.add(gb.scene);window.BRIDS=gb.scene;
   // v66:ループとレインボーブリッジ本体(PLATEAU港区2025 橋梁LOD2、53393660のループ10橋・53393661/62全部・53393652(テレポートブリッジ以外))をテクスチャ付きで。1993年から
-  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uTr={value:1};m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});if(window.RBCUT)window.RBCUTN=RBCUT(gr.scene);
+  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uTr={value:1};m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});if(window.RBCUT)window.RBCUTN=RBCUT(gr.scene);if(window.RBUPCUT)window.RBUPN=RBUPCUT(gr.scene);
    // v66e:台場・青海・有明の歩道橋など(brid 53393641/51/53)は、brid-rainbow では写真が無く灰色だった。ムーちゃんが届けた写真で作り直した brid-central.glb を重ね、brid-rainbow の同じ面(頂点が一致する三角形)は描かない
    // v66k:brid-central には建物番号(_BID)が無く、無いと0番の建物の年で出し消しされて一部の歩道橋が消えていた。-1を入れて uSY(1993年〜)で出す
    const cvt=o=>{if(!o.isMesh)return;if(!o.geometry.attributes._bid)o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));const mp=o.material.map,m=tMat.clone();m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;if(mp){mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4}o.material.dispose();o.material=m;o.frustumCulled=true};
@@ -1270,6 +1271,22 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
     k.wall(g*1.35,g*1.37,-.008,.025,WAL);k.strip(g*1.37,g*1.6,.017,WK);// 縁石と遊歩道
     k.wall(g*1.6,g*1.63,.017,.1,WAL)});// 外側の手すり壁
    const m=new THREE.Mesh(k.geo(),dm);DECK.add(m);things.push({f:y=>{m.visible=y>1993.4}})}
+  // v85:レインボーブリッジ上段(首都高11号台場線)の路面。白い骨組みと同じ線(主塔を結ぶ線、側径間まで)・同じ高さ(上の床 約6.7)に、片側2車線+中央分離帯の面を作ってかぶせる。車線の数と幅は実物の目安
+  {const T1=[-92.28,-63.80],T2=[-140.83,-82.82],dx=T2[0]-T1[0],dz=T2[1]-T1[1],sp=Math.hypot(dx,dz),d=[dx/sp,dz/sp],nr=[-d[1],d[0]],s0=-11.4,s1=sp+11.4,Y=6.71,P=[],C=[];
+   const pt=(s,o,y)=>[T1[0]+d[0]*s+nr[0]*o,y,T1[1]+d[1]*s+nr[1]*o];const q=(A,Bv,c2,D,c)=>{[A,Bv,c2,Bv,D,c2].forEach(v=>{P.push(v[0],v[1],v[2]);C.push(c[0],c[1],c[2])})};
+   const strip=(o0,o1,y,c,dash)=>{for(let a=s0;a<s1-1e-6;a+=dash?dash[0]+dash[1]:s1-s0){const b=dash?Math.min(s1,a+dash[0]):s1;q(pt(a,o0,y),pt(a,o1,y),pt(b,o0,y),pt(b,o1,y),c)}};
+   const side=(o,y0,y1,c)=>q(pt(s0,o,y0),pt(s0,o,y1),pt(s1,o,y0),pt(s1,o,y1),c);const wall=(o0,o1,y,h,c)=>{strip(o0,o1,y+h,c);side(o0,y,y+h,c);side(o1,y,y+h,c)};
+   strip(-1.42,1.42,Y,ASP);wall(-.06,.06,Y,.08,WAL);// 路面と中央分離帯
+   [-1,1].forEach(g=>{strip(g*.1,g*.115,Y+.002,LN);strip(g*1.27,g*1.285,Y+.002,LN);strip(g*.685,g*.7,Y+.002,LN,[.6,.6]);wall(g*1.35,g*1.42,Y,.1,WAL)});
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));const m=new THREE.Mesh(g,dm);DECK.add(m);things.push({f:y=>{m.visible=y>1993.4}});
+   // PLATEAUの上段の床(にじんだ写真)を、この範囲だけ描かない
+   window.RBUPCUT=sc=>{sc.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();let cut=0;
+    sc.traverse(o=>{if(!o.isMesh)return;const gg=o.geometry,PP=gg.attributes.position,I=gg.index,cnt=I?I.count:PP.count,keep=[];
+     for(let k=0;k<cnt;k+=3){const ia=I?I.getX(k):k,ib=I?I.getX(k+1):k+1,ic=I?I.getX(k+2):k+2;a.fromBufferAttribute(PP,ia).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(PP,ib).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(PP,ic).applyMatrix4(o.matrixWorld);
+      n.crossVectors(e1.subVectors(b,a),e2.subVectors(c,a));const nl=n.length();let drop=false;
+      if(nl>1e-9&&Math.abs(n.y)/nl>.7){const x=(a.x+b.x+c.x)/3-T1[0],y=(a.y+b.y+c.y)/3,z=(a.z+b.z+c.z)/3-T1[1],ss=x*d[0]+z*d[1],oo=x*nr[0]+z*nr[1];if(ss>s0&&ss<s1&&Math.abs(oo)<1.45&&y>6.2&&y<7.1)drop=true}
+      if(drop)cut++;else keep.push(ia,ib,ic)}
+     if(keep.length<cnt)gg.setIndex(keep)});return cut}}
   // ほかの全線:軌道だけ。駅のホームの所(前後約60m)は脇の壁を出さない。有明〜豊洲は2006年3月から
   {const uA=(()=>{const sp=rail.getSpacedPoints(4000);let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-156.8)**2+(p.z+50.43)**2;if(d<bd){bd=d;b=i}});return b/4000})();
    const stU=[[-146.22,-393.63],[-144.95,-366.47],[-127.40,-267.06],[-153.00,-213.18],[-164.95,-130.58],[25.33,1.00],[-41.53,45.75],[-26.42,95.74],[31.13,138.37],[47.32,58.78],[139.07,-2.45],[156.80,-50.43],[115.72,-112.54],[88.49,-175.44],[128.39,-208.72],[175.80,-264.38]].map(([x,z])=>{const sp=rail.getSpacedPoints(4000);let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i}});return b/4000});
