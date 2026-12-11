@@ -567,13 +567,15 @@ async function loadLod2(tex,tex0,H){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutFuji(gl.scene);
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
- tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uAT:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
+ tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uAT:{value:0},uTr:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{float sy=_bid<-1.5?2002.8:uSY;g=smoothstep(sy-.25,sy+.85,uY);}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
+  fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT,uTr;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
 void main(){if(vG<.03)discard;vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
 vec3 t=texture2D(map,vUv).rgb;bool ph=uP0>.5&&vUv.x<.0157&&vUv.y<.0079;if(ph)t=(vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47))*(uBK>.5?1.:1.29);
+// v75:レインボーブリッジの写真で真っ黒に写っている横の面(黒い帯に見えていた)は、橋の白に塗る
+if(uTr>.5&&abs(n.y)<.5&&dot(t,vec3(.333))<.13)t=vec3(.80,.82,.84);
 // v58:テクスチャを明るく(ムーちゃん作 lod2/lod2c-bright。周辺9メッシュ lod2b は同じカーブをここで掛ける)。窓明かりの判定は明るくする前の明るさで行い、夜の灯り方を変えない
 vec3 t0=t;float lum=dot(t,vec3(.3,.59,.11));if(uBK>.5){vec3 s=clamp((t-.6667)/.3333,0.,1.);t=mix(t*1.3,.8667+.1333*(2.*s-s*s),step(.6667,t));}else lum/=1.29;
 float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);float ld=.4+.52*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.08*abs(n.y);vec3 td=pow(t,vec3(.8))*.98+vec3(.025,.03,.04);vec3 c=mix(t*lt*.2,td*ld*1.22,uDay);
@@ -707,7 +709,7 @@ async function loadLod2d(){
  // v65:芝浦側の高架・橋(PLATEAU港区2025 橋梁LOD2、7メッシュ+1橋)をテクスチャ付きで。窓明かりは付けない(uNW)
  ld.loadAsync('brid-shibaura.glb?v=65').then(gb=>{let p0=true;gb.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));m.uniforms.uSY={value:1962};m.uniforms.uBK={value:1};m.uniforms.uP0={value:p0?1:0};p0=false;m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});city.add(gb.scene);window.BRIDS=gb.scene;
   // v66:ループとレインボーブリッジ本体(PLATEAU港区2025 橋梁LOD2、53393660のループ10橋・53393661/62全部・53393652(テレポートブリッジ以外))をテクスチャ付きで。1993年から
-  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});
+  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uTr={value:1};m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});
    // v66e:台場・青海・有明の歩道橋など(brid 53393641/51/53)は、brid-rainbow では写真が無く灰色だった。ムーちゃんが届けた写真で作り直した brid-central.glb を重ね、brid-rainbow の同じ面(頂点が一致する三角形)は描かない
    // v66k:brid-central には建物番号(_BID)が無く、無いと0番の建物の年で出し消しされて一部の歩道橋が消えていた。-1を入れて uSY(1993年〜)で出す
    const cvt=o=>{if(!o.isMesh)return;if(!o.geometry.attributes._bid)o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));const mp=o.material.map,m=tMat.clone();m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;if(mp){mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4}o.material.dispose();o.material=m;o.frustumCulled=true};
@@ -1104,14 +1106,23 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=ve
 
 // レインボーブリッジ(主塔・ケーブル・ハンガー。塔の位置はPLATEAU 2016年データから)
 {const T1=new THREE.Vector2(-92.28,-63.80),T2=new THREE.Vector2(-140.83,-82.82),d=T2.clone().sub(T1).normalize(),nrm=new THREE.Vector2(-d.y,d.x),span=T1.distanceTo(T2);
- const P=(s,o,y)=>{const p=T1.clone().addScaledVector(d,s).addScaledVector(nrm,o);return new THREE.Vector3(p.x,y,p.y)};const W=1.2,TOP=12.6,DECK=5.3,SIDE=11.4;
+ const P=(s,o,y)=>{const p=T1.clone().addScaledVector(d,s).addScaledVector(nrm,o);return new THREE.Vector3(p.x,y,p.y)};const W=1.5,TOP=12.6,DECK=6.9,SIDE=11.4;// v75:ケーブルを本物の橋(PLATEAU)の主塔の脚(中心から±1.5)と床の上面(約7)に合わせる(前は±1.2・5.3で、塔から浮いて吊り材が床に刺さっていた)
  const grp=new THREE.Group();scene.add(grp);const white=tr(new THREE.MeshStandardMaterial({color:0xf2f6fa,emissive:0xdfe8f2,emissiveIntensity:.55,roughness:.4}));
  [0,span].forEach(s=>{[-W,W].forEach(o=>{const g=new THREE.BoxGeometry(.75,TOP,.9);const m=new THREE.Mesh(g,white);m.position.copy(P(s,o,TOP/2));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m);(window.RBTOWERS=window.RBTOWERS||[]).push(m)});
   [6.2,9.6,12.2].forEach(hh=>{const g=new THREE.BoxGeometry(.6,.55,W*2+.6);const m=new THREE.Mesh(g,white);m.position.copy(P(s,0,hh));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m);RBTOWERS.push(m)})});
+ // v75:補剛トラス。本物の橋(PLATEAU)は上の床(約6.7)と下の床(約4.3)の板だけで、その間の白い骨組みが無かったので、両側(中心から±1.5)に部材を組む。
+// 上下の弦材は通しの角材、パネル(約9.5m)ごとに垂直材と、向きが交互の斜材(ワーレン型)。中央径間と側径間(主塔の外側11.4)の全長。下の段の床の下にも横の筋かいを入れる
+ {const P2=.95,yb=4.35,yt=6.62,s0=-SIDE,s1=span+SIDE,mat=tr(new THREE.MeshStandardMaterial({color:0xeef1f4,roughness:.5,metalness:.15}),1),bx=new THREE.BoxGeometry(1,1,1),list=[];
+  const A=new THREE.Vector3(),B=new THREE.Vector3(),Mq=new THREE.Matrix4(),Qq=new THREE.Quaternion(),Sq=new THREE.Vector3(),Zv=new THREE.Vector3(0,0,1);
+  const mem=(a,b,w)=>{A.copy(a);B.copy(b);const L2=A.distanceTo(B);Qq.setFromUnitVectors(Zv,B.clone().sub(A).normalize());Sq.set(w,w,L2);Mq.compose(A.clone().add(B).multiplyScalar(.5),Qq,Sq);list.push(Mq.clone())};
+  [-1.5,1.5].forEach(o=>{mem(P(s0,o,yb),P(s1,o,yb),.13);mem(P(s0,o,yt),P(s1,o,yt),.13);
+   for(let k=0,s=s0;s<s1-1e-3;k++,s+=P2){const e=Math.min(s1,s+P2);mem(P(s,o,yb),P(s,o,yt),.08);mem(k%2?P(s,o,yt):P(s,o,yb),k%2?P(e,o,yb):P(e,o,yt),.07)}mem(P(s1,o,yb),P(s1,o,yt),.08)});
+  for(let k=0,s=s0;s<s1-1e-3;k++,s+=P2*2){mem(P(s,-1.5,yb-.02),P(s+P2*2,1.5,yb-.02),.05);mem(P(s,1.5,yb-.02),P(s+P2*2,-1.5,yb-.02),.05)}
+  const im=new THREE.InstancedMesh(bx,mat,list.length);list.forEach((m,k)=>im.setMatrixAt(k,m));im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();grp.add(im);window.RBTRUSS=im}
  const cab=s=>{if(s<0)return TOP-(TOP-DECK-.3)*Math.min(1,(-s)/SIDE);if(s>span)return TOP-(TOP-DECK-.3)*Math.min(1,(s-span)/SIDE);const u=(s/span-.5)*2;return DECK+.55+(TOP-DECK-.55)*u*u};
  const lp=[],lc=[],cm=tr(new THREE.LineBasicMaterial({color:0xffffff}),.95),hm=tr(new THREE.LineBasicMaterial({color:0xdfe8f2}),.55),hang=[];
  [-W,W].forEach(o=>{const pts=[];for(let i=0;i<=200;i++){const s=-SIDE+(span+SIDE*2)*i/200;pts.push(P(s,o,cab(s)));if(i%2===0){const q=P(s,o,cab(s));lp.push(q.x,q.y,q.z);lc.push(1,1,1)}}
-  grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),cm));for(let s=1;s<span;s+=1.1){hang.push(P(s,o,cab(s)),P(s,o,DECK))}
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.055,6,false),tr(new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:.45,metalness:.2}),1)));// v75:主ケーブルは1画素の線ではなく太さのある管(直径約1m)for(let s=1;s<span;s+=1.1){hang.push(P(s,o,cab(s)),P(s,o,DECK))}
   for(let s=-SIDE;s<=span+SIDE;s+=.9){const q=P(s,o*1.05,DECK-.25);lp.push(q.x,q.y,q.z);lc.push(1,.82,.55)}});
  grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(hang),hm));
  [0,span].forEach(s=>[-W,W].forEach(o=>{const q=P(s,o,TOP+.1);lp.push(q.x,q.y,q.z);lc.push(1,.12,.08)}));
