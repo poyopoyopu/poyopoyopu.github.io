@@ -1,1 +1,1 @@
-odaiba-kuro v73 real-city-default (no ?lod2 needed)
+odaiba-kuro v76 yurikamome line recentred, rainbow bridge truss, ride smoothing
