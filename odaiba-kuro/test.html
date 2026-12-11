@@ -363,7 +363,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{// v76:本物の街(PLATEAU)を標準にした。?lod2 は付けなくてよい(付いていても同じ)。昔の簡単な街は ?nolod2。札は確認用のtest.htmlと、試しのスイッチを付けたときだけ出す
- const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','nolod2'].filter(k=>Q.has(k)),TP=/test/.test(location.pathname);if(on.length||TP){const b=document.createElement('div');b.id='tbadge';b.dataset.base=(TP?'テスト版':'テスト')+(on.length?': '+on.join(' / '):'');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
+ const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','nolod2','ktx2','nomip','lin','keep'].filter(k=>Q.has(k)),TP=/test/.test(location.pathname);if(on.length||TP){const b=document.createElement('div');b.id='tbadge';b.dataset.base=(TP?'テスト版':'テスト')+(on.length?': '+on.join(' / '):'');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
 const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
@@ -576,7 +576,7 @@ const prepKtx=gl=>{gl.scene.traverse(o=>{const t=o.isMesh&&o.material&&o.materia
  if(Q.has('nomip')){t.mipmaps=[t.mipmaps[0]];t.minFilter=THREE.LinearFilter;t.generateMipmaps=false}
  if(Q.has('lin'))Object.defineProperty(t,'colorSpace',{get:()=>t.userData.cs0,set:()=>{}});
  if(!Q.has('keep')){const free=()=>{for(const m of t.mipmaps)m.data=new Uint8Array(0)};Object.defineProperty(t,'onUpdate',{get:()=>free,set:()=>{}})}})};
-function ktxDiag(){const gl=R.getContext(),el=document.createElement('pre');el.style.cssText='position:fixed;right:4px;bottom:4px;z-index:99;max-width:60vw;margin:0;padding:6px 8px;font:10px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.72);border-radius:6px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(el);
+function ktxDiag(){const gl=R.getContext(),el=document.createElement('pre');el.style.cssText='position:fixed;left:6px;top:96px;z-index:2147483647;max-width:70vw;margin:0;padding:6px 8px;font:10px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.72);border-radius:6px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(el);
  R.domElement.addEventListener('webglcontextlost',()=>KTXD.lost++);
  const FN={};['RGB_ETC1_Format','RGB_ETC2_Format','RGBA_ETC2_EAC_Format','RGBA_ASTC_4x4_Format','RGBA_BPTC_Format','RGB_S3TC_DXT1_Format','RGBA_S3TC_DXT5_Format','RGB_PVRTC_4BPPV1_Format','RGBA_PVRTC_4BPPV1_Format','RGBAFormat'].forEach(k=>{if(THREE[k]!=null)FN[THREE[k]]=k.replace('_Format','')});
  const ex=(gl.getSupportedExtensions()||[]).filter(e=>/compress|srgb/i.test(e)).map(e=>e.replace(/^(WEBGL|EXT)_/,'')).join(' ');
