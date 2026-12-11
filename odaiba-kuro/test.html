@@ -275,10 +275,18 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
 <script>
 {
 const LD=document.getElementById('loader'),lbar=document.getElementById('lbar'),lmsg=document.getElementById('lmsg'),lyr=document.getElementById('lyr'),lskip=document.getElementById('lskip');let lp=0,shownP=0;
-window.LOAD={set(p,m){lp=Math.max(lp,p);if(m)lmsg.textContent=m},done(){lp=1;setTimeout(()=>LD.classList.add('out'),500)}};
+// v80:読み込みの進み具合を、実際に読んだ量(全部のファイルの合計MB)で出す。前は段階ごとに飛んだり止まったりしていて、写真付きの建物は画面が開いた後に裏で読んでいた。今は全部そろってから開く
+const EXP={city:1.49,dem:.4,ground:1.21,lod2:4.48,lod2b:5.12,lod2f:4.46,lod2c:.36,lod2e:3.83,'brid-yuri':1.94,lod2d:5.91,tower:.09,'brid-shibaura':2.64,'brid-rainbow':3.23,'brid-central':2.83,lod2g:3.74,'aerial-z17':3.4,aerial:2.68,'aerial-north-z17':1.25,'aerial-chuo-z16':1.86};
+const IT={};let TOT=0,stage='準備中',cityOK=false,lFin=false,idle=0;for(const k in EXP){IT[k]=0;TOT+=EXP[k]}
+const lShow=()=>{let g=0,n=0;for(const k in EXP){g+=IT[k]*EXP[k];if(IT[k]>=1)n++}if(!lFin)lp=Math.max(lp,.03+.95*g/TOT);lmsg.textContent=stage+'　'+g.toFixed(1)+' / '+TOT.toFixed(1)+' MB';return n===Object.keys(EXP).length};
+const lFinish=()=>{if(lFin)return;lFin=true;lp=1;lmsg.textContent='できあがり';try{sessionStorage.removeItem('odkReload')}catch(e){}setTimeout(()=>LD.classList.add('out'),600)};
+window.LOAD={set(p,m){if(m)stage=m;lShow()},p(k,f){if(!(k in IT)||!(f>=0))return;IT[k]=Math.max(IT[k],Math.min(1,f));lShow()},
+ done(){cityOK=true;if(document.documentElement.classList.contains('nogl'))lFinish()}};
+// 全部そろったら開く。来なかったファイルがあっても、読み込みが2.5秒止まったら開く(念のため街ができてから90秒で必ず開く)
+setInterval(()=>{if(lFin||!cityOK)return;const all=lShow();idle=(window.QN||0)===0?idle+.5:0;if(all||idle>=2.5||(window.CITYT&&performance.now()-CITYT>9e4))lFinish()},500);
 (function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';lyr.textContent=Math.round(1853+(2026-1853)*shownP);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
-setTimeout(()=>{lskip.hidden=false},9000);lskip.addEventListener('click',()=>LD.classList.add('out'));
-if(document.documentElement.classList.contains('nogl'))window.LOAD.done();
+setTimeout(()=>{lskip.hidden=false},9000);lskip.addEventListener('click',()=>{LD.classList.add('out')});
+if(document.documentElement.classList.contains('nogl'))lFinish();
 const S=window.ODB={year:2026.9,shown:2026.9,cam:'overview',focus:'bridge,wheel,arena',override:null};
 const yr=document.getElementById('yr'),cap=document.getElementById('cap'),dot=document.getElementById('dot');
 const pos=y=>y<1985?Math.max(0,(y-1850)/135*15):15+(Math.min(y,2045)-1985)/60*85;
@@ -364,7 +372,7 @@ import {Reflector} from 'three/addons/objects/Reflector.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{// v76:本物の街(PLATEAU)を標準にした。?lod2 は付けなくてよい(付いていても同じ)。昔の簡単な街は ?nolod2。札は確認用のtest.htmlと、試しのスイッチを付けたときだけ出す
  const on=['nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','nolod2','ktx2','nomip','lin','keep','bptc'].filter(k=>Q.has(k)),TP=/test/.test(location.pathname);if(on.length||TP){const b=document.createElement('div');b.id='tbadge';b.dataset.base=(TP?'テスト版':'テスト')+(on.length?': '+on.join(' / '):'');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
-const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
+const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},p(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
 // v79f:iPhoneで読み込み21秒目に3Dの描画が消失→復帰後は写真が戻らず地面が黒くなった(画面処理のメモリ不足)。iPhoneだけ、①画面そのもののなめらか処理を切る(後段の処理で同じことをしているので二重だった) ②画面の細かさを1.75→1.5倍にしてメモリを減らす
 const IOS0=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:!(IOS0&&!OFF('noaa')),powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}catch(e){document.documentElement.classList.add('nogl');if(ld)ld.textContent='';LOAD.done();throw new Error('no webgl2')}
@@ -409,7 +417,7 @@ const DEMT={value:(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,0]),
 // v66k:地形の面は格子の中心どうしを結ぶので、縁の半マス(約2.5m)が空いて海の色が線になって見えていた。縁から半マス以内は平らな地面を残して隙間を埋める
 const DEMGL='uniform sampler2D uDM;uniform vec4 uDB;bool demOn(vec3 w){vec2 t=(w.xz-uDB.xy)/uDB.zw,e=.3/uDB.zw;return t.x>e.x&&t.x<1.-e.x&&t.y>e.y&&t.y<1.-e.y&&texture2D(uDM,t+e).r>.5&&texture2D(uDM,t-e).r>.5&&texture2D(uDM,t+vec2(e.x,-e.y)).r>.5&&texture2D(uDM,t+vec2(-e.x,e.y)).r>.5;}';
 window.DEM=null;function demH(x,z){const D=window.DEM;if(!D)return null;const fx=(x-D.x0)/D.c-.5,fz=(z-D.z0)/D.c-.5,i=Math.floor(fx),j=Math.floor(fz);let s=0,ws=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=D.w||jj>=D.h)continue;const v=D.q[jj*D.w+ii];if(!v)continue;const wt=(a?fx-i:1-(fx-i))*(b?fz-j:1-(fz-j))+1e-4;s+=v*wt;ws+=wt}return ws?s/ws/D.scale:null}
-async function loadDem(){const m=await (await fetch('dem67.json?v=3')).json();const r=await fetch('dem67.bin.gz?v=3');const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const q=new Uint16Array(buf);
+async function loadDem(){const m=await (await fetch('dem67.json?v=3')).json();const r=await fetch('dem67.bin.gz?v=3');const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();LOAD.p('dem',1);const q=new Uint16Array(buf);
  const D=Object.assign({q},m);window.DEM=D;const W=m.w,H=m.h,c=m.c;
  const mk=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mk[i]=q[i]?255:0;const t=new THREE.DataTexture(mk,W,H,THREE.RedFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;DEMT.value=t;DEMB.value.set(m.x0,m.z0,W*c,H*c);
  // v67b:豊洲まで広げたら三角形が約2.5倍になり、iPhoneがスクロール中に落ちた。元の範囲(z>=-38)は0.5m格子のまま、南の追加分(豊洲・有明北)は1m格子に間引く。組み立ても型付き配列にしてメモリの山を小さくする
@@ -539,7 +547,7 @@ const lights=new THREE.Group();scene.add(lights);
 async function loadCity(){
  const meta=await (await fetch('city.json')).json();
  const res=await fetch('city.bin.gz');const total=meta.gz||+res.headers.get('content-length')||0;let got=0;
- const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.15+.75*(total?got/total:.5),`本物の街(PLATEAU)を読み込み中 ${(got/1e6).toFixed(1)}${total?' / '+(total/1e6).toFixed(1):''} MB`);c.enqueue(ch)}});
+ const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.p('city',total?got/total:0);LOAD.set(0,'街の形を読み込み中');c.enqueue(ch)}});
  const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const {nv,ni,nb,nl}=meta.h;let o=0;const P=new Int16Array(buf,o,nv*3);o+=nv*6;const B=new Uint16Array(buf,o,nv);o+=nv*2;const I=new Uint32Array(buf,o,ni);o+=ni*4;const BI=new Float32Array(buf,o,nb*4);o+=nb*16;const BL=new Float32Array(buf,o,nl*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
@@ -564,7 +572,7 @@ async function loadCity(){
  const am=glowMat(1.6,1);const AP=new THREE.Points(ag,am);AP.frustumCulled=false;scene.add(AP);
  things.push({f:(y,t)=>{av.forEach((a,i)=>{const live=sm(a[3]+.6,a[3]+1,y)*(y<a[4]?1:0),b=live*Math.pow(.5+.5*Math.sin(t*2.2+i*.7),3);ac[i*3]=b;ac[i*3+1]=b*.08;ac[i*3+2]=b*.06});ag.attributes.color.needsUpdate=true}});
  await loadGround();loadTrees().catch(e=>console.error('trees',e));try{loadChuo()}catch(e){console.error('chuo',e)}
- LOAD.set(.97,'街を組み立て中');requestAnimationFrame(()=>requestAnimationFrame(()=>{LOAD_T=Math.round(performance.now()/1000)+'秒で完了';LOAD.done()}));
+ LOAD.set(.97,'建物の写真を読み込み中');window.CITYT=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>{LOAD_T=Math.round(performance.now()/1000)+'秒で完了';LOAD.done()}));
 }
 // v67c:iPhoneで読み込みの途中に落ちる件(メモリの上限ぎりぎり)。①写真付きのファイルは同時に読まず1個ずつ、前のが画面に載ってから次へ(ローディングは長くなる)
 // ②iPhoneでは写真を縦横半分に縮める(メモリは1/4)。v67d:それでもガンダムのあたりで落ちたので、お台場の中心(lod2)以外の建物・橋と、航空写真(都の2023年版z17以外)も縮める。?full で縮めない、?half でPCでも縮める
@@ -596,8 +604,12 @@ function ktxDiag(){const gl=R.getContext(),el=document.createElement('pre');el.s
   el.textContent='KTX2診断 '+(Q.has('lin')?'lin ':'')+(Q.has('nomip')?'nomip ':'')+(Q.has('keep')?'keep ':'')+'\n圧縮写真 '+KTXT.length+'枚 / 失敗 '+KTXD.fail.length+(KTXD.fail.length?' ('+KTXD.fail.slice(0,2).join('; ')+')':'')+'\n'+Object.entries(by).map(([k,v])=>k+' ×'+v.n+' 例'+v.w+'x'+v.h).join('\n')+'\nGLエラー '+KTXD.err+(KTXD.codes?' ('+KTXD.codes.join(',')+')':'')+' / 画面の消失 '+KTXD.lost+(KTXD.at?' ('+KTXD.at+')':'')+'\n読み込み '+(LOAD_T||'途中')+'\n対応: '+ex};
  up();setInterval(up,1500)}
 if(KTX){if(document.readyState==='complete')setTimeout(ktxDiag,500);else addEventListener('load',()=>setTimeout(ktxDiag,500))}
+// v80:iPhoneは、写真を画面処理(GPU)に送ったら手元の写真データを捨てる。同じ写真を2か所に持っていて、メモリ不足で3Dが消える原因になっていた
+function freeTex(g){g.scene.traverse(o=>{const t=o.isMesh&&o.material&&o.material.map;if(!t||t.onUpdate||t.isCompressedTexture)return;t.onUpdate=()=>{const im=t.image;t.onUpdate=null;if(im&&im.close){t.image={width:im.width,height:im.height};im.close()}}})}
 function qL(ld){const f0=ld.loadAsync.bind(ld);const f=KTX?async(u,p)=>{try{ld.setKTX2Loader(await ktx());const g=await f0(u.replace(/\.glb(\?.*)?$/,'.k.glb?v=79'),p);prepKtx(g);return g}catch(e){console.error('ktx2',u,e);KTXD.fail.push(u.split('/').pop()+':'+(e&&e.message||e).toString().slice(0,60))}return f0(u,p)}:f0;
- ld.loadAsync=(u,p)=>{const r=LQ.then(()=>f(u,p)).then(async g=>{if(HALF&&/^(lod2[b-g]|tower|brid-)/.test(u))await halfTex(g);return g});
+ ld.loadAsync=(u,p)=>{const key=u.split('?')[0].replace(/\.glb$/,'');window.QN=(window.QN||0)+1;
+  const r=LQ.then(()=>f(u,e=>{if(e&&e.total)LOAD.p(key,e.loaded/e.total*.95);p&&p(e)})).then(async g=>{if(HALF&&/^(lod2[b-g]|tower|brid-)/.test(u))await halfTex(g);if(IOS)freeTex(g);return g});
+  r.then(()=>LOAD.p(key,1),()=>LOAD.p(key,1)).then(()=>{window.QN--});
  LQ=r.catch(()=>{}).then(()=>new Promise(res=>setTimeout(res,IOS?700:150)));return r}}
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
 let tMat=null;
@@ -605,7 +617,7 @@ let tMat=null;
 const BIDFIX={lod2:{554:540,747:666,727:585,649:717},lod2b:{235:203,1244:1235,846:889,199:308,1100:1140}};
 const fixBid=(sc,map)=>sc.traverse(o=>{const b=o.isMesh&&o.geometry.attributes._bid;if(!b)return;for(let i=0;i<b.count;i++){const n=map[b.getX(i)];if(n!==undefined)b.setX(i,n)}});
 async function loadLod2(tex,tex0,H){
- LOAD.set(.5,'テクスチャ付きの建物を読み込み中');
+ LOAD.set(.5,'写真付きの建物を読み込み中');
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
  const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2.glb?v=58');fixBid(gl.scene,BIDFIX.lod2);cutFuji(gl.scene);
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
@@ -805,7 +817,7 @@ async function loadTrees(){
 async function loadGround(){
  await loadDem().catch(e=>console.error('dem',e));
  const meta=await (await fetch('ground65.json?v=66i')).json();const res=await fetch('ground65.bin.gz?v=66i');const total=meta.gz;let got=0;
- const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.set(.8+.15*got/total,`土地と道路を読み込み中 ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`);c.enqueue(ch)}});
+ const counter=new TransformStream({transform(ch,c){got+=ch.byteLength;LOAD.p('ground',got/total);LOAD.set(0,'土地と道路を読み込み中');c.enqueue(ch)}});
  const buf=await new Response(res.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  let o=0;const LV=new Int16Array(buf,o,meta.lv*2);o+=meta.lv*4;const LC=new Uint8Array(buf,o,meta.lv);o+=meta.lv;o+=(4-o%4)%4;const LI=new Uint32Array(buf,o,meta.li);o+=meta.li*4;
  const RV=new Int16Array(buf,o,meta.rv*2);o+=meta.rv*4;o+=(4-o%4)%4;const RI=new Uint32Array(buf,o,meta.ri);o+=meta.ri*4;const SG=new Float32Array(buf,o,meta.ns*5);
@@ -1567,7 +1579,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=match
 // 年代別の航空写真(国土地理院「地理院タイル」の過去空中写真と全国最新写真。範囲はaerial.jpgと同じ。年のつまみで切り替え、2026-12-09)
 const AERS=[[1944,'aerial-1947.jpg'],[1956,'aerial-1965.jpg'],[1970.5,'aerial-1976.jpg'],[1978.5,'aerial-1981.jpg'],[1983,'aerial-1985.jpg'],[1986.5,'aerial-1988.jpg'],[1997.5,'aerial-2007.jpg'],[2014,'aerial.jpg']];
 // 写真はImageBitmapで読み、GPUへ送ったら元画像を捨てる(iPhoneのメモリ対策、2026-12-09 v38)
-const bmpTex=u=>typeof createImageBitmap==='undefined'?new THREE.TextureLoader().loadAsync(u):new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY'}).loadAsync(u).then(async b=>{if(HALF&&!/z17/.test(u)&&b.width>1024){const w=b.width>>1,h=b.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);try{const nb=await createImageBitmap(c);b.close();b=nb}catch(e){}c.width=c.height=0}const t=new THREE.Texture(b);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{if(b.close)b.close();t.onUpdate=null};return t});
+const bmpTex=u=>typeof createImageBitmap==='undefined'?new THREE.TextureLoader().loadAsync(u):new THREE.ImageBitmapLoader().setOptions({imageOrientation:'flipY'}).loadAsync(u).then(async b=>{if(HALF&&!/z17/.test(u)&&b.width>1024){const w=b.width>>1,h=b.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);try{const nb=await createImageBitmap(c);b.close();b=nb}catch(e){}c.width=c.height=0}const t=new THREE.Texture(b);t.flipY=false;t.needsUpdate=true;t.onUpdate=()=>{if(b.close)b.close();t.onUpdate=null};return t}).finally(()=>LOAD.p(u.split('?')[0].replace(/\.jpg$/,''),1));
 const AERTX={};let aerOn=false,aerWant=null,aerCur=null,aerY=2026,z17P=null,aerT=0,aerBusy=false,aerGen=0;
 const aerFor=y=>{let f=null;AERS.forEach(([a,n])=>{if(y>=a)f=n});return f};
 // 写真は1枚ずつ読む。年が動いている間は読まず、止まってから0.35秒後に読む(閉じた時に複数枚を同時に読んで落ちていた、2026-12-09 v37)
