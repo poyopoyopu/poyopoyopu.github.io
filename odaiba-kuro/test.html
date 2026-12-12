@@ -488,8 +488,8 @@ float fr=.2+.8*pow(1.-max(dot(V,N),0.),4.);vec3 R=reflect(-V,N);
 float mg=pow(max(dot(R,normalize(vec3(.25,.32,-.91))),0.),28.)*near;
 vec3 c=mix(vec3(.008,.03,.06),vec3(.018,.07,.125),v);c+=rf*fr*.9;c+=vec3(.55,.62,.75)*mg*.12;
 c=mix(c,vec3(.016,.047,.086),smoothstep(300.,1600.,d));
-float sg=pow(max(dot(R,normalize(vec3(-.45,.75,.35))),0.),24.)*(.4+.6*near);// v60:細かい白い点に見えたので、きらめきを広く弱く
-vec3 dc=mix(vec3(.035,.075,.085),vec3(.055,.10,.11),v*.7+h0*.3)*(.9+.2*N.y);dc+=rf*fr*.22;dc+=vec3(1.,.97,.9)*sg*.07;dc=mix(dc,uFogC*.85,smoothstep(400.,2600.,d));// v71:昼の海を東京湾らしい暗い青緑に(前は空の映り込みで絵の具の青だった)。白い点のきらめきも弱める
+vec3 Rs=reflect(-V,normalize(vec3(-gx*.14*near,1.,-gz*.14*near)));float sg=pow(max(dot(Rs,normalize(vec3(-.45,.75,.35))),0.),10.)*(.4+.6*near);// v60:細かい白い点に見えたので、きらめきを広く弱く。v97:上から見ると波の面ごとに白い斑点(ムーちゃん指摘)になっていたので、きらめきだけは波の傾きを弱くしてやわらかい光の帯にした
+vec3 dc=mix(vec3(.035,.075,.085),vec3(.055,.10,.11),v*.7+h0*.3)*(.9+.2*N.y);dc+=rf*fr*.22;dc+=vec3(1.,.97,.9)*sg*.05;dc=mix(dc,uFogC*.85,smoothstep(400.,2600.,d));// v71:昼の海を東京湾らしい暗い青緑に(前は空の映り込みで絵の具の青だった)。白い点のきらめきも弱める
 c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);}`};
 const water=new Reflector(new THREE.PlaneGeometry(6000,6000),{clipBias:.003,textureWidth:Math.round(innerWidth*rs*Math.min(devicePixelRatio,2)),textureHeight:Math.round(innerHeight*rs*Math.min(devicePixelRatio,2)),color:0xffffff,shader:WS});
 water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);if(OFF('norefl')){water.onBeforeRender=()=>{};}
