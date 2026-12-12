@@ -633,9 +633,9 @@ async function loadLod2(tex,tex0,H){
 void main(){vUv=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{float sy=_bid<-1.5?2002.8:uSY;g=smoothstep(sy-.25,sy+.85,uY);}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uNP,uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT,uTr,uYB,uWh;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG;
-uniform float uSN;uniform vec4 uSA[16],uSB[16],uSC[16],uSD[16];bool stCut(vec3 p){for(int i=0;i<16;i++){if(float(i)>=uSN)break;vec4 a=uSA[i];vec2 d=p.xz-a.xy;if(dot(d,d)>25.)continue;vec4 b=uSB[i],c=uSC[i];float s=dot(d,a.zw);if(s<b.x||s>b.y)continue;float o=dot(d,vec2(-a.w,a.z))-(c.w+b.z*s+b.w*s*s);vec4 e=uSD[i];if(o<e.x||o>e.y)continue;float dy=p.y-(c.x+c.y*s+c.z*s*s);if(dy>-.17&&dy<e.z)return true;}return false;}
+uniform float uSN;uniform vec4 uSA[16],uSB[16],uSC[16],uSD[16];bool stCut(vec3 p,float X,float Y0){for(int i=0;i<16;i++){if(float(i)>=uSN)break;vec4 a=uSA[i];vec2 d=p.xz-a.xy;if(dot(d,d)>49.)continue;vec4 b=uSB[i],c=uSC[i];float s=dot(d,a.zw);if(s<b.x-X||s>b.y+X)continue;float o=dot(d,vec2(-a.w,a.z))-(c.w+b.z*s+b.w*s*s);vec4 e=uSD[i];if(o<e.x||o>e.y)continue;float dy=p.y-(c.x+c.y*s+c.z*s*s);if(dy>Y0&&dy<e.z)return true;}return false;}
 float stHalo(vec3 p,float XS,float XO,float YL){for(int i=0;i<16;i++){if(float(i)>=uSN)break;vec4 a=uSA[i];vec2 d=p.xz-a.xy;if(dot(d,d)>64.)continue;vec4 b=uSB[i],c=uSC[i];float s=dot(d,a.zw);if(s<b.x-XS||s>b.y+XS)continue;float o=dot(d,vec2(-a.w,a.z))-(c.w+b.z*s+b.w*s*s);vec4 e=uSD[i];if(o<e.x-XO||o>e.y+XO)continue;if(XS>1.&&(s<b.x||s>b.y)&&abs(o)<.55)continue;float dy=p.y-(c.x+c.y*s+c.z*s*s);if(dy>YL&&dy<e.z)return dy;}return -99.;}
-void main(){if(vG<.03)discard;if(uSN>.5&&stCut(vW))discard;/* v87:駅の中(線路の高さから屋根の上まで)は写真の建物を描かない */vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
+void main(){if(vG<.03)discard;if(uSN>.5&&stCut(vW,2.,uRd>.5?-.32:-.17))discard;/* v99:駅の端から20mまでは、線路の高さにはみ出した写真の建物・高架(汐留駅の南の黒い三角など)も描かない。高架は線路より少し低い所まで *//* v87:駅の中(線路の高さから屋根の上まで)は写真の建物を描かない */vec3 cr=cross(dFdx(vW),dFdy(vW));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
 vec3 t=texture2D(map,vUv).rgb;bool ph=uP0>.5&&vUv.x<.0157&&vUv.y<.0079;if(ph)t=(vUv.x<.0079?vec3(.52,.53,.55):vec3(.44,.45,.47))*(uBK>.5?1.:1.29);
 // v81 ?nophoto:写真を貼らず、模型のようなきれいな面にする(色は写真をぼかした色を少しだけ混ぜる)。近くで見ると写真がにじんで汚い、という指摘への試し
 if(uNP>.5&&!ph){vec3 a=texture2D(map,vUv,6.).rgb;float l=dot(a,vec3(.3,.59,.11));a=mix(vec3(l),a,.6);float sh=.62+.3*max(dot(n,normalize(vec3(-.45,.75,.35))),0.)+.12*max(n.y,0.);t=mix(vec3(.66,.67,.69),a*1.15,.4)*sh;}
@@ -644,6 +644,8 @@ if(uTr>.5&&abs(n.y)<.5&&dot(t,vec3(.333))<.13)t=vec3(.80,.82,.84);
 // v58:テクスチャを明るく(ムーちゃん作 lod2/lod2c-bright。周辺9メッシュ lod2b は同じカーブをここで掛ける)。窓明かりの判定は明るくする前の明るさで行い、夜の灯り方を変えない
 // v89:ゆりかもめの高架(PLATEAU)の柱と桁の横は、写真がにじんで汚く見えていたので、写真の色を少しだけ残したコンクリートの色にする
 if(uYB>.5&&!ph&&abs(n.y)<.6&&(uYB<2.5||vW.y<5.5)){vec3 a=texture2D(map,vUv,5.).rgb;float l=dot(a,vec3(.3,.59,.11));if(uTr>.5&&l<.13){a=vec3(.8,.82,.84);l=.81;}t=uYB<1.5?mix(vec3(.62,.63,.64),vec3(l*1.1),.22):mix(vec3(.6,.61,.62),mix(vec3(l),a,.7)*1.15,.45);}/* uYB=2:芝浦側の高架・歩道橋は塗装の色合いを残す。uYB=3:ループとレインボーブリッジは高さ55mより下(柱)だけ */
+// v99:江東区側の写真の高架(有明の車両基地へ行く線など)の上の面は、写真のはしご模様がにじんで二重の線路に見えていたので、作った軌道に近いコンクリートの色にする
+if(uYB>.5&&uYB<1.5&&!ph&&abs(n.y)>=.6&&vW.y>.6){vec3 a=texture2D(map,vUv,7.).rgb;float l=dot(a,vec3(.3,.59,.11));t=mix(vec3(.6,.61,.62),vec3(l*1.05),.25);}
 vec3 t0=t;float lum=dot(t,vec3(.3,.59,.11));if(uBK>.5){vec3 s=clamp((t-.6667)/.3333,0.,1.);t=mix(t*mix(1.3,1.18,uWh),mix(.8667+.1333*(2.*s-s*s),.79+.12*(2.*s-s*s),uWh),step(.6667,t));}else lum/=1.29;
 float lt=.55+.35*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.1*abs(n.y);float ld=.4+.52*max(dot(n,normalize(vec3(-.4,.8,.3))),0.)+.08*abs(n.y);vec3 td=pow(t,vec3(mix(.8,.92,uWh)))*.98+vec3(.025,.03,.04)*(1.-.5*uWh);vec3 c=mix(t*lt*.2,td*ld*mix(1.22,1.1,uWh),uDay);/* v90:建物が白すぎ(写っている色より明るく持ち上げすぎ・かすみが濃い)ので少し濃く。?oldwhite で前の見え方 */
 // 橋と高架(uRd):建物と同じ持ち上げ方だと下の航空写真より白く浮くので、素の写真の濃さを基準にする。真っ白な面は明るさを抑える
@@ -655,7 +657,7 @@ if(uRd<.5&&uGlow<.5&&uDay>.01&&(ph||uW>.25)){vec3 a=aer(vec3(vW.x,0.,vW.z));if(a
 // v95:芝浦などで、建物の写真の屋上が真っ黒(写真が欠けている)な所があり、大きな黒い屋根に見えていた。屋上が真っ黒なときは航空写真の屋上の色にする
 if(uRd<.5&&uGlow<.5&&!ph&&n.y>.72&&dot(t0,vec3(.3,.59,.11))<.045){vec3 a=aer(vec3(vW.x,0.,vW.z));if(a.x>=0.)c=mix(a*.16,a*.86,uDay);}
 // v93:駅のまわりの写真の階段・エスカレーターの覆い・連絡通路は、写真がにじんで古い駅が残って見えていたので、白い駅と同じ色と明るさで描く(下の道路は塗らない)
-if(uSN>.5&&uGlow<.5){float hy=uRd>.5?stHalo(vW,1.8,2.2,-2.):stHalo(vW,.8,.4,-1.6);if(hy>-98.&&(uRd<.5||abs(n.y)<.6||hy>-1.)){vec3 nf=n*sign(dot(n,cameraPosition-vW)+1e-6);float l2=.62+.38*max(dot(nf,normalize(vec3(-.4,.8,.3))),0.);vec3 sc=abs(n.y)>.6?vec3(.7,.72,.74):vec3(.74,.75,.76);c=mix(sc*.08,sc*l2,uDay);}}
+if(uSN>.5&&uGlow<.5){float hy=uRd>.5?stHalo(vW,1.8,2.2,-2.):stHalo(vW,.8,.4,-1.6);if(uRd>.5&&lum<.09&&stHalo(vW,3.,2.5,-.6)>-98.)discard;if(hy<-98.&&lum<.09)hy=stHalo(vW,2.6,uRd>.5?2.2:.8,-1.6);/* v99:駅の先の写真のビルの真っ黒な面(汐留駅の南の黒い三角)も駅と同じ色にする */if(hy>-98.&&(uRd<.5||abs(n.y)<.6||hy>-1.)){vec3 nf=n*sign(dot(n,cameraPosition-vW)+1e-6);float l2=.62+.38*max(dot(nf,normalize(vec3(-.4,.8,.3))),0.);vec3 sc=abs(n.y)>.6?vec3(.7,.72,.74):vec3(.74,.75,.76);c=mix(sc*.08,sc*l2,uDay);}}
 // 夜の窓明かり(2026-12-08):壁の暗い所(ガラス)だけ、階ごとの格子でランダムに灯す
 if(uNW<.5&&uGlow<.5&&uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.z,n.x));float u0=dot(vW.xz,tg)*2.6,v0=vW.y*2.86;vec2 cel=floor(vec2(u0,v0)),f=fract(vec2(u0,v0));
  float e=clamp(fwidth(u0)+fwidth(v0),.02,.5),win=smoothstep(.12-e,.12+e,f.x)*smoothstep(.88+e,.88-e,f.x)*smoothstep(.22-e,.22+e,f.y)*smoothstep(.82+e,.82-e,f.y);
@@ -1403,8 +1405,17 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    S.forEach(a=>{const dx=a[0]-c0.x,dz=a[2]-c0.z,s=dx*tx+dz*tz,o=-dx*tz+dz*tx,f=[1,s,s*s];for(let i=0;i<3;i++){for(let j=0;j<3;j++)A[i][j]+=f[i]*f[j];bo[i]+=f[i]*o;by[i]+=f[i]*a[1]}});
    const sol=(M,v)=>{const m=M.map((r,i)=>[...r,v[i]]);for(let i=0;i<3;i++){let mx=i;for(let r=i+1;r<3;r++)if(Math.abs(m[r][i])>Math.abs(m[mx][i]))mx=r;[m[i],m[mx]]=[m[mx],m[i]];for(let r=0;r<3;r++)if(r!==i){const f=m[r][i]/m[i][i];for(let j=i;j<4;j++)m[r][j]-=f*m[i][j]}}return m.map((r,i)=>r[3]/r[i])};
    const co=sol(A,bo),cy=sol(A,by);let err=0;S.forEach(a=>{const dx=a[0]-c0.x,dz=a[2]-c0.z,s=dx*tx+dz*tz,o=-dx*tz+dz*tx;err=Math.max(err,Math.abs(o-(co[0]+co[1]*s+co[2]*s*s)),Math.abs(a[1]-(cy[0]+cy[1]*s+cy[2]*s*s)))});
-   const U=STCU;U.uSA.value[k].set(c0.x,c0.z,tx,tz);U.uSB.value[k].set(sA-.03,sB+.03,co[1],co[2]);U.uSC.value[k].set(cy[0],cy[1],cy[2],co[0]);U.uSD.value[k].set(Math.min(-.735,EX[0]-.03),Math.max(.735,EX[1]+.03),.9,0);st.fit=err});
+   const U=STCU;U.uSA.value[k].set(c0.x,c0.z,tx,tz);U.uSB.value[k].set(sA-.03,sB+.03,co[1],co[2]);U.uSC.value[k].set(cy[0],cy[1],cy[2],co[0]);U.uSD.value[k].set(Math.min(-.735,EX[0]-.03),Math.max(.735,EX[1]+.03),1.6,0);// v99:写真の駅の屋根が作った屋根より高い所(新豊洲の屋根の黒い筋)もあるので、線路から16m上まで消す
+st.fit=err});
   STCU.uSN.value=YST.length;window.STCU=STCU;
+  // v99:駅の前後(端から30mまで)で、線路の高さにある写真の高架の面は形ごと取り除く。汐留駅の南で、写真の欠けた真っ黒な高架の面が作った軌道の横に三角に見えていた
+  {let fr=0;const sc=scene,U=STCU,N=YST.length;const trim=o=>{const g=o.geometry,P=g.attributes.position;if(!P)return;o.updateMatrixWorld(true);const e=o.matrixWorld.elements,ix=g.index,n=ix?ix.count:P.count,kp=[];let cut=0;
+    const W=i=>{const x=P.getX(i),y=P.getY(i),z=P.getZ(i);return[e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]]};
+    for(let t=0;t<n;t+=3){const i0=ix?ix.getX(t):t,i1=ix?ix.getX(t+1):t+1,i2=ix?ix.getX(t+2):t+2;const A=W(i0),B=W(i1),C=W(i2),cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3,cz=(A[2]+B[2]+C[2])/3;let drop=false;
+     for(let k=0;k<N&&!drop;k++){const a=U.uSA.value[k],b=U.uSB.value[k],c=U.uSC.value[k],d=U.uSD.value[k];const dx=cx-a.x,dz=cz-a.y;if(dx*dx+dz*dz>81)continue;const ss=dx*a.z+dz*a.w;if(ss<b.x-3||ss>b.y+3)continue;const sp=Math.min(b.y,Math.max(b.x,ss));const oo=-dx*a.w+dz*a.z-(c.w+b.z*sp+b.w*sp*sp);if(oo<d.x-.3||oo>d.y+.3)continue;const dy=cy-(c.x+c.y*sp+c.z*sp*sp);if(dy>-.35&&dy<1.6)drop=true}
+     if(drop)cut++;else kp.push(i0,i1,i2)}
+    if(cut){g.setIndex(kp);g.index.needsUpdate=true}return cut};
+   things.push({f:()=>{if((fr++)%90)return;sc.traverse(o=>{if(!o.isMesh||o.userData.stTrim)return;const u=o.material&&o.material.uniforms;if(!u||!u.uRd||u.uRd.value!==1||!u.uYB||u.uYB.value<1)return;o.userData.stTrim=1;try{o.userData.stCutN=trim(o)}catch(err){}})}})}
   const sm2=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY},
    vertexShader:'attribute vec3 color;attribute float e;varying vec3 w,vc;varying float ve;void main(){vc=color;ve=e;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
    fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;varying vec3 w,vc;varying float ve;void main(){vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
@@ -1536,7 +1547,8 @@ const rainbow=new THREE.ShaderMaterial({transparent:true,uniforms:{t:{value:0},o
 [[[[97.3,-103.2],[114.0,-107.7],[115.9,-95.7],[104.9,-92.6]],2032,2042,'チームラボ TOKYO 1-7区画(2032年〜)'],[[[86.3,-108.5],[100.0,-118.3],[107.1,-121.4],[113.3,-109.9],[96.0,-104.6]],2033.5,2043.5,'1-6区画(2033年〜)']].forEach(([poly,a,b,txt])=>{const cx=poly.reduce((s,p)=>s+p[0],0)/poly.length,cz=poly.reduce((s,p)=>s+p[1],0)/poly.length;
  const sh=new THREE.Shape(poly.map(([x,z])=>new THREE.Vector2(cx+(x-cx)*.88-cx,-(cz+(z-cz)*.88-cz))));const geo=new THREE.ExtrudeGeometry(sh,{depth:1.98,bevelEnabled:false});geo.rotateX(-Math.PI/2);
  const g=new THREE.Group(),m=rainbow.clone();const e=edges(geo,0xff3d6e,.95);g.add(new THREE.Mesh(geo,m));g.add(e);g.position.set(cx,0.45,cz);scene.add(g);label('teamlab',txt,g,4.5);
- things.push({f:(y,t)=>{m.uniforms.t.value=t;const live=on(y,a,b),plan=y>2026.6?1:0;g.visible=!!plan||live>0;m.uniforms.o.value=live;e.material.opacity=plan?.95:0;g.userData.dead=y>b}})});
+ things.push({f:(y,t)=>{m.uniforms.t.value=t;const live=on(y,a,b),plan=y>2026.6&&window.ODBMAP&&window.ODBMAP.lab?1:0;// v99:予定地のピンクの枠は、ふだんは出さず「名前を出す」の時だけ出す(線が工事の枠のように見えて紛らわしかった)
+g.visible=!!plan||live>0;m.uniforms.o.value=live;e.material.opacity=plan?.95:0;g.userData.dead=y>b}})});
 
 // v66n:セントラル広場は内周の道を回る(おっちゃんの赤線から取った輪)。夢の大橋の上は、橋の中心線(写真の両側の街灯の真ん中)と平行な2本の直線にした、まっすぐの所は遊歩道の真ん中(出会い橋の中心線と同じ向き)に乗せ直した。行きと帰りは左側通行で約0.9離す(2026-12-10)
 // v66k:公園の中はおっちゃんが赤線で描いた公園の両側の道に、セントラル広場の輪は赤線の輪(少し大きく南寄り)に合わせた。夢の大橋の上は線が橋の路面(約15m)より低くて埋もれていたので、路面の高さを橋のデータから取って乗せた(2026-12-10)
