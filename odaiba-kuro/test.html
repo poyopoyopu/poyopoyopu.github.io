@@ -766,7 +766,8 @@ async function loadLod2d(){
  // v65:芝浦側の高架・橋(PLATEAU港区2025 橋梁LOD2、7メッシュ+1橋)をテクスチャ付きで。窓明かりは付けない(uNW)
  ld.loadAsync('brid-shibaura.glb?v=65').then(gb=>{let p0=true;gb.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));m.uniforms.uSY={value:1962};m.uniforms.uBK={value:1};m.uniforms.uP0={value:p0?1:0};p0=false;m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});city.add(gb.scene);window.BRIDS=gb.scene;
   // v66:ループとレインボーブリッジ本体(PLATEAU港区2025 橋梁LOD2、53393660のループ10橋・53393661/62全部・53393652(テレポートブリッジ以外))をテクスチャ付きで。1993年から
-  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uTr={value:1};m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});if(window.RBCUT)window.RBCUTN=RBCUT(gr.scene);if(window.RBUPCUT)window.RBUPN=RBUPCUT(gr.scene);
+  ld.loadAsync('brid-rainbow.glb?v=66').then(gr=>{gr.scene.traverse(o=>{if(!o.isMesh)return;const mp=o.material.map,m=tMat.clone();m.uniforms.uTr={value:1};m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null};mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true});if(window.RBCUT)window.RBCUTN=RBCUT(gr.scene);if(window.RBUPCUT)window.RBUPN=RBUPCUT(gr.scene);if(window.SHUTOP)SHUTOP.then(f=>{if(f)f(gr.scene)});// v86:台場側へ下る首都高の写真の床を描かない
+   
    // v66e:台場・青海・有明の歩道橋など(brid 53393641/51/53)は、brid-rainbow では写真が無く灰色だった。ムーちゃんが届けた写真で作り直した brid-central.glb を重ね、brid-rainbow の同じ面(頂点が一致する三角形)は描かない
    // v66k:brid-central には建物番号(_BID)が無く、無いと0番の建物の年で出し消しされて一部の歩道橋が消えていた。-1を入れて uSY(1993年〜)で出す
    const cvt=o=>{if(!o.isMesh)return;if(!o.geometry.attributes._bid)o.geometry.setAttribute('_bid',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(-1),1));const mp=o.material.map,m=tMat.clone();m.uniforms.uSY={value:1992.6};m.uniforms.uBK={value:1};m.uniforms.uP0={value:0};m.uniforms.uW={value:0};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU);m.uniforms.map.value=mp;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;if(mp){mp.colorSpace=THREE.SRGBColorSpace;mp.anisotropy=4}o.material.dispose();o.material=m;o.frustumCulled=true};
@@ -1172,25 +1173,31 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*.9));gl_FragColor=ve
  things.push({f:y=>{const v=sm(1994,1994.6,y)*(1-sm(1995.5,1995.9,y));setFade(grp,v);grp.scale.y=.05+.95*(1-sm(1995.42,1995.8,y))}})}
 
 // レインボーブリッジ(主塔・ケーブル・ハンガー。塔の位置はPLATEAU 2016年データから)
+// v86:上段の床(首都高)の高さ。実物(PLATEAU)の上段の床を10mごとに測った値で、台場側の主塔からの距離sで引く。真ん中が盛り上がっていて、主塔で約6.1、中央で約6.7、台場側のアンカレイジで約5.65(前の版は全部6.7の平らで、主塔の所で約6m、端で約11m浮いていた)
+window.RBYUP=(()=>{const Y=[5.628,5.665,5.702,5.739,5.775,5.811,5.847,5.883,5.919,5.959,6.002,6.038,6.074,6.109,6.144,6.18,6.215,6.254,6.296,6.339,6.381,6.413,6.445,6.478,6.51,6.535,6.558,6.584,6.61,6.636,6.659,6.668,6.67,6.671,6.671,6.674,6.68,6.686,6.686,6.674,6.659,6.64,6.622,6.606,6.592,6.579,6.563,6.544,6.513,6.482,6.451,6.42,6.389,6.358,6.326,6.282,6.239,6.195,6.151,6.11,6.074,6.038,6.002,5.966,5.909,5.847,5.801,5.758,5.71,5.677,5.637,5.599,5.561,5.532,5.52,5.521,5.526],S0=-12;return s=>{const f=Math.min(Y.length-1.0001,Math.max(0,s-S0)),i=Math.floor(f),t=f-i;return Y[i]+(Y[i+1]-Y[i])*t}})();
 {const T1=new THREE.Vector2(-92.28,-63.80),T2=new THREE.Vector2(-140.83,-82.82),d=T2.clone().sub(T1).normalize(),nrm=new THREE.Vector2(-d.y,d.x),span=T1.distanceTo(T2);
  const P=(s,o,y)=>{const p=T1.clone().addScaledVector(d,s).addScaledVector(nrm,o);return new THREE.Vector3(p.x,y,p.y)};const W=1.5,TOP=12.6,DECK=6.9,SIDE=11.4;// v75:ケーブルを本物の橋(PLATEAU)の主塔の脚(中心から±1.5)と床の上面(約7)に合わせる(前は±1.2・5.3で、塔から浮いて吊り材が床に刺さっていた)
  const grp=new THREE.Group();scene.add(grp);const white=tr(new THREE.MeshStandardMaterial({color:0xf2f6fa,emissive:0xdfe8f2,emissiveIntensity:.55,roughness:.4}));
  [0,span].forEach(s=>{[-W,W].forEach(o=>{const g=new THREE.BoxGeometry(.75,TOP,.9);const m=new THREE.Mesh(g,white);m.position.copy(P(s,o,TOP/2));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m);(window.RBTOWERS=window.RBTOWERS||[]).push(m)});
-  [6.2,9.6,12.2].forEach(hh=>{const g=new THREE.BoxGeometry(.6,.55,W*2+.6);const m=new THREE.Mesh(g,white);m.position.copy(P(s,0,hh));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m);RBTOWERS.push(m)})});
+  [RBYUP(s)-.34,9.6,12.2].forEach(hh=>{const g=new THREE.BoxGeometry(.6,.55,W*2+.6);const m=new THREE.Mesh(g,white);m.position.copy(P(s,0,hh));m.rotation.y=-Math.atan2(d.y,d.x);grp.add(m);RBTOWERS.push(m)})});
  // v75:補剛トラス。本物の橋(PLATEAU)は上の床(約6.7)と下の床(約4.3)の板だけで、その間の白い骨組みが無かったので、両側(中心から±1.5)に部材を組む。
 // 上下の弦材は通しの角材、パネル(約9.5m)ごとに垂直材と、向きが交互の斜材(ワーレン型)。中央径間と側径間(主塔の外側11.4)の全長。下の段の床の下にも横の筋かいを入れる
- {const P2=.95,yb=4.35,yt=6.62,s0=-SIDE,s1=span+SIDE,mat=tr(new THREE.MeshStandardMaterial({color:0xeef1f4,roughness:.5,metalness:.15}),1),bx=new THREE.BoxGeometry(1,1,1),list=[];
+ {const P2=.95,yb=4.35,s0=-SIDE,s1=span+SIDE,mat=tr(new THREE.MeshStandardMaterial({color:0xeef1f4,roughness:.5,metalness:.15}),1),bx=new THREE.BoxGeometry(1,1,1),list=[];
   const A=new THREE.Vector3(),B=new THREE.Vector3(),Mq=new THREE.Matrix4(),Qq=new THREE.Quaternion(),Sq=new THREE.Vector3(),Zv=new THREE.Vector3(0,0,1);
   const mem=(a,b,w)=>{A.copy(a);B.copy(b);const L2=A.distanceTo(B);Qq.setFromUnitVectors(Zv,B.clone().sub(A).normalize());Sq.set(w,w,L2);Mq.compose(A.clone().add(B).multiplyScalar(.5),Qq,Sq);list.push(Mq.clone())};
-  [-1.5,1.5].forEach(o=>{mem(P(s0,o,yb),P(s1,o,yb),.13);mem(P(s0,o,yt),P(s1,o,yt),.13);
-   for(let k=0,s=s0;s<s1-1e-3;k++,s+=P2){const e=Math.min(s1,s+P2);mem(P(s,o,yb),P(s,o,yt),.08);mem(k%2?P(s,o,yt):P(s,o,yb),k%2?P(e,o,yb):P(e,o,yt),.07)}mem(P(s1,o,yb),P(s1,o,yt),.08)});
-  for(let k=0,s=s0;s<s1-1e-3;k++,s+=P2*2){mem(P(s,-1.5,yb-.02),P(s+P2*2,1.5,yb-.02),.05);mem(P(s,1.5,yb-.02),P(s+P2*2,-1.5,yb-.02),.05)}
+  // v86:上の弦材は上段の床の高さ(RBYUP)にそって下に付ける。台場側の側径間は床が細くなるのに合わせて、外側の面を少し内へ寄せる
+  const ty=s=>RBYUP(s)-.09,oT=s=>s<0?1.5-.25*Math.min(1,-s/SIDE):1.5;
+  [-1,1].forEach(g=>{const TQ=(s,y)=>P(s,g*oT(s),y===undefined?ty(s):y);
+   for(let k=0,s=s0;s<s1-1e-3;k++,s+=P2){const e=Math.min(s1,s+P2);mem(TQ(s,yb),TQ(e,yb),.13);mem(TQ(s),TQ(e),.13);mem(TQ(s,yb),TQ(s),.08);mem(k%2?TQ(s):TQ(s,yb),k%2?TQ(e,yb):TQ(e),.07)}mem(TQ(s1,yb),TQ(s1),.08)});
+  for(let k=0,s=s0;s<s1-1e-3;k++,s+=P2*2){const e=s+P2*2;mem(P(s,-oT(s),yb-.02),P(e,oT(e),yb-.02),.05);mem(P(s,oT(s),yb-.02),P(e,-oT(e),yb-.02),.05)}
   const im=new THREE.InstancedMesh(bx,mat,list.length);list.forEach((m,k)=>im.setMatrixAt(k,m));im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();grp.add(im);window.RBTRUSS=im}
  const cab=s=>{if(s<0)return TOP-(TOP-DECK-.3)*Math.min(1,(-s)/SIDE);if(s>span)return TOP-(TOP-DECK-.3)*Math.min(1,(s-span)/SIDE);const u=(s/span-.5)*2;return DECK+.55+(TOP-DECK-.55)*u*u};
  const lp=[],lc=[],cm=tr(new THREE.LineBasicMaterial({color:0xffffff}),.95),hm=tr(new THREE.LineBasicMaterial({color:0xdfe8f2}),.55),hang=[];
  [-W,W].forEach(o=>{const pts=[];for(let i=0;i<=200;i++){const s=-SIDE+(span+SIDE*2)*i/200;pts.push(P(s,o,cab(s)));if(i%2===0){const q=P(s,o,cab(s));lp.push(q.x,q.y,q.z);lc.push(1,1,1)}}
-  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.055,6,false),tr(new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:.45,metalness:.2}),1)));// v75:主ケーブルは1画素の線ではなく太さのある管(直径約1m)for(let s=1;s<span;s+=1.1){hang.push(P(s,o,cab(s)),P(s,o,DECK))}
-  for(let s=-SIDE;s<=span+SIDE;s+=.9){const q=P(s,o*1.05,DECK-.25);lp.push(q.x,q.y,q.z);lc.push(1,.82,.55)}});
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.055,6,false),tr(new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:.45,metalness:.2}),1)));// v75:主ケーブルは1画素の線ではなく太さのある管(直径約1m)
+  // v86:吊り材(ハンガー)が上のコメントの続きになっていて作られていなかったのを直す。下の端は上段の床の横(骨組みの上)
+  for(let s=1;s<span;s+=1.1){hang.push(P(s,o,cab(s)),P(s,o,RBYUP(s)-.05))}
+  for(let s=-SIDE;s<=span+SIDE;s+=.9){const q=P(s,o*1.05,RBYUP(s)-.2);/* v86:床の高さにそって */lp.push(q.x,q.y,q.z);lc.push(1,.82,.55)}});
  grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(hang),hm));
  [0,span].forEach(s=>[-W,W].forEach(o=>{const q=P(s,o,TOP+.1);lp.push(q.x,q.y,q.z);lc.push(1,.12,.08)}));
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));const cols=new Float32Array(lc);lg.setAttribute('color',new THREE.BufferAttribute(cols,3));
@@ -1272,21 +1279,37 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
     k.wall(g*1.6,g*1.63,.017,.1,WAL)});// 外側の手すり壁
    const m=new THREE.Mesh(k.geo(),dm);DECK.add(m);things.push({f:y=>{m.visible=y>1993.4}})}
   // v85:レインボーブリッジ上段(首都高11号台場線)の路面。白い骨組みと同じ線(主塔を結ぶ線、側径間まで)・同じ高さ(上の床 約6.7)に、片側2車線+中央分離帯の面を作ってかぶせる。車線の数と幅は実物の目安
-  {const T1=[-92.28,-63.80],T2=[-140.83,-82.82],dx=T2[0]-T1[0],dz=T2[1]-T1[1],sp=Math.hypot(dx,dz),d=[dx/sp,dz/sp],nr=[-d[1],d[0]],s0=-11.4,s1=sp+11.4,Y=6.71,P=[],C=[];
+  // v86:高さを実物の上段の床(RBYUP、真ん中が盛り上がる)に合わせ、0.5ごとに区切って曲げる。台場側の側径間は、アンカレイジから下る首都高(幅約23m)につながるよう少しずつ細くする。中央分離帯・白線は下る区間と同じ寸法
+  {const T1=[-92.28,-63.80],T2=[-140.83,-82.82],dx=T2[0]-T1[0],dz=T2[1]-T1[1],sp=Math.hypot(dx,dz),d=[dx/sp,dz/sp],nr=[-d[1],d[0]],s0=-11.4,s1=sp+11.4,P=[],C=[],yU=RBYUP;
+   const hw=s=>s>=0?1.42:1.42-.25*Math.min(1,-s/11.4),K=v=>()=>v,N=Math.ceil((s1-s0)/.5),sv=i=>s0+(s1-s0)*i/N;
    const pt=(s,o,y)=>[T1[0]+d[0]*s+nr[0]*o,y,T1[1]+d[1]*s+nr[1]*o];const q=(A,Bv,c2,D,c)=>{[A,Bv,c2,Bv,D,c2].forEach(v=>{P.push(v[0],v[1],v[2]);C.push(c[0],c[1],c[2])})};
-   const strip=(o0,o1,y,c,dash)=>{for(let a=s0;a<s1-1e-6;a+=dash?dash[0]+dash[1]:s1-s0){const b=dash?Math.min(s1,a+dash[0]):s1;q(pt(a,o0,y),pt(a,o1,y),pt(b,o0,y),pt(b,o1,y),c)}};
-   const side=(o,y0,y1,c)=>q(pt(s0,o,y0),pt(s0,o,y1),pt(s1,o,y0),pt(s1,o,y1),c);const wall=(o0,o1,y,h,c)=>{strip(o0,o1,y+h,c);side(o0,y,y+h,c);side(o1,y,y+h,c)};
-   strip(-1.42,1.42,Y,ASP);wall(-.06,.06,Y,.08,WAL);// 路面と中央分離帯
-   [-1,1].forEach(g=>{strip(g*.1,g*.115,Y+.002,LN);strip(g*1.27,g*1.285,Y+.002,LN);strip(g*.685,g*.7,Y+.002,LN,[.6,.6]);wall(g*1.35,g*1.42,Y,.1,WAL)});
+   const strip=(f0,f1,dy,c,dash)=>{for(let i=0;i<N;i++){const a=sv(i),b=sv(i+1);if(dash&&((a+b)/2-s0)%(dash[0]+dash[1])>dash[0])continue;q(pt(a,f0(a),yU(a)+dy),pt(a,f1(a),yU(a)+dy),pt(b,f0(b),yU(b)+dy),pt(b,f1(b),yU(b)+dy),c)}};
+   const side=(f,d0,d1,c)=>{for(let i=0;i<N;i++){const a=sv(i),b=sv(i+1);q(pt(a,f(a),yU(a)+d0),pt(a,f(a),yU(a)+d1),pt(b,f(b),yU(b)+d0),pt(b,f(b),yU(b)+d1),c)}};
+   const wall=(f0,f1,dy,h,c)=>{strip(f0,f1,dy+h,c);side(f0,dy-.02,dy+h,c);side(f1,dy-.02,dy+h,c)};
+   strip(s=>-hw(s),hw,.004,ASP);wall(K(-.03),K(.03),.004,.085,WAL);// 路面と中央分離帯
+   [-1,1].forEach(g=>{strip(K(g*.1),K(g*.115),.007,LN);strip(s=>g*(hw(s)-.125),s=>g*(hw(s)-.11),.007,LN);strip(K(g*.585),K(g*.6),.007,LN,[.8,1.2]);wall(s=>g*(hw(s)-.05),s=>g*hw(s),.004,.095,WAL)});
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));const m=new THREE.Mesh(g,dm);DECK.add(m);things.push({f:y=>{m.visible=y>1993.4}});
    // PLATEAUの上段の床(にじんだ写真)を、この範囲だけ描かない
    window.RBUPCUT=sc=>{sc.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();let cut=0;
     sc.traverse(o=>{if(!o.isMesh)return;const gg=o.geometry,PP=gg.attributes.position,I=gg.index,cnt=I?I.count:PP.count,keep=[];
      for(let k=0;k<cnt;k+=3){const ia=I?I.getX(k):k,ib=I?I.getX(k+1):k+1,ic=I?I.getX(k+2):k+2;a.fromBufferAttribute(PP,ia).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(PP,ib).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(PP,ic).applyMatrix4(o.matrixWorld);
       n.crossVectors(e1.subVectors(b,a),e2.subVectors(c,a));const nl=n.length();let drop=false;
-      if(nl>1e-9&&Math.abs(n.y)/nl>.7){const x=(a.x+b.x+c.x)/3-T1[0],y=(a.y+b.y+c.y)/3,z=(a.z+b.z+c.z)/3-T1[1],ss=x*d[0]+z*d[1],oo=x*nr[0]+z*nr[1];if(ss>s0&&ss<s1&&Math.abs(oo)<1.45&&y>6.2&&y<7.1)drop=true}
+      if(nl>1e-9&&Math.abs(n.y)/nl>.7){const x=(a.x+b.x+c.x)/3-T1[0],y=(a.y+b.y+c.y)/3,z=(a.z+b.z+c.z)/3-T1[1],ss=x*d[0]+z*d[1],oo=x*nr[0]+z*nr[1];if(ss>s0&&ss<s1&&Math.abs(oo)<1.45&&Math.abs(y-yU(ss))<.3)drop=true}/* v86:床の高さにそって */
       if(drop)cut++;else keep.push(ia,ib,ic)}
      if(keep.length<cnt)gg.setIndex(keep)});return cut}}
+  // v86:台場側へ下る首都高(アンカレイジから先の本線と、台場出入口・有明方面へ分かれる4本の坂道)。PLATEAUの上段の床の形はそのまま使い、写真の代わりに舗装の色にして、両端の壁(高さ約1m)・路肩の白線・中央分離帯・車線の点線を付けたものを shuto.bin.gz(約76KB)に焼いてある。PLATEAUの同じ床(写真)は描かない。?nodeck で出さない
+  window.SHUTOP=fetch('shuto.bin.gz?v=86').then(r=>{if(!r.ok)throw new Error('http '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(buf=>{
+   const h=new Uint32Array(buf,0,2),nv=h[0],nk=h[1],ko=8+nv*15+((4-(nv*3)%4)%4),ks=new Int16Array(buf,ko,nk*3),g=new THREE.BufferGeometry();
+   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,8,nv*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(buf,8+nv*12,nv*3),3,true));g.computeBoundingSphere();
+   const m=new THREE.Mesh(g,dm);DECK.add(m);things.push({f:y=>{m.visible=y>1993.4}});const KS=new Set();for(let i=0;i<nk;i++)KS.add(ks[i*3]+','+ks[i*3+1]+','+ks[i*3+2]);
+   // 置きかえるPLATEAUの床の三角形は、重心を0.05単位(約50cm)で丸めた値で覚えてある。計算の誤差で1つずれても当たるよう前後1つまで見る
+   return sc=>{sc.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3(),nn=new THREE.Vector3();let cut=0;
+    sc.traverse(o=>{if(!o.isMesh)return;const gg=o.geometry,PP=gg.attributes.position,I=gg.index,cnt=I?I.count:PP.count,keep=[];
+     for(let k=0;k<cnt;k+=3){const ia=I?I.getX(k):k,ib=I?I.getX(k+1):k+1,ic=I?I.getX(k+2):k+2;a.fromBufferAttribute(PP,ia).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(PP,ib).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(PP,ic).applyMatrix4(o.matrixWorld);
+      const x=(a.x+b.x+c.x)/3,y=(a.y+b.y+c.y)/3,z=(a.z+b.z+c.z)/3;let drop=false;
+      if(x>-90&&x<115&&z>-85&&z<15&&y>1&&y<6.3&&(e1.subVectors(b,a),e2.subVectors(c,a),nn.crossVectors(e1,e2),Math.abs(nn.y)>.7*nn.length())){const X=Math.round(x*20),Y=Math.round(y*20),Z=Math.round(z*20);for(let i=-1;i<=1&&!drop;i++)for(let j=-1;j<=1&&!drop;j++)for(let l=-1;l<=1;l++)if(KS.has((X+i)+','+(Y+j)+','+(Z+l))){drop=true;break}}
+      if(drop)cut++;else keep.push(ia,ib,ic)}
+     if(keep.length<cnt)gg.setIndex(keep)});window.SHUTON=cut;return cut}}).catch(e=>{console.error('shuto.bin.gz',e);return null});
   // ほかの全線:軌道だけ。駅のホームの所(前後約60m)は脇の壁を出さない。有明〜豊洲は2006年3月から
   {const uA=(()=>{const sp=rail.getSpacedPoints(4000);let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-156.8)**2+(p.z+50.43)**2;if(d<bd){bd=d;b=i}});return b/4000})();
    const stU=[[-146.22,-393.63],[-144.95,-366.47],[-127.40,-267.06],[-153.00,-213.18],[-164.95,-130.58],[25.33,1.00],[-41.53,45.75],[-26.42,95.74],[31.13,138.37],[47.32,58.78],[139.07,-2.45],[156.80,-50.43],[115.72,-112.54],[88.49,-175.44],[128.39,-208.72],[175.80,-264.38]].map(([x,z])=>{const sp=rail.getSpacedPoints(4000);let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i}});return b/4000});
@@ -1728,7 +1751,7 @@ const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MA
  cls.addEventListener('click',()=>{if(!MAP.on)return;window.ODB_PSTOP&&ODB_PSTOP();MAP.on=false;DAY.t=DAY0;if(DAY0){t18Off();loadAer()}else aerOff();db.textContent=DAY0?'夜にする':'昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
  if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;water.material.uniforms.uFogC.value.copy(BG);FOGSYNC(true);bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
- water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;YA.value=y;if(hMat){hMat.uniforms.uH.value=sm(1986,1990,y);if(window.HOLO)HOLO.visible=hMat.uniforms.uH.value>.001&&!OFF('noholo')}things.forEach(o=>{try{o.f(y,t,dt)}catch(e){if(!o.err){o.err=1;console.error(e)}}});// v85d:1つの部品でエラーが出ても、ほかの部品と画面は動かし続けるfx.uniforms.t.value=t;
+ water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;YA.value=y;if(hMat){hMat.uniforms.uH.value=sm(1986,1990,y);if(window.HOLO)HOLO.visible=hMat.uniforms.uH.value>.001&&!OFF('noholo')}things.forEach(o=>{try{o.f(y,t,dt)}catch(e){if(!o.err){o.err=1;console.error(e)}}});/* v85d:1つの部品でエラーが出ても、ほかの部品と画面は動かし続ける */fx.uniforms.t.value=t;// v86:前の版はこの命令がコメントの続きになって動いていなかった
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
  if(!reduce&&!coarse){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
