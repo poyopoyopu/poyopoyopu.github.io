@@ -420,9 +420,11 @@ const STCU={uSN:{value:0},uSA:{value:Array.from({length:16},()=>new THREE.Vector
 const DEMT={value:(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,0]),1,1);t.needsUpdate=true;return t})()},DEMB={value:new THREE.Vector4(0,0,1,1)};
 // v66k:地形の面は格子の中心どうしを結ぶので、縁の半マス(約2.5m)が空いて海の色が線になって見えていた。縁から半マス以内は平らな地面を残して隙間を埋める
 const DEMGL=Q.has('olddem')?'uniform sampler2D uDM;uniform vec4 uDB;bool demOn(vec3 w){vec2 t=(w.xz-uDB.xy)/uDB.zw,e=.3/uDB.zw;return t.x>e.x&&t.x<1.-e.x&&t.y>e.y&&t.y<1.-e.y&&texture2D(uDM,t+e).r>.5&&texture2D(uDM,t-e).r>.5&&texture2D(uDM,t+vec2(e.x,-e.y)).r>.5&&texture2D(uDM,t+vec2(-e.x,e.y)).r>.5;}':'uniform sampler2D uDM;uniform vec4 uDB;bool demOn(vec3 w){/* v94:地形の網(升の中心どうしを結ぶ)が本当に覆っている所だけ陸の板を消す。前は升の端まで消していて、斜めの岸でギザギザの穴が空いていた */vec2 N=vec2(textureSize(uDM,0));vec2 t=(w.xz-uDB.xy)/uDB.zw*N-.5;float k=w.z<-38.?2.:1.;vec2 i0=floor(t/k)*k;if(i0.x<0.||i0.y<0.||i0.x+k>N.x-1.||i0.y+k>N.y-1.)return false;ivec2 a=ivec2(i0);int K=int(k);return texelFetch(uDM,a,0).r>.5&&texelFetch(uDM,a+ivec2(K,0),0).r>.5&&texelFetch(uDM,a+ivec2(0,K),0).r>.5&&texelFetch(uDM,a+ivec2(K,K),0).r>.5;}';
-window.DEM=null;function demH(x,z){const D=window.DEM;if(!D)return null;const fx=(x-D.x0)/D.c-.5,fz=(z-D.z0)/D.c-.5,i=Math.floor(fx),j=Math.floor(fz);let s=0,ws=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=D.w||jj>=D.h)continue;const v=D.q[jj*D.w+ii];if(!v)continue;const wt=(a?fx-i:1-(fx-i))*(b?fz-j:1-(fz-j))+1e-4;s+=v*wt;ws+=wt}return ws?s/ws/D.scale:null}
+/* v105:有明の運河の道路橋の位置(ゆりかもめの線の向き、単位10m) */window.AKB={O:[110.47,-120.49],A:[-.551,-.834],N:[.834,-.551]};window.DEM=null;function demH(x,z){const D=window.DEM;if(!D)return null;const fx=(x-D.x0)/D.c-.5,fz=(z-D.z0)/D.c-.5,i=Math.floor(fx),j=Math.floor(fz);let s=0,ws=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=D.w||jj>=D.h)continue;const v=D.q[jj*D.w+ii];if(!v)continue;const wt=(a?fx-i:1-(fx-i))*(b?fz-j:1-(fz-j))+1e-4;s+=v*wt;ws+=wt}return ws?s/ws/D.scale:null}
 async function loadDem(){const m=await (await fetch('dem67.json?v=3')).json();const r=await fetch('dem67.bin.gz?v=3');const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();LOAD.p('dem',1);const q=new Uint16Array(buf);
  const D=Object.assign({q},m);window.DEM=D;const W=m.w,H=m.h,c=m.c;
+ // v105:有明の運河の道路橋の上に地形データの土の山(写真)が突き出ていたので、橋の範囲(長さ約280m・幅約54m)だけ地形を外す。橋そのものは別に作る
+ {const K=window.AKB;for(let j=0;j<H;j++){const z=m.z0+(j+.5)*c;if(z>-115||z<-152)continue;for(let i=0;i<W;i++){const x=m.x0+(i+.5)*c;if(x<85||x>115)continue;const dx=x-K.O[0],dz=z-K.O[1],d=(dx*K.A[0]+dz*K.A[1])*10,o=(dx*K.N[0]+dz*K.N[1])*10;if(d>20&&d<300&&Math.abs(o)<27)q[j*W+i]=0}}}
  const mk=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mk[i]=q[i]?255:0;const t=new THREE.DataTexture(mk,W,H,THREE.RedFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;DEMT.value=t;DEMB.value.set(m.x0,m.z0,W*c,H*c);
  // v67b:豊洲まで広げたら三角形が約2.5倍になり、iPhoneがスクロール中に落ちた。元の範囲(z>=-38)は0.5m格子のまま、南の追加分(豊洲・有明北)は1m格子に間引く。組み立ても型付き配列にしてメモリの山を小さくする
  const jS=Math.max(0,Math.min(H-1,Math.round((-38-m.z0)/c)));
@@ -770,9 +772,11 @@ async function loadLod2e(occ,fix){
  {const v=new THREE.Vector3(),cut=[];gb.scene.updateMatrixWorld(true);gb.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const g=o.geometry,P=g.attributes.position,ix=g.index.array,keep=[],late=[];
    for(let i=0;i<ix.length;i+=3){v.fromBufferAttribute(P,ix[i]).applyMatrix4(o.matrixWorld);(v.z<-40&&v.x>60||v.z<-120?late:keep).push(ix[i],ix[i+1],ix[i+2])}
    if(!late.length)return;g.setIndex(keep);const g2=g.clone();g2.setIndex(late);const m2=new THREE.Mesh(g2,o.material);m2.applyMatrix4(o.matrixWorld);cut.push(m2)});
-  cut.forEach(m=>{city.add(m);things.push({f:y=>{m.visible=y>2006.2}})})}
+  cut.forEach(m=>{city.add(m);things.push({f:y=>{m.visible=y>2006.2}})})
+  // v105:有明の運河の道路橋。PLATEAUの橋の箱(高さ6.4〜10m、上面と端の壁が坂の上に横棒のように突き出ていた)は、作った道路橋と重なるので描かない(ゆりかもめの柱と高架は残す)
+  {const K=window.AKB,w=new THREE.Vector3();const f=o=>{if(!o.isMesh||!o.geometry.index)return;o.updateMatrixWorld();const g=o.geometry,P=g.attributes.position,ix=g.index.array,keep=[];let n=0;for(let i=0;i<ix.length;i+=3){let all=true,sd=0,so=0;for(let k=0;k<3;k++){w.fromBufferAttribute(P,ix[i+k]).applyMatrix4(o.matrixWorld);const dx=w.x-K.O[0],dz=w.z-K.O[1];sd+=(dx*K.A[0]+dz*K.A[1])*10/3;so+=(dx*K.N[0]+dz*K.N[1])*10/3;if(w.y<.55||w.y>1.02)all=false}if(all&&sd>-5&&sd<335&&Math.abs(so)<24.5){n++;continue}keep.push(ix[i],ix[i+1],ix[i+2])}if(n){g.setIndex(keep);window.AKBN=(window.AKBN||0)+n}};window.AKBCUT=()=>window.ODBS.traverse(o=>{if(o.material&&o.material.uniforms&&o.material.uniforms.uYB)f(o)})}}
  ge.scene.updateMatrixWorld(true);{const v=new THREE.Vector3();ge.scene.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);occ.add(Math.floor(v.x/4)+','+Math.floor(v.z/4))}})}
- city.add(ge.scene,gb.scene);window.LOD2E=ge.scene;window.BRIDY=gb.scene;if(window.SKYCUTF)SKYCUTF();
+ city.add(ge.scene,gb.scene);window.LOD2E=ge.scene;window.BRIDY=gb.scene;if(window.SKYCUTF)SKYCUTF();window.AKBCUT();
 }
 // 芝浦・海岸・港南(JR線より海側、7メッシュ4,591棟)と東京タワー(PLATEAU 港区2025年度、ムーちゃん作 lod2d.glb・tower.glb)。lod2cの後に裏で読む(v64、2026-12-09)
 // テクスチャは明るくした後(lod2と同じ)。LOD1だけの建物(テクスチャなし)は灰色#8B9094で、夜は窓明かりを少し灯す。芝浦側には年のデータが無いので、ざっくり1970年から出す(v65.1、それ以前は消す)
@@ -1352,6 +1356,39 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    const nearSt=u=>stU.some((v,k)=>{const d=(u-v)*RL,X=STX[k];return d>Math.min(X[0],-2.95)-.3&&d<Math.max(X[1],2.95)+.3});// v87:駅の作り込みの長さに合わせる
    [[0,RB0,1995.8],[RB1,uA,1995.8],[uA,1,2006.2]].forEach(([u0,u1,yr])=>{const k=B(u0,u1);track(k);[-1,1].forEach(g=>{k.wall(g*.42,g*.45,-.006,.09,WAL,nearSt);k.side(g*.45,-.17,-.006,CON)});
     const m=new THREE.Mesh(k.geo(),dm);DECK.add(m);things.push({f:y=>{m.visible=y>yr}})})}
+  // v105:有明の運河の道路橋(有明テニスの森〜市場前、ゆりかもめの下を通る道路)。PLATEAUの橋は高さ9.2mの灰色の板だけで、両端は地形データの盛り上がりが写真の土のまま見え、橋の上に土の山が突き出て、道路がつながって見えなかった。
+  // 運河2本と間の島をまたぐ長さ(約290m)と高さはPLATEAUの橋のデータ、両端の坂の長さ(約80m)は地形データ、車線・中央分離帯・歩道の位置は東京都2023年の航空写真に合わせた。欄干・橋脚の細かい形はイメージ
+  {const O=window.AKB.O,A=window.AKB.A,N=window.AKB.N,P=(d,o,y)=>[O[0]+A[0]*d/10+N[0]*o/10,y,O[1]+A[1]*d/10+N[1]*o/10];
+   const YB=.93,D0=-55,D1=8,D2=318,D3=395,g0=new THREE.Group();DECK.add(g0);let built=false;
+   const build=()=>{const dem=d=>{let s=0,k=0;for(const o of[-14,-8,9,15]){const p=P(d,o,0),h=demH(p[0],p[2]);if(h!=null){s+=h;k++}}return k?s/k:.62};
+    const y0=dem(D0)+.006,y3=dem(D3)+.006,ss=t=>t*t*(3-2*t);
+    const Y=d=>d<D0?dem(d)+.006:d>D3?dem(d)+.006:d<D1?y0+(YB-y0)*ss((d-D0)/(D1-D0)):d<=D2?YB:d<D3?YB+(y3-YB)*ss((d-D2)/(D3-D2)):y3;
+    const V=[],C=[],q=(a,b,c,e,col,c2)=>{c2=c2||col;[[a,col],[b,col],[c,c2],[b,col],[e,c2],[c,c2]].forEach(([v,k])=>{V.push(v[0],v[1],v[2]);C.push(k[0],k[1],k[2])})};
+    // 坂の先の地面の道路(前後30m)は、高架の下の舗装の色へだんだん変えて、そこで終わりに見えないようにする
+    const E0=D0-30,E3=D3+30,GC=[.66,.66,.65],fc=(c,d)=>{const f=d<D0?(D0-d)/30:d>D3?(d-D3)/30:0;return c.map((v,i)=>v+(GC[i]-v)*Math.min(1,f))};
+    const DS=(a,b)=>{const r=[];for(let d=a;d<b;d+=2)r.push(d);r.push(b);return r},EXT=DS(E0,E3),ALL=DS(D0,D3),SPAN=DS(D1,D2),RMP=[DS(D0,D1),DS(D2,D3)];
+    const strip=(ds,o0,o1,h,col,dash)=>{for(let i=0;i<ds.length-1;i++){const a=ds[i],b=ds[i+1];if(dash&&(((a+b)/2-E0)%(dash[0]+dash[1]))>dash[0])continue;q(P(a,o0,Y(a)+h/10),P(a,o1,Y(a)+h/10),P(b,o0,Y(b)+h/10),P(b,o1,Y(b)+h/10),fc(col,a),fc(col,b))}};
+    const side=(ds,o,h0,h1,col,bot)=>{for(let i=0;i<ds.length-1;i++){const a=ds[i],b=ds[i+1];q(P(a,o,bot??Y(a)+h0/10),P(a,o,Y(a)+h1/10),P(b,o,bot??Y(b)+h0/10),P(b,o,Y(b)+h1/10),col)}};
+    const wall=(ds,o0,o1,h0,h1,col)=>{strip(ds,o0,o1,h1,col);side(ds,o0,h0,h1,col);side(ds,o1,h0,h1,col)};
+    const box=(d0,d1,o0,o1,yb,yt,col)=>{const c=[[d0,o0],[d1,o0],[d1,o1],[d0,o1]];for(let k=0;k<4;k++){const [a,b]=[c[k],c[(k+1)%4]];q(P(a[0],a[1],yb),P(a[0],a[1],yt),P(b[0],b[1],yb),P(b[0],b[1],yt),col)}q(P(d0,o0,yt),P(d0,o1,yt),P(d1,o0,yt),P(d1,o1,yt),col)};
+    const ASP=[.16,.165,.17],LN=[.84,.84,.82],YL=[.8,.62,.18],CON=[.5,.5,.49],WAL=[.64,.65,.66],WK=[.52,.49,.45],RL=[.7,.73,.76];
+    // 車道(片側3車線)と線。白の実線が外側、5m引いて5m空ける点線が車線の境。中央分離帯(ゆりかもめの柱が立つ)の際は黄色
+    strip(EXT,-16.6,-2.6,0,ASP);strip(EXT,4.6,17,0,ASP);
+    [[-16.1,LN],[-3.1,YL],[5.1,YL],[16.5,LN]].forEach(([o,c])=>strip(EXT,o-.08,o+.08,.01,c));
+    [-7.4,-11.8,9,12.8].forEach(o=>strip(EXT,o-.08,o+.08,.01,LN,[5,5]));
+    wall(ALL,-2.6,4.6,0,.2,CON);// 中央分離帯(高さ20cm)
+    // 歩道(縁石+15cm)、欄干(コンクリートの腰壁60cm+鉄の柵、高さ1.1m)
+    [[-21,-16.6,-1],[17,21.5,1]].forEach(([a,b,sg])=>{wall(ALL,a,b,0,.15,WK);const r=sg<0?a:b,ri=r-sg*.3;
+     wall(ALL,Math.min(r,ri),Math.max(r,ri),0,.75,WAL);strip(ALL,Math.min(r,ri)+.05,Math.max(r,ri)-.05,1.12,RL);side(ALL,ri+sg*.02,1.05,1.12,RL);side(ALL,r-sg*.02,1.05,1.12,RL);
+     for(let d=D0+1;d<D3;d+=2){const y=Y(d)+.075,o=(r+ri)/2;box(d-.05,d+.05,o-.05,o+.05,y,Y(d)+.105,RL)}
+     // 坂の区間は擁壁で地面まで、橋の区間は外にPLATEAUの橋の縁が出るので、その上をコンクリートでふさぐ
+     RMP.forEach(ds=>side(ds,r,0,.75,WAL,.4));
+     const e=sg<0?-24.2:23.8;strip(SPAN,Math.min(r,e),Math.max(r,e),.02,CON);side(SPAN,e,-1.6,.25,CON);strip(SPAN,Math.min(e,e-sg*.3),Math.max(e,e-sg*.3),.25,CON)});
+    strip(SPAN,-24.2,23.8,-1.6,CON);// 桁の下面
+    // 橋脚(運河の両岸と島の両端)。厚さ1.5m
+    [D1,44,118,163,265,D2].forEach(d=>[[-21,-3],[5,21.5]].forEach(([o0,o1])=>box(d-.75,d+.75,o0,o1,.4,YB-.02,CON)));
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeBoundingSphere();g0.add(new THREE.Mesh(g,dm))};
+   things.push({f:y=>{if(!built&&window.DEM){built=true;build()}g0.visible=y>2006.2}})}
   scene.add(DECK);
   // v84:航空写真に写っている高架(影と傾きで横にずれて写る)が、3Dの線路とずれて二重に見えていた。線路の中心から左右約10mの帯を「高架の下」の型に足して、そこの地面は写真を使わず舗装の色にする(帯そのものは描かない)
   {const P=[],n=Math.ceil(RL/.5),p=new THREE.Vector3(),t=new THREE.Vector3(),W=1.0,pts=[];for(let i=0;i<=n;i++){const u=i/n;rail.getPointAt(u,p);rail.getTangentAt(u,t);const sx=-t.z,sz=t.x,l=Math.hypot(sx,sz)||1;pts.push([p.x+sx/l*W,p.y-.35,p.z+sz/l*W,p.x-sx/l*W,p.y-.35,p.z-sz/l*W])}
