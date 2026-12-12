@@ -652,6 +652,8 @@ bool gc=ph||length(t0-vec3(.188,.195,.209))<.02;
 if(uAT>.5&&gc&&abs(n.y)>.72){vec3 a=aer(vW);if(a.x>=0.)c=mix(c,mix(a*.16,a*.8,uDay),smoothstep(.72,.88,abs(n.y)));}}
 // v71:写真が貼られていない面(仮の灰色 ph、テクスチャの無い建物 uW)は、昼は真っ白な箱に見えていたので、屋上は航空写真、壁は窓の帯にする
 if(uRd<.5&&uGlow<.5&&uDay>.01&&(ph||uW>.25)){vec3 a=aer(vec3(vW.x,0.,vW.z));if(a.x>=0.){float dl;vec3 fc=FAC(vW,n,a,vW.y,dl);c=mix(c,fc*dl,uDay);}}
+// v95:芝浦などで、建物の写真の屋上が真っ黒(写真が欠けている)な所があり、大きな黒い屋根に見えていた。屋上が真っ黒なときは航空写真の屋上の色にする
+if(uRd<.5&&uGlow<.5&&!ph&&n.y>.72&&dot(t0,vec3(.3,.59,.11))<.045){vec3 a=aer(vec3(vW.x,0.,vW.z));if(a.x>=0.)c=mix(a*.16,a*.86,uDay);}
 // v93:駅のまわりの写真の階段・エスカレーターの覆い・連絡通路は、写真がにじんで古い駅が残って見えていたので、白い駅と同じ色と明るさで描く(下の道路は塗らない)
 if(uSN>.5&&uGlow<.5){float hy=uRd>.5?stHalo(vW,1.8,2.2,-2.):stHalo(vW,.8,.4,-1.6);if(hy>-98.&&(uRd<.5||abs(n.y)<.6||hy>-1.)){vec3 nf=n*sign(dot(n,cameraPosition-vW)+1e-6);float l2=.62+.38*max(dot(nf,normalize(vec3(-.4,.8,.3))),0.);vec3 sc=abs(n.y)>.6?vec3(.7,.72,.74):vec3(.74,.75,.76);c=mix(sc*.08,sc*l2,uDay);}}
 // 夜の窓明かり(2026-12-08):壁の暗い所(ガラス)だけ、階ごとの格子でランダムに灯す
