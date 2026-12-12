@@ -446,7 +446,7 @@ async function loadDem(){const m=await (await fetch('dem67.json?v=3')).json();co
 function aerMat(side,th=.7){return new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:Object.assign({uF:{value:FOG*.85},uFog:{value:BG}},AERU),
  vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
  fragmentShader:AERGL+`uniform float uF;uniform vec3 uFog;varying vec3 w;void main(){vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);float up=abs(n.y);
- vec3 sd=`+side+`;float lt=.55+.4*max(dot(n*sign(n.y+1e-4),normalize(vec3(-.4,.8,.3))),0.);float ao=mix(.62,1.,smoothstep(.45,2.2,w.y));vec3 cs=mix(sd*.12,sd*lt*ao,uDay);
+ vec3 sd=`+side+`;float lt=.55+.4*max(dot(n*sign(dot(n,cameraPosition-w)+1e-6),normalize(vec3(-.4,.8,.3))),0.);float ao=mix(.62,1.,smoothstep(.45,2.2,w.y));vec3 cs=mix(sd*.12,sd*lt*ao,uDay);
  vec3 c=cs;if(up>`+th.toFixed(2)+`){vec3 a=aer(w);vec3 ct=a.x>=0.?mix(a*.16,a*.8,uDay):mix(sd*.12,sd*1.05,uDay);c=mix(cs,ct,smoothstep(`+th.toFixed(2)+`,`+(th+.15).toFixed(2)+`,up));}
  float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`})}
 const scene=new THREE.Scene();scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
@@ -1270,7 +1270,7 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
   const dm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY},
    vertexShader:'attribute vec3 color;varying vec3 w,vc;void main(){vc=color;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
    fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;varying vec3 w,vc;void main(){vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
-   float lt=.6+.4*max(dot(n*sign(n.y+1e-4),normalize(vec3(-.4,.8,.3))),0.);float gr=.94+.06*fract(sin(dot(floor(w.xz*40.),vec2(12.9898,78.233)))*43758.5453);
+   float lt=.6+.4*max(dot(n*sign(dot(n,cameraPosition-w)+1e-6),normalize(vec3(-.4,.8,.3))),0.);vec3 q3=w*40.;float fz=clamp(1.5-length(fwidth(q3))*1.2,0.,1.);float gr=1.-.06*fz*fract(sin(dot(floor(q3.xz)+floor(q3.y)*vec2(7.1,3.3),vec2(12.9898,78.233)))*43758.5453);/* v88:高架の横がざらざらの2色に見えていた。縦の面で上下の向きが点ごとに入れ替わっていたので、カメラ側を表として明るさを決める。細かい模様も近くだけ */
    vec3 c=mix(vc*.1,vc*lt*gr,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
   // レインボーブリッジ下段(ループの先〜台場側の陸に上がるまで)
   const RB0=.300,RB1=.415;{const k=B(RB0,RB1);track(k);
@@ -1390,7 +1390,7 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
   const sm2=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY},
    vertexShader:'attribute vec3 color;attribute float e;varying vec3 w,vc;varying float ve;void main(){vc=color;ve=e;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
    fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;varying vec3 w,vc;varying float ve;void main(){vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
-   float lt=.62+.38*max(dot(n*sign(n.y+1e-4),normalize(vec3(-.4,.8,.3))),0.);float gr=.95+.05*fract(sin(dot(floor(w.xz*60.)+floor(w.y*60.),vec2(12.9898,78.233)))*43758.5453);
+   float lt=.62+.38*max(dot(n*sign(dot(n,cameraPosition-w)+1e-6),normalize(vec3(-.4,.8,.3))),0.);vec3 q3=w*60.;float fz=clamp(1.5-length(fwidth(q3))*1.2,0.,1.);float gr=1.-.05*fz*fract(sin(dot(floor(q3.xz)+floor(q3.y)*vec2(7.1,3.3),vec2(12.9898,78.233)))*43758.5453);
    vec3 gl=ve<.5?vec3(0.):ve<1.5?vec3(1.,.82,.58)*.55:ve<2.5?vec3(1.5,1.52,1.55):ve<3.5?vc*.5:vec3(.04,.05,.07);
    vec3 c=mix(vc*.08+gl,vc*lt*gr,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
   const gm2=new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY},
