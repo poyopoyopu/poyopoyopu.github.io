@@ -1344,7 +1344,7 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    if(c===NC-1){const m2=M.clone().multiply(Rf).multiply(new THREE.Matrix4().makeTranslation(0,0,CL/2-.08));IC.setMatrixAt(k*2+1,m2);ICW.setMatrixAt(k*2+1,m2)}}};
  const hide=k=>{for(let c=0;c<NC;c++){IB.setMatrixAt(k*NC+c,Z0);IW.setMatrixAt(k*NC+c,Z0)}IC.setMatrixAt(k*2,Z0);IC.setMatrixAt(k*2+1,Z0);ICW.setMatrixAt(k*2,Z0);ICW.setMatrixAt(k*2+1,Z0)};
  // ダイヤ:駅に止まりながら端から端まで行って折り返す。v=最高速度(単位/秒)、a=加減速、dw=停車秒。年で駅が変わる(汐留は2002年11月、有明〜豊洲は2006年3月)
- const stopsFor=y=>YST.filter(s=>y>=s[3]);
+ const stopsFor=y=>YST.filter(s=>Math.max(y,1995.9)>=s[3]);// v85d:開業前の年(1995年より前)で計算すると駅が0になり、電車の位置が出せず画面全体が止まっていた
  const sched=(y,v,a,dw)=>{const st=stopsFor(y),L=st.length,seg=[];let t=0;
   const run=D=>{const ta=v/a,da=v*ta;return D>=da?{T:2*ta+(D-da)/v,ta,da}:{T:2*Math.sqrt(D/a),ta:Math.sqrt(D/a),da:D}};
   const dist=(t0,r,D)=>{if(t0<r.ta)return .5*a*t0*t0;const tb=r.T-r.ta;if(t0<=tb)return r.da/2+(t0-r.ta)*v;const e=r.T-t0;return D-.5*a*e*e};
@@ -1728,7 +1728,7 @@ const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MA
  cls.addEventListener('click',()=>{if(!MAP.on)return;window.ODB_PSTOP&&ODB_PSTOP();MAP.on=false;DAY.t=DAY0;if(DAY0){t18Off();loadAer()}else aerOff();db.textContent=DAY0?'夜にする':'昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
  if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;water.material.uniforms.uFogC.value.copy(BG);FOGSYNC(true);bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
- water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;YA.value=y;if(hMat){hMat.uniforms.uH.value=sm(1986,1990,y);if(window.HOLO)HOLO.visible=hMat.uniforms.uH.value>.001&&!OFF('noholo')}things.forEach(o=>o.f(y,t,dt));fx.uniforms.t.value=t;
+ water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;YA.value=y;if(hMat){hMat.uniforms.uH.value=sm(1986,1990,y);if(window.HOLO)HOLO.visible=hMat.uniforms.uH.value>.001&&!OFF('noholo')}things.forEach(o=>{try{o.f(y,t,dt)}catch(e){if(!o.err){o.err=1;console.error(e)}}});// v85d:1つの部品でエラーが出ても、ほかの部品と画面は動かし続けるfx.uniforms.t.value=t;
  const rim=wheel.userData.rim;if(!wheel.userData.dead&&!reduce)rim.rotation.z+=dt*.05;
  const c=CAM[S.cam]||CAM.overview;tl.set(...c[1]);tp.set(...c[0]).sub(tl);if(lw/lh<.8){const hl=Math.hypot(tp.x,tp.z),el=Math.min(Math.atan2(tp.y,hl)+.32,1.25),dd=tp.length()*1.2;tp.set(tp.x/hl*Math.cos(el)*dd,Math.sin(el)*dd,tp.z/hl*Math.cos(el)*dd)}tp.add(tl);
  if(!reduce&&!coarse){tp.x+=Math.sin(t*.08)*2.5+mx*8;tp.y+=-my*6}
