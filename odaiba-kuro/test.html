@@ -1657,11 +1657,13 @@ float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),60.);
 float win=smoothstep(-.2,-.18,q.y)*(1.-smoothstep(-.03,-.01,q.y));
 t=vec3(.20,.21,.23)*(.9+.2*pn)*(1.-.35*line);t=mix(t,vec3(.05,.07,.1),win);
 e=(sky*fr*(1.-.4*win)*(1.-.3*line)+vec3(1.,.97,.9)*sp*1.2)*.5;`));m.position.set(-12.115,11.148,33.459);scene.add(m);window.FUJISPH=m;things.push({f:y=>{m.visible=y>1997.2}})}
-// v66h:自由の炎(マルク・クチュリエ作、2000年)。台座約6m+金色の本体約21m=約27m。位置はWikipedia「Flame of Freedom」の座標。炎の細かい形は写真で未確認(イメージ)
-{const g=new THREE.Group(),FX=-18.6,FZ=65.0;const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,.6,24),lookMat('t=vec3(.38,.38,.39);'));base.position.set(0,.45+.3,0);g.add(base);
- const pts=[];for(let i=0;i<=48;i++){const u=i/48,r=u<.3?.07+.2*Math.sin(u/.3*Math.PI/2):.27*Math.pow(Math.cos((u-.3)/.7*Math.PI/2),.9)+.006;pts.push(new THREE.Vector2(r,u*2.1))}
- const fg=new THREE.LatheGeometry(pts,48);const P=fg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),u=y/2.1,x=P.getX(i),z=P.getZ(i),a=u*2.2,X=x,Z=z*.5;P.setXYZ(i,X*Math.cos(a)-Z*Math.sin(a)+.16*Math.sin(u*Math.PI*1.7)*u,y,X*Math.sin(a)+Z*Math.cos(a))}fg.computeVertexNormals();
- const fl=new THREE.Mesh(fg,lookMat(`vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),18.);t=vec3(.42,.27,.05);e=vec3(.42,.29,.07)*(.25+.55*smoothstep(-.2,.6,Rf.y))+vec3(1.,.8,.4)*sp*.8;`));fl.material.side=THREE.DoubleSide;fl.position.set(0,.45+.6,0);g.add(fl);
+// v66h:自由の炎(マルク・クチュリエ作、2000年)。台座約6m+金色の本体約21m=約27m。位置はWikipedia「Flame of Freedom」の座標
+// v98:写真で形を確かめて作り直した。台座はコンクリートの低い円すい台(下の直径約16m・上約4m。航空写真の丸に合わせた)、本体は細い刃のような金色の炎(幅約0.8m、先がとがる)
+{const g=new THREE.Group(),FX=-18.6,FZ=65.0,Y0=.45;
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.78,.6,56,1),lookMat('float pn=fract(sin(dot(floor(vW.xz*90.+vW.y*60.),vec2(12.9,78.2)))*43758.5);t=vec3(.18,.18,.175)*(.93+.1*pn)*(.9+.1*smoothstep(-.2,.3,n.y));'));base.position.set(0,Y0+.3-.02,0);g.add(base);
+ const pts=[],H=2.1,NS=60;for(let i=0;i<=NS;i++){const u=i/NS,w=.037*(.62+.38*Math.min(1,u/.3))*(u<.68?1:Math.pow(Math.max(0,1-(u-.68)/.32),.75));pts.push(new THREE.Vector2(Math.max(w,.0008),u*H))}
+ const fg=new THREE.LatheGeometry(pts,24);fg.scale(1,1,.42);fg.computeVertexNormals();
+ const fl=new THREE.Mesh(fg,lookMat(`vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),18.);t=vec3(.42,.28,.06);e=vec3(.46,.31,.07)*(.25+.55*smoothstep(-.2,.6,Rf.y))+vec3(1.,.8,.4)*sp*.8;`));fl.position.set(0,Y0+.6-.03,0);fl.rotation.y=.5;g.add(fl);
  g.position.set(FX,0,FZ);scene.add(g);window.FLAME=g;label('flame','自由の炎',fl,1.3);things.push({f:y=>{g.visible=y>2000.8}})}
 // v94:東京アクアシンフォニー(2026年3月28日から。お台場海浜公園の沖約170mの海上噴水。横幅約250m、いちばん高い噴水は約150m、真ん中に都の花ソメイヨシノの形の「桜噴水」)。
 // 水しぶきは点の粒(約5500個)を描く側で放物線に動かす。約1分で演目を回す: 波→首振り→桜→花火のような打ち上げ。夜は色の明かり、昼は白い水
