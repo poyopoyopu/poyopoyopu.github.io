@@ -1,23 +1,21 @@
 {
- "updated_at": "2026-12-12T13:27:11+09:00",
- "updated_label": "12/12 13:27",
- "date": "2026-12-12",
- "date_label": "12/12（土）",
+ "updated_at": "2026-12-13T06:27:07+09:00",
+ "updated_label": "12/13 06:27",
+ "date": "2026-12-13",
+ "date_label": "12/13（日）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "9:00",
-   "no": "1"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "10:00",
    "no": "10"
   },
+  "tomorrow": {
+   "kind": "off"
+  },
   "next_off": {
    "date": "2026-12-14",
    "label": "12/14（月）",
-   "in_days": 2
+   "in_days": 1
   }
  },
  "route": {
@@ -38,8 +36,7 @@
    {
     "short": "Zepp",
     "events": [
-     "Hello! Project 研修生発表会 2026 12月 ～光星～",
-     "ロージークロニクル ライブツアー2026 BOOKMARK－FROST & FLAME"
+     "jo0ji one-man tour 2026「いかり」"
     ]
    },
    {
@@ -51,65 +48,65 @@
   ]
  },
  "weather": {
-  "text": "くもり時々晴れ",
-  "tmax": 15,
-  "tmin": 8,
-  "pop": 20,
-  "advice": "上着必須（ジャケット・コート）（風が強い）"
+  "text": "くもり夜遅く雨",
+  "tmax": 11,
+  "tmin": 7,
+  "pop": 60,
+  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）（風が強い）"
  },
- "plans": [],
- "look": "coat",
+ "plans": [
+  {
+   "time": "",
+   "title": "カペラステークス"
+  }
+ ],
+ "look": "rain",
  "tomorrow": {
-  "date": "2026-12-13",
-  "date_label": "12/13（日）",
+  "date": "2026-12-14",
+  "date_label": "12/14（月）",
   "route": {
    "kind": "run",
-   "code": "T04",
-   "name": "出会い橋〜テレポート",
+   "code": "T02",
+   "name": "出会い橋〜有明",
    "time": "12:00–18:00",
-   "shuttle": false
+   "shuttle": false,
+   "note": "アトラス特別便は運休"
   },
   "venues": {
    "venues": [
     {
      "short": "トヨタアリーナ",
-     "events": [
-      "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs レバンガ北海道"
-     ]
+     "events": []
     },
     {
      "short": "Zepp",
-     "events": [
-      "jo0ji one-man tour 2026「いかり」"
-     ]
+     "events": []
     },
     {
      "short": "SGC",
-     "events": [
-      "ももいろクローバーZ クリスマスツアー2026「ももクリDelivery」"
-     ]
+     "events": []
     }
    ]
   },
   "weather": {
-   "text": "くもり夜遅く雨",
-   "tmax": 11,
-   "tmin": 7,
-   "pop": 60,
-   "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
+   "text": "雨昼過ぎからくもり",
+   "tmax": 9,
+   "tmin": 6,
+   "pop": 80,
+   "advice": "厚手のコート（傘を忘れずに）（風が強い）"
   },
   "plans": [
    {
-    "time": "",
-    "title": "カペラステークス"
+    "time": "12:00",
+    "title": "デミオ 12ヶ月点検（SA市川）"
    }
   ],
-  "look": "rain"
+  "look": "off"
  },
  "event": null,
  "room": {
   "away": false,
-  "status": "ただいま！おみやげが増えたよ",
+  "status": "おうちにいるよ",
   "return_label": null,
   "dest_name": null,
   "souvenirs": [

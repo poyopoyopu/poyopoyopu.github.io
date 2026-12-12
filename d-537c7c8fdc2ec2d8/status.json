@@ -1,25 +1,25 @@
 {
- "updated_at_epoch": 1797049683,
+ "updated_at_epoch": 1797110926,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 1.97,
-  "load5": 2.0,
-  "load15": 1.12,
+  "load1": 0.37,
+  "load5": 0.28,
+  "load15": 0.22,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 6807,
-   "available_mb": 1190,
-   "used_pct": 85
+   "used_mb": 7666,
+   "available_mb": 332,
+   "used_pct": 96
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 56.0,
-   "free_gb": 104.6,
+   "used_gb": 56.1,
+   "free_gb": 104.5,
    "used_pct": 35
   },
-  "boot_epoch": 1797049109,
+  "boot_epoch": 1797110095,
   "uptime_hours": 0.2
  },
  "tools": {
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-12T06:27:01+09:00"
+  "ai_usage_updated_at": "2026-12-12T13:27:08+09:00"
  },
  "jobs": {
   "jobs": [
@@ -38,7 +38,7 @@
     "title": "アフィリエイトASP週次チェック（金曜）",
     "schedule": "毎週金曜 10:44",
     "group": "ASP",
-    "last_run_epoch": 1796953447,
+    "last_run_epoch": 1796953719,
     "last_status": "succeeded"
    },
    {
@@ -46,23 +46,23 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1797024412,
-    "last_status": "failed"
+    "last_run_epoch": 1797110812,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-collect-pm",
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1797049618,
-    "last_status": "running"
+    "last_run_epoch": 1797049814,
+    "last_status": "succeeded"
    },
    {
     "id": "ai-usage-stale-watch",
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1796986346,
+    "last_run_epoch": 1797072756,
     "last_status": "succeeded"
    },
    {
@@ -94,7 +94,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1796989459,
+    "last_run_epoch": 1797076064,
     "last_status": "succeeded"
    },
    {
@@ -110,7 +110,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1797000292,
+    "last_run_epoch": 1797086757,
     "last_status": "succeeded"
    },
    {
@@ -182,7 +182,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1797028694,
+    "last_run_epoch": 1797028947,
     "last_status": "succeeded"
    },
    {
@@ -222,7 +222,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1796986346,
+    "last_run_epoch": 1797073853,
     "last_status": "succeeded"
    },
    {
@@ -230,7 +230,7 @@
     "title": "行きたいマップ 新着候補の通知",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797033026,
+    "last_run_epoch": 1797033062,
     "last_status": "succeeded"
    },
    {
@@ -246,7 +246,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797029077,
+    "last_run_epoch": 1797029127,
     "last_status": "succeeded"
    },
    {
@@ -262,15 +262,15 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1797009269,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797103046,
+    "last_status": "failed"
    },
    {
     "id": "memory-backup-nightly",
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1797009269,
+    "last_run_epoch": 1797095700,
     "last_status": "failed"
    },
    {
@@ -286,7 +286,7 @@
     "title": "モニター・懸賞 定期巡回（週2回・自動応募）",
     "schedule": "毎週火曜・金曜 10:33",
     "group": "暮らし",
-    "last_run_epoch": 1796952783,
+    "last_run_epoch": 1796953355,
     "last_status": "succeeded"
    },
    {
@@ -294,7 +294,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797029428,
+    "last_run_epoch": 1797031040,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +302,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1797032686,
+    "last_run_epoch": 1797032736,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +310,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797039860,
+    "last_run_epoch": 1797040503,
     "last_status": "succeeded"
    },
    {
@@ -325,14 +325,6 @@
     "id": "odaiba-affiliate-interim-check-20270224",
     "title": "アフィリエイト中間チェック（2月末）",
     "schedule": "2027-02-24 09:58（1回）",
-    "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "odaiba-fireworks-cancel-check-20261212",
-    "title": "レインボー花火 中止チェック（12/12）",
-    "schedule": "2026-12-12 17:44（1回）",
     "group": "お台場",
     "last_run_epoch": null,
     "last_status": null
@@ -358,15 +350,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1797024290,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797110150,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1796985848,
+    "last_run_epoch": 1797072966,
     "last_status": "succeeded"
    },
    {
@@ -406,7 +398,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797029077,
+    "last_run_epoch": 1797029343,
     "last_status": "succeeded"
    },
    {
@@ -443,10 +435,10 @@
    },
    {
     "id": "otsu4-progress-watch",
-    "title": "ドリル・台本 進捗見張り（月・水・金）",
+    "title": "乙4ドリル 進捗見張り（月・木）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1796949899,
+    "last_run_epoch": 1796950080,
     "last_status": "succeeded"
    },
    {
@@ -462,7 +454,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797037098,
+    "last_run_epoch": 1797037120,
     "last_status": "succeeded"
    },
    {
@@ -478,7 +470,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1797041239,
+    "last_run_epoch": 1797041287,
     "last_status": "succeeded"
    },
    {
@@ -486,7 +478,7 @@
     "title": "Search Console月1回データ取得と解析",
     "schedule": "毎月 12日 11:07",
     "group": "お台場",
-    "last_run_epoch": 1797041239,
+    "last_run_epoch": 1797041546,
     "last_status": "succeeded"
    },
    {
@@ -494,7 +486,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1796994135,
+    "last_run_epoch": 1797080583,
     "last_status": "succeeded"
    },
    {
@@ -518,7 +510,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797026208,
+    "last_run_epoch": 1797026596,
     "last_status": "succeeded"
    },
    {
@@ -538,7 +530,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 63,
-  "snapshot_epoch": 1797049681
+  "count": 62,
+  "snapshot_epoch": 1797110918
  }
 }
