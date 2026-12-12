@@ -1357,7 +1357,7 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    [[0,RB0,1995.8],[RB1,uA,1995.8],[uA,1,2006.2]].forEach(([u0,u1,yr])=>{const k=B(u0,u1);track(k);[-1,1].forEach(g=>{k.wall(g*.42,g*.45,-.006,.09,WAL,nearSt);k.side(g*.45,-.17,-.006,CON)});
     const m=new THREE.Mesh(k.geo(),dm);DECK.add(m);things.push({f:y=>{m.visible=y>yr}})})}
   // v105:有明の運河の道路橋(有明テニスの森〜市場前、ゆりかもめの下を通る道路)。PLATEAUの橋は高さ9.2mの灰色の板だけで、両端は地形データの盛り上がりが写真の土のまま見え、橋の上に土の山が突き出て、道路がつながって見えなかった。
-  // 運河2本と間の島をまたぐ長さ(約290m)と高さはPLATEAUの橋のデータ、両端の坂の長さ(約80m)は地形データ、車線・中央分離帯・歩道の位置は東京都2023年の航空写真に合わせた。欄干・橋脚の細かい形はイメージ
+  // 運河2本と間の島をまたぐ長さ(約290m)と高さはPLATEAUの橋のデータ、両端の坂の長さ(約80m)は地形データ、車線・中央分離帯・歩道の位置は東京都2023年の航空写真、車線の数・ゼブラ・柵・欄干・桁の色は「東京の橋」(djq.jp)の有明北橋の写真に合わせた。橋脚の数と位置はイメージ
   {const O=window.AKB.O,A=window.AKB.A,N=window.AKB.N,P=(d,o,y)=>[O[0]+A[0]*d/10+N[0]*o/10,y,O[1]+A[1]*d/10+N[1]*o/10];
    const YB=.93,D0=-55,D1=8,D2=318,D3=395,g0=new THREE.Group();DECK.add(g0);let built=false;
    const build=()=>{const dem=d=>{let s=0,k=0;for(const o of[-14,-8,9,15]){const p=P(d,o,0),h=demH(p[0],p[2]);if(h!=null){s+=h;k++}}return k?s/k:.62};
@@ -1372,21 +1372,32 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
     const wall=(ds,o0,o1,h0,h1,col)=>{strip(ds,o0,o1,h1,col);side(ds,o0,h0,h1,col);side(ds,o1,h0,h1,col)};
     const box=(d0,d1,o0,o1,yb,yt,col)=>{const c=[[d0,o0],[d1,o0],[d1,o1],[d0,o1]];for(let k=0;k<4;k++){const [a,b]=[c[k],c[(k+1)%4]];q(P(a[0],a[1],yb),P(a[0],a[1],yt),P(b[0],b[1],yb),P(b[0],b[1],yt),col)}q(P(d0,o0,yt),P(d0,o1,yt),P(d1,o0,yt),P(d1,o1,yt),col)};
     const ASP=[.16,.165,.17],LN=[.84,.84,.82],YL=[.8,.62,.18],CON=[.5,.5,.49],WAL=[.64,.65,.66],WK=[.52,.49,.45],RL=[.7,.73,.76];
-    // 車道(片側3車線)と線。白の実線が外側、5m引いて5m空ける点線が車線の境。中央分離帯(ゆりかもめの柱が立つ)の際は黄色
-    strip(EXT,-16.6,-2.6,0,ASP);strip(EXT,4.6,17,0,ASP);
-    [[-16.1,LN],[-3.1,YL],[5.1,YL],[16.5,LN]].forEach(([o,c])=>strip(EXT,o-.08,o+.08,.01,c));
-    [-7.4,-11.8,9,12.8].forEach(o=>strip(EXT,o-.08,o+.08,.01,LN,[5,5]));
-    wall(ALL,-2.6,4.6,0,.2,CON);// 中央分離帯(高さ20cm)
-    // 歩道(縁石+15cm)、欄干(コンクリートの腰壁60cm+鉄の柵、高さ1.1m)
-    [[-21,-16.6,-1],[17,21.5,1]].forEach(([a,b,sg])=>{wall(ALL,a,b,0,.15,WK);const r=sg<0?a:b,ri=r-sg*.3;
-     wall(ALL,Math.min(r,ri),Math.max(r,ri),0,.75,WAL);strip(ALL,Math.min(r,ri)+.05,Math.max(r,ri)-.05,1.12,RL);side(ALL,ri+sg*.02,1.05,1.12,RL);side(ALL,r-sg*.02,1.05,1.12,RL);
-     for(let d=D0+1;d<D3;d+=2){const y=Y(d)+.075,o=(r+ri)/2;box(d-.05,d+.05,o-.05,o+.05,y,Y(d)+.105,RL)}
-     // 坂の区間は擁壁で地面まで、橋の区間は外にPLATEAUの橋の縁が出るので、その上をコンクリートでふさぐ
-     RMP.forEach(ds=>side(ds,r,0,.75,WAL,.4));
-     const e=sg<0?-24.2:23.8;strip(SPAN,Math.min(r,e),Math.max(r,e),.02,CON);side(SPAN,e,-1.6,.25,CON);strip(SPAN,Math.min(e,e-sg*.3),Math.max(e,e-sg*.3),.25,CON)});
-    strip(SPAN,-24.2,23.8,-1.6,CON);// 桁の下面
+    // v106:「東京の橋」(djq.jp)の有明北橋のページの写真に合わせた。車道は片側2車線(白の点線が境)、中央はゆりかもめの柱の両側までゼブラ(白の斜線)で、車線の際に赤白のポール、柱の脇に灰色のガードレール。
+    // 車道の外側は低い縁石+鉄のガードフェンス(横3本)、歩道の外は縦の細い柵の鉄の欄干(高さ1.1m)。橋の側面は薄いコンクリートの床の下に濃い灰色の鉄の桁(上流側から見た写真)
+    const GD=[.15,.16,.19],RD=[.78,.16,.12],WT=[.9,.9,.88];
+    strip(EXT,-16.6,-2.6,0,ASP);strip(EXT,4.6,17,0,ASP);strip(ALL,-2.6,4.6,0,ASP);
+    [-16.1,-7.6,9.6,16.5].forEach(o=>strip(EXT,o-.08,o+.08,.01,LN));
+    [-11.85,13.05].forEach(o=>strip(EXT,o-.08,o+.08,.01,LN,[5,5]));
+    // ゼブラ(幅45cmの斜線を3mごと)
+    const hatch=(o0,o1)=>{for(let d=D0+2;d<D3-6;d+=3){const k=(o1-o0)*.7;q(P(d,o0,Y(d)+.001),P(d+.45,o0,Y(d+.45)+.001),P(d+k,o1,Y(d+k)+.001),P(d+k+.45,o1,Y(d+k+.45)+.001),WT)}};
+    hatch(-7.5,-2.6);hatch(4.6,9.5);
+    // 赤白のポール(高さ80cm、4mごと)
+    [-7.3,9.3].forEach(o=>{for(let d=D0+1;d<D3;d+=4){const y=Y(d);box(d-.05,d+.05,o-.05,o+.05,y,y+.055,RD);box(d-.05,d+.05,o-.05,o+.05,y+.055,y+.065,WT);box(d-.05,d+.05,o-.05,o+.05,y+.065,y+.08,RD)}});
+    // 柱の脇のガードレール(灰色、横2本)
+    [-2.4,4.4].forEach(o=>{[[.05,.075],[.03,.04]].forEach(([h0,h1])=>side(ALL,o,h0*10,h1*10,RL));for(let d=D0+1;d<D3;d+=4){const y=Y(d);box(d-.04,d+.04,o-.04,o+.04,y,y+.08,RL)}});
+    // 歩道(縁石+15cm)、車道との間のガードフェンス、外の欄干
+    [[-21,-16.6,-1],[17,21.5,1]].forEach(([a,b,sg])=>{wall(ALL,a,b,0,.15,WK);const r=sg<0?a:b,ci=sg<0?b:a,go=ci+sg*.25;
+     [[.42,.48],[.66,.72],[.9,.96]].forEach(([h0,h1])=>side(ALL,go,h0,h1,RL));
+     for(let d=D0+1;d<D3;d+=2){const y=Y(d);box(d-.04,d+.04,go-.04,go+.04,y+.015,y+.1,RL)}
+     const ri=r-sg*.15;side(ALL,ri,1.0,1.1,RL);strip(ALL,Math.min(r,ri)+.02,Math.max(r,ri)-.02,1.1,RL);side(ALL,ri,.15,.22,RL);
+     for(let d=D0+.2;d<D3;d+=.4){const y=Y(d);q(P(d-.012,ri,y+.022),P(d+.012,ri,y+.022),P(d-.012,ri,y+.1),P(d+.012,ri,y+.1),RL)}
+     for(let d=D0+1;d<D3;d+=2){const y=Y(d);box(d-.05,d+.05,ri-.05,ri+.05,y+.015,y+.11,RL)}
+     // 坂の区間は擁壁で地面まで。橋の区間は床の縁(コンクリート)と、その1m内側の濃い灰色の鉄の桁
+     RMP.forEach(ds=>side(ds,r,0,.15,WAL,.4));
+     const e=sg<0?-24.2:23.8,gi=e-sg*1;strip(SPAN,Math.min(r,e),Math.max(r,e),.02,CON);side(SPAN,e,-.3,.02,CON);strip(SPAN,Math.min(e,gi),Math.max(e,gi),-.3,CON);side(SPAN,gi,-1.6,-.3,GD)});
+    strip(SPAN,-23.2,22.8,-1.6,GD);// 桁の下面
     // 橋脚(運河の両岸と島の両端)。厚さ1.5m
-    [D1,44,118,163,265,D2].forEach(d=>[[-21,-3],[5,21.5]].forEach(([o0,o1])=>box(d-.75,d+.75,o0,o1,.4,YB-.02,CON)));
+    [D1,44,118,163,265,D2].forEach(d=>[[-21,-3],[5,21.5]].forEach(([o0,o1])=>box(d-.75,d+.75,o0,o1,.4,YB-.16,CON)));
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeBoundingSphere();g0.add(new THREE.Mesh(g,dm))};
    things.push({f:y=>{if(!built&&window.DEM){built=true;build()}g0.visible=y>2006.2}})}
   scene.add(DECK);
