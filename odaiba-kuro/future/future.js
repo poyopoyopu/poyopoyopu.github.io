@@ -1164,6 +1164,9 @@ renew.noScale=true;
     totalEmissiveRadiance+=uNight*mix(lit*(.3+r*.8),.2,aa)*wc;
     totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.1;
     diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,22.,vT.y));
+    float lob=(1.-step(5.6,vT.y))*step(.3,vT.y);if(lob>.5){float lm=smoothstep(.9,.97,abs(fract(vT.x*.5)-.5)*2.);float sh=rh(floor(vec2(vT.x*.5,0.))+sd*5.);
+     diffuseColor.rgb=mix(vec3(.07,.08,.09),metal*.8,lm);metalnessFactor=mix(.25,.55,lm);roughnessFactor=mix(.1,.35,lm);
+     totalEmissiveRadiance+=(1.-lm)*step(.25,sh)*mix(vec3(1.,.86,.66),vec3(.92,.95,1.),step(.7,sh))*(.035+uNight*.6);}
     float crown=kind<.5?smoothstep(.972,.988,vT.z)*step(110.,vTop):0.;totalEmissiveRadiance+=uNight*crown*vec3(.85,.93,1.)*.9;}
    if(vG<.999){float band=smoothstep(vTop-7.,vTop-.5,vT.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.72,.7),band*.8);metalnessFactor*=1.-band;roughnessFactor=mix(roughnessFactor,.8,band);
     totalEmissiveRadiance+=band*vec3(1.,.9,.7)*(.05+uNight*.6)*step(.5,fract(vT.x*.5+uTime*.3));}}`)
