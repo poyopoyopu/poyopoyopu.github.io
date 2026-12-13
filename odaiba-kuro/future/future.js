@@ -338,14 +338,16 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
   [[1623,330,911],[2400,320,0],[2000,300,-1500],[800,320,-600],[-400,300,600],[600,330,1600]]].map(p=>new T.CatmullRomCurve3(p.map(a=>V(...a)),true,'catmullrom',.4));
  const per=[40,34,22,30],n=per.reduce((a,b)=>a+b,0);
  const body=new T.InstancedMesh(new T.SphereGeometry(1,10,6).scale(1.7,.8,3.6),new T.MeshStandardMaterial({color:C('#f3f6f8'),roughness:.2,metalness:.5,emissive:0x62d8ff,emissiveIntensity:.25}),n);g.add(body);
- const lp=new Float32Array(n*6),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));const lc=new Float32Array(n*6);for(let i=0;i<n;i++){lc.set([1,1,.95],i*6);lc.set([1,.25,.3],i*6+3)}lg.setAttribute('color',new T.BufferAttribute(lc,3));
+ // 灯りは飛行機と同じ決まり: 左に赤、右に緑、後ろに白、上に赤い衝突防止灯(点滅)
+ const lp=new Float32Array(n*12),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));const lc=new Float32Array(n*12);for(let i=0;i<n;i++){lc.set([1,.15,.12],i*12);lc.set([.15,1,.35],i*12+3);lc.set([1,1,.95],i*12+6)}lg.setAttribute('color',new T.BufferAttribute(lc,3));
  const pts=new T.Points(lg,new T.PointsMaterial({size:.5,map:dotTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;g.add(pts);
  const lane=[];per.forEach((c,k)=>{for(let i=0;i<c;i++)lane.push([k,i/c+rnd()*.01,(rnd()-.5)*18,(rnd()-.5)*10])});
  const o=new T.Object3D(),P=V(0,0,0),Q=V(0,0,0),S=V(0,0,0);
  swarm.tick=t=>{lane.forEach(([k,u0,ox,oy],i)=>{const c=L[k];const u=(t*(.006-k*.0008)+u0)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
   o.position.set(P.x-S.z*ox,P.y+oy,P.z+S.x*ox);o.lookAt(o.position.x+S.x,o.position.y+S.y,o.position.z+S.z);o.updateMatrix();body.setMatrixAt(i,o.matrix);
-  lp[i*6]=o.position.x+S.x*4;lp[i*6+1]=o.position.y;lp[i*6+2]=o.position.z+S.z*4;lp[i*6+3]=o.position.x-S.x*4;lp[i*6+4]=o.position.y;lp[i*6+5]=o.position.z-S.z*4});
-  body.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true}})();
+  const X=o.position.x,Y=o.position.y,Z=o.position.z,j=i*12;lp[j]=X+S.z*1.8;lp[j+1]=Y;lp[j+2]=Z-S.x*1.8;lp[j+3]=X-S.z*1.8;lp[j+4]=Y;lp[j+5]=Z+S.x*1.8;
+  lp[j+6]=X-S.x*3.9;lp[j+7]=Y;lp[j+8]=Z-S.z*3.9;lp[j+9]=X;lp[j+10]=Y+.9;lp[j+11]=Z;const f=(t*.9+i*.137)%1,st=f<.05||(f>.12&&f<.17)?1:0;lc[j+9]=st;lc[j+10]=lc[j+11]=st*.12});
+  body.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true}})();
 
 // ラスベガスのスフィアと同じ寸法の、外側全体がLEDの劇場(②の想像)。高さ約112m・幅約157m
 const SPH={x:-141,z:350,r:78.5};SPH.y=groundY(SPH.x,SPH.z);
