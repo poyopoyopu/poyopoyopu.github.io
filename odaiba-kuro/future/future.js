@@ -676,18 +676,18 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.96),frame*.85);
    float on=step(.38,rh(floor(q)+vT.z*7.));totalEmissiveRadiance+=vec3(1.,.8,.55)*on*(1.-frame)*uNight*1.1*(.6+.4*rh(floor(q)*1.3));}`)};
  // 内側の壁はガラスの奥の、ひと続きのLEDの画面。おっちゃんのART作品1つを壁一面に映す(横長4:1の絵を、継ぎ目が出ないよう左右反転しながら並べる)
- const reps=Math.max(1,Math.round(UC[seg]/5.1)),uSpan={value:UC[seg]/reps},uLT={value:LIVE.WIDE[0].tex},uLD={value:0},uLOn={value:0};
- const fm=new T.MeshStandardMaterial({color:C('#23303a'),roughness:.08,metalness:.6,envMapIntensity:1.1,side:T.DoubleSide});fm.customProgramCacheKey=()=>'ringlive';
+ const reps=Math.max(1,Math.round(UC[seg]/7.6)),uSpan={value:UC[seg]/reps},uLT={value:LIVE.WIDE[0].tex},uLD={value:0},uLOn={value:0};
+ const fm=new T.MeshStandardMaterial({color:C('#10161c'),roughness:.35,metalness:.3,envMapIntensity:.35,side:T.DoubleSide});fm.customProgramCacheKey=()=>'ringlive';
  fm.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.uniforms.uL=uLT;s.uniforms.uLD=uLD;s.uniforms.uLOn=uLOn;s.uniforms.uSpan=uSpan;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aT;varying vec3 vT;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;uniform float uNight,uLD,uLOn,uSpan;uniform sampler2D uL;')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float u=vT.x/uSpan,fu=fract(u);if(mod(floor(u),2.)>.5)fu=1.-fu;float y=clamp(vT.z,0.,1.);
    vec3 a=texture(uL,vec2(.003+fu*.994,.01+y*.98)).rgb;if(uLD>.5)a=pow(a,vec3(2.2));
-   float edge=smoothstep(0.,.03,y)*smoothstep(1.,.97,y);
-   float fin=smoothstep(.9,.98,abs(fract(vT.y/4.)-.5)*2.);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.92,.94),fin*.4);
-   totalEmissiveRadiance+=a*1.15*edge*(1.-fin*.6)*uLOn*mix(.6,1.6,uNight);}`)};
+   float edge=smoothstep(0.,.012,y)*smoothstep(1.,.988,y);
+   float fr=1.-smoothstep(.004,.01,min(y,1.-y));
+   diffuseColor.rgb=mix(diffuseColor.rgb*.35,vec3(.9,.92,.94),fr);
+   totalEmissiveRadiance+=a*1.55*edge*uLOn*mix(.75,1.6,uNight);}`)};
  const wm=new T.MeshStandardMaterial({color:C('#f1f3f2'),roughness:.35,metalness:.1,side:T.DoubleSide});
  const pm=new T.MeshStandardMaterial({color:C('#56744a'),roughness:.95,side:T.DoubleSide});
  const sm2=new T.MeshStandardMaterial({color:C('#d8d2c4'),roughness:.8,side:T.DoubleSide});
@@ -1134,7 +1134,7 @@ void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
   m.uniforms.uFutK=u.uK;m.uniforms.uMoonD=u.uMoon;m.needsUpdate=true;wTry=99;return true};
  patchWater();
  let lt=null,du=9;
- return {mesh,tick(on,dt){if(wTry<60)patchWater();u.uK.value+=((on?1:0)-u.uK.value)*Math.min(1,dt*2.5);if(Math.abs((on?1:0)-u.uK.value)<.003)u.uK.value=on?1:0;
+ return {mesh,u,tick(on,dt){if(wTry<60)patchWater();u.uK.value+=((on?1:0)-u.uK.value)*Math.min(1,dt*2.5);if(Math.abs((on?1:0)-u.uK.value)<.003)u.uK.value=on?1:0;
   mesh.visible=u.uK.value>0;u.uDay.value=DAY.value;if(DAY.t!==lt){if(lt!==null){du=0;u.uDir.value=DAY.t<.5?-1:1}lt=DAY.t}if(du<6){du+=dt;u.uDusk.value=sm(du/.35)*(1-sm((du-.6)/4.2))}else u.uDusk.value=0;mesh.position.copy(cam.position);}};
 })();
 
