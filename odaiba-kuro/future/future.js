@@ -375,13 +375,37 @@ const ringPts=[...towerSites.map(s=>V(s.x,0,s.z))];
 const lanes=item({p:2,y:2070,name:'空中の道路',fact:'超高層どうしを高さ約200mの空中の道でつなぎ、小さな乗り物が走る',lab:V(1300,260,0),view:vw(1300,200,0,-900,350,900)});
 let pods=null;
 (()=>{const g=lanes.g;const pts=[V(1050,200,750),V(1650,215,900),V(1500,190,-300),V(760,205,-800),V(720,210,-400),V(400,195,300)];
- const c=new T.CatmullRomCurve3(pts,true,'catmullrom',.5);
- const deck=new T.Mesh(new T.TubeGeometry(c,300,5,4,true),new T.MeshStandardMaterial({color:C('#dfe8ee'),roughness:.3,metalness:.4}));deck.scale.y=1;g.add(deck);
- g.add(new T.Mesh(new T.TubeGeometry(c,300,6.5,6,true),glow(0x62d8ff,.25)));
- for(let i=0;i<24;i++){const p=c.getPointAt(i/24);const h=p.y-groundY(p.x,p.z);const col=new T.Mesh(new T.CylinderGeometry(1.5,2.5,h,8),SFM2);col.position.set(p.x,groundY(p.x,p.z)+h/2,p.z);g.add(col)}
- const n=40;pods=new T.InstancedMesh(new T.SphereGeometry(1,12,8).scale(2.2,1.4,4.5),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.2,metalness:.4,emissive:0x62d8ff,emissiveIntensity:.3}),n);g.add(pods);
- const Mx=new T.Matrix4(),P=V(0,0,0),Q=V(0,0,0),o=new T.Object3D();
- lanes.tick=t=>{for(let i=0;i<n;i++){const u=(t*.01+i/n)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);o.position.copy(P).y+=7;o.lookAt(Q.x,Q.y+7,Q.z);o.updateMatrix();pods.setMatrixAt(i,o.matrix)}pods.instanceMatrix.needsUpdate=true}})();
+ const c=new T.CatmullRomCurve3(pts,true,'catmullrom',.5),NS=480,FR=[],up=V(0,1,0);
+ for(let i=0;i<=NS;i++){const u=i/NS,p=c.getPointAt(u%1),t=c.getTangentAt(u%1);const s=V(0,0,0).crossVectors(t,up).normalize();FR.push([p,s])}
+ // 断面を曲線にそって押し出す(角ごとに頂点を分けて、面がくっきり見えるように)
+ const ext=(prof,closed,uvx)=>{const P=[],N=[],UV=[],I=[];const m=closed?prof.length:prof.length-1;
+  for(let k=0;k<m;k++){const a=prof[k],b=prof[(k+1)%prof.length];const base=P.length/3;
+   for(let i=0;i<=NS;i++){const [p,s]=FR[i];for(const q of[a,b]){P.push(p.x+s.x*q[0],p.y+q[1],p.z+s.z*q[0]);UV.push(uvx?i/NS*uvx:i/NS,q===a?0:1)}
+    if(i<NS){const j=base+i*2;I.push(j,j+2,j+1,j+1,j+2,j+3)}}}
+  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('uv',new T.Float32BufferAttribute(UV,2));ge.setIndex(I);ge.computeVertexNormals();return ge};
+ // 道の床(幅14m・厚さ1.4m)と、下の箱桁(幅8m)。上は明るいグレーの舗装、横と下は白い鋼
+ const dm=new T.MeshStandardMaterial({color:C('#e6ecef'),roughness:.35,metalness:.45});
+ g.add(new T.Mesh(ext([[-7,0],[7,0],[7,-1.4],[4,-1.4],[4,-3.4],[-4,-3.4],[-4,-1.4],[-7,-1.4]],true),dm));
+ const top=new T.Mesh(ext([[6.6,.02],[-6.6,.02]],false),new T.MeshStandardMaterial({color:C('#5b6168'),roughness:.8}));g.add(top);
+ // ふちのガラスの手すり(高さ1.2m)と、その上の細い金属の笠木
+ g.add(new T.Mesh(ext([[7,0],[7,1.2]],false),new T.MeshStandardMaterial({color:C('#cfefff'),roughness:.05,metalness:.3,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide})));
+ g.add(new T.Mesh(ext([[-7,1.2],[-7,0]],false),new T.MeshStandardMaterial({color:C('#cfefff'),roughness:.05,metalness:.3,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide})));
+ for(const x of[7,-7])g.add(new T.Mesh(ext([[x-.15,1.25],[x+.15,1.25]],false),M.steel));
+ // 車線の光の線: 床の中ほどと両端。光の粒が流れる
+ const lf=flowMat(0x62d8ff,.35,900);for(const x of[0,6])g.add(new T.Mesh(ext([[x+.12,.05],[x-.12,.05]],false,1),lf));
+ g.add(new T.Mesh(ext([[-5.88,.05],[-6.12,.05]],false,1),lf));
+ // 支柱: 下が太く上が細い白い柱と、桁を受ける腕(約140mごと)
+ const cg=new T.CylinderGeometry(2.2,3.6,1,20),bg=new T.BoxGeometry(10,2.4,5);
+ for(let i=0;i<24;i++){const [p,s]=FR[Math.round(i/24*NS)],gy=groundY(p.x,p.z),h=p.y-3.4-gy;if(h<20)continue;
+  const col=new T.Mesh(cg,SFM2);col.scale.y=h;col.position.set(p.x,gy+h/2,p.z);col.castShadow=true;g.add(col);
+  const br=new T.Mesh(bg,dm);br.position.set(p.x,p.y-4.6,p.z);br.rotation.y=Math.atan2(s.x,s.z)+PI/2;g.add(br)}
+ // 小さな乗り物: 白い丸みのある箱に濃い窓の帯。2車線を逆向きに走る
+ const n=MOB?28:40,pg=mergeC([[new RoundedBoxGeometry(2.3,1.5,4.6,3,.55).translate(0,1.05,0),'#f4f6f7'],[new RoundedBoxGeometry(2.36,.6,3.6,3,.25).translate(0,1.35,.15),'#1b2a36'],
+  [new T.BoxGeometry(1.6,.08,.04).translate(0,.75,2.31),'#bfeaff'],[new T.BoxGeometry(1.6,.08,.04).translate(0,.75,-2.31),'#ff4a3a']]);
+ pods=new T.InstancedMesh(pg,new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.2}),n);pods.frustumCulled=false;g.add(pods);
+ const P=V(0,0,0),Q=V(0,0,0),o=new T.Object3D(),S=V(0,0,0);
+ lanes.tick=t=>{for(let i=0;i<n;i++){const d=i&1?1:-1,u=((d>0?t*.008:-t*.008)+i/n+1e3)%1;c.getPointAt(u,P);c.getPointAt((u+d*.002+1)%1,Q);
+  S.set(Q.x-P.x,0,Q.z-P.z).normalize();const off=-3.2;o.position.set(P.x-S.z*off,P.y+.05,P.z+S.x*off);o.lookAt(Q.x-S.z*off,Q.y+.05,Q.z+S.x*off);o.updateMatrix();pods.setMatrixAt(i,o.matrix)}pods.instanceMatrix.needsUpdate=true}})();
 const SP=siteOf(363)||{x:1623,z:911,y:3,b:-1};
 const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の端に建つ、高さ1000mの塔(想像)。三つ葉の断面が上へ細くなり、ゆるくねじれる。展望台は3段',lab:V(SP.x,1060,SP.z),view:vw(SP.x,450,SP.z,-1700,250,1700),sites:[SP.b]});
 (()=>{const g=spire.g,H=1000;const m=new T.Mesh(towerGeo({h:H,r:74,lobes:3,la:.3,sq:2,tw:PI*.35,taper:.86,tpe:1.15,crown:.16,seg:96,rows:160}),towerMat('#7d9db0'));m.position.set(SP.x,SP.y,SP.z);m.castShadow=true;g.add(m);
