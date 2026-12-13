@@ -273,7 +273,9 @@ const swim=item({p:1,y:2050,name:'泳げる海',fact:'eSGは2050年に「泳げ�
 /* ② 想像のSF都市(年も中身も想像) */
 const lroad=item({p:2,y:2055,name:'光の道',fact:'ゆりかもめの高架にそって、光る線路が街を走る',lab:yCurve.getPointAt(.62).clone().add(V(0,40,0)),view:vw(600,30,300,-700,350,700)});
 (()=>{const n=900,P=[];for(let i=0;i<=n;i++)P.push(yCurve.getPointAt(i/n).add(V(0,6,0)));const c=new T.CatmullRomCurve3(P);
- lroad.g.add(new T.Mesh(new T.TubeGeometry(c,n,1.4,6,false),glow(0x62d8ff,.75)));lroad.g.add(new T.Mesh(new T.TubeGeometry(c,n,3.6,6,false),glow(0x62d8ff,.18)))})();
+ const l1=new T.Mesh(new T.TubeGeometry(c,n,1.4,6,false),glow(0x62d8ff,.75)),l2=new T.Mesh(new T.TubeGeometry(c,n,3.6,6,false),glow(0x62d8ff,.18));lroad.g.add(l1,l2);
+ /* 昼は光が見えないので、薄い金属の帯だけ。夜に光る */
+ lroad.g.add(new T.Mesh(new T.TubeGeometry(c,n,1.1,6,false),new T.MeshStandardMaterial({color:C('#c9d2d8'),roughness:.35,metalness:.6})));NIGHT.push([l1,.75*.75],[l2,.18*.75])})();
 const FD={x:2500,z:900};
 const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'青海ふ頭と有明のあいだの海に浮かぶ、直径約410mの小さな街(想像)。細い骨組みのガラスのドームの中に、緑の丘・水路・段々の低い家・木がつながる。縁は砂浜で海へ下り、有明とはガラスのチューブの橋で結ぶ。夜はドームの中が暖かく灯る',lab:V(FD.x,150,FD.z),view:vw(FD.x,20,FD.z,-480,240,480)});
 (()=>{const g=fdome.g,X=FD.x,Z=FD.z,RL=178,WL=3.6,AC=.6;
@@ -431,7 +433,7 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
  const ant=new T.Mesh(new T.CylinderGeometry(.5,2.2,90,8),M.steel);ant.position.set(SP.x,SP.y+H+30,SP.z);g.add(ant);
  const tip=new T.Mesh(new T.SphereGeometry(2.2,12,8),glow(0xffffff,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
  const pz=new T.Mesh(new T.CircleGeometry(150,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#cfc9bd'),roughness:.9}));pz.position.set(SP.x,SP.y+.15,SP.z);pz.receiveShadow=true;g.add(pz);
- spire.tick=t=>{const f=(t%1.5)<.12;tip.visible=f;tip.scale.setScalar(f?1.6:1)}// 頂部の高光度航空障害灯: 白い閃光(約40回/分)})();
+ spire.tick=t=>{const f=(t%1.5)<.12;tip.visible=f;tip.scale.setScalar(f?1.6:1)}/* 頂部の高光度航空障害灯: 白い閃光(約40回/分) */})();
 const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の道に浮かぶ、細い輪のゲート(想像)。白い2本の輪を斜めの細い骨でつなぎ、ゆっくり回る。機体が通り抜けるたびに輪の中に光の波紋が広がり、夜は縁を光が走って海に映る。輪の上には赤い航空障害灯。北の海の上に3つ連なる門と、台場の上空・有明の上空に1つずつ',lab:V(-100,620,-150),view:vw(-100,300,-150,-1700,250,1700)});
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
 // 超高層をさらに3棟(青海の南・有明の東・台場の西の、低い建物があった場所)
@@ -440,7 +442,7 @@ const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の�
 // 光の材料: 線にそって光の粒が流れる(チューブの芯・輪の縁)
 function flowMat(col,sp,n){return new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uC:{value:new T.Color(col)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform float uT,uN;uniform vec3 uC;varying vec2 vU;void main(){float f=fract(vU.x*${(n||40).toFixed(1)}-uT*${(sp||.6).toFixed(3)});float p=smoothstep(.0,.08,f)*(1.-smoothstep(.12,.5,f));gl_FragColor=vec4(uC*(.25+p*1.4)*(.45+uN*.7),1.);}`})}
+ fragmentShader:`uniform float uT,uN;uniform vec3 uC;varying vec2 vU;void main(){float f=fract(vU.x*${(n||40).toFixed(1)}-uT*${(sp||.6).toFixed(3)});float p=smoothstep(.0,.08,f)*(1.-smoothstep(.12,.5,f));gl_FragColor=vec4(uC*(.25+p*1.4)*(.1+uN*1.),1.);}`})}
 // ガラスのチューブ(空中リニア): 超高層・1000mタワー・輪の都市を結ぶ
 const RC={x:-350,z:2000,R:320};
 const tubes=item({p:2,y:2068,name:'ガラスのチューブ',fact:'超高層どうしを高さ200〜350mの透明なチューブで結び、その中をリニアのカプセルが走る(想像)',lab:V(1000,330,200),view:vw(1100,250,100,-900,250,1000)});
