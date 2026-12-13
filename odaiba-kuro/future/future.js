@@ -478,10 +478,16 @@ renew.noScale=true;
     for(let i=0;i<4;i++){const a=b+i,c=b+(i+1)%4;idx.push(a,c,a+4,c,c+4,a+4)}idx.push(b+4,b+5,b+6,b+4,b+6,b+7)};
    bx(-1.1,1.1,0,1,-1.1,1.1,0);bx(-14,48,-.6,.8,-.9,.9,1);bx(-14,-6,-2.5,-.6,-1.8,1.8,1);bx(-.9,.9,.8,9,-.9,.9,1);
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aJ',new T.Float32BufferAttribute(aj,1));g.setIndex(idx);g.computeVertexNormals();return g})();
-  const n=tall.length,ci=new Float32Array(n*4),cm=new T.InstancedMesh(cg,new T.ShaderMaterial({uniforms:{uRY:U.ry,uN:U.night},
-   vertexShader:`attribute float aJ;attribute vec4 aC;uniform float uRY;varying float vJ,vY;void main(){float g=smoothstep(aC.x-.3,aC.x+1.7,uRY);vec3 p=position;float top=g*aC.y+14.;
-    if(g<.002||g>.995){gl_Position=vec4(0.,0.,2.,1.);return;}if(aJ<.5)p.y*=top;else p.y+=top;vJ=aJ;vY=p.y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);}`,
-   fragmentShader:`uniform float uN;varying float vJ,vY;void main(){vec3 c=mix(vec3(.95,.72,.12),vec3(.92,.92,.9),step(.5,fract(vY/6.)))*(1.-uN*.8);gl_FragColor=vec4(c,1.);}`}),n);
+  const n=tall.length,ci=new Float32Array(n*4),cm=new T.InstancedMesh(cg,new T.ShaderMaterial({fog:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{}]),
+   vertexShader:`#include <fog_pars_vertex>
+attribute float aJ;attribute vec4 aC;uniform float uRY;varying float vJ,vY;void main(){float g=smoothstep(aC.x-.3,aC.x+1.7,uRY);vec3 p=position;float top=g*aC.y+14.;
+    if(g<.002||g>.995){gl_Position=vec4(0.,0.,2.,1.);return;}if(aJ<.5)p.y*=top;else p.y+=top;vJ=aJ;vY=p.y;vec4 mvPosition=viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+   fragmentShader:`#include <fog_pars_fragment>
+uniform float uN;varying float vJ,vY;void main(){vec3 c=mix(vec3(.95,.72,.12),vec3(.92,.92,.9),step(.5,fract(vY/6.)))*(1.-uN*.8);gl_FragColor=vec4(c,1.);
+#include <fog_fragment>
+}`}),n);cm.material.uniforms.uRY=U.ry;cm.material.uniforms.uN=U.night;
   tall.forEach((o,i)=>{const a=-o.ang+(o.R[1]*6.28),c=Math.cos(-o.ang),s=Math.sin(-o.ang),ox=o.w*.5+5;O.position.set(o.x+c*ox,o.y,o.z-s*ox);O.rotation.set(0,a,0);O.scale.set(1,1,1);O.updateMatrix();cm.setMatrixAt(i,O.matrix);ci.set([o.R[0],o.h,0,0],i*4)});
   cg.setAttribute('aC',new T.InstancedBufferAttribute(ci,4));cm.frustumCulled=false;renew.g.add(cm);
   const hi=tall.filter(o=>o.h>=60),pp=new Float32Array(hi.length*3),py=new Float32Array(hi.length);hi.forEach((o,i)=>{pp.set([o.x,o.y+o.h+1.5,o.z],i*3);py[i]=o.R[0]});
