@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-13T06:27:05+09:00",
- "updated_label": "12/13 06:27",
+ "updated_at": "2026-12-13T13:27:00+09:00",
+ "updated_label": "12/13 13:27",
  "services": [
   {
    "id": "codex",
@@ -34,7 +34,7 @@
    "id": "muse",
    "name": "ムーちゃん",
    "window_label": "週間",
-   "remaining_pct": 74,
+   "remaining_pct": 67,
    "reset_epoch": 1797573180,
    "reset_label": "12/18 14:53",
    "sub": null,
@@ -42,6 +42,6 @@
   }
  ],
  "errors": [
-  "codex: HTTPError: HTTP Error 401: Unauthorized"
+  "codex: RemoteDisconnected: Remote end closed connection without response"
  ]
 }

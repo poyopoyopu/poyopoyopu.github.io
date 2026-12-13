@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1797110926,
+ "updated_at_epoch": 1797136114,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.37,
-  "load5": 0.28,
-  "load15": 0.22,
+  "load1": 0.66,
+  "load5": 0.6,
+  "load15": 0.26,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7666,
-   "available_mb": 332,
-   "used_pct": 96
+   "used_mb": 6832,
+   "available_mb": 1166,
+   "used_pct": 85
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 56.1,
-   "free_gb": 104.5,
+   "used_gb": 56.4,
+   "free_gb": 104.3,
    "used_pct": 35
   },
-  "boot_epoch": 1797110095,
-  "uptime_hours": 0.2
+  "boot_epoch": 1797135891,
+  "uptime_hours": 0.1
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,10 +29,18 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-12T13:27:08+09:00"
+  "ai_usage_updated_at": "2026-12-13T06:27:05+09:00"
  },
  "jobs": {
   "jobs": [
+   {
+    "id": "aeon-pokeca-result-check-20261214",
+    "title": "イオン ポケカ抽選 結果確認（12/14夜）",
+    "schedule": "2026-12-14 19:52（1回）",
+    "group": "見張り",
+    "last_run_epoch": null,
+    "last_status": null
+   },
    {
     "id": "affiliate-asp-weekly-check",
     "title": "アフィリエイトASP週次チェック（金曜）",
@@ -54,8 +62,8 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1797049814,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797136003,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-stale-watch",
@@ -70,14 +78,6 @@
     "title": "AOYAMAカタログ月1チェック",
     "schedule": "毎月 15日 11:07",
     "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "arakoi-dubbing17-presale-reminder",
-    "title": "あら恋 Dubbing17 先行締切リマインド",
-    "schedule": "2026-12-13 11:30（1回）",
-    "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -112,14 +112,6 @@
     "group": "基盤",
     "last_run_epoch": 1797086757,
     "last_status": "succeeded"
-   },
-   {
-    "id": "claude-duet-reset-remind-20261213",
-    "title": "Claude Duet リセット期限（12/15）のリマインド",
-    "schedule": "2026-12-13 09:52（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "codex-token-refresh-weekly",
@@ -182,7 +174,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1797028947,
+    "last_run_epoch": 1797115094,
     "last_status": "succeeded"
    },
    {
@@ -190,6 +182,14 @@
     "title": "資格ドリル SC再チェック（コンテンツがないクエリ・一回限り）",
     "schedule": "2027-02-22 09:58（1回）",
     "group": "ドリル",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "everest-vr-coupon-remind-20261219",
+    "title": "エベレストVR クーポン購入期限リマインド（12/19）",
+    "schedule": "2026-12-19 20:43（1回）",
+    "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -230,7 +230,7 @@
     "title": "行きたいマップ 新着候補の通知",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797033062,
+    "last_run_epoch": 1797119426,
     "last_status": "succeeded"
    },
    {
@@ -246,7 +246,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797029127,
+    "last_run_epoch": 1797115477,
     "last_status": "succeeded"
    },
    {
@@ -294,7 +294,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797031040,
+    "last_run_epoch": 1797117436,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +302,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1797032736,
+    "last_run_epoch": 1797119086,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +310,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797040503,
+    "last_run_epoch": 1797126260,
     "last_status": "succeeded"
    },
    {
@@ -398,7 +398,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797029343,
+    "last_run_epoch": 1797115477,
     "last_status": "succeeded"
    },
    {
@@ -435,7 +435,7 @@
    },
    {
     "id": "otsu4-progress-watch",
-    "title": "乙4ドリル 進捗見張り（月・木）",
+    "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
     "last_run_epoch": 1796950080,
@@ -454,7 +454,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797037120,
+    "last_run_epoch": 1797123498,
     "last_status": "succeeded"
    },
    {
@@ -470,7 +470,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1797041287,
+    "last_run_epoch": 1797127639,
     "last_status": "succeeded"
    },
    {
@@ -510,7 +510,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797026596,
+    "last_run_epoch": 1797112608,
     "last_status": "succeeded"
    },
    {
@@ -526,11 +526,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1797030601,
+    "last_run_epoch": 1797117001,
     "last_status": "succeeded"
    }
   ],
   "count": 62,
-  "snapshot_epoch": 1797110918
+  "snapshot_epoch": 1797136111
  }
 }
