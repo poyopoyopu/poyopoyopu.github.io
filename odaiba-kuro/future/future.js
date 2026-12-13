@@ -22,6 +22,14 @@ const ENV=(()=>{const es=new T.Scene();const g=new T.SphereGeometry(50,32,16);co
  for(let i=0;i<p.count;i++){const y=p.getY(i)/50;if(y>0)tc.copy(hor).lerp(top,Math.pow(y,.6));else tc.copy(hor).lerp(bot,Math.min(1,-y*3));c.push(tc.r,tc.g,tc.b)}
  g.setAttribute('color',new T.Float32BufferAttribute(c,3));es.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
  const pm=new T.PMREMGenerator(FUT.R);const rt=pm.fromScene(es,.02);pm.dispose();return rt.texture})();
+// 夜の映り込み: 暗い空、地平線は街明かりでぼんやり明るく、その下に窓の明かりの点。ガラスの超高層が夜の街を映す
+const ENVN=(()=>{const W=1024,H=512,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');if(!g)return ENV;
+ const sk=g.createLinearGradient(0,0,0,H/2);sk.addColorStop(0,'#03060d');sk.addColorStop(.7,'#0d1220');sk.addColorStop(.93,'#2a2633');sk.addColorStop(1,'#463b44');g.fillStyle=sk;g.fillRect(0,0,W,H/2);
+ const gr=g.createLinearGradient(0,H/2,0,H);gr.addColorStop(0,'#1a1820');gr.addColorStop(.12,'#0c0d12');gr.addColorStop(1,'#050607');g.fillStyle=gr;g.fillRect(0,H/2,W,H/2);
+ let s=777;const r=()=>(s=s*16807%2147483647)/2147483647;const col=['#ffd9a0','#ffe8c4','#e8f0ff','#fff4dc','#ffb070'];
+ for(let i=0;i<2600;i++){const y=H/2+2+Math.pow(r(),2.2)*H*.36,x=r()*W;g.fillStyle=col[(r()*col.length)|0];g.globalAlpha=.35+.65*r()*(1-(y-H/2)/(H*.45));g.fillRect(x,y,1+(r()<.15),1)}
+ g.globalAlpha=1;const tx=new T.CanvasTexture(cv);tx.mapping=T.EquirectangularReflectionMapping;tx.colorSpace=T.SRGBColorSpace;
+ const pm=new T.PMREMGenerator(FUT.R);const rt=pm.fromEquirectangular(tx);pm.dispose();tx.dispose();return rt.texture})();
 /* ---------- 共通の材料 ---------- */
 const M={
  white:new T.MeshStandardMaterial({color:C('#eef1f3'),roughness:.45}),
@@ -86,7 +94,7 @@ const crafts=[];
  tr.position.set(vp.x+21,vp.y,vp.z+2);g.add(tr);
  const pole=new T.Mesh(new T.CylinderGeometry(.08,.1,6,6),M.steel);pole.position.set(vp.x-14,vp.y+3,vp.z-12);g.add(pole);
  const sock=new T.Mesh(new T.ConeGeometry(.45,2.4,10,1,true).rotateZ(PI/2),new T.MeshStandardMaterial({color:C('#ff7a1a'),side:T.DoubleSide}));sock.position.set(vp.x-12.8,vp.y+5.6,vp.z-12);g.add(sock);
- // SD-05: 3人乗り、ドームのように曲がった枠に12個のローター、全長・全幅とも約11m、パノラマ窓
+ // SD-05: 3人乗り、ドームのように曲がった枠に12個のローター、ローターこみで全長約11.5m・全幅約11.3m・高さ約3m(万博のモックアップ、dronelife 2025/4)、パノラマ窓、そり型の脚
  const rotM=new T.MeshBasicMaterial({color:0x2a3238,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide});
  const mkSD=()=>{const c=new T.Group();
   const body=new T.Mesh(new T.SphereGeometry(1,24,16),wm);body.scale.set(1.25,1.15,2.5);body.position.y=1.55;c.add(body);
@@ -94,9 +102,9 @@ const crafts=[];
   const cab=new T.Mesh(new T.SphereGeometry(1,20,12,0,PI*2,0,PI*.62),M.glass);cab.scale.set(1.2,1.05,1.75);cab.position.set(0,1.75,.65);cab.rotation.x=.35;c.add(cab);
   const band=new T.Mesh(new T.TorusGeometry(1,.06,6,40),new T.MeshStandardMaterial({color:C('#2b6cff'),roughness:.4}));band.scale.set(1.26,2.5,1);band.rotation.x=PI/2;band.position.y=1.25;c.add(band);
   // 枠: 楕円の輪(外)と、屋根から輪へ下りる4本の弧
-  const ring=new T.Mesh(new T.TorusGeometry(1,.09,6,64),dm);ring.scale.set(4.9,5.1,1);ring.rotation.x=PI/2;ring.position.y=2.75;c.add(ring);
-  for(let k=0;k<4;k++){const an=k*PI/2+PI/4,ca=Math.cos(an),sa=Math.sin(an);const cv=new T.QuadraticBezierCurve3(V(ca*.5,2.95,sa*.5),V(ca*2.8,3.45,sa*2.9),V(ca*4.9,2.75,sa*5.1));c.add(new T.Mesh(new T.TubeGeometry(cv,10,.08,5),dm))}
-  const P12=[];for(let i=0;i<12;i++){const an=(i+.5)/12*PI*2;P12.push([Math.cos(an)*4.9,Math.sin(an)*5.1])}
+  const ring=new T.Mesh(new T.TorusGeometry(1,.09,6,64),dm);ring.scale.set(4.6,4.7,1);ring.rotation.x=PI/2;ring.position.y=2.75;c.add(ring);
+  for(let k=0;k<4;k++){const an=k*PI/2+PI/4,ca=Math.cos(an),sa=Math.sin(an);const cv=new T.QuadraticBezierCurve3(V(ca*.5,2.95,sa*.5),V(ca*2.7,3.45,sa*2.75),V(ca*4.6,2.75,sa*4.7));c.add(new T.Mesh(new T.TubeGeometry(cv,10,.08,5),dm))}
+  const P12=[];for(let i=0;i<12;i++){const an=(i+.5)/12*PI*2;P12.push([Math.cos(an)*4.6,Math.sin(an)*4.7])}
   const disc=new T.InstancedMesh(new T.CircleGeometry(1.05,20).rotateX(-PI/2),rotM,12),mot=new T.InstancedMesh(new T.CylinderGeometry(.16,.16,.35,8),dm,12);const Mx=new T.Matrix4();
   P12.forEach(([x,z],i)=>{Mx.makeTranslation(x,3.05,z);disc.setMatrixAt(i,Mx);Mx.makeTranslation(x,2.85,z);mot.setMatrixAt(i,Mx)});c.add(disc,mot);
   for(const s of[-1,1]){const sk=new T.Mesh(BX,dm);sk.scale.set(.1,.1,3.2);sk.position.set(s*1,.08,0);c.add(sk);for(const z of[-1,1]){const st=new T.Mesh(BX,dm);st.scale.set(.07,.75,.07);st.position.set(s*.95,.45,z);st.rotation.z=s*.25;c.add(st)}}
@@ -728,7 +736,7 @@ window.FUTF=(dtIn,tIn)=>{
  if(modeT<0)modeT=now;
  U.time.value+=dt;const t=U.time.value;
  const n=1-DAY.value;U.night.value=n*.7;
- if(DAY.value!==lastD){lastD=DAY.value;for(const m of MET)m.envMapIntensity=m.userData.ei*(.2+.8*DAY.value);ePal.glM.emissiveIntensity=n*.6}
+ if(DAY.value!==lastD){lastD=DAY.value;const dn=DAY.value>.5;for(const m of MET){m.envMap=dn?ENV:ENVN;m.envMapIntensity=m.userData.ei*(dn?.2+.8*DAY.value:1.1)}ePal.glM.emissiveIntensity=n*.6}
  if(tour)tourStep(now,dt);
  else if(flyAnim){const k=sm((now-flyAnim.s)/1400);cam.position.lerpVectors(flyAnim.p0,flyAnim.p1,k);ctl.target.lerpVectors(flyAnim.t0,flyAnim.t1,k);cam.lookAt(ctl.target);if(k>=1)flyAnim=null}
  if(mode===3&&playing&&!tour){yAcc+=dt;if(yAcc>.5){yAcc=0;year++;if(year>=2080){year=2080;playing=false}syncYear()}}
