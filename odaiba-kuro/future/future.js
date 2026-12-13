@@ -401,7 +401,7 @@ const renew=item({p:2,y:2030,name:'古いビルの建て替え',fact:'今の街�
 renew.noScale=true;
 (()=>{
  // 角の丸い四角の断面(1×1)。tiers=[[下,上,大きさ]...]で段々にする
- function prism(tiers){const ring=[],rc=.13,ns=3;for(let q=0;q<4;q++){const cx=(q===0||q===3)?.5-rc:-.5+rc,cz=q<2?.5-rc:-.5+rc,a0=q*PI/2;for(let i=0;i<=ns;i++){const a=a0+i/ns*PI/2;ring.push([cx+Math.cos(a)*rc,cz+Math.sin(a)*rc,Math.cos(a),Math.sin(a)])}}
+ function prism(tiers,rc0){const ring=[],rc=rc0||.13,ns=rc0>.3?6:3;for(let q=0;q<4;q++){const cx=(q===0||q===3)?.5-rc:-.5+rc,cz=q<2?.5-rc:-.5+rc,a0=q*PI/2;for(let i=0;i<=ns;i++){const a=a0+i/ns*PI/2;ring.push([cx+Math.cos(a)*rc,cz+Math.sin(a)*rc,Math.cos(a),Math.sin(a)])}}
   ring.push(ring[0]);let L=[0];for(let i=1;i<ring.length;i++)L.push(L[i-1]+Math.hypot(ring[i][0]-ring[i-1][0],ring[i][1]-ring[i-1][1]));const tot=L[L.length-1];
   const pos=[],nor=[],ap=[],idx=[];let v=0;
   for(const[y0,y1,s]of tiers){const b=v;for(let i=0;i<ring.length;i++){const[x,z,nx,nz]=ring[i];for(const y of[y0,y1]){pos.push(x*s,y,z*s);nor.push(nx,0,nz);ap.push(L[i]/tot,0,s)}v+=2}
@@ -409,7 +409,7 @@ renew.noScale=true;
    const c=v;pos.push(0,y1,0);nor.push(0,1,0);ap.push(0,1,s);v++;for(let i=0;i<ring.length;i++){const[x,z]=ring[i];pos.push(x*s,y1,z*s);nor.push(0,1,0);ap.push(0,1,s);v++}
    for(let i=0;i<ring.length-1;i++)idx.push(c,c+2+i,c+1+i)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('aP',new T.Float32BufferAttribute(ap,3));g.setIndex(idx);return g}
- const gStep=prism([[0,.64,1],[.64,.88,.8],[.88,.965,.6],[.965,1,.42]]),gPlain=prism([[0,.97,1],[.97,1,.93]]),gTer=prism([[0,.4,1],[.4,.72,.9],[.72,1,.8]]);
+ const gStep=prism([[0,.64,1],[.64,.88,.8],[.88,.965,.6],[.965,1,.42]]),gPlain=prism([[0,.97,1],[.97,1,.93]]),gTer=prism([[0,.4,1],[.4,.72,.9],[.72,1,.8]]),gRound=prism([[0,.93,1],[.93,1,.86]],.5),gTaper=prism([[0,.5,1],[.5,.7,.93],[.7,.84,.85],[.84,.94,.74],[.94,1,.58]],.3);
  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.08,metalness:.9,envMapIntensity:1.2});mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'renew';
  mat.onBeforeCompile=s=>{s.uniforms.uRY=U.ry;s.uniforms.uNight=U.night;s.uniforms.uTime=U.time;s.uniforms.uSol=U.solar;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aP;attribute vec4 aR;uniform float uRY;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof;')
@@ -437,24 +437,24 @@ renew.noScale=true;
     diffuseColor.rgb=mix(diffuseColor.rgb,metal,edge);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.36,.18)*(.7+.6*rh(floor(vec2(vT.x*.5,fl)))),gb);
     metalnessFactor=mix(metalnessFactor,.55,edge)*(1.-gb);roughnessFactor=mix(mix(roughnessFactor,.32,edge),.95,gb);
-    vec2 cell=floor(vec2(vT.x,fl));float r=rh(cell+sd*31.);float lit=step(kind>.5&&kind<1.5?.25:.5,r)*(1.-spd)*(1.-mul)*(1.-gb);
-    vec3 wc=mix(vec3(1.,.8,.56),vec3(.92,.95,1.),step(.8,r));
+    vec2 cell=floor(vec2(vT.x,fl));float r=rh(cell+sd*31.);float thr=kind>.5&&kind<1.5?.25:.3+.45*fract(sd*5.3);float off=step(.5,fract(sd*9.1));float lit=step(thr,r)*(1.-spd)*(1.-mul)*(1.-gb);
+    vec3 wc=mix(mix(vec3(1.,.8,.56),vec3(.9,.94,1.),off),mix(vec3(.9,.94,1.),vec3(1.,.86,.66),off),step(.85,r));
     totalEmissiveRadiance+=uNight*mix(lit*(.3+r*.8),.2,aa)*wc;
     totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.1;
     diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,22.,vT.y));
-    float crown=kind<.5?smoothstep(.955,.975,vT.z)*step(vT.z,.9655)*step(110.,vTop):0.;totalEmissiveRadiance+=uNight*crown*vec3(.85,.93,1.)*.9;}
+    float crown=kind<.5?smoothstep(.972,.988,vT.z)*step(110.,vTop):0.;totalEmissiveRadiance+=uNight*crown*vec3(.85,.93,1.)*.9;}
    if(vG<.999){float band=smoothstep(vTop-7.,vTop-.5,vT.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.72,.7),band*.8);metalnessFactor*=1.-band;roughnessFactor=mix(roughnessFactor,.8,band);
     totalEmissiveRadiance+=band*vec3(1.,.9,.7)*(.05+uNight*.6)*step(.5,fract(vT.x*.5+uTime*.3));}}`)
   .replace('#include <common>','#include <common>\nvarying vec3 vWP;');
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;')};
  const TINT=['#557488','#8797a3','#9a8a70','#527f7a'].map(C),POD=C('#cdc4b5'),TER=C('#d9d6cf');
- const lists={s:[],p:[],t:[]};
+ const lists={s:[],p:[],t:[],r:[],q:[]};
  for(const[b,x,z,w,d,ang,base,H,yr,ci]of RN){const sd=(b*.6180339)%1;
   if(H>=55){const ph=Math.min(18,H*.18);lists.p.push({x,z,y:base,w:w*.94,d:d*.94,h:ph,ang,R:[yr,sd,.5<sd?1:0,1],c:POD});
-   const tw=Math.min(w*.62,Math.max(22,H*.32)),td=Math.min(d*.66,tw);lists[H>110?'s':'p'].push({x,z,y:base,w:tw,d:Math.max(14,td),h:H,ang,R:[yr,sd,0,0],c:TINT[ci]})}
+   const tw=Math.min(w*.62,Math.max(22,H*.32)),td=Math.min(d*.66,tw);lists[H>110?(sd<.45?'q':'s'):(sd>.72?'r':'p')].push({x,z,y:base,w:tw,d:Math.max(14,td),h:H,ang,R:[yr,sd,0,0],c:TINT[ci]})}
   else lists.t.push({x,z,y:base,w:w*.9,d:d*.9,h:H,ang,R:[yr,sd,sd<.6?1:0,2],c:sd<.5?TER:TINT[ci]})}
  const O=new T.Object3D();
- for(const[key,geo]of[['s',gStep],['p',gPlain],['t',gTer]]){const L=lists[key];if(!L.length)continue;
+ for(const[key,geo]of[['s',gStep],['p',gPlain],['t',gTer],['r',gRound],['q',gTaper]]){const L=lists[key];if(!L.length)continue;
   const g=geo.clone(),aR=new Float32Array(L.length*4);const m=new T.InstancedMesh(g,mat,L.length);
   L.forEach((o,i)=>{O.position.set(o.x,o.y-.4,o.z);O.rotation.set(0,-o.ang,0);O.scale.set(o.w,o.h,o.d);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,o.c);aR.set(o.R,i*4)});
   g.setAttribute('aR',new T.InstancedBufferAttribute(aR,4));m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;renew.g.add(m)}
@@ -463,7 +463,7 @@ renew.noScale=true;
    for(let k=0;k<n*3&&TR.length<480;k++){const u=(rnd()*2-1)*(hw-3),v=(rnd()*2-1)*(hd-3);if(ex&&Math.abs(u)<ex[0]+3&&Math.abs(v)<ex[1]+3)continue;
     TR.push([o.x+u*c+v*s,top,o.z-u*s+v*c,rr(2.2,3.6),o.R[0]]);if(--n<=0)break}};
   seed=4242;
-  const tw=new Map();for(const o of[...lists.s,...lists.p])if(o.R[3]===0)tw.set(o.x+','+o.z,o);
+  const tw=new Map();for(const o of[...lists.s,...lists.p,...lists.r,...lists.q])if(o.R[3]===0)tw.set(o.x+','+o.z,o);
   for(const o of lists.p)if(o.R[3]===1&&o.R[2]){const t=tw.get(o.x+','+o.z);put(o,o.y-.4+o.h,o.w*.93/2,o.d*.93/2,t?[t.w/2,t.d/2]:null)}
   for(const o of lists.t)if(o.R[2])put(o,o.y-.4+o.h,o.w*.8/2,o.d*.8/2,null);
   if(TR.length){const tg=new T.IcosahedronGeometry(1,1);tg.translate(0,.85,0);const tm=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0});tm.customProgramCacheKey=()=>'rtree';
@@ -473,7 +473,7 @@ renew.noScale=true;
    TR.forEach(([x,y,z,r,yr],i)=>{O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.set(r,r*rr(.8,1.15),r);O.updateMatrix();tmesh.setMatrixAt(i,O.matrix);tc.setHSL(rr(.24,.33),rr(.35,.5),rr(.2,.3));tmesh.setColorAt(i,tc);ay[i]=yr});
    tg.setAttribute('aY',new T.InstancedBufferAttribute(ay,1));tmesh.frustumCulled=false;renew.g.add(tmesh)}}
  // 建てている間のタワークレーン(黄色と白の柱と腕)と、高いビルの屋上の赤い航空障害灯(60m以上、夜に点滅)
- {const tall=[...lists.s,...lists.p,...lists.t].filter(o=>o.R[3]!==1&&o.h>=40);
+ {const tall=[...lists.s,...lists.p,...lists.t,...lists.r,...lists.q].filter(o=>o.R[3]!==1&&o.h>=40);
   const cg=(()=>{const pos=[],aj=[],idx=[];const bx=(x0,x1,y0,y1,z0,z1,j)=>{const b=pos.length/3;for(const y of[y0,y1])for(const[x,z]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){pos.push(x,y,z);aj.push(j)}
     for(let i=0;i<4;i++){const a=b+i,c=b+(i+1)%4;idx.push(a,c,a+4,c,c+4,a+4)}idx.push(b+4,b+5,b+6,b+4,b+6,b+7)};
    bx(-1.1,1.1,0,1,-1.1,1.1,0);bx(-14,48,-.6,.8,-.9,.9,1);bx(-14,-6,-2.5,-.6,-1.8,1.8,1);bx(-.9,.9,.8,9,-.9,.9,1);
