@@ -429,7 +429,7 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
  const sh=(y)=>{const t=y/H;return 74*(1-.86*Math.pow(t,1.15))*(1+.035*Math.sin(PI*t))};
  for(const y of[350,620,880]){const r=sh(y)*1.45+6;const d=new T.Mesh(new T.CylinderGeometry(r,r*.86,12,64),M.glass);d.position.set(SP.x,SP.y+y,SP.z);g.add(d);
   const lip=new T.Mesh(new T.CylinderGeometry(r+1.2,r+1.2,1.2,64),M.white);lip.position.set(SP.x,SP.y+y+6.4,SP.z);g.add(lip);
-  const e=new T.Mesh(new T.TorusGeometry(r+1.4,.6,6,96),glow(0x9fe3ff,.9));e.rotation.x=PI/2;e.position.set(SP.x,SP.y+y-6,SP.z);g.add(e)}
+  const e=new T.Mesh(new T.TorusGeometry(r+1.4,.6,6,96),glow(0x9fe3ff,.9));e.rotation.x=PI/2;e.position.set(SP.x,SP.y+y-6,SP.z);g.add(e);NIGHT.push([e,.9*.75])}
  const ant=new T.Mesh(new T.CylinderGeometry(.5,2.2,90,8),M.steel);ant.position.set(SP.x,SP.y+H+30,SP.z);g.add(ant);
  const tip=new T.Mesh(new T.SphereGeometry(2.2,12,8),glow(0xffffff,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
  const pz=new T.Mesh(new T.CircleGeometry(150,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#cfc9bd'),roughness:.9}));pz.position.set(SP.x,SP.y+.15,SP.z);pz.receiveShadow=true;g.add(pz);
@@ -858,7 +858,7 @@ const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに�
   const cn=new T.Mesh(new T.ConeGeometry(r*.97,r*1.7,64,1,true).rotateX(PI),towerMat('#9bb6c6'));cn.position.y=-5-r*.85;e.add(cn);
   const cg=cn.geometry,pa=cg.attributes.position,at=[];for(let i=0;i<pa.count;i++){const x2=pa.getX(i),y2=pa.getY(i),z2=pa.getZ(i);at.push(Math.atan2(z2,x2)*r/3.6,y2+r*.85,(y2+r*.85)/(r*1.7))}cg.setAttribute('aT',new T.Float32BufferAttribute(at,3));
   const rim=new T.Mesh(new T.TorusGeometry(r+.6,.9,6,96),flowMat(0x9fe8ff,.2,50.));rim.rotation.x=PI/2;rim.position.y=-3;e.add(rim);
-  const beam=new T.Mesh(new T.ConeGeometry(r*.5,y*.9,32,1,true),glow(0x9fe8ff,.06));beam.position.y=-5-r*1.7-y*.45+r*.85;e.add(beam);
+  const beam=new T.Mesh(new T.ConeGeometry(r*.5,y*.9,32,1,true),glow(0x9fe8ff,.06));beam.position.y=-5-r*1.7-y*.45+r*.85;e.add(beam);NIGHT.push([beam,.06*.75]);
   for(let k=0;k<3;k++){const a=k*2.1+r,d=r*.45;const tw=new T.Mesh(towerGeo({h:28+k*14,r:5+k,tw:PI*.4,taper:.4,crown:.25,seg:24,rows:20}),towerMat('#7d9db0',0,1));tw.position.set(Math.cos(a)*d,0,Math.sin(a)*d);e.add(tw)}
   const NT=MOB?36:64,tr=new T.InstancedMesh(treeG,treeM,NT),o2=new T.Object3D();for(let k=0;k<NT;k++){let x=0,z=0;for(let q=0;q<8;q++){const a=rnd()*PI*2,d=(.12+rnd()*.72)*r;x=Math.cos(a)*d;z=Math.sin(a)*d;if(hgt(x,z)>.4&&Math.hypot(x-PX,z-PZ)>PR+3)break}
    o2.position.set(x,hgt(x,z)-.2,z);o2.rotation.y=rnd()*PI*2;o2.scale.setScalar(.7+rnd()*.7);o2.updateMatrix();tr.setMatrixAt(k,o2.matrix);tr.setColorAt(k,TRC[(rnd()*TRC.length)|0])}tr.castShadow=true;e.add(tr);
