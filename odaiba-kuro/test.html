@@ -832,6 +832,8 @@ async function loadLod2f(tex,dt,gb){
   for(let t=0;t<ix.length;t+=3){const id=Math.round(b.getX(ix[t]));let cut=id>=0&&seen.has(id);if(id<0){v.fromBufferAttribute(P,ix[t]).applyMatrix4(o.matrixWorld);cut=v.x>104.1&&v.x<205.8&&v.z>-129.9&&v.z<55.6}
    if(cut){ix[t+1]=ix[t];ix[t+2]=ix[t];n++}}if(n)g.index.needsUpdate=true})}
  city.add(gl.scene);window.LOD2F=gl.scene;
+ // v124:有明駅(元データの番号1346、古い駅の箱。下の階の模様の帯は残す)の北東の端の細い壁が、作り直した駅の外へ細い白い線としてはみ出して見えていたので、その端の面だけ消す
+ if(!Q.has('no124')){const v=new THREE.Vector3();gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,b=g.attributes._bid,P=g.attributes.position;if(!b||!g.index)return;const ix=g.index.array;let n=0;for(let t=0;t<ix.length;t+=3){if(Math.round(b.getX(ix[t]))!==1346)continue;let cx=0,cz=0;for(let j=0;j<3;j++){v.fromBufferAttribute(P,ix[t+j]).applyMatrix4(o.matrixWorld);cx+=v.x/3;cz+=v.z/3}if(cx>157.7&&cz>-49.){ix[t+1]=ix[t];ix[t+2]=ix[t];n++}}if(n)g.index.needsUpdate=true;window.AR124CUT=(window.AR124CUT||0)+n})}
 }
 // なくなった建物(PLATEAU 2020年度版=2016年調査、LOD2テクスチャ)。大江戸温泉物語の17棟と、パレットタウン東側(MEGA WEBなど)の7棟だけ(v51)。v52でテレポートブリッジ(2025年度の橋梁データ)も同じファイルに入れた
 // パレットタウン側は今までの白い建物(1499〜1505番)と同じ番号なので、出る年・消える年はそのまま。大江戸温泉は新しい番号1506
@@ -883,6 +885,10 @@ async function loadLod2e(occ,fix){
    for(let k=12;k<16&&!dr;k++){const A=U.uSA.value[k],B2=U.uSB.value[k],C=U.uSC.value[k],D=U.uSD.value[k],dx=cx-A.x,dz=cz-A.y,sv=dx*A.z+dz*A.w;if(sv<B2.x||sv>B2.y)continue;const ov=-dx*A.w+dz*A.z-(C.w+B2.z*sv+B2.w*sv*sv),ty=C.x+C.y*sv+C.z*sv*sv;if(ov>D.x&&ov<D.y&&cy>ty-.17&&cy<ty+D.z)dr=true}
    if(dr)cut++;else keep.push(ix[i],ix[i+1],ix[i+2])}
   if(keep.length<ix.length)g.setIndex(keep)})});window.ST123CUT=cut}
+ /* v124:市場前駅の下に、元データの古い駅(地面から高さ約18mの白い無地の箱、東西約50m)が残り、作った駅の下に白い塊として見えていた。その箱(3点とも範囲の中の面)を取り除く */
+ if(!Q.has('no124')){const v=new THREE.Vector3();let n=0;ge.scene.updateMatrixWorld(true);ge.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const g=o.geometry,P=g.attributes.position,ix=g.index.array,keep=[];
+  for(let i=0;i<ix.length;i+=3){let ins=true;for(let j=0;j<3&&ins;j++){v.fromBufferAttribute(P,ix[i+j]).applyMatrix4(o.matrixWorld);ins=v.x>85.15&&v.x<90.75&&v.z>-177.65&&v.z<-172.55&&v.y>.55&&v.y<2.56}if(ins)n++;else keep.push(ix[i],ix[i+1],ix[i+2])}
+  if(keep.length<ix.length)g.setIndex(keep)});window.SJ124CUT=n}
  tex(gb.scene,m=>{m.uniforms.uSY={value:1995.8};m.uniforms.uYB={value:1};m.uniforms.uNW={value:1};m.uniforms.uRd={value:1};m.uniforms.uAT={value:1};Object.assign(m.uniforms,AERU)});window.YURIB=gb.scene;if(window.YGCUT&&!Q.has("nogcut")){window.YGCUTN=YGCUT(gb.scene);if(window.YGCUT2){window.YGCUT2N=YGCUT2(gb.scene);/* v114:台場〜東京国際クルーズターミナルのカーブ。元の高架(写真)の床が作った軌道の外側に約8mずれて残り、ちぎれた灰色のぎざぎざに見えていた。この区間だけ左右約20mまで消す */window.YGCUT2D=YGCUT2(gb.scene,2,.523,.558)}}
  // 有明〜豊洲の高架は2006年3月開業。それより前は豊洲側(z<-40かつx>60)の面を出さない
  {const v=new THREE.Vector3(),cut=[];gb.scene.updateMatrixWorld(true);gb.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const g=o.geometry,P=g.attributes.position,ix=g.index.array,keep=[],late=[];
@@ -1505,6 +1511,17 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    bx(.26,yc-g0,.26,0,(yc+g0)/2);[-1,1].forEach(g=>{const dx=.30*g,dy=yb-.06-yc,L=Math.hypot(dx,dy);bx(.18,L,.22,dx/2,yc+dy/2,-Math.atan2(dx,dy))});bx(.98,.08,.26,0,yb-.04);
    pg.position.set(p.x,0,p.z);pg.rotation.y=Math.atan2(-tx,-tz);DECK.add(pg);window.TY123=[+p.x.toFixed(1),+p.z.toFixed(1),+p.y.toFixed(2)];
    things.push({f:y=>{const v=y>2006.2;m.visible=v;pg.visible=v}})}
+  // v124:市場前駅の下の元データの白い箱を消したので、駅を支える白っぽいコンクリートの柱(1本柱+上の梁)を駅の前後に2か所足す。柱の形は豊洲側の高架と同じ考え方の目安(写真での位置確認はしていない)
+  if(!Q.has('no124')){const uC=(()=>{const sp=rail.getSpacedPoints(4000);let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-88.49)**2+(p.z+175.44)**2;if(d<bd){bd=d;b=i}});return b/4000})();
+   const pm=lookMat('float pn=fract(sin(dot(floor(vW.xz*90.+vW.y*70.),vec2(12.9,78.2)))*43758.5);t=vec3(.62,.62,.60)*(.92+.08*pn)*(.84+.16*smoothstep(-.3,.6,n.y));'),G=new THREE.Group(),p=new THREE.Vector3(),t=new THREE.Vector3(),g0=.55;
+   [-1.6,1.6].forEach(o=>{const u=uC+o/RL;rail.getPointAt(u,p);rail.getTangentAt(u,t);const l=Math.hypot(t.x,t.z)||1,yb=p.y-.42,pg=new THREE.Group();
+    const c=new THREE.Mesh(new THREE.BoxGeometry(.24,yb-.08-g0,.24),pm);c.position.y=(yb-.08+g0)/2;pg.add(c);const b=new THREE.Mesh(new THREE.BoxGeometry(1.05,.12,.26),pm);b.position.y=yb-.04;pg.add(b);
+    pg.position.set(p.x,0,p.z);pg.rotation.y=Math.atan2(-t.x/l,-t.z/l);G.add(pg)});
+   /* 市場前駅は地上の出入口からエレベーターで改札へ上がる造り(エコモ財団「らくらくおでかけネット」)なので、ホームの下に改札の階(高さ約4.5m、灰色の外壁+窓の帯)を置く。大きさは目安 */
+   {rail.getPointAt(uC,p);rail.getTangentAt(uC,t);const l=Math.hypot(t.x,t.z)||1,yb=p.y-.42,cg=new THREE.Group(),wm=lookMat('t=vec3(.34,.35,.36)*(.86+.14*smoothstep(-.3,.6,n.y));'),gm=lookMat('vec3 gw=vec3(0.);float mu=step(.9,fract(vW.x*6.+vW.z*6.));t=mix(vec3(.10,.13,.16),vec3(.30,.31,.32),mu);e=vec3(0.);');
+    const w=new THREE.Mesh(new THREE.BoxGeometry(1.0,.45,3.0),wm);w.position.y=yb-.29;cg.add(w);const gb=new THREE.Mesh(new THREE.BoxGeometry(1.02,.16,2.9),gm);gb.position.y=yb-.27;cg.add(gb);
+    cg.position.set(p.x,0,p.z);cg.rotation.y=Math.atan2(-t.x/l,-t.z/l);G.add(cg)}
+   DECK.add(G);things.push({f:y=>{G.visible=y>2006.2}})}
   // v105:有明の運河の道路橋(有明テニスの森〜市場前、ゆりかもめの下を通る道路)。PLATEAUの橋は高さ9.2mの灰色の板だけで、両端は地形データの盛り上がりが写真の土のまま見え、橋の上に土の山が突き出て、道路がつながって見えなかった。
   // 運河2本と間の島をまたぐ長さ(約290m)と高さはPLATEAUの橋のデータ、両端の坂の長さ(約80m)は地形データ、車線・中央分離帯・歩道の位置は東京都2023年の航空写真、車線の数・ゼブラ・柵・欄干・桁の色は「東京の橋」(djq.jp)の有明北橋の写真に合わせた。橋脚の数と位置はイメージ
   {const O=window.AKB.O,A=window.AKB.A,N=window.AKB.N,P=(d,o,y)=>[O[0]+A[0]*d/10+N[0]*o/10,y,O[1]+A[1]*d/10+N[1]*o/10];
