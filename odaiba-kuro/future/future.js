@@ -2,11 +2,12 @@
 // 座標はメートル(x=東、z=南)。kuroの単位(10m)へは FG を0.1倍にして合わせる
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI;
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd();
 const C=h=>new T.Color(h);
 // 色つきの部品をまとめて1つの形に(部品ごとに頂点の色を持たせる)
-const mergeC=parts=>mergeGeometries(parts.map(([g,c])=>{g=g.index?g:g;const n=g.attributes.position.count,a=new Float32Array(n*3),cc=C(c);for(let i=0;i<n;i++){a[i*3]=cc.r;a[i*3+1]=cc.g;a[i*3+2]=cc.b}g.setAttribute('color',new T.BufferAttribute(a,3));if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g}));
+const mergeC=parts=>{const ni=parts.some(([g])=>!g.index);return mergeGeometries(parts.map(([g,c])=>{g=ni&&g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),cc=C(c);for(let i=0;i<n;i++){a[i*3]=cc.r;a[i*3+1]=cc.g;a[i*3+2]=cc.b}g.setAttribute('color',new T.BufferAttribute(a,3));if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g}));}
 const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const wait=f=>new Promise(r=>{const k=()=>{const v=f();if(v)r(v);else setTimeout(k,120)};k()});
@@ -62,9 +63,25 @@ const yCurve=new T.CatmullRomCurve3(yPts,false,'centripetal');const yLen=yCurve.
 /* ---------- PALETTE RIDE のルート(①のレベル4で台数が増える。ルートは公式地図より) ---------- */
 const prPts=D.prRoute.map(([x,z])=>V(x,groundY(x,z)+.2,z));
 const prCurve=new T.CatmullRomCurve3(prPts,true,'centripetal');const prLen=prCurve.getLength();
-const ePal=(()=>{const n=12;const body=new T.InstancedMesh(new T.BoxGeometry(2.1,2.6,4.95).translate(0,1.4,0),new T.MeshStandardMaterial({color:C('#e9ecec'),roughness:.35}),n);
- const gl=new T.InstancedMesh(new T.BoxGeometry(2.14,1.2,4.2).translate(0,1.9,0),new T.MeshStandardMaterial({color:C('#18232b'),roughness:.1,metalness:.5,emissive:0xbfe3ff,emissiveIntensity:0}),n);
- for(const m of[body,gl]){m.frustumCulled=false;m.count=0;scene.add(m)}return{n,parts:[body,gl],glM:gl.material}})();
+// e-Palette(PALETTE RIDEの車): 全長4.95m・幅2.08m・高さ2.65m、床の高さ0.37m、左側に大きなスライドドア(開口幅1.28m)、丸目のライト(トヨタ公表の諸元と報道の写真による)。前が+z
+const ePal=(()=>{const n=12,W=2.08,Lh=2.475,RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,2,r);
+ const bodyG=mergeC([[RB(W,.82,4.95,.14).translate(0,.66,0),'#eceeed'],[RB(W,.48,4.95,.16).translate(0,2.41,0),'#eceeed'],
+  [RB(W-.06,.5,4.9,.1).translate(0,.42,0),'#3a3f44'],// 足まわりの濃いグレーの帯
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[new T.BoxGeometry(.14,1.2,.16).translate(a*(W/2-.05),1.66,b*(Lh-.1)),'#eceeed']),
+  [new T.BoxGeometry(.1,1.2,.12).translate(-(W/2-.03),1.66,.2),'#eceeed'],[new T.BoxGeometry(.1,1.2,.12).translate(W/2-.03,1.66,-.9),'#eceeed'],
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[new T.CylinderGeometry(.37,.37,.26,18).rotateZ(PI/2).translate(a*.94,.37,b*1.95),'#16181b']),
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[new T.CylinderGeometry(.2,.2,.24,14).rotateZ(PI/2).translate(a*.97,.37,b*1.95),'#9aa1a8']),
+  [new T.BoxGeometry(.36,.14,.3).translate(0,2.72,Lh-.45),'#1d2124'],// 屋根の前のセンサー
+  [new T.BoxGeometry(1.5,.5,.03).translate(0,.78,Lh+.005),'#22272c'],[new T.BoxGeometry(1.5,.5,.03).translate(0,.78,-Lh-.005),'#22272c']]);// 前後の黒いパネル
+ const body=new T.InstancedMesh(bodyG,new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.05}),n);
+ // 窓: 四方を回るガラス。左側(+x)のスライドドアは床近くまでガラス
+ const glG=mergeGeometries([RB(W-.04,1.18,4.9,.08).translate(0,1.66,0),new T.BoxGeometry(.04,.82,1.28).toNonIndexed().translate(W/2-.005,.9,.55)]);
+ const gl=new T.InstancedMesh(glG,new T.MeshStandardMaterial({color:C('#18232b'),roughness:.08,metalness:.5,emissive:0xbfe3ff,emissiveIntensity:0}),n);
+ // 丸目のライト(前は白、後ろは赤)と、前の上の行き先表示
+ const lG=mergeC([...[-1,1].map(a=>[new T.CircleGeometry(.15,18).translate(a*.62,.8,Lh+.03),'#f4f8ff']),...[-1,1].map(a=>[new T.CircleGeometry(.15,18).rotateY(PI).translate(a*.62,.8,-Lh-.03),'#ff2a1e']),
+  [new T.PlaneGeometry(1.1,.14).translate(0,2.3,Lh+.03),'#7fdcff']]);
+ const lt=new T.InstancedMesh(lG,new T.MeshBasicMaterial({vertexColors:true}),n);
+ for(const m of[body,gl,lt]){m.frustumCulled=false;m.count=0;scene.add(m)}body.castShadow=true;return{n,parts:[body,gl,lt],glM:gl.material}})();
 
 /* ---------- 未来の項目 ---------- */
 const ITEMS=[];
@@ -1441,7 +1458,7 @@ window.FUTF=(dtIn,tIn)=>{
  // フジテレビ(kuroの手作りの建物と球体展望室)は、光る球の劇場が建つと消える
  if(sphere.k>.5){if(window.FUJI)FUJI.visible=false;if(window.FUJISPH)FUJISPH.visible=false}
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
- {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const u=(t*6/prLen+i/Math.max(1,nb)+.05)%1;placeAlong(prCurve,prLen,u,1.8,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix)}
+ {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const u=(t*6/prLen+i/Math.max(1,nb)+.05)%1;placeAlong(prCurve,prLen,u,-1.8,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix)}
   for(const m of ePal.parts){m.count=nb;m.instanceMatrix.needsUpdate=true}}
  // 夜の光
  for(const[p,o,bl]of NIGHT){const a=o*sm((n-.25)/.4);p.material.opacity=bl?a*(Math.sin(t*3.1)>0?1:.15):a}
