@@ -184,12 +184,61 @@ const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央�
  const tg=new T.CylinderGeometry(2.2,2.2,16,16).rotateZ(PI/2);for(let i=0;i<4;i++){const t=new T.Mesh(tg,M.white);t.position.set(H2.x+70,H2.y+3,H2.z+18+i*6);t.castShadow=true;g.add(t)}
  const pipe=[];for(const p of[[H2.x+70,H2.z-40],[2900,2950],[2600,1900],[2200,900],[1700,200],[1400,-100]])pipe.push(V(p[0],Math.max(3,groundY(p[0],p[1]))+2,p[1]));
  g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pipe),120,2.5,6,false),glow(0x7fd0ff,.5)))})();
-const SW={x:-110,z:-245};
-const swim=item({p:1,y:2050,name:'泳げる海',fact:'eSGは2050年に「泳げる水辺」を掲げる。お台場海浜公園では夏に海水浴の催しが開かれている。場所はここを想定',lab:V(SW.x,40,SW.z),view:vw(SW.x,0,SW.z,-260,200,330)});
-(()=>{const g=swim.g,bm=new T.MeshStandardMaterial({color:C('#ff8a2a'),roughness:.5}),bg=new T.SphereGeometry(.9,8,6);
- for(let i=0;i<60;i++){const a=i/60*PI*2;const b=new T.Mesh(bg,bm);b.position.set(SW.x+Math.cos(a)*75,.3,SW.z+Math.sin(a)*48);g.add(b)}
- const sp=new T.InstancedMesh(new T.SphereGeometry(.35,6,4),new T.MeshStandardMaterial({color:C('#f1c7a8')}),80);const Mx=new T.Matrix4();
- for(let i=0;i<80;i++){const a=rnd()*PI*2,r=Math.sqrt(rnd());Mx.makeTranslation(SW.x+Math.cos(a)*r*68,.25,SW.z+Math.sin(a)*r*42);sp.setMatrixAt(i,Mx)}g.add(sp)})();
+// 泳げる海: お台場海浜公園の砂浜の前に、浮きのロープで囲った遊泳区域。泳ぐ人・浮き輪、砂浜にパラソル・タオル・監視台
+const SWS=(()=>{const land=(x,z)=>{const d=FUT.demH(x/10,z/10);return d!=null&&isFinite(d)},S=[];
+ for(let z=-305;z<=-135;z+=5){let x=-80;while(x<240&&!land(x,z))x+=1;S.push([x<240?x:null,z])}
+ const ok=S.filter(p=>p[0]!=null);if(ok.length<10)return null;
+ for(let i=0;i<S.length;i++)if(S[i][0]==null){const n=ok.reduce((a,b)=>Math.abs(b[1]-S[i][1])<Math.abs(a[1]-S[i][1])?b:a);S[i][0]=n[0]}
+ for(let k=0;k<2;k++)for(let i=1;i<S.length-1;i++)S[i][0]=(S[i-1][0]+S[i][0]*2+S[i+1][0])/4;return S})();
+const SW=SWS?{x:SWS[(SWS.length/2)|0][0]-35,z:-220}:{x:-110,z:-245};
+const swim=item({p:1,y:2050,name:'泳げる海',fact:'eSGは2050年に「泳げる水辺」を掲げる。お台場海浜公園では港区が夏に海水浴の催し「お台場プラージュ」を開き、遊泳区域にはエイなどを防ぐネットを張っている。ここでは砂浜の前を浮きのロープで囲った。区域の広さ・形は発表がないので想定',lab:V(SW.x,40,SW.z),view:vw(SW.x,0,SW.z,-300,200,-120)});
+(()=>{if(!SWS)return;const g=swim.g,WY=-.2,N=SWS.length,o=new T.Object3D();
+ // 浮きのロープ: 両端は砂浜の杭。区域は岸から最大約60m
+ const F=SWS.map(([x,z],i)=>{const u=i/(N-1);return V(x+2-60*Math.pow(Math.sin(PI*u),.4),WY+.12,z)});
+ F[0].x=SWS[0][0]+3;F[N-1].x=SWS[N-1][0]+3;const fc=new T.CatmullRomCurve3(F),L=fc.getLength();
+ g.add(new T.Mesh(new T.TubeGeometry(fc,160,.03,4,false),new T.MeshStandardMaterial({color:C('#d8d2b8'),roughness:.8})));
+ const nf=Math.floor(L/1.2),fl=new T.InstancedMesh(new T.CapsuleGeometry(.13,.3,2,8).rotateX(PI/2),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.5}),nf);
+ const FO=[],cO=C('#ef6a1e'),cW=C('#efeee8');
+ for(let i=0;i<nf;i++){const u=(i+.5)/nf,p=fc.getPointAt(u),d=fc.getTangentAt(u);if(groundY(p.x,p.z)>1.2&&FUT.demH(p.x/10,p.z/10)!=null)p.y=-50;FO.push([p,Math.atan2(d.x,d.z)]);fl.setColorAt(i,(i>>2)&1?cW:cO)}
+ g.add(fl);const nb=Math.floor(L/22),bu=new T.InstancedMesh(new T.SphereGeometry(.42,12,8),new T.MeshStandardMaterial({color:C('#f2b21c'),roughness:.45}),nb),BO=[];
+ for(let i=0;i<nb;i++){const p=fc.getPointAt((i+.5)/nb);BO.push(p)}g.add(bu);
+ for(const k of[0,N-1]){const s=new T.Mesh(new T.CylinderGeometry(.06,.06,1.2,6),M.white);s.position.set(F[k].x,groundY(F[k].x,F[k].z)+.6,F[k].z);g.add(s)}
+ // 区域の中の点(岸から2〜55m)
+ const inA=()=>{const i=1+Math.floor(rnd()*(N-2)),u=i/(N-1),w=.08+rnd()*.84,sx=SWS[i][0];return [sx-2-(58*Math.pow(Math.sin(PI*u),.4)-2)*w,SWS[i][1]+rr(-2.5,2.5)]};
+ // 泳ぐ人: 頭・水泳帽(色は人ごと)・水面すれすれの肩。まわりに小さな波の輪。1割は浮き輪
+ const sg=mergeC([[new T.SphereGeometry(.11,10,8).translate(0,.06,0),'#c9a184'],[new T.SphereGeometry(.118,10,6,0,PI*2,0,PI*.42).translate(0,.068,0),'#ffffff'],
+  [new T.CapsuleGeometry(.1,.26,2,6).rotateZ(PI/2).scale(1,1,.7).translate(0,-.13,0),'#c9a184']]);
+ const sm2=new T.MeshStandardMaterial({roughness:.7,vertexColors:true});sm2.customProgramCacheKey=()=>'crowd';
+ sm2.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
+ const NS=MOB?60:90,sw=new T.InstancedMesh(sg,sm2,NS),rp=new T.InstancedMesh(new T.RingGeometry(.26,.36,18).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false}),NS);
+ const NR=Math.round(NS*.1),tb=new T.InstancedMesh(new T.TorusGeometry(.36,.11,8,18).rotateX(PI/2),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.4}),NR);
+ const CAP=['#f4f4f2','#1c2a44','#d8342c','#f2c21c','#2f7fd0','#1d1d22','#e86aa0'].map(C),TUB=['#ff5a3c','#2fa0e6','#f6d21e','#ffffff','#3cc47a'].map(C),SP=[];
+ for(let i=0;i<NS;i++){const [x,z]=inA();SP.push({x,z,a:rnd()*PI*2,r:.3+rnd()*1.2,s:.05+rnd()*.12,h:rnd()*PI*2,ry:rnd()*PI*2});sw.setColorAt(i,CAP[(rnd()*CAP.length)|0])}
+ for(let i=0;i<NR;i++)tb.setColorAt(i,TUB[i%TUB.length]);g.add(sw,rp,tb);
+ // 砂浜: 水ぎわから4〜24m陸側に、パラソル・タオル・監視台。歩く人
+ const sand=w=>{const i=Math.floor(rnd()*N),[sx,z]=SWS[i];const x=sx+4+w*20;return [x,z+rr(-2.5,2.5)]};
+ const NU=MOB?20:30,pc=new T.InstancedMesh(new T.ConeGeometry(1.15,.42,8,1,true).translate(0,2.15,0),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.8,side:T.DoubleSide}),NU),
+  pp=new T.InstancedMesh(new T.CylinderGeometry(.025,.025,2.2,5).translate(0,1.1,0),M.white,NU),tw=new T.InstancedMesh(new T.BoxGeometry(.9,.03,1.8),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.95}),NU*2);
+ const UC=['#f3efe6','#1f3a5f','#2c8c8a','#e7b43a','#c8503c','#f3efe6','#55647a'].map(C),TC=['#e9e4d8','#3f72b8','#d9584a','#f0c95a','#6fb7a8','#ffffff','#2d2f38'].map(C);
+ for(let i=0;i<NU;i++){const [x,z]=sand(rnd()*.8),y=groundY(x,z);o.position.set(x,y,z);o.rotation.set((rnd()-.5)*.15,0,(rnd()-.5)*.15);o.updateMatrix();pc.setMatrixAt(i,o.matrix);pp.setMatrixAt(i,o.matrix);pc.setColorAt(i,UC[(rnd()*UC.length)|0]);
+  for(let k=0;k<2;k++){o.position.set(x+rr(-1.4,1.4),y+.02,z+rr(-1.2,1.2));o.rotation.set(0,rnd()*PI,0);o.updateMatrix();tw.setMatrixAt(i*2+k,o.matrix);tw.setColorAt(i*2+k,TC[(rnd()*TC.length)|0])}}
+ g.add(pc,pp,tw);
+ // 監視台: 白い4本脚の高い椅子(座面約2m)、日よけ、旗の竿に赤と黄の旗
+ const lg=mergeC([...[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].map(([a,b])=>[new T.BoxGeometry(.08,2,.08).translate(a*.9,1,b*.9),'#f2f2ee']),[new T.BoxGeometry(1,.08,1).translate(0,2,0),'#f2f2ee'],
+  [new T.BoxGeometry(.9,.7,.06).translate(0,2.4,-.45),'#f2f2ee'],[new T.BoxGeometry(.08,.08,1).rotateX(.9).translate(-.42,1,.6),'#f2f2ee'],[new T.BoxGeometry(.08,.08,1).rotateX(.9).translate(.42,1,.6),'#f2f2ee'],
+  [new T.CylinderGeometry(.025,.025,1.6,5).translate(0,3,-.3),'#dddddd'],[new T.ConeGeometry(.9,.35,8).translate(0,3.9,-.3),'#d8342c'],
+  [new T.CylinderGeometry(.03,.03,4.2,5).translate(.9,2.1,.6),'#dddddd'],[new T.BoxGeometry(.03,.35,.6).translate(.9,3.9,.9),'#d8342c'],[new T.BoxGeometry(.03,.35,.6).translate(.9,3.55,.9),'#f2c21c']]);
+ const lgm=new T.MeshStandardMaterial({roughness:.6,vertexColors:true});
+ for(const u of[.3,.72]){const i=Math.round(u*(N-1)),x=SWS[i][0]+6,z=SWS[i][1],m=new T.Mesh(lg,lgm);m.position.set(x,groundY(x,z),z);m.rotation.y=-PI/2;m.castShadow=true;g.add(m)}
+ const ctk=crowd(g,MOB?30:50,()=>{const [ax,az]=sand(rnd()),[bx,bz]=sand(rnd());return [ax,az,bx,bz,Math.max(groundY(ax,az),groundY(bx,bz))+.05]});
+ let fr=0;swim.tick=t=>{ctk(t);if(MOB&&(fr++&1))return;
+  for(let i=0;i<FO.length;i++){const [p,a]=FO[i];o.position.set(p.x,p.y+.03*Math.sin(t*1.3+i*.45),p.z);o.rotation.set(0,a,.08*Math.sin(t*1.1+i*.3));o.updateMatrix();fl.setMatrixAt(i,o.matrix)}fl.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<BO.length;i++){const p=BO[i];o.position.set(p.x,WY+.18+.06*Math.sin(t*1.2+i),p.z);o.rotation.set(0,0,0);o.updateMatrix();bu.setMatrixAt(i,o.matrix)}bu.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<NS;i++){const s=SP[i],a=s.a+t*s.s,x=s.x+Math.cos(a)*s.r,z=s.z+Math.sin(a)*s.r,y=WY+.03*Math.sin(t*1.6+s.h);
+   o.position.set(x,y,z);o.rotation.set(0,s.ry+Math.sin(t*.3+s.h)*.6,0);o.updateMatrix();sw.setMatrixAt(i,o.matrix);
+   o.position.y=WY+.01;o.scale.setScalar(1+.35*((t*.5+s.h)%1));o.rotation.set(0,0,0);o.updateMatrix();rp.setMatrixAt(i,o.matrix);o.scale.setScalar(1);
+   if(i<NR){o.position.set(x,y+.05,z);o.updateMatrix();tb.setMatrixAt(i,o.matrix)}}
+  sw.instanceMatrix.needsUpdate=rp.instanceMatrix.needsUpdate=tb.instanceMatrix.needsUpdate=true}})();
 
 /* ② 想像のSF都市(年も中身も想像) */
 const lroad=item({p:2,y:2055,name:'光の道',fact:'ゆりかもめの高架にそって、光る線路が街を走る',lab:yCurve.getPointAt(.62).clone().add(V(0,40,0)),view:vw(600,30,300,-700,350,700)});
