@@ -427,9 +427,15 @@ async function loadDem(){const m=await (await fetch('dem67.json?v=3')).json();co
  {const K=window.AKB;for(let j=0;j<H;j++){const z=m.z0+(j+.5)*c;if(z>-115||z<-152)continue;for(let i=0;i<W;i++){const x=m.x0+(i+.5)*c;if(x<85||x>115)continue;const dx=x-K.O[0],dz=z-K.O[1],d=(dx*K.A[0]+dz*K.A[1])*10,o=(dx*K.N[0]+dz*K.N[1])*10;if(d>20&&d<300&&Math.abs(o)<27)q[j*W+i]=0}}}
  // v108:有明の運河(東雲運河)の岸。地形データは岸が坂になって水に沈み、写真の色の斜面と斜めの三角でギザギザに見えていた。実物は垂直の護岸なので、この範囲で高さ4m未満の升は外し、縁から水面まで垂直の壁(下のスカート)を下ろす
  {for(let j=0;j<H;j++){const z=m.z0+(j+.5)*c;if(z>-95||z<-165)continue;for(let i=0;i<W;i++){const x=m.x0+(i+.5)*c;if(x<70||x>135)continue;const v=q[j*W+i];if(v&&v/m.scale<.4)q[j*W+i]=0}}}
+ // v108g:第三台場(台場公園)。地形データは島の南の一部だけで、北の大半は平らな土地の板だった。現地の案内板(おっちゃんの写真、2026-12-13)では、外周に海面から5〜7mの石垣積みの土手、内側は平らなくぼ地。
+ // データのある南側の実測(土手の上約7.8m・くぼ地約1.7m・土手の幅約20m)に合わせて、データの無い升だけ島の輪郭から作る
+ {const O=[[6.2,11.9],[11.3,-3.5],[10.6,-8.6],[9.6,-8.4],[5.1,-9.6],[4.4,-7.0],[-2.4,-9.1],[-5.5,-7.6],[-6.5,-4.5],[-8.3,-1.5],[-9.8,2.3],[-10.0,4.0],[-9.8,5.6],[-10.0,6.3]].map(([a,b])=>[a-36.5,b-40.5]);
+  const ins=(x,z)=>{let c2=false;for(let i=0,j=O.length-1;i<O.length;j=i++){const [xi,zi]=O[i],[xj,zj]=O[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c2=!c2}return c2};
+  const dE=(x,z)=>{let d=1e9;for(let i=0,j=O.length-1;i<O.length;j=i++){const [ax,az]=O[j],[bx,bz]=O[i],ux=bx-ax,uz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*ux+(z-az)*uz)/(ux*ux+uz*uz)));d=Math.min(d,Math.hypot(x-ax-ux*t,z-az-uz*t))}return d};
+  for(let j=0;j<H;j++){const z=m.z0+(j+.5)*c;if(z<-51||z>-28)continue;for(let i=0;i<W;i++){const x=m.x0+(i+.5)*c;if(x<-48||x>-25||q[j*W+i]||!ins(x,z))continue;const d=dE(x,z),u=Math.min(1,Math.max(0,(d-1.4)/1.3)),h=.78+(.17-.78)*u*u*(3-2*u);q[j*W+i]=Math.round(h*m.scale)}}}
  const mk=new Uint8Array(W*H);for(let i=0;i<W*H;i++)mk[i]=q[i]?255:0;const t=new THREE.DataTexture(mk,W,H,THREE.RedFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;DEMT.value=t;DEMB.value.set(m.x0,m.z0,W*c,H*c);
  // v67b:豊洲まで広げたら三角形が約2.5倍になり、iPhoneがスクロール中に落ちた。元の範囲(z>=-38)は0.5m格子のまま、南の追加分(豊洲・有明北)は1m格子に間引く。組み立ても型付き配列にしてメモリの山を小さくする
- const jS=Math.max(0,Math.min(H-1,Math.round((-38-m.z0)/c)));
+ const jS=Math.max(0,Math.min(H-1,Math.round((-52-m.z0)/c)));/* v108g:第三台場の土手(幅約20m)が1m…10m格子では崩れるので、細かい格子を島の北の端(z=-52)まで広げる */
  const cnt=(j0,j1,st)=>{let n=0,t=0;for(let j=j0;j<=j1;j+=st)for(let i=0;i<W;i+=st)if(q[j*W+i])n++;for(let j=j0;j+st<=j1;j+=st)for(let i=0;i+st<W;i+=st)t+=2;return[n,t]};
  const part=(j0,j1,st)=>{const [nv,nt]=cnt(j0,j1,st),P=new Float32Array(nv*3),I=new Uint32Array(nt*3),id=new Int32Array(W*H);let n=0,k=0;
   for(let j=j0;j<=j1;j+=st)for(let i=0;i<W;i+=st){const v=q[j*W+i];if(!v){id[j*W+i]=-1;continue}id[j*W+i]=n;P[n*3]=m.x0+(i+.5)*c;P[n*3+1]=v/m.scale;P[n*3+2]=m.z0+(j+.5)*c;n++}
