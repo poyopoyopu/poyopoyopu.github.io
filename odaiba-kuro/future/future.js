@@ -412,12 +412,12 @@ renew.noScale=true;
  const gStep=prism([[0,.64,1],[.64,.88,.8],[.88,.965,.6],[.965,1,.42]]),gPlain=prism([[0,.97,1],[.97,1,.93]]),gTer=prism([[0,.4,1],[.4,.72,.9],[.72,1,.8]]),gRound=prism([[0,.93,1],[.93,1,.86]],.5),gTaper=prism([[0,.5,1],[.5,.7,.93],[.7,.84,.85],[.84,.94,.74],[.94,1,.58]],.3);
  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.08,metalness:.9,envMapIntensity:1.2});mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'renew';
  mat.onBeforeCompile=s=>{s.uniforms.uRY=U.ry;s.uniforms.uNight=U.night;s.uniforms.uTime=U.time;s.uniforms.uSol=U.solar;
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aP;attribute vec4 aR;uniform float uRY;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof;')
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aP;attribute vec4 aR;uniform float uRY;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof,vRT;varying vec4 vRL;')
   .replace('#include <begin_vertex>',`#include <begin_vertex>
   vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
   float g=smoothstep(aR.x-.3,aR.x+1.7,uRY);vG=g;transformed.y=min(transformed.y,g);if(g<.004)transformed=vec3(0.);
-  float per=2.*(isc.x+isc.z)*aP.z*.92;float colw=3.+fract(aR.y*7.13)*1.6;vT=vec3(aP.x*per/colw,transformed.y*isc.y,transformed.y);vR=aR;vTop=g*isc.y;vRoof=aP.y;`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uTime,uSol;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof;float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+  float per=2.*(isc.x+isc.z)*aP.z*.92;float colw=3.+fract(aR.y*7.13)*1.6;vT=vec3(aP.x*per/colw,transformed.y*isc.y,transformed.y);vR=aR;vTop=g*isc.y;vRoof=aP.y;vRT=aP.y*step(.999,position.y);vRL=vec4(position.xz*isc.xz,isc.xz*aP.z*.5);`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uTime,uSol;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof,vRT;varying vec4 vRL;float bx(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return step(max(d.x,d.y),0.);}float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float kind=vR.w;float sd=vR.y;
    if(vRoof>.5){vec2 q=vWP.xz;float gr=vR.z;
@@ -425,7 +425,19 @@ renew.noScale=true;
     vec3 roof=vec3(.62,.62,.6);vec3 sol=mix(vec3(.09,.15,.3),vec3(.75,.77,.8),fr);vec3 grn=vec3(.2,.34,.17)*(.75+.5*rh(floor(q/3.)));
     float useSol=uSol*(1.-gr)*step(.5,rh(vec2(sd,7.)));
     diffuseColor.rgb=mix(mix(roof,sol,useSol),grn,gr);metalnessFactor=useSol*.6;roughnessFactor=mix(.9,.3,useSol);
-    totalEmissiveRadiance+=uNight*gr*vec3(1.,.8,.5)*.06;}
+    totalEmissiveRadiance+=uNight*gr*vec3(1.,.8,.5)*.06;
+    // 超高層の屋上: 100m超は緊急離着陸場(H)、それ以外や屋上が狭いものは緊急救助用スペース(R)。東京消防庁の基準で緑の地に黄色の表示
+    float mr=min(vRL.z,vRL.w),big=step(100.,vTop)*step(9.,mr);
+    if(kind<.5&&vRT>.5&&vG>.99&&mr>5.5){float hf=mix(min(mr*.8,5.5),min(mr*.85,10.),big);vec2 p=vRL.xy/hf;vec2 ap=abs(p);
+     if(max(ap.x,ap.y)<1.){float rr=length(p);float ring=step(.6,rr)*step(rr,.68);float brd=step(.93,max(ap.x,ap.y));
+      float hl=max(max(bx(p,vec2(-.27,0.),vec2(.05,.38)),bx(p,vec2(.27,0.),vec2(.05,.38))),bx(p,vec2(0.),vec2(.27,.05)));
+      vec2 rq=p-vec2(-.04,-.17);float rb=step(.11,length(rq))*step(length(rq),.2)*step(-.04,rq.x);
+      float rl=max(max(bx(p,vec2(-.22,0.),vec2(.05,.38)),max(bx(p,vec2(-.13,-.37),vec2(.09,.04)),bx(p,vec2(-.13,.03),vec2(.09,.04)))),rb);
+      vec2 dg=p-vec2(-.04,.07);float lg=step(abs(dg.x*.89-dg.y*.45),.045)*step(0.,dg.y)*step(dg.y,.31);rl=max(rl,lg);
+      float yel=max(max(ring,brd*big),mix(rl,hl,big));
+      diffuseColor.rgb=mix(vec3(.19,.34,.24),vec3(.93,.78,.16),yel);metalnessFactor=0.;roughnessFactor=.85;
+      vec2 lq=abs(ap-vec2(1.));float lt=min(min(length(lq),length(vec2(ap.x,ap.y-1.))),length(vec2(ap.x-1.,ap.y)))*hf;
+      totalEmissiveRadiance+=uNight*big*vec3(1.,.78,.2)*2.5*(1.-smoothstep(.25,.55,lt));}}}
    else{float fh=kind>.5&&kind<1.5?5.:4.2;float fl=vT.y/fh;float fx=fract(vT.x),fy=fract(fl);
     float aa=clamp(max(fwidth(vT.x),fwidth(fl))*3.-.4,0.,1.);
     float mul=smoothstep(.86,.95,abs(fx-.5)*2.);float spd=1.-smoothstep(.12,.22,fy);
