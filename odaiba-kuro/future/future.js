@@ -10,7 +10,7 @@ const wait=f=>new Promise(r=>{const k=()=>{const v=f();if(v)r(v);else setTimeout
 const FUT=await wait(()=>window.FUT);
 const cam=FUT.cam,MAP=FUT.MAP,DAY=FUT.DAY,ctl=MAP.ctl;
 const MOB=matchMedia('(pointer:coarse)').matches;
-const [D,roofBuf]=await Promise.all([fetch('future/data.json?v=2').then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}),fetch('future/roof.bin?v=1').then(r=>{if(!r.ok)throw new Error('roof '+r.status);return r.arrayBuffer()})]);
+const [D,roofBuf]=await Promise.all([fetch('future/data.json?v=1').then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}),fetch('future/roof.bin?v=1').then(r=>{if(!r.ok)throw new Error('roof '+r.status);return r.arrayBuffer()})]);
 const FG=new T.Group();FG.name='future';FG.scale.setScalar(.1);FUT.scene.add(FG);
 const scene=FG;// 以下の scene.add はすべて未来のグループに入る
 const U={night:{value:0},time:{value:0},solar:{value:0},ry:{value:0}};
@@ -200,7 +200,7 @@ function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(t
    vec3 metal=vec3(.80,.84,.86);
    float gb=${green?'step(.82,fract(fl/7.))*(1.-step(.97,fract(fl/7.)))':'0.'};
    vec3 base=diffuseColor.rgb*mix(.75,1.15,vT.z);
-   diffuseColor.rgb=mix(base,metal,edge);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.33,.17)*(.7+.6*th1(floor(vec2(vT.x*.5,fl)))),gb);
+   diffuseColor.rgb=mix(base,metal,edge)*mix(.65,1.,smoothstep(0.,26.,vT.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.33,.17)*(.7+.6*th1(floor(vec2(vT.x*.5,fl)))),gb);
    metalnessFactor=mix(metalnessFactor,.6,edge);metalnessFactor*=1.-gb;roughnessFactor=mix(roughnessFactor,.32,edge);roughnessFactor=mix(roughnessFactor,.95,gb);
    vec2 cell=floor(vec2(vT.x,fl));float rr=th1(cell),lit=step(${warm?'.42':'.52'},rr)*(1.-spd)*(1.-mul)*(1.-gb);
    vec3 wc=mix(vec3(1.,.80,.56),vec3(.92,.95,1.),step(.82,rr));
@@ -416,7 +416,7 @@ renew.noScale=true;
   .replace('#include <begin_vertex>',`#include <begin_vertex>
   vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
   float g=smoothstep(aR.x-.3,aR.x+1.7,uRY);vG=g;transformed.y=min(transformed.y,g);if(g<.004)transformed=vec3(0.);
-  float per=2.*(isc.x+isc.z)*aP.z*.92;vT=vec3(aP.x*per/3.6,transformed.y*isc.y,transformed.y);vR=aR;vTop=g*isc.y;vRoof=aP.y;`);
+  float per=2.*(isc.x+isc.z)*aP.z*.92;float colw=3.+fract(aR.y*7.13)*1.6;vT=vec3(aP.x*per/colw,transformed.y*isc.y,transformed.y);vR=aR;vTop=g*isc.y;vRoof=aP.y;`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uTime,uSol;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof;float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float kind=vR.w;float sd=vR.y;
@@ -429,16 +429,20 @@ renew.noScale=true;
    else{float fh=kind>.5&&kind<1.5?5.:4.2;float fl=vT.y/fh;float fx=fract(vT.x),fy=fract(fl);
     float aa=clamp(max(fwidth(vT.x),fwidth(fl))*3.-.4,0.,1.);
     float mul=smoothstep(.86,.95,abs(fx-.5)*2.);float spd=1.-smoothstep(.12,.22,fy);
+    float rib=kind<.5?step(fract(sd*3.7),.33):0.;
+    float spr=rib*(1.-smoothstep(.34,.4,fy));mul*=1.-rib*.7;spd=max(spd*(1.-rib),spr);
     float edge=mix(max(mul*.85,spd*.9),.32,aa);
     float gb=kind>1.5?step(.78,fract(fl/3.))*(1.-step(.97,fract(fl/3.))):0.;
-    vec3 metal=kind>.5&&kind<1.5?vec3(.86,.83,.78):vec3(.80,.84,.86);
+    vec3 metal=kind>.5&&kind<1.5?vec3(.86,.83,.78):mix(vec3(.80,.84,.86),vec3(.9,.9,.88),rib);
     diffuseColor.rgb=mix(diffuseColor.rgb,metal,edge);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.36,.18)*(.7+.6*rh(floor(vec2(vT.x*.5,fl)))),gb);
     metalnessFactor=mix(metalnessFactor,.55,edge)*(1.-gb);roughnessFactor=mix(mix(roughnessFactor,.32,edge),.95,gb);
     vec2 cell=floor(vec2(vT.x,fl));float r=rh(cell+sd*31.);float lit=step(kind>.5&&kind<1.5?.25:.5,r)*(1.-spd)*(1.-mul)*(1.-gb);
     vec3 wc=mix(vec3(1.,.8,.56),vec3(.92,.95,1.),step(.8,r));
     totalEmissiveRadiance+=uNight*mix(lit*(.3+r*.8),.2,aa)*wc;
-    totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.1;}
+    totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.1;
+    diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,22.,vT.y));
+    float crown=kind<.5?smoothstep(.955,.975,vT.z)*step(vT.z,.9655)*step(110.,vTop):0.;totalEmissiveRadiance+=uNight*crown*vec3(.85,.93,1.)*.9;}
    if(vG<.999){float band=smoothstep(vTop-7.,vTop-.5,vT.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.72,.7),band*.8);metalnessFactor*=1.-band;roughnessFactor=mix(roughnessFactor,.8,band);
     totalEmissiveRadiance+=band*vec3(1.,.9,.7)*(.05+uNight*.6)*step(.5,fract(vT.x*.5+uTime*.3));}}`)
   .replace('#include <common>','#include <common>\nvarying vec3 vWP;');
