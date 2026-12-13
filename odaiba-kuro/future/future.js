@@ -198,7 +198,20 @@ const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央�
  pg.castShadow=true;g.add(pg);
  box(48,9,18,M.white,H2.x+70,H2.y+4.5,H2.z-30,0,g);box(48.5,.6,18.5,M.steel,H2.x+70,H2.y+9.2,H2.z-30,0,g);
  for(let i=0;i<6;i++)box(12,3,2.6,new T.MeshStandardMaterial({color:C('#e9edf0'),roughness:.5}),H2.x+52+i*7,H2.y+1.5,H2.z-8,PI/2,g);
- const tg=new T.CylinderGeometry(2.2,2.2,16,16).rotateZ(PI/2);for(let i=0;i<4;i++){const t=new T.Mesh(tg,M.white);t.position.set(H2.x+70,H2.y+3,H2.z+18+i*6);t.castShadow=true;g.add(t)}
+ // 水素の貯蔵タンク: 両端が丸い横置きの円筒を、2つの鞍の台で受ける。上に安全弁の細い管
+ const tg=mergeC([[new T.CylinderGeometry(2.2,2.2,14,20).rotateZ(PI/2),'#f1f2f0'],[new T.SphereGeometry(2.2,20,12).scale(.45,1,1).translate(7,0,0),'#f1f2f0'],[new T.SphereGeometry(2.2,20,12).scale(.45,1,1).translate(-7,0,0),'#f1f2f0'],
+  [new T.BoxGeometry(.8,1.6,4).translate(-4.5,-1.9,0),'#8e969d'],[new T.BoxGeometry(.8,1.6,4).translate(4.5,-1.9,0),'#8e969d'],[new T.CylinderGeometry(.08,.08,1.4,6).translate(0,2.8,0),'#c9ccce'],[new T.BoxGeometry(14,.12,.12).translate(0,-.4,2.25),'#2f6fb0']]);
+ const tkm=new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.2});
+ for(let i=0;i<4;i++){const t=new T.Mesh(tg,tkm);t.position.set(H2.x+70,H2.y+3,H2.z+18+i*6);t.castShadow=true;g.add(t)}
+ // 建物の細部: 上の換気ガラリの帯、正面のシャッター3つ、屋上の室外機
+ box(48.3,1.4,18.3,new T.MeshStandardMaterial({color:C('#c4cace'),roughness:.6}),H2.x+70,H2.y+7.2,H2.z-30,0,g);
+ for(let i=0;i<3;i++)box(4.6,5.2,.2,new T.MeshStandardMaterial({color:C('#9aa3ab'),roughness:.5,metalness:.3}),H2.x+52+i*14,H2.y+2.6,H2.z-39.05,0,g);
+ for(let i=0;i<5;i++)box(3.2,1.6,2.4,M.steel,H2.x+54+i*8,H2.y+10.3,H2.z-26,0,g);
+ // 水を分ける装置のコンテナの上に冷却ファン、コンテナとタンクのあいだに配管の棚
+ for(let i=0;i<6;i++)box(2.2,.6,2,new T.MeshStandardMaterial({color:C('#5c656d'),roughness:.6}),H2.x+52+i*7,H2.y+3.3,H2.z-8,0,g);
+ for(const x of[44,56,68,80,92])box(.3,4.6,.3,M.steel,H2.x+x,H2.y+2.3,H2.z+4,0,g);
+ box(50,.25,1.6,M.steel,H2.x+68,H2.y+4.6,H2.z+4,0,g);
+ for(const[dz,c]of[[-.4,'#d7d9da'],[.4,'#2f6fb0']]){const p=new T.Mesh(new T.CylinderGeometry(.18,.18,50,8).rotateZ(PI/2),new T.MeshStandardMaterial({color:C(c),roughness:.4,metalness:.4}));p.position.set(H2.x+68,H2.y+5,H2.z+4+dz);g.add(p)}
  const pipe=[];for(const p of[[H2.x+70,H2.z-40],[2900,2950],[2600,1900],[2200,900],[1700,200],[1400,-100]])pipe.push(V(p[0],Math.max(3,groundY(p[0],p[1]))+2,p[1]));
  g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pipe),120,2.5,6,false),glow(0x7fd0ff,.5)))})();
 // 泳げる海: お台場海浜公園の砂浜の前に、浮きのロープで囲った遊泳区域。泳ぐ人・浮き輪、砂浜にパラソル・タオル・監視台
