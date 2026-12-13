@@ -10,10 +10,10 @@ const wait=f=>new Promise(r=>{const k=()=>{const v=f();if(v)r(v);else setTimeout
 const FUT=await wait(()=>window.FUT);
 const cam=FUT.cam,MAP=FUT.MAP,DAY=FUT.DAY,ctl=MAP.ctl;
 const MOB=matchMedia('(pointer:coarse)').matches;
-const [D,roofBuf]=await Promise.all([fetch('future/data.json?v=1').then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}),fetch('future/roof.bin?v=1').then(r=>{if(!r.ok)throw new Error('roof '+r.status);return r.arrayBuffer()})]);
+const [D,roofBuf]=await Promise.all([fetch('future/data.json?v=2').then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}),fetch('future/roof.bin?v=1').then(r=>{if(!r.ok)throw new Error('roof '+r.status);return r.arrayBuffer()})]);
 const FG=new T.Group();FG.name='future';FG.scale.setScalar(.1);FUT.scene.add(FG);
 const scene=FG;// 以下の scene.add はすべて未来のグループに入る
-const U={night:{value:0},time:{value:0},solar:{value:0}};
+const U={night:{value:0},time:{value:0},solar:{value:0},ry:{value:0}};
 // 地面の高さ: kuroの地形(DEM)があればそれ、なければkuroの陸の板(4.5m)
 function groundY(x,z){const d=FUT.demH(x/10,z/10);return d!=null&&isFinite(d)?Math.max(.5,d*10):4.5}
 // 金属・ガラスの映り込み(空のグラデーションから作る)
@@ -394,6 +394,96 @@ vec3 scn(int k,vec3 d,float t){
  sphere.tick=t=>{const ph=t/18,k=Math.floor(ph)%4,f=ph%1;A.setRGB(...K[k]);B2.setRGB(...K[(k+1)%4]);sphCol.copy(A).lerp(B2,f>.85?(f-.85)/.15:0)}})();
 // SFの建物が建つ場所の今の建物は、建つ年に消す
 
+// 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
+// D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色]
+const RN=D.rn||[];
+const renew=item({p:2,y:2030,name:'古いビルの建て替え',fact:'今の街の建物のうち、建った年が古いものから順に、新しいビルに建て替わる(想像)。芝浦の古い倉庫やビルから始まり、2060〜70年代には台場・青海・有明の1990年代の建物も建て替わる。形はガラスの超高層、低い店の階と屋上の庭、段々に緑のある中低層。屋上にはソーラーか庭。年・高さ・形は想像で、ビッグサイトなど大きな名所は残す',lab:V(-1950,200,-200),view:vw(-1900,40,-150,900,520,950)});
+renew.noScale=true;
+(()=>{
+ // 角の丸い四角の断面(1×1)。tiers=[[下,上,大きさ]...]で段々にする
+ function prism(tiers){const ring=[],rc=.13,ns=3;for(let q=0;q<4;q++){const cx=(q===0||q===3)?.5-rc:-.5+rc,cz=q<2?.5-rc:-.5+rc,a0=q*PI/2;for(let i=0;i<=ns;i++){const a=a0+i/ns*PI/2;ring.push([cx+Math.cos(a)*rc,cz+Math.sin(a)*rc,Math.cos(a),Math.sin(a)])}}
+  ring.push(ring[0]);let L=[0];for(let i=1;i<ring.length;i++)L.push(L[i-1]+Math.hypot(ring[i][0]-ring[i-1][0],ring[i][1]-ring[i-1][1]));const tot=L[L.length-1];
+  const pos=[],nor=[],ap=[],idx=[];let v=0;
+  for(const[y0,y1,s]of tiers){const b=v;for(let i=0;i<ring.length;i++){const[x,z,nx,nz]=ring[i];for(const y of[y0,y1]){pos.push(x*s,y,z*s);nor.push(nx,0,nz);ap.push(L[i]/tot,0,s)}v+=2}
+   for(let i=0;i<ring.length-1;i++){const a=b+i*2;idx.push(a,a+1,a+2,a+2,a+1,a+3)}
+   const c=v;pos.push(0,y1,0);nor.push(0,1,0);ap.push(0,1,s);v++;for(let i=0;i<ring.length;i++){const[x,z]=ring[i];pos.push(x*s,y1,z*s);nor.push(0,1,0);ap.push(0,1,s);v++}
+   for(let i=0;i<ring.length-1;i++)idx.push(c,c+2+i,c+1+i)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('aP',new T.Float32BufferAttribute(ap,3));g.setIndex(idx);return g}
+ const gStep=prism([[0,.64,1],[.64,.88,.8],[.88,.965,.6],[.965,1,.42]]),gPlain=prism([[0,.97,1],[.97,1,.93]]),gTer=prism([[0,.4,1],[.4,.72,.9],[.72,1,.8]]);
+ const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.08,metalness:.9,envMapIntensity:1.2});mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'renew';
+ mat.onBeforeCompile=s=>{s.uniforms.uRY=U.ry;s.uniforms.uNight=U.night;s.uniforms.uTime=U.time;s.uniforms.uSol=U.solar;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aP;attribute vec4 aR;uniform float uRY;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof;')
+  .replace('#include <begin_vertex>',`#include <begin_vertex>
+  vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+  float g=smoothstep(aR.x-.3,aR.x+1.7,uRY);vG=g;transformed.y=min(transformed.y,g);if(g<.004)transformed=vec3(0.);
+  float per=2.*(isc.x+isc.z)*aP.z*.92;vT=vec3(aP.x*per/3.6,transformed.y*isc.y,transformed.y);vR=aR;vTop=g*isc.y;vRoof=aP.y;`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uTime,uSol;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof;float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {float kind=vR.w;float sd=vR.y;
+   if(vRoof>.5){vec2 q=vWP.xz;float gr=vR.z;
+    vec2 sq=q/vec2(2.2,1.3);vec2 f=abs(fract(sq)-.5);float fr=smoothstep(.42,.48,max(f.x,f.y));
+    vec3 roof=vec3(.62,.62,.6);vec3 sol=mix(vec3(.09,.15,.3),vec3(.75,.77,.8),fr);vec3 grn=vec3(.2,.34,.17)*(.75+.5*rh(floor(q/3.)));
+    float useSol=uSol*(1.-gr)*step(.5,rh(vec2(sd,7.)));
+    diffuseColor.rgb=mix(mix(roof,sol,useSol),grn,gr);metalnessFactor=useSol*.6;roughnessFactor=mix(.9,.3,useSol);
+    totalEmissiveRadiance+=uNight*gr*vec3(1.,.8,.5)*.06;}
+   else{float fh=kind>.5&&kind<1.5?5.:4.2;float fl=vT.y/fh;float fx=fract(vT.x),fy=fract(fl);
+    float aa=clamp(max(fwidth(vT.x),fwidth(fl))*3.-.4,0.,1.);
+    float mul=smoothstep(.86,.95,abs(fx-.5)*2.);float spd=1.-smoothstep(.12,.22,fy);
+    float edge=mix(max(mul*.85,spd*.9),.32,aa);
+    float gb=kind>1.5?step(.78,fract(fl/3.))*(1.-step(.97,fract(fl/3.))):0.;
+    vec3 metal=kind>.5&&kind<1.5?vec3(.86,.83,.78):vec3(.80,.84,.86);
+    diffuseColor.rgb=mix(diffuseColor.rgb,metal,edge);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.36,.18)*(.7+.6*rh(floor(vec2(vT.x*.5,fl)))),gb);
+    metalnessFactor=mix(metalnessFactor,.55,edge)*(1.-gb);roughnessFactor=mix(mix(roughnessFactor,.32,edge),.95,gb);
+    vec2 cell=floor(vec2(vT.x,fl));float r=rh(cell+sd*31.);float lit=step(kind>.5&&kind<1.5?.25:.5,r)*(1.-spd)*(1.-mul)*(1.-gb);
+    vec3 wc=mix(vec3(1.,.8,.56),vec3(.92,.95,1.),step(.8,r));
+    totalEmissiveRadiance+=uNight*mix(lit*(.3+r*.8),.2,aa)*wc;
+    totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.1;}
+   if(vG<.999){float band=smoothstep(vTop-7.,vTop-.5,vT.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.72,.7),band*.8);metalnessFactor*=1.-band;roughnessFactor=mix(roughnessFactor,.8,band);
+    totalEmissiveRadiance+=band*vec3(1.,.9,.7)*(.05+uNight*.6)*step(.5,fract(vT.x*.5+uTime*.3));}}`)
+  .replace('#include <common>','#include <common>\nvarying vec3 vWP;');
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;')};
+ const TINT=['#557488','#8797a3','#9a8a70','#527f7a'].map(C),POD=C('#cdc4b5'),TER=C('#d9d6cf');
+ const lists={s:[],p:[],t:[]};
+ for(const[b,x,z,w,d,ang,base,H,yr,ci]of RN){const sd=(b*.6180339)%1;
+  if(H>=55){const ph=Math.min(18,H*.18);lists.p.push({x,z,y:base,w:w*.94,d:d*.94,h:ph,ang,R:[yr,sd,.5<sd?1:0,1],c:POD});
+   const tw=Math.min(w*.62,Math.max(22,H*.32)),td=Math.min(d*.66,tw);lists[H>110?'s':'p'].push({x,z,y:base,w:tw,d:Math.max(14,td),h:H,ang,R:[yr,sd,0,0],c:TINT[ci]})}
+  else lists.t.push({x,z,y:base,w:w*.9,d:d*.9,h:H,ang,R:[yr,sd,sd<.6?1:0,2],c:sd<.5?TER:TINT[ci]})}
+ const O=new T.Object3D();
+ for(const[key,geo]of[['s',gStep],['p',gPlain],['t',gTer]]){const L=lists[key];if(!L.length)continue;
+  const g=geo.clone(),aR=new Float32Array(L.length*4);const m=new T.InstancedMesh(g,mat,L.length);
+  L.forEach((o,i)=>{O.position.set(o.x,o.y-.4,o.z);O.rotation.set(0,-o.ang,0);O.scale.set(o.w,o.h,o.d);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,o.c);aR.set(o.R,i*4)});
+  g.setAttribute('aR',new T.InstancedBufferAttribute(aR,4));m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;renew.g.add(m)}
+ // 建てている間のタワークレーン(黄色と白の柱と腕)と、高いビルの屋上の赤い航空障害灯(60m以上、夜に点滅)
+ {const tall=[...lists.s,...lists.p,...lists.t].filter(o=>o.R[3]!==1&&o.h>=40);
+  const cg=(()=>{const pos=[],aj=[],idx=[];const bx=(x0,x1,y0,y1,z0,z1,j)=>{const b=pos.length/3;for(const y of[y0,y1])for(const[x,z]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){pos.push(x,y,z);aj.push(j)}
+    for(let i=0;i<4;i++){const a=b+i,c=b+(i+1)%4;idx.push(a,c,a+4,c,c+4,a+4)}idx.push(b+4,b+5,b+6,b+4,b+6,b+7)};
+   bx(-1.1,1.1,0,1,-1.1,1.1,0);bx(-14,48,-.6,.8,-.9,.9,1);bx(-14,-6,-2.5,-.6,-1.8,1.8,1);bx(-.9,.9,.8,9,-.9,.9,1);
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aJ',new T.Float32BufferAttribute(aj,1));g.setIndex(idx);g.computeVertexNormals();return g})();
+  const n=tall.length,ci=new Float32Array(n*4),cm=new T.InstancedMesh(cg,new T.ShaderMaterial({uniforms:{uRY:U.ry,uN:U.night},
+   vertexShader:`attribute float aJ;attribute vec4 aC;uniform float uRY;varying float vJ,vY;void main(){float g=smoothstep(aC.x-.3,aC.x+1.7,uRY);vec3 p=position;float top=g*aC.y+14.;
+    if(g<.002||g>.995){gl_Position=vec4(0.,0.,2.,1.);return;}if(aJ<.5)p.y*=top;else p.y+=top;vJ=aJ;vY=p.y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);}`,
+   fragmentShader:`uniform float uN;varying float vJ,vY;void main(){vec3 c=mix(vec3(.95,.72,.12),vec3(.92,.92,.9),step(.5,fract(vY/6.)))*(1.-uN*.8);gl_FragColor=vec4(c,1.);}`}),n);
+  tall.forEach((o,i)=>{const a=-o.ang+(o.R[1]*6.28),c=Math.cos(-o.ang),s=Math.sin(-o.ang),ox=o.w*.5+5;O.position.set(o.x+c*ox,o.y,o.z-s*ox);O.rotation.set(0,a,0);O.scale.set(1,1,1);O.updateMatrix();cm.setMatrixAt(i,O.matrix);ci.set([o.R[0],o.h,0,0],i*4)});
+  cg.setAttribute('aC',new T.InstancedBufferAttribute(ci,4));cm.frustumCulled=false;renew.g.add(cm);
+  const hi=tall.filter(o=>o.h>=60),pp=new Float32Array(hi.length*3),py=new Float32Array(hi.length);hi.forEach((o,i)=>{pp.set([o.x,o.y+o.h+1.5,o.z],i*3);py[i]=o.R[0]});
+  const ag=new T.BufferGeometry();ag.setAttribute('position',new T.BufferAttribute(pp,3));ag.setAttribute('aY',new T.BufferAttribute(py,1));
+  const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uRY:U.ry,uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:`attribute float aY;uniform float uRY,uT;varying float vA;void main(){float on=step(aY+1.7,uRY);vec4 mv=modelViewMatrix*vec4(position,1.);vA=on*pow(.5+.5*sin(uT*2.2+aY*1.7),3.);
+    gl_PointSize=on*clamp(3200./-mv.z,2.,14.);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));
+  ap.frustumCulled=false;renew.g.add(ap)}
+ // 建て替えの順(古い年から)。消す今の建物の番号
+ renew.order=RN.map(r=>[r[8],r[0]]).sort((a,b)=>a[0]-b[0]);
+})();
+// ソーラーの屋根のうち、建て替わる建物に載っていたものは、建て替えの年に消す
+(()=>{const mesh=solar.g.children[0];if(!mesh||!RN.length)return;const p=mesh.geometry.attributes.position.array,n=p.length/9,ay=new Float32Array(p.length/3);
+ const R=RN.map(([b,x,z,w,d,a,,,yr])=>({x,z,c:Math.cos(a),s:Math.sin(a),hw:w/2+3,hd:d/2+3,yr}));
+ for(let t=0;t<n;t++){const cx=(p[t*9]+p[t*9+3]+p[t*9+6])/3,cz=(p[t*9+2]+p[t*9+5]+p[t*9+8])/3;let y=0;
+  for(const r of R){const dx=cx-r.x,dz=cz-r.z;if(Math.abs(dx)>200||Math.abs(dz)>200)continue;const u=dx*r.c+dz*r.s,v=-dx*r.s+dz*r.c;if(Math.abs(u)<r.hw&&Math.abs(v)<r.hd){y=r.yr;break}}
+  ay[t*3]=ay[t*3+1]=ay[t*3+2]=y}
+ mesh.geometry.setAttribute('aRY',new T.BufferAttribute(ay,1));const m=mesh.material,ob=m.onBeforeCompile;
+ m.onBeforeCompile=s=>{ob(s);s.uniforms.uRY=U.ry;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aRY;uniform float uRY;').replace('#include <begin_vertex>','#include <begin_vertex>\nif(aRY>0.&&uRY>aRY-.3)transformed=vec3(0.);')}})();
 
 /* ---------- 画面(タブ・説明・ツアー) ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -459,8 +549,8 @@ const SF_SRC=[['②光る球の劇場の寸法(ラスベガスのSphere)','https
 const MODES=[
  {name:'今の街',ac:'#ffffff',txt:'いま作り込んでいるお台場そのものです(PLATEAUの写真付きの建物、国土地理院の地形と航空写真、ゆりかもめ、アクアシンフォニーなど)。右上のボタンで名前・昼夜・ゆりかもめの乗車ができます。上のタブを押すと、この街から未来の案に変わります。',view:[[-2300,1150,2100],[150,0,-150]]},
  {name:'① 本物の計画どおりの未来',ac:'#3fe0b0',txt:'今の街はそのままに、東京都の「東京ベイeSGプロジェクト」と臨海地下鉄の計画にある中身を、決まっている場所に置いた案です。年は計画の目標年。場所が発表されていないものは「想定」と書いています。項目を押すとその場所へ飛びます。',view:[[-1500,1700,2000],[1000,0,-400]]},
- {name:'② 想像のSF都市',ac:'#62d8ff',txt:'今の街から始めて、倉庫や低い建物の跡にSFの建物が建った想像の姿です。今ある名所(ビッグサイト・テレコムセンターなど)は残し、フジテレビ本社ビルの跡には光る球の劇場が建ちます。超高層どうしをガラスのチューブが結び、空飛ぶクルマの群れが流れ、西の海には輪の都市、空には島が浮かびます。夜にするといちばん映えます。',view:[[-1700,700,2700],[800,250,-100]]},
- {name:'③ 時間で変わる街',ac:'#ffc04a',txt:'スライダーで年を動かすと、今の街から①の計画が順に現れ、2055年ごろからは②の想像が加わります。SFの建物が建つ場所の今の建物は、その年に消えます。',view:[[-2400,1500,2400],[400,100,-200]]},
+ {name:'② 想像のSF都市',ac:'#62d8ff',txt:'今の街から始めて、倉庫や低い建物の跡にSFの建物が建った想像の姿です。今ある名所(ビッグサイト・テレコムセンターなど)は残し、フジテレビ本社ビルの跡には光る球の劇場が建ちます。超高層どうしをガラスのチューブが結び、空飛ぶクルマの群れが流れ、西の海には輪の都市、空には島が浮かびます。古いビルは新しいビルに建て替わります。夜にするといちばん映えます。',view:[[-1700,700,2700],[800,250,-100]]},
+ {name:'③ 時間で変わる街',ac:'#ffc04a',txt:'スライダーで年を動かすと、今の街から①の計画が順に現れ、2055年ごろからは②の想像が加わります。SFの建物が建つ場所の今の建物は、その年に消えます。今の街の建物は、建った年が古いものから順に新しいビルへ建て替わっていきます(芝浦から始まり、2060年代には台場・青海・有明へ)。',view:[[-2400,1500,2400],[400,100,-200]]},
 ];
 let mode=0,year=2026,playing=false;
 const sheet=$('#fsheet'),sc=$('#fsc');
@@ -490,7 +580,7 @@ function viewTo([p,t]){const t1=toU(t),p1=toU(p);if(innerWidth<innerHeight)p1.su
 let flyAnim=null;
 function offRide(){if(document.body.classList.contains('ridemode')){const b=$('#mapyuri');if(b)b.click()}}
 function fly(v){offRide();const[p1,t1]=viewTo(v);flyAnim={p0:cam.position.clone(),t0:ctl.target.clone(),p1,t1,s:performance.now()}}
-let modeT=0;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;$$('#ftabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===i));if(i===3)year=2026;playing=i===3;render();fly(MODES[i].view)}
+let modeT=0,rySw=2026;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;rySw=2026;$$('#ftabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===i));if(i===3)year=2026;playing=i===3;render();fly(MODES[i].view)}
 $$('#ftabs button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
 $('#fgrab').onclick=()=>{sheet.classList.toggle('min');$('#fshs').textContent=sheet.classList.contains('min')?'ひらく':'たたむ'};
 
@@ -509,10 +599,10 @@ const byName=n=>ITEMS.find(i=>i.name===n);
 function tourList(m){
  if(m===0)return S0.map(s=>({...s,v:s.view}));
  if(m===1)return ITEMS.filter(i=>i.p===1).sort((a,b)=>a.y-b.y).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}));
- if(m===2){const order=['光る球の劇場','ガラスのチューブ','しなやかな超高層','1000mタワー','海に浮かぶ輪の都市','空に浮かぶ島','空飛ぶクルマの群れ','光の看板','光の道','浮かぶ街','空中の道路','光の輪'];
+ if(m===2){const order=['光る球の劇場','古いビルの建て替え','ガラスのチューブ','しなやかな超高層','1000mタワー','海に浮かぶ輪の都市','空に浮かぶ島','空飛ぶクルマの群れ','光の看板','光の道','浮かぶ街','空中の道路','光の輪'];
   return order.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}))}
- const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','光の道','光る球の劇場','浮かぶ街','しなやかな超高層','ガラスのチューブ','海に浮かぶ輪の都市','1000mタワー','光の輪'];
- return[{name:'2026年 今の街',fact:'ここから年を進めながら回ります',v:MODES[3].view,yr:2026},...pick.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62),yr:Math.min(2080,i.y+1)}))]}
+ const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','古いビルの建て替え','光の道','光る球の劇場','浮かぶ街','しなやかな超高層','ガラスのチューブ','海に浮かぶ輪の都市','1000mタワー','光の輪'];
+ return[{name:'2026年 今の街',fact:'ここから年を進めながら回ります',v:MODES[3].view,yr:2026},...pick.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62),yr:i===renew?2054:Math.min(2080,i.y+1)}))]}
 let tour=null;
 function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=stopTour}
 function goStop(i){const s=tour.list[i];tour.i=i;const[p1,t1]=viewTo(s.v);
@@ -541,6 +631,10 @@ function applyHide(bids,hid,txs){for(const tx of txs){const dta=tx.image.data;le
 function syncSites(){const txs=texs();const fresh=txs.length!==texN;texN=txs.length;
  for(const it of ITEMS){if(!it.sites||!it.sites.length)continue;const h=it.k>.3;if(fresh||HID.get(it)!==h){HID.set(it,h);applyHide(it.sites.filter(b=>b>=0),h,txs)}}}
 
+// 建て替わる今の建物を消す(新しいビルが建ち始める年に)
+let rnN=0,rnTx=-1;function syncRenew(){const txs=texs(),ry=U.ry.value,o=renew.order;let n=0;while(n<o.length&&ry>o[n][0]-.3)n++;
+ if(txs.length!==rnTx){rnTx=txs.length;if(rnN)applyHide(o.slice(0,rnN).map(e=>e[1]),true,txs)}
+ if(n>rnN)applyHide(o.slice(rnN,n).map(e=>e[1]),true,txs);else if(n<rnN)applyHide(o.slice(n,rnN).map(e=>e[1]),false,txs);rnN=n}
 /* ---------- 金属の映り込み(昼は強く、夜は弱く) ---------- */
 const MET=[];FG.traverse(o=>{for(const m of[].concat(o.material||[]))if(m&&m.isMeshStandardMaterial&&m.metalness>.25&&!MET.includes(m)){m.envMap=ENV;m.userData.ei=m.envMapIntensity;m.needsUpdate=true;MET.push(m)}});
 
@@ -564,7 +658,9 @@ window.FUTF=(dtIn,tIn)=>{
   it.k+=(k-it.k)*Math.min(1,dt*3);if(Math.abs(k-it.k)<.002)it.k=k;
   const v=it.k>.01;it.g.visible=v;if(v&&!it.noScale)it.g.scale.y=Math.max(.001,it.k);if(it.tick&&v)it.tick(t)}
  U.solar.value=solar.k;
- syncSites();
+ // 建て替えの年(③はスライダーの年、②は開いたときに2026年から一気に進める)
+ if(mode===2)rySw=Math.min(2081,rySw+dt*20);U.ry.value=mode===3?yr:mode===2?rySw:0;
+ syncSites();syncRenew();
  // フジテレビ(kuroの手作りの建物と球体展望室)は、光る球の劇場が建つと消える
  if(sphere.k>.5){if(window.FUJI)FUJI.visible=false;if(window.FUJISPH)FUJISPH.visible=false}
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
