@@ -93,7 +93,7 @@ function sfMat(col){const m=new T.MeshStandardMaterial({color:C(col||'#cfdbe3'),
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uNight;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   float ln=smoothstep(.9,1.,fract(vWP.y/12.));float lf=clamp(fwidth(vWP.y/12.)*5.-.3,0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.16,.2),ln*.6);
-  totalEmissiveRadiance+=mix(ln,.12,lf)*vec3(.35,.85,1.)*(.12+uNight*1.6);`)};return m}
+  totalEmissiveRadiance+=mix(ln,.12,lf)*vec3(.35,.85,1.)*uNight*1.4;`)};return m}
 const SFM=sfMat(),SFM2=sfMat('#b7c6d2');
 function twist(w,h,tw,taper,seg){const g=new T.BoxGeometry(w,h,w,1,seg||48,1);g.translate(0,h/2,0);const p=g.attributes.position;
  for(let i=0;i<p.count;i++){const y=p.getY(i),t=y/h,a=tw*t,s=1-taper*t,x=p.getX(i)*s,z=p.getZ(i)*s;p.setXYZ(i,x*Math.cos(a)-z*Math.sin(a),y,x*Math.sin(a)+z*Math.cos(a))}
@@ -355,20 +355,22 @@ function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(t
  m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.uniforms.uTime=U.time;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aT;varying vec3 vT;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;uniform float uNight,uTime;float th1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec2 c2=floor(vec2(vT.x,vT.y/4.2));normal=normalize(normal+vec3(th1(c2)-.5,th1(c2+7.)-.5,0.)*.05);}')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float fl=vT.y/4.2;float fx=fract(vT.x),fy=fract(fl);
    float aa=clamp(max(fwidth(vT.x),fwidth(fl))*3.-.4,0.,1.);
    float mul=smoothstep(.86,.95,abs(fx-.5)*2.);float fin=step(.5,1.-abs(mod(floor(vT.x)+.5,6.)-.5)/.5)*mul;
    float spd=1.-smoothstep(.12,.2,fy);
-   float edge=mix(max(mul*.85,spd*.9),.32,aa);
-   vec3 metal=vec3(.80,.84,.86);
+   float mE=mix(mul*.85,.14,aa),sE=mix(spd*(1.-mul)*.9,.18,aa),edge=mE;
+   vec3 metal=vec3(.80,.84,.86),spc=vec3(.16,.19,.22);vec2 cell=floor(vec2(vT.x,fl));float pv=th1(cell*1.7+3.1);
    float gb=${green?'step(.82,fract(fl/7.))*(1.-step(.97,fract(fl/7.)))':'0.'};
-   vec3 base=diffuseColor.rgb*mix(.75,1.15,vT.z);
-   diffuseColor.rgb=mix(base,metal,edge)*mix(.65,1.,smoothstep(0.,26.,vT.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.33,.17)*(.7+.6*th1(floor(vec2(vT.x*.5,fl)))),gb);
-   metalnessFactor=mix(metalnessFactor,.6,edge);metalnessFactor*=1.-gb;roughnessFactor=mix(roughnessFactor,.32,edge);roughnessFactor=mix(roughnessFactor,.95,gb);
-   vec2 cell=floor(vec2(vT.x,fl));float rr=th1(cell),lit=step(${warm?'.42':'.52'},rr)*(1.-spd)*(1.-mul)*(1.-gb);
+   vec3 base=diffuseColor.rgb*mix(.75,1.15,vT.z)*(.92+.16*pv);
+   diffuseColor.rgb=mix(mix(base,spc,sE),metal,mE)*mix(.65,1.,smoothstep(0.,26.,vT.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.33,.17)*(.7+.6*th1(floor(vec2(vT.x*.5,fl)))),gb);
+   metalnessFactor=mix(mix(metalnessFactor,.3,sE),.6,mE);metalnessFactor*=1.-gb;roughnessFactor=mix(mix(roughnessFactor,.22,sE),.32,mE);roughnessFactor=mix(roughnessFactor,.95,gb);
+   float rr=th1(cell),lit=step(${warm?'.42':'.52'},rr)*(1.-spd)*(1.-mul)*(1.-gb);
    vec3 wc=mix(vec3(1.,.80,.56),vec3(.92,.95,1.),step(.82,rr));
    totalEmissiveRadiance+=uNight*mix(lit*(.35+rr*.8),.22,aa)*wc*(1.-smoothstep(.9,.97,vT.z));
+   totalEmissiveRadiance+=(1.-uNight)*lit*(1.-aa)*vec3(.9,.95,1.)*.018;
    totalEmissiveRadiance+=uNight*fin*(1.-aa*.5)*vec3(.55,.85,1.)*.55*(.6+.4*sin(vT.y*.02-uTime*.8));
    totalEmissiveRadiance+=uNight*smoothstep(.9,1.,vT.z)*vec3(.75,.92,1.)*.7;
    totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.12;}`)};return m}
@@ -427,9 +429,9 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
   const lip=new T.Mesh(new T.CylinderGeometry(r+1.2,r+1.2,1.2,64),M.white);lip.position.set(SP.x,SP.y+y+6.4,SP.z);g.add(lip);
   const e=new T.Mesh(new T.TorusGeometry(r+1.4,.6,6,96),glow(0x9fe3ff,.9));e.rotation.x=PI/2;e.position.set(SP.x,SP.y+y-6,SP.z);g.add(e)}
  const ant=new T.Mesh(new T.CylinderGeometry(.5,2.2,90,8),M.steel);ant.position.set(SP.x,SP.y+H+30,SP.z);g.add(ant);
- const tip=new T.Mesh(new T.SphereGeometry(3.5,12,8),glow(0xff5ad1,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
+ const tip=new T.Mesh(new T.SphereGeometry(2.2,12,8),glow(0xffffff,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
  const pz=new T.Mesh(new T.CircleGeometry(150,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#cfc9bd'),roughness:.9}));pz.position.set(SP.x,SP.y+.15,SP.z);pz.receiveShadow=true;g.add(pz);
- spire.tick=t=>{tip.scale.setScalar(1+.5*Math.max(0,Math.sin(t*3)))}})();
+ spire.tick=t=>{const f=(t%1.5)<.12;tip.visible=f;tip.scale.setScalar(f?1.6:1)}// 頂部の高光度航空障害灯: 白い閃光(約40回/分)})();
 const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の道に浮かぶ、細い輪のゲート(想像)。白い2本の輪を斜めの細い骨でつなぎ、ゆっくり回る。機体が通り抜けるたびに輪の中に光の波紋が広がり、夜は縁を光が走って海に映る。輪の上には赤い航空障害灯。北の海の上に3つ連なる門と、台場の上空・有明の上空に1つずつ',lab:V(-100,620,-150),view:vw(-100,300,-150,-1700,250,1700)});
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
 // 超高層をさらに3棟(青海の南・有明の東・台場の西の、低い建物があった場所)
@@ -1150,7 +1152,9 @@ renew.noScale=true;
     float edge=mix(max(mul*.85,spd*.9),.32,aa);
     float gb=kind>1.5?step(.78,fract(fl/3.))*(1.-step(.97,fract(fl/3.))):0.;
     vec3 metal=kind>.5&&kind<1.5?vec3(.86,.83,.78):mix(vec3(.80,.84,.86),vec3(.9,.9,.88),rib);
+    diffuseColor.rgb*=.92+.16*rh(floor(vec2(vT.x,fl))+sd*17.);
     diffuseColor.rgb=mix(diffuseColor.rgb,metal,edge);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.2,.23),spd*(1.-mul)*(1.-rib)*(1.-aa)*.75*(step(kind,.5)+step(1.5,kind)));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.36,.18)*(.7+.6*rh(floor(vec2(vT.x*.5,fl)))),gb);
     metalnessFactor=mix(metalnessFactor,.55,edge)*(1.-gb);roughnessFactor=mix(mix(roughnessFactor,.32,edge),.95,gb);
     vec2 cell=floor(vec2(vT.x,fl));float r=rh(cell+sd*31.);float thr=kind>.5&&kind<1.5?.25:.3+.45*fract(sd*5.3);float off=step(.5,fract(sd*9.1));float lit=step(thr,r)*(1.-spd)*(1.-mul)*(1.-gb);
