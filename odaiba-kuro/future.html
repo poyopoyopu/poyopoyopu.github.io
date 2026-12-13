@@ -31,7 +31,12 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .45em;font-weight:900}
 p{margin:.55em 0}a{color:var(--aqua)}
 .note{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-main,nav.top,.hud,.rail,#mapbtn{display:none!important}
+main,nav.top,.hud,.rail,#mapbtn,.zone,#lskip{display:none!important}
+/* 読み込み画面: 元のお台場ページと見分けがつくよう、未来の色(水色と紫)と年(2026→2080)にする */
+#loader{background:radial-gradient(120% 90% at 50% 35%,#24124a,#0a1430 55%,#03060f)!important}
+#loader .ly{color:#7fe8ff!important;text-shadow:0 0 34px rgba(127,232,255,.6),0 0 80px rgba(160,110,255,.45)!important}
+#loader .ls{color:#c9b6ff!important;letter-spacing:.08em}
+#loader .lbar i{background:linear-gradient(90deg,#a06eff,#7fe8ff)!important;box-shadow:0 0 14px #7fe8ff!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -102,7 +107,7 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 .lmsg{font-size:13px;color:var(--mute);min-height:1.4em}
 #lskip{margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 </style>
-<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">お台場</div><div class="ls">過去・現在・未来</div><div class="ly num" id="lyr">1853</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
+<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">未来のお台場</div><div class="ls">今の街から、未来の街へ</div><div class="ly num" id="lyr">2026</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
 <nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
@@ -310,7 +315,7 @@ window.LOAD={state(){const d=[],w=[];for(const k in IT){if(IT[k]>=1)d.push(k);el
  done(){cityOK=true;if(document.documentElement.classList.contains('nogl'))lFinish()}};
 // 全部そろったら開く。来なかったファイルがあっても、読み込みが2.5秒止まったら開く(念のため街ができてから90秒で必ず開く)
 setInterval(()=>{if(lFin||!cityOK)return;const all=lShow();idle=(window.QN||0)===0?idle+.5:0;if(all||idle>=2.5||(window.CITYT&&performance.now()-CITYT>9e4))lFinish()},500);
-(function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';lyr.textContent=Math.round(1853+(2026-1853)*shownP);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
+(function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';lyr.textContent=Math.round(2026+(2080-2026)*shownP);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
 setTimeout(()=>{lskip.hidden=false},9000);lskip.addEventListener('click',()=>{LD.classList.add('out')});
 if(document.documentElement.classList.contains('nogl'))lFinish();
 const S=window.ODB={year:2026.9,shown:2026.9,cam:'overview',focus:'bridge,wheel,arena',override:null};
@@ -2351,6 +2356,6 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
 window.FUT={scene,cam,R,MAP,S,DAY,labels,demH,things,getT:()=>tMat,getB:()=>bMat};
 frame();cv.classList.add('on');
 </script>
-<script type="module" src="future/future.js?v=35"></script>
+<script type="module" src="future/future.js?v=36"></script>
 </body>
 </html>
