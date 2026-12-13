@@ -790,7 +790,7 @@ if(uNW<.5&&uGlow<.5&&uDay<.99&&abs(n.y)<.35&&vW.y>.3){vec2 tg=normalize(vec2(-n.
  c+=wc*mix(win,.28,1.-far)*step(.56,r)*gl*(1.-uDay)*.85;}
 // 東京タワーの夜のライトアップ(v64):テクスチャの色をオレンジに光らせる
 if(uGlow>.5)c=mix(c,t*vec3(1.7,.85,.42)+vec3(.16,.06,.02),(1.-uDay)*.9);
-/* v108f:芝浦の三角ビル(番号994)。元データの写真は側面が真っ黒で斜めの面も灰色の帯だった。おっちゃんが台場から撮った写真(2026-12-13)に合わせ、青いガラスの段々の外壁にする */
+/* v121:ビッグサイト会議棟の上の部分は別に作った逆ピラミッドで描く */if(abs(vB-887.)<.5){vec2 q=vW.xz-vec2(163.56,2.36);q=vec2(q.x*.559193+q.y*.829038,-q.x*.829038+q.y*.559193);if(max(abs(q.x),abs(q.y))<4.85&&vW.y>1.3)discard;}/* v108f:芝浦の三角ビル(番号994)。元データの写真は側面が真っ黒で斜めの面も灰色の帯だった。おっちゃんが台場から撮った写真(2026-12-13)に合わせ、青いガラスの段々の外壁にする */
 if(abs(vB-994.)<.5&&uRd<.5){float up=abs(n.y);vec3 nf=n*sign(dot(n,cameraPosition-vW)+1e-6);float sun=max(dot(nf,normalize(vec3(-.4,.8,.3))),0.);float fr=pow(1.-abs(dot(nf,normalize(cameraPosition-vW))),2.);
  vec3 gl=mix(vec3(.035,.06,.13),vec3(.13,.2,.34),.3+.5*fr+.2*sun);float fy=vW.y/.34,e=clamp(fwidth(fy),.001,1.);
  float ln=smoothstep(.9-e,.9+e,fract(fy))*smoothstep(1.+e,.99-e,fract(fy))*.6;if(up>.25&&up<.97){float st=vW.y/.62,es=clamp(fwidth(st),.001,1.);ln=max(ln,smoothstep(.8-es,.8+es,fract(st)));gl=mix(gl,vec3(.2,.28,.42),.2);}
@@ -1943,6 +1943,27 @@ e=(sky*fr*(1.-.4*win)*(1.-.3*line)+vec3(1.,.97,.9)*sp*1.2)*.5;`));m.position.set
  const fg=new THREE.LatheGeometry(pts,24);fg.scale(1,1,.42);fg.computeVertexNormals();
  const fl=new THREE.Mesh(fg,lookMat(`vec3 V=normalize(vW-cameraPosition),Rf=reflect(V,n);float sp=pow(max(dot(Rf,normalize(vec3(-.4,.8,.3))),0.),18.);t=vec3(.42,.28,.06);e=vec3(.46,.31,.07)*(.25+.55*smoothstep(-.2,.6,Rf.y))+vec3(1.,.8,.4)*sp*.8;`));fl.position.set(0,Y0+.6-.03,0);fl.rotation.y=.5;g.add(fl);
  g.position.set(FX,0,FZ);scene.add(g);window.FLAME=g;label('flame','自由の炎',fl,1.3);things.push({f:y=>{g.visible=y>2000.8}})}
+// v121:東京ビッグサイトの会議棟(逆三角形の棟)。1996年4月開業。逆さのピラミッド4つを4本の柱が支える。一辺約90m(安藤ハザマ「東京・臨海編」)、高さ58m・8階(Built Japan)、
+// 外装はチタンのパネルとガラス(muza-chanの写真:暖かい灰色のチタンに三角の継ぎ目、柱はガラス張り、ピラミッドどうしの谷は上の方でガラスの帯がふさぐ)。設計は佐藤総合計画。
+// 位置・向き・大きさはPLATEAUの会議棟(建物887)の上の部分(9.4×9.6・傾き56°)に合わせ、その建物の上の部分は描かない。足元の低い部分はPLATEAUのまま
+{const g=new THREE.Group(),CX=163.56,CZ=2.36,Y0=.6,H=2.35;
+ const mk=body=>{const m=lookMat('vec3 gw=vec3(0.);'+body);m.fragmentShader=m.fragmentShader.replace('+e*uDay;','+e*uDay+gw*(1.-uDay);');m.side=THREE.DoubleSide;return m};
+ const ti=mk(`vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);float a=dot(vW.xz,tg)/.36,b=vW.y/.31;vec3 V=normalize(vW-cameraPosition),R=reflect(V,n);
+float l1=abs(fract(b)-.5),l2=abs(fract(a+b*.5)-.5),l3=abs(fract(a-b*.5)-.5);float ln=1.-smoothstep(.0,.035,min(l1,min(l2,l3)));
+float pn=fract(sin(dot(floor(vec2(a*2.+b,b)),vec2(12.9,78.2)))*43758.5);t=vec3(.60,.57,.52)*(.93+.07*pn)*(1.-.22*ln)*(.86+.14*smoothstep(-.6,.6,n.y));
+float sp=pow(max(dot(R,normalize(vec3(-.4,.8,.3))),0.),10.);e=vec3(.55,.55,.56)*smoothstep(-.1,.7,R.y)*.12+vec3(1.,.97,.9)*sp*.18;`);
+ const gl=mk(`float u=abs(n.x)>abs(n.z)?vW.z:vW.x;u=dot(vW.xz,normalize(vec2(-n.z,n.x)+1e-4));vec2 cc=vec2(u/.18,(vW.y-Y0X)/.2);vec2 f=fract(cc);float mu=1.-step(.07,f.x)*step(f.x,.93)*step(.08,f.y)*step(f.y,.92);
+vec3 V=normalize(vW-cameraPosition),R=reflect(V,n);t=mix(vec3(.15,.24,.27),vec3(.62,.64,.63),mu);e=(1.-mu)*mix(vec3(.05,.09,.10),vec3(.30,.42,.48),smoothstep(-.2,.6,R.y))*(.3+.7*pow(1.-abs(dot(V,n)),2.));
+gw=(1.-mu)*vec3(1.,.82,.56)*.55*step(.35,fract(sin(dot(floor(cc),vec2(17.3,91.7)))*43758.5));`.replace('Y0X','.6'));
+ const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+ const py=new THREE.CylinderGeometry(H*Math.SQRT2,.5*Math.SQRT2,3,4,1).toNonIndexed();py.rotateY(Math.PI/4);py.computeVertexNormals();
+ for(const sx of[-1,1])for(const sz of[-1,1]){add(py,ti,sx*H,4.5,sz*H);add(new THREE.BoxGeometry(1,2.42,1),gl,sx*H,Y0+1.2,sz*H)}
+ add(new THREE.BoxGeometry(2*H+.04,.42,2*H+.04),ti,0,6.2,0);
+ const sh=new THREE.Shape();sh.moveTo(-.56,0);sh.lineTo(.56,0);sh.lineTo(0,.9);sh.closePath();
+ const pr=new THREE.ExtrudeGeometry(sh,{depth:2*H,bevelEnabled:false});pr.translate(0,5.1,-H);pr.computeVertexNormals();
+ add(pr,gl,0,0,0);const p2=add(pr.clone(),gl,0,0,0);p2.rotation.y=Math.PI/2;
+ g.position.set(CX,0,CZ);g.rotation.y=-56*Math.PI/180;scene.add(g);window.BSC=g;
+ things.push({f:y=>{g.visible=y>1995.8}})}
 // v116:自由の女神像(お台場海浜公園)。1998年4月から約1年はパリから来た像、2000年12月からはブロンズのレプリカ(東京都港湾局:高さ約11m・約9t)。
 // 位置と台座の高さ(地面から約6.7m)はPLATEAUにある像の形に合わせた(Waymarking WMZ7KXの座標とは約7mの差)。色は写真の緑青色、台座は灰色の石、顔はレインボーブリッジ側(北西)。形は写真を見て簡単に作った
 {const g=new THREE.Group(),LX=-37.6,LZ=23.85;window.T3=THREE;
