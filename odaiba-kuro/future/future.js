@@ -458,6 +458,20 @@ renew.noScale=true;
   const g=geo.clone(),aR=new Float32Array(L.length*4);const m=new T.InstancedMesh(g,mat,L.length);
   L.forEach((o,i)=>{O.position.set(o.x,o.y-.4,o.z);O.rotation.set(0,-o.ang,0);O.scale.set(o.w,o.h,o.d);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,o.c);aR.set(o.R,i*4)});
   g.setAttribute('aR',new T.InstancedBufferAttribute(aR,4));m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;renew.g.add(m)}
+ // 屋上の庭の木(庭のある屋根だけ。建ってから少しして現れる)
+ {const TR=[];const put=(o,top,hw,hd,ex)=>{const c=Math.cos(-o.ang),s=Math.sin(-o.ang);let n=Math.min(9,Math.max(2,Math.round(hw*hd/90)));
+   for(let k=0;k<n*3&&TR.length<480;k++){const u=(rnd()*2-1)*(hw-3),v=(rnd()*2-1)*(hd-3);if(ex&&Math.abs(u)<ex[0]+3&&Math.abs(v)<ex[1]+3)continue;
+    TR.push([o.x+u*c+v*s,top,o.z-u*s+v*c,rr(2.2,3.6),o.R[0]]);if(--n<=0)break}};
+  seed=4242;
+  const tw=new Map();for(const o of[...lists.s,...lists.p])if(o.R[3]===0)tw.set(o.x+','+o.z,o);
+  for(const o of lists.p)if(o.R[3]===1&&o.R[2]){const t=tw.get(o.x+','+o.z);put(o,o.y-.4+o.h,o.w*.93/2,o.d*.93/2,t?[t.w/2,t.d/2]:null)}
+  for(const o of lists.t)if(o.R[2])put(o,o.y-.4+o.h,o.w*.8/2,o.d*.8/2,null);
+  if(TR.length){const tg=new T.IcosahedronGeometry(1,1);tg.translate(0,.85,0);const tm=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0});tm.customProgramCacheKey=()=>'rtree';
+   const ay=new Float32Array(TR.length);tm.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aY;uniform float uRY;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nfloat gt=smoothstep(aY+1.4,aY+2.6,uRY);transformed*=gt;')};
+   const tmesh=new T.InstancedMesh(tg,tm,TR.length),tc=new T.Color();
+   TR.forEach(([x,y,z,r,yr],i)=>{O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.set(r,r*rr(.8,1.15),r);O.updateMatrix();tmesh.setMatrixAt(i,O.matrix);tc.setHSL(rr(.24,.33),rr(.35,.5),rr(.2,.3));tmesh.setColorAt(i,tc);ay[i]=yr});
+   tg.setAttribute('aY',new T.InstancedBufferAttribute(ay,1));tmesh.frustumCulled=false;renew.g.add(tmesh)}}
  // 建てている間のタワークレーン(黄色と白の柱と腕)と、高いビルの屋上の赤い航空障害灯(60m以上、夜に点滅)
  {const tall=[...lists.s,...lists.p,...lists.t].filter(o=>o.R[3]!==1&&o.h>=40);
   const cg=(()=>{const pos=[],aj=[],idx=[];const bx=(x0,x1,y0,y1,z0,z1,j)=>{const b=pos.length/3;for(const y of[y0,y1])for(const[x,z]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){pos.push(x,y,z);aj.push(j)}
