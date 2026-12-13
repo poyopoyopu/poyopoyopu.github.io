@@ -326,23 +326,59 @@ const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに�
   const tr=new T.InstancedMesh(new T.ConeGeometry(2.2,7,6),new T.MeshStandardMaterial({color:C('#3f6a3a'),roughness:1}),24);const Mx=new T.Matrix4();for(let k=0;k<24;k++){const a=rnd()*PI*2,d=(.25+rnd()*.65)*r;Mx.makeTranslation(Math.cos(a)*d,3.5,Math.sin(a)*d);tr.setMatrixAt(k,Mx)}e.add(tr);
   e.position.set(x,y,z);e.traverse(o=>{if(o.isMesh&&o.material!==rim.material)o.castShadow=true});g.add(e);IS.push([e,y,rnd()*6])}
  isle.noScale=true;isle.tick=t=>{const k=isle.k,ke=k*k*(3-2*k);for(const[e,y,ph]of IS){e.scale.setScalar(Math.max(.02,ke));e.position.y=y*(.3+.7*ke)+Math.sin(t*.25+ph)*5;e.rotation.y=t*.01+ph}}})();
-// 光の看板(ホログラム): 超高層の横に浮かぶ、透ける光の面
-const holoS=item({p:2,y:2066,name:'光の看板',fact:'超高層の横に浮かぶ、透けて見える光の看板(想像)。文字ではなく、ゆっくり動く光の模様',lab:towerSites[1]?V(towerSites[1].x,330,towerSites[1].z):V(700,330,-800),view:vw(800,200,-600,-600,120,700)});
-(()=>{const g=holoS.g,hsK={value:0};holoS.noScale=true;holoS.tick=()=>{hsK.value=holoS.k};const mk=(col1,col2,ph)=>new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uK:hsK},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
-  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float uT,uN,uK;varying vec2 vU;void main(){vec2 p=vU;float t=uT+${ph.toFixed(2)};
-   float edge=smoothstep(0.,.03,p.x)*smoothstep(1.,.97,p.x)*smoothstep(0.,.015,p.y)*smoothstep(1.,.985,p.y);
-   float frame=1.-smoothstep(.0,.012,min(min(p.x,1.-p.x),min(p.y,1.-p.y)));
-   float d=length((p-vec2(.5,.66))*vec2(1.,2.6));float rings=pow(.5+.5*sin(d*38.-t*1.6),6.)*smoothstep(.55,.1,d);
-   float wave=smoothstep(.02,0.,abs(p.y-.3-.06*sin(p.x*9.+t*.9)))+smoothstep(.02,0.,abs(p.y-.24-.05*sin(p.x*7.-t*.7)))*.6;
-   float bars=step(.6,fract(p.x*14.))*step(.04,p.y)*step(p.y,.04+.1*(.5+.5*sin(floor(p.x*14.)*1.7+t*1.3)));
-   float scan=.75+.25*sin(p.y*260.-t*5.);
-   vec3 col=mix(vec3(${col1}),vec3(${col2}),p.y);
-   float a=(edge*(.05+rings*.55+wave*.6+bars*.5)+frame*.6)*scan*(.45+uN*.75)*uK;
-   gl_FragColor=vec4(col*a,1.);}`});
- const C1=['.35,.85,1.','1.,.45,.85','.55,1.,.8'],C2=['.75,.55,1.','.55,.8,1.','.4,.7,1.'];
- towerSites.slice(0,6).forEach((s,i)=>{const h=[110,90,80,100,80,70][i];const p=new T.Mesh(new T.PlaneGeometry(h*.42,h),mk(C1[i%3],C2[i%3],i*1.7));
-  const a=i*1.3+.4,d=[46,40,46,42,36,38][i];p.position.set(s.x+Math.cos(a)*d,s.y+[170,140,120,160,120,110][i],s.z+Math.sin(a)*d);p.lookAt(s.x+Math.cos(a)*d*3,p.position.y,s.z+Math.sin(a)*d*3);g.add(p)})})();
+// 光の看板: 超高層の横に鉄骨の腕で張り出した大型の画面(LED)。時刻・劇場の上映・空飛ぶクルマの発着・街の案内を、読める日本語で出す(②の想像)
+const holoS=item({p:2,y:2066,name:'光の看板',fact:'超高層の横に張り出した大型の画面(想像、横64m・縦36m)。お台場の時刻、光る球の劇場でいま上映中の映像、空飛ぶクルマの発着、1000mタワーの案内などを出す。表示の中身は想像',lab:V(700,330,-800),view:vw(800,200,-600,-600,120,700)});
+(()=>{const g=holoS.g,CAMP=V(-1700,0,2700),FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif';
+ const fr=new T.MeshStandardMaterial({color:C('#2a2f35'),roughness:.45,metalness:.6});
+ const SH={vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D map;uniform float uN;varying vec2 vU;void main(){vec3 c=texture2D(map,vU).rgb;vec2 q=vU*vec2(384.,216.);vec2 f=abs(fract(q)-.5);float w=max(fwidth(q.x),fwidth(q.y));
+   float px=mix(1.-smoothstep(.32,.48,max(f.x,f.y)),.78,clamp(w*2.-.3,0.,1.));c*=mix(.45,1.,px)*(1.+uN*.35);gl_FragColor=vec4(c,1.);
+   #include <colorspace_fragment>
+  }`};
+ const S=[];
+ const mk=(site,hy,draw)=>{const W=1024,H=576,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const m=new T.ShaderMaterial({uniforms:{map:{value:tex},uN:U.night},vertexShader:SH.vertexShader,fragmentShader:SH.fragmentShader});
+  const n=V(CAMP.x-site.x,0,CAMP.z-site.z).normalize(),P=V(site.x+n.x*78,site.y+hy,site.z+n.z*78);
+  const e=new T.Group();e.position.copy(P);e.lookAt(P.x+n.x,P.y,P.z+n.z);g.add(e);
+  const scr=new T.Mesh(new T.PlaneGeometry(64,36),m);scr.position.z=.65;e.add(scr);
+  box(66,38,1.2,fr,0,0,0,0,e);// 画面の枠と裏の箱(裏から見ても文字は反転しない)
+  for(const yy of[13,-13]){const a=box(2,2,46,fr,0,yy,-23.5,0,e);}// 超高層へのびる鉄骨の腕
+  const s={x,tex,draw,e,last:''};S.push(s);return s};
+ // 共通の下地: 夜の海のような深い青の地に、細い光の線
+ const bg=(x,c1,c2,lab)=>{const W=1024,H=576,gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(170,230,255,.55)';x.lineWidth=4;x.strokeRect(14,14,W-28,H-28);x.fillStyle='rgba(190,235,255,.9)';x.font=`bold 40px ${FONT}`;x.textBaseline='top';x.textAlign='left';x.fillText(lab,46,38);x.fillRect(46,92,120,4)};
+ const txt=(x,s,px,X,Y,col,al,glow)=>{x.font=`bold ${px}px ${FONT}`;x.textAlign=al||'left';x.textBaseline='alphabetic';x.shadowColor=glow||'rgba(120,220,255,.8)';x.shadowBlur=px*.25;x.fillStyle=col||'#ffffff';x.fillText(s,X,Y);x.shadowBlur=0};
+ const WD='日月火水木金土',two=v=>String(v).padStart(2,'0');
+ const ss=towerSites.slice(),pick=[0,2,3,4,6,1].map(i=>ss[i]).filter(Boolean);
+ // 1 時計
+ if(pick[0])mk(pick[0],96,(x,d,t,o)=>{const k=two(d.getHours())+':'+two(d.getMinutes());if(k===o.last)return false;o.last=k;
+  bg(x,'#04122a','#0b2f4f','お台場の時刻');txt(x,k,250,512,380,'#ffffff','center');txt(x,`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`,60,512,480,'#bfe9ff','center');return true});
+ // 2 劇場の上映(球の映像と同じ18秒ごとの入れ替わりに合わせる)
+ const SCN=[['地球','雲の流れる青い地球'],['月','クレーターの見える月'],['光の波','緑と紫のオーロラ'],['夕焼け','海に沈む夕日']],SCC=['#3aa0ff','#d8d8d0','#4cf0a0','#ff9a4a'];
+ if(pick[1])mk(pick[1],104,(x,d,t,o)=>{const k=Math.floor(t/18)%4;if(String(k)===o.last)return false;o.last=String(k);
+  bg(x,'#14061f','#2a0c33','光る球の劇場');txt(x,'いま上映中',58,512,200,'#ffd9f2','center','rgba(255,120,220,.8)');
+  txt(x,'「'+SCN[k][0]+'」',150,512,370,SCC[k],'center','rgba(255,255,255,.6)');txt(x,SCN[k][1],50,512,460,'#f4e8ff','center','rgba(255,120,220,.6)');
+  for(let i=0;i<4;i++){x.fillStyle=i===k?SCC[i]:'rgba(255,255,255,.25)';x.beginPath();x.arc(452+i*40,512,11,0,7);x.fill()}return true});
+ // 3 空飛ぶクルマの発着(行き先と、次の便まで何分)
+ if(pick[2])mk(pick[2],92,(x,d,t,o)=>{const m=d.getMinutes(),k=String(m);if(k===o.last)return false;o.last=k;
+  bg(x,'#04161a','#06302e','空飛ぶクルマ 発着案内');const R=[['羽田空港',12,10],['東京駅',8,6],['有明',3,4],['幕張',15,15]];
+  R.forEach(([to,min,every],i)=>{const y=190+i*92;x.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(255,255,255,.08)';x.fillRect(46,y-62,932,84);
+   txt(x,to+'へ',58,70,y,'#ffffff','left','rgba(80,255,200,.6)');txt(x,'約'+min+'分',50,430,y,'#bff7e6','left','rgba(80,255,200,.5)');
+   const nx=(every-m%every)%every||every;txt(x,'次は'+nx+'分後',50,955,y,nx<=2?'#ffe26a':'#7dffcf','right','rgba(80,255,200,.6)')});return true});
+ // 4 1000mタワーの案内(矢印はタワーの方を向く)
+ if(pick[3]){const s=mk(pick[3],100,null);const r=V(1,0,0).applyQuaternion(s.e.quaternion),to=V(SP.x-s.e.position.x,0,SP.z-s.e.position.z),left=r.dot(to)<0;
+  s.draw=(x,d,t,o)=>{if(o.last)return false;o.last='1';bg(x,'#06101f','#123156','1000mタワー');txt(x,'展望台 高さ880m',96,512,260,'#ffffff','center');txt(x,'東京湾と富士山を一望',58,512,360,'#cfe6ff','center');
+   x.save();x.translate(512,470);if(left)x.scale(-1,1);x.fillStyle='#8fd3ff';x.shadowColor='rgba(120,220,255,.9)';x.shadowBlur=20;x.beginPath();x.moveTo(-150,-16);x.lineTo(90,-16);x.lineTo(90,-46);x.lineTo(160,0);x.lineTo(90,46);x.lineTo(90,16);x.lineTo(-150,16);x.closePath();x.fill();x.restore();return true}}
+ // 5 ようこそ(海と夕日の絵)
+ if(pick[4])mk(pick[4],86,(x,d,t,o)=>{if(o.last)return false;o.last='1';const W=1024,H=576,gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b2a6b');gr.addColorStop(.55,'#ff8a5a');gr.addColorStop(.62,'#ffb36b');gr.addColorStop(.63,'#0b3a5c');gr.addColorStop(1,'#04182a');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.fillStyle='#ffe2a8';x.beginPath();x.arc(700,340,62,0,7);x.fill();for(let i=0;i<9;i++){x.fillStyle=`rgba(255,220,160,${.5-i*.05})`;x.fillRect(700-60+i*6,372+i*20,120-i*12,5)}
+  txt(x,'ようこそ',120,70,190,'#ffffff','left','rgba(255,160,120,.8)');txt(x,'お台場へ',120,70,320,'#ffffff','left','rgba(255,160,120,.8)');x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=4;x.strokeRect(14,14,W-28,H-28);return true});
+ // 6 空に浮かぶ島への案内
+ if(pick[5])mk(pick[5],110,(x,d,t,o)=>{if(o.last)return false;o.last='1';bg(x,'#081a14','#1c4a35','空に浮かぶ島');txt(x,'高さ400mの庭へ',96,512,270,'#ffffff','center','rgba(140,255,180,.7)');
+  txt(x,'リフトで約2分',62,512,370,'#d6ffe4','center','rgba(140,255,180,.5)');txt(x,'夜は星空の展望デッキ',54,512,460,'#b8f5cf','center','rgba(140,255,180,.5)');return true});
+ if(S[0]){const e=S[0].e,n=V(0,0,1).applyQuaternion(e.quaternion),P=e.position;holoS.view=[[P.x+n.x*130,P.y+8,P.z+n.z*130],[P.x,P.y,P.z]];holoS.lab=V(P.x,P.y+40,P.z)}
+ let lt=-9;const run=t=>{const d=new Date();for(const s of S){if(!s.x||!s.draw)continue;try{if(s.draw(s.x,d,t,s))s.tex.needsUpdate=true}catch(e){s.draw=null}}};
+ holoS.tick=t=>{if(t-lt<.5)return;lt=t;run(t)};run(0)})();
 // 空飛ぶクルマの群れ: 高さの違う光の道を、たくさんの機体が流れる
 const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120〜320mの見えない空の道を、たくさんの空飛ぶクルマが流れる(想像)',lab:V(600,300,1100),view:vw(700,200,600,-800,150,900)});
 (()=>{const g=swarm.g;const L=[[[-900,160,-1200],[200,140,-700],[1300,170,-900],[2300,190,-400],[1900,160,600],[700,130,900],[-500,150,300]],
