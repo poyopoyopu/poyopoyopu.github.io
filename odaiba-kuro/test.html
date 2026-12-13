@@ -805,6 +805,7 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*mix(.9,.65,uWh)));gl
  // 置き換えた建物は、元の白っぽい建物から消す(消える年を大昔にする)
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});
  city.add(gl.scene);window.LOD2=gl.scene;buildFuji();/* v116:PLATEAUの自由の女神像(建物562番、台座+六角柱の粗い形)を消して、作った像に置き換える */if(!Q.has('no116')){const v=new THREE.Vector3();gl.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||!o.geometry.attributes._bid)return;const P=o.geometry.attributes.position,Bd=o.geometry.attributes._bid,I=o.geometry.index.array,K=[];o.updateMatrixWorld(true);const hit=i=>{if(Math.round(Bd.getX(i))!==562)return false;v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);return Math.hypot(v.x+37.6,v.z-23.85)<.4};for(let t=0;t<I.length;t+=3){if(hit(I[t])&&hit(I[t+1])&&hit(I[t+2]))continue;K.push(I[t],I[t+1],I[t+2])}if(K.length<I.length)o.geometry.setIndex(K)})}
+ /* v125:お台場海浜公園の浜の前の海に浮かんでいた白い箱2つ(建物543番・555番、高さ約6mの無地の箱)を消して、都の航空写真(2023年春)に写っている本当の位置と形で作り直す(船着場の浮き桟橋と、その西の台船2隻) */if(!Q.has('no125')){let n=0;gl.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||!o.geometry.attributes._bid)return;const Bd=o.geometry.attributes._bid,I=o.geometry.index.array,K=[];for(let t=0;t<I.length;t+=3){const b=Math.round(Bd.getX(I[t]));if(b===543||b===555){n++;continue}K.push(I[t],I[t+1],I[t+2])}if(K.length<I.length)o.geometry.setIndex(K)});window.BH125CUT=n}
 }
 // 周辺9メッシュ(台場・青海・有明の周り、PLATEAU 2025年度LOD2テクスチャ)。中心の後に裏で読む(2026-12-09)
 async function loadLod2b(tex,dt){
@@ -2019,6 +2020,32 @@ gw=(1.-mu)*vec3(1.,.82,.56)*.55*step(.35,fract(sin(dot(floor(cc),vec2(17.3,91.7)
  const tb=new THREE.Mesh(new THREE.BoxGeometry(.05,.12,.022),cu);tb.position.set(.08,.53,.075);tb.rotation.set(-.25,0,-.15);s.add(tb);
  g.rotation.y=Math.atan2(-79,-97);g.position.set(LX,window.LIBY0??.58,LZ);scene.add(g);window.LIB=g;label('liberty','自由の女神像',g,1.95);
  things.push({f:y=>{g.visible=(y>=1998.3&&y<1999.4)||y>2000.9}})}
+// v125:お台場海浜公園の浜の前の海。デックス東京ビーチ前の「お台場海浜公園船着場」(東京水辺ライン・東京都観光汽船が使う。tabi-mag.jp)の白い浮き桟橋と、陸へ渡る白い橋(渡り桟橋)。
+// 位置・向き・大きさは都の航空写真(2023年春、aerial-z17)から測った: 浮き桟橋 長さ約30m×幅約9m、渡り桟橋 長さ約36m×幅約3.5m。その西に係留されている台船2隻(約35m×13m・約29m×10m、甲板に機材)も写真どおりに置く(台船が何に使われているかは資料で確かめられなかった)。
+// 出る年は元データ(PLATEAU)のこの2つの年(船着場2002年・台船2005年)に合わせた。水面の高さは約0
+if(!Q.has('no125')){const G=new THREE.Group();
+ const wh=lookMat('float pn=fract(sin(dot(floor(vW.xz*150.+vW.y*90.),vec2(12.9,78.2)))*43758.5);t=vec3(.47,.48,.49)*(.92+.08*pn)*(.80+.20*smoothstep(-.3,.6,n.y));t*=mix(.62,1.,smoothstep(-.02,.05,vW.y));');
+ const dk=lookMat('float pn=fract(sin(dot(floor(vW.xz*200.),vec2(12.9,78.2)))*43758.5);t=vec3(.36,.37,.37)*(.9+.1*pn);');
+ const hull=lookMat('t=mix(vec3(.10,.11,.12),vec3(.30,.31,.31),smoothstep(-.02,.06,vW.y))*(.85+.15*smoothstep(-.3,.6,n.y));');
+ const tan=lookMat('float pn=fract(sin(dot(floor(vW.xz*120.),vec2(12.9,78.2)))*43758.5);t=vec3(.40,.38,.33)*(.88+.12*pn)*(.82+.18*smoothstep(-.3,.6,n.y));');
+ const grn=lookMat('t=vec3(.26,.31,.28)*(.82+.18*smoothstep(-.3,.6,n.y));');
+ const blk=lookMat('t=vec3(.09,.09,.10);');
+ const box=(par,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);par.add(o);return o};
+ const unit=(cx,cz,ang)=>{const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=ang;G.add(g);return g};
+ // 浮き桟橋(長い向きは岸に直角、甲板は水面から約1m)
+ const P=unit(-23.585,6.85,.546),PL=3.0,PW=.85;
+ box(P,PW,.18,PL,hull,0,.01,0);box(P,PW-.02,.012,PL-.02,wh,0,.106,0);
+ [-1,1].forEach(sd=>{box(P,.012,.012,PL-.06,wh,sd*(PW/2-.02),.215,0);for(let i=0;i<=10;i++)box(P,.01,.1,.01,wh,sd*(PW/2-.02),.16,-PL/2+.03+(PL-.06)*i/10)});
+ box(P,PW-.04,.012,.012,wh,0,.215,-PL/2+.03);
+ for(let i=0;i<4;i++)box(P,.035,.04,.035,blk,-(PW/2-.06),.13,-1.1+.73*i);// 係船柱
+ // 渡り桟橋:浮き桟橋の岸側の端(甲板の高さ)から、岸の遊歩道(水面から約4.5m)へ
+ {const A=new THREE.Vector3(-22.96,.11,8.10),B=new THREE.Vector3(-20.84,.45,11.07),L=A.distanceTo(B),W=.35,g=new THREE.Group();g.position.copy(A).add(B).multiplyScalar(.5);g.lookAt(B);G.add(g);
+  box(g,W,.04,L,wh,0,0,0);[-1,1].forEach(sd=>{box(g,.02,.02,L,wh,sd*W/2,.11,0);box(g,.02,.03,L,wh,sd*W/2,.02,0);for(let i=0;i<=12;i++)box(g,.012,.1,.012,wh,sd*W/2,.07,-L/2+L*i/12)})}
+ // 台船2隻(東は灰緑の甲板に長い機材、西は薄茶の甲板に黒い機材)
+ const E=unit(-33.69,10.2,.588);box(E,1.3,.22,3.5,hull,0,0,0);box(E,1.28,.012,3.48,dk,0,.116,0);box(E,.5,.12,2.4,grn,.12,.18,.1);box(E,.3,.08,.5,wh,-.35,.16,-1.2);box(E,.25,.06,.4,wh,-.38,.15,1.3);
+ const Wb=unit(-34.49,11.12,.588);box(Wb,1.0,.2,2.9,hull,0,-.01,0);box(Wb,.98,.012,2.88,tan,0,.096,0);[[-.2,.6],[.2,.6],[-.2,1.0],[.2,1.0],[0,-.8]].forEach(([x,z])=>box(Wb,.16,.06,.22,blk,x,.13,z));box(Wb,.6,.07,.7,wh,0,.135,-.3);
+ scene.add(G);window.BH125=G;const Pg=[P],Bg=[E,Wb];G.children.forEach(o=>{if(o!==E&&o!==Wb)Pg.push(o)});
+ things.push({f:y=>{Pg.forEach(o=>o.visible=y>2001.94);Bg.forEach(o=>o.visible=y>2004.97)}})}
 // v94:東京アクアシンフォニー(2026年3月28日から。お台場海浜公園の沖約170mの海上噴水。横幅約250m、いちばん高い噴水は約150m、真ん中に都の花ソメイヨシノの形の「桜噴水」)。
 // 水しぶきは点の粒(約5500個)を描く側で放物線に動かす。約1分で演目を回す: 波→首振り→桜→花火のような打ち上げ。夜は色の明かり、昼は白い水
 {const AQX=-51.3,AQZ=11.9,AQA=.562,W2=12.5;const N=[],add=(x,z,ty,k,s)=>N.push(x,z,ty,k,s);let r=1;const rd=()=>(r=(r*16807)%2147483647)/2147483647;
