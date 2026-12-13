@@ -944,7 +944,7 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
   [Bx(7.4,.16,.34).translate(0,.62,1.9),'#c9d0d6'],[Bx(7.4,.16,.34).translate(0,.62,-1.6),'#c9d0d6']];
  for(const sx of[-1,1])for(const sz of[1.9,-1.6]){parts.push([new T.TorusGeometry(1.45,.13,6,22).rotateX(PI/2).translate(sx*3.6,.66,sz),'#e4e9ed']);parts.push([new T.CylinderGeometry(1.32,1.32,.04,20).translate(sx*3.6,.62,sz),'#4a5560']);parts.push([new T.CylinderGeometry(.18,.18,.3,8).translate(sx*3.6,.66,sz),'#2a3036'])}
  for(const sx of[-.95,.95]){parts.push([Bx(.12,.1,3.6).translate(sx,-1.25,.1),'#8d969e']);for(const sz of[1.1,-.9])parts.push([Bx(.08,.7,.08).translate(sx*.9,-.9,sz),'#8d969e'])}
- const body=new T.InstancedMesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45,emissive:0x62d8ff,emissiveIntensity:.08}),n);g.add(body);
+ const body=new T.InstancedMesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45}),n);g.add(body);
  // 灯りは飛行機と同じ決まり: 左に赤、右に緑、後ろに白、上に赤い衝突防止灯(点滅)
  const lp=new Float32Array(n*12),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));const lc=new Float32Array(n*12);for(let i=0;i<n;i++){lc.set([1,.15,.12],i*12);lc.set([.15,1,.35],i*12+3);lc.set([1,1,.95],i*12+6)}lg.setAttribute('color',new T.BufferAttribute(lc,3));
  const pts=new T.Points(lg,new T.PointsMaterial({size:.5,map:dotTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;g.add(pts);
@@ -952,7 +952,7 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
  const o=new T.Object3D(),P=V(0,0,0),Q=V(0,0,0),S=V(0,0,0);
  swarm.noScale=true;swarm.tick=t=>{const nv=Math.round(n*swarm.k);body.count=nv;lg.setDrawRange(0,nv*4);lane.forEach(([k,u0,ox,oy],i)=>{const c=L[k];const u=(t*(.006-k*.0008)+u0)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
   o.position.set(P.x-S.z*ox,P.y+oy,P.z+S.x*ox);o.lookAt(o.position.x+S.x,o.position.y+S.y,o.position.z+S.z);o.updateMatrix();body.setMatrixAt(i,o.matrix);
-  const X=o.position.x,Y=o.position.y,Z=o.position.z,j=i*12;lp[j]=X+S.z*1.8;lp[j+1]=Y;lp[j+2]=Z-S.x*1.8;lp[j+3]=X-S.z*1.8;lp[j+4]=Y;lp[j+5]=Z+S.x*1.8;
+  const X=o.position.x,Y=o.position.y,Z=o.position.z,j=i*12;lp[j]=X+S.z*3.8;lp[j+1]=Y+.6;lp[j+2]=Z-S.x*3.8;lp[j+3]=X-S.z*3.8;lp[j+4]=Y+.6;lp[j+5]=Z+S.x*3.8;
   lp[j+6]=X-S.x*3.9;lp[j+7]=Y;lp[j+8]=Z-S.z*3.9;lp[j+9]=X;lp[j+10]=Y+.9;lp[j+11]=Z;const f=(t*.9+i*.137)%1,st=f<.05||(f>.12&&f<.17)?1:0;lc[j+9]=st;lc[j+10]=lc[j+11]=st*.12});
   body.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true};swarm.L=L;swarm.lane=lane})();
 // 光の輪: 空飛ぶクルマの空の道に浮かぶ細い輪のゲート。機体が通り抜けると輪の中に光の波紋。北の海の上に3つ連なり、台場と有明の上空に1つずつ
