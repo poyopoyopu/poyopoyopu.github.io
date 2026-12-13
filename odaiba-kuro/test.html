@@ -1485,15 +1485,17 @@ st.fit=err});
      if(drop)cut++;else kp.push(i0,i1,i2)}
     if(cut){g.setIndex(kp);g.index.needsUpdate=true}return cut};
    things.push({f:()=>{if((fr++)%90)return;sc.traverse(o=>{if(!o.isMesh||o.userData.stTrim)return;const u=o.material&&o.material.uniforms;if(!u||!u.uRd||u.uRd.value!==1||!u.uYB||u.uYB.value<1)return;o.userData.stTrim=1;try{o.userData.stCutN=trim(o)}catch(err){}})}})}
-  const sm2=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY},
+  // v108c:ゆりかもめに乗ると、カメラ(電車の屋根の上、線路から約6m)が駅の天井・屋根より上になり、駅に止まるたびに屋根の白い面で前が見えなくなっていた。乗っている間だけ、カメラから50m以内の駅の上半分(天井・屋根)を描かない
+  const RCU=window.RCU=window.RCU||{value:new THREE.Vector4(0,0,0,0)};
+  const sm2=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY,uRC:RCU},
    vertexShader:'attribute vec3 color;attribute float e;varying vec3 w,vc;varying float ve;void main(){vc=color;ve=e;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-   fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;varying vec3 w,vc;varying float ve;void main(){vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
+   fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;uniform vec4 uRC;varying vec3 w,vc;varying float ve;void main(){if(uRC.w>.5&&w.y>uRC.y-.25&&length(w.xz-uRC.xz)<5.)discard;vec3 cr=cross(dFdx(w),dFdy(w));float cl=length(cr);vec3 n=cl>1e-7?cr/cl:vec3(0,1,0);
    float lt=.62+.38*max(dot(n*sign(dot(n,cameraPosition-w)+1e-6),normalize(vec3(-.4,.8,.3))),0.);vec3 q3=w*60.;float fz=clamp(1.5-length(fwidth(q3))*1.2,0.,1.);float gr=1.-.05*fz*fract(sin(dot(floor(q3.xz)+floor(q3.y)*vec2(7.1,3.3),vec2(12.9898,78.233)))*43758.5453);
    vec3 gl=ve<.5?vec3(0.):ve<1.5?vec3(1.,.82,.58)*.55:ve<2.5?vec3(1.5,1.52,1.55):ve<3.5?vc*.5:vec3(.04,.05,.07);
    vec3 c=mix(vc*.08+gl,vc*lt*gr,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`});
-  const gm2=new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY},
+  const gm2=new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{uF:{value:FOG*.85},uFog:{value:BG},uDay:DAY,uRC:RCU},
    vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-   fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;varying vec3 w;void main(){vec3 V=normalize(cameraPosition-w);vec3 cr=cross(dFdx(w),dFdy(w));vec3 n=normalize(cr);float fr=.25+.75*pow(1.-abs(dot(V,n)),3.);
+   fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;uniform vec4 uRC;varying vec3 w;void main(){if(uRC.w>.5&&w.y>uRC.y-.25&&length(w.xz-uRC.xz)<5.)discard;vec3 V=normalize(cameraPosition-w);vec3 cr=cross(dFdx(w),dFdy(w));vec3 n=normalize(cr);float fr=.25+.75*pow(1.-abs(dot(V,n)),3.);
    vec3 c=mix(vec3(.16,.22,.27),vec3(.66,.75,.8),uDay);float a=mix(.16,.22,uDay)+.35*fr;float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,a);}`});
   const mk=(m,mat,ro)=>m.forEach((g,yr)=>{const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(g.P,3));if(g.C.length&&mat===sm2){bg.setAttribute('color',new THREE.Float32BufferAttribute(g.C,3));bg.setAttribute('e',new THREE.Float32BufferAttribute(g.E,1))}
    const me=new THREE.Mesh(bg,mat);if(ro)me.renderOrder=ro;scene.add(me);things.push({f:y=>{me.visible=y>yr}})});
@@ -1560,9 +1562,9 @@ st.fit=err});
    at(u0+p.d*2.5/RL,p.d,hd,T2);at(u0-p.d*2.5/RL,p.d,tmp,T2);hd.sub(tmp);
    const ang=Math.atan2(hd.x,hd.z);
    if(hOld){let da=Math.atan2(Math.sin(ang-RIDE.ha),Math.cos(ang-RIDE.ha))*kh;RIDE.ha+=da;tgt.y=prev.y+(tgt.y-prev.y)*k;tmp.subVectors(cam.position,prev).applyAxisAngle(UP,da);cam.position.copy(tgt).add(tmp)}else{RIDE.ha=ang;cam.position.add(tmp.subVectors(tgt,prev))}
-   c.target.copy(tgt);prev.copy(tgt);hOld=1;
+   c.target.copy(tgt);prev.copy(tgt);hOld=1;window.RCU&&RCU.value.set(cam.position.x,cam.position.y,cam.position.z,1);
    const hn=document.getElementById('mhint');const tx=p.at?`${name(p.at)}駅に停車中`+(p.next?`　次は ${name(p.next)}`:''):`次は ${name(p.next)}`;const full='ゆりかもめ　'+tx+'(1本指で見回す・2本指で寄る)';if(hn&&hn.textContent!==full)hn.textContent=full};
-  const off=()=>{if(!RIDE.on)return;RIDE.on=false;ybtn.classList.remove('on');ybtn.textContent='ゆりかもめに乗る';document.body.classList.remove('ridemode');const c=MAP.ctl;c.minDistance=6;c.maxDistance=900;c.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
+  const off=()=>{if(!RIDE.on)return;RIDE.on=false;window.RCU&&(RCU.value.w=0);ybtn.classList.remove('on');ybtn.textContent='ゆりかもめに乗る';document.body.classList.remove('ridemode');const c=MAP.ctl;c.minDistance=6;c.maxDistance=900;c.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
    tmp.subVectors(cam.position,c.target).setLength(14);cam.position.copy(c.target).add(tmp);c.update();hide(NT)};
   RIDE.off=off;
   ybtn.addEventListener('click',e=>{e.stopPropagation();if(RIDE.on){off();return}window.ODB_PSTOP&&ODB_PSTOP();
