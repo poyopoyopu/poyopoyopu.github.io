@@ -850,6 +850,11 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
 // 空に浮かぶ島: 白い逆円錐の底と、上に庭と小さな塔。ゆっくり上下する
 const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに浮かぶ、庭のある島(想像)。底から淡い光を落とし、ゆっくり上下する',lab:V(250,520,-350),view:vw(300,380,-300,-700,120,700)});
 (()=>{const g=isle.g,IS=[];const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.25,metalness:.35});
+ /* 白い外装の雨だれ汚れ: 本物の白い建物と同じく、縦の筋と下ほど少しくすむ */
+ wm.customProgramCacheKey=()=>'isleW';wm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <project_vertex>','#include <project_vertex>\nvWq=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;float hq(float x){return fract(sin(x*78.233)*43758.5453);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {float c=floor((vWq.x*.71+vWq.z*.7)*.9);float a=hq(c),b=hq(c+31.);float st=step(.55,a)*(.5+.5*b)*smoothstep(0.,1.,fract(vWq.y*.02+b));
+   diffuseColor.rgb*=1.-.1*st-.04*hq(floor(vWq.y*.5)+c);roughnessFactor=min(1.,roughnessFactor+.25*st);}`)};
  // 木: 幹と、3つ重ねた丸い葉のかたまり。葉の色は木ごとに少し変える
  const treeG=mergeC([[new T.CylinderGeometry(.35,.5,5,6).translate(0,2.5,0),'#6b5642'],[new T.IcosahedronGeometry(3.2,1).translate(0,6.6,0),'#ffffff'],[new T.IcosahedronGeometry(2.4,1).translate(1.6,5.4,.8),'#ffffff'],[new T.IcosahedronGeometry(2.2,1).translate(-1.3,5.8,-1.1),'#ffffff']]);
  const treeM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});treeM.customProgramCacheKey=()=>'crowd';
