@@ -84,6 +84,7 @@ var DATA3=[
 {run:"1便",stop:5,t:"13:14"},
 {run:"戻り",stop:1,t:"13:21"},
 {run:"終点",stop:2,t:"13:26",arr:1},
+{run:"休憩 〜13:55",stop:0,t:"13:26",brk:1},
 {run:"2便",stop:0,t:"13:55"},
 {run:"2便 始発",stop:2,t:"14:13"},
 {run:"2便",stop:3,t:"14:20"},
@@ -105,7 +106,8 @@ var DATA3=[
 {run:"最終便",stop:4,t:"17:30"},
 {run:"最終便",stop:5,t:"17:37"},
 {run:"戻り",stop:1,t:"17:44"},
-{run:"終点",stop:2,t:"17:49",arr:1}
+{run:"終点",stop:2,t:"17:49",arr:1},
+{run:"パイロン対応→BY帰着",stop:0,t:"17:49",arr:1}
 ];
 var DATA4=[{run:"アトラス2便",stop:1,t:"12:03"},
 {run:"アトラス2便",stop:2,t:"12:13"},
@@ -193,13 +195,13 @@ function render(){
   else{
     var e=EV[ni],d=toSec(e.t)-ns;
     nb.classList.toggle("soon",d<=60);
-    nb.innerHTML="<div class='lab'>"+(e.arr?"次の到着":"次の発車")+"（"+e.run+"）</div><div class='row'><div><div class='stop'>"+STOPS[e.stop]+"</div><div class='time'>"+e.t+(e.arr?" 着":" 発")+"</div></div><div class='cd'>"+fmt(d)+"</div></div>";
+    nb.innerHTML="<div class='lab'>"+(e.brk?"休憩":e.arr?"次の到着":"次の発車")+"（"+e.run+"）</div><div class='row'><div><div class='stop'>"+STOPS[e.stop]+"</div><div class='time'>"+e.t+(e.brk?"":e.arr?" 着":" 発")+"</div></div><div class='cd'>"+fmt(d)+"</div></div>";
     var key=e.t+e.stop;
     if(state.sound&&e.stop===2&&!e.arr&&d<=180&&d>175&&!beeped[key+"p3"]){beeped[key+"p3"]=1;beepPre3();}
     if(state.sound&&d<=60&&d>55&&!beeped[key+"m"]){beeped[key+"m"]=1;beepWarn();}
     if(state.sound&&d<=2&&!beeped[key+"z"]){beeped[key+"z"]=1;beepGo();}
     var nx=EV[ni+1];
-    ab.textContent=nx?("その次： "+nx.t+" "+STOPS[nx.stop]+(nx.arr?" 着":" 発")+"（"+nx.run+"）"):"";
+    ab.textContent=nx?("その次： "+nx.t+" "+STOPS[nx.stop]+(nx.brk?"":nx.arr?" 着":" 発")+"（"+nx.run+"）"):"";
   }
   var html="";
   EV.forEach(function(e,i){
