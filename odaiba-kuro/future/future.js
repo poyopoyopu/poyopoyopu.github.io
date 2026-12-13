@@ -14,7 +14,7 @@ const wait=f=>new Promise(r=>{const k=()=>{const v=f();if(v)r(v);else setTimeout
 const FUT=await wait(()=>window.FUT);
 const cam=FUT.cam,MAP=FUT.MAP,DAY=FUT.DAY,ctl=MAP.ctl;
 const MOB=matchMedia('(pointer:coarse)').matches;
-const [D,roofBuf]=await Promise.all([fetch('future/data.json?v=1').then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}),fetch('future/roof.bin?v=1').then(r=>{if(!r.ok)throw new Error('roof '+r.status);return r.arrayBuffer()})]);
+const [D,roofBuf]=await Promise.all([fetch('future/data.json?v=2').then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}),fetch('future/roof.bin?v=1').then(r=>{if(!r.ok)throw new Error('roof '+r.status);return r.arrayBuffer()})]);
 const FG=new T.Group();FG.name='future';FG.scale.setScalar(.1);FUT.scene.add(FG);
 const scene=FG;// 以下の scene.add はすべて未来のグループに入る
 const U={night:{value:0},time:{value:0},solar:{value:0},ry:{value:0}};
@@ -63,6 +63,8 @@ const yCurve=new T.CatmullRomCurve3(yPts,false,'centripetal');const yLen=yCurve.
 /* ---------- PALETTE RIDE のルート(①のレベル4で台数が増える。ルートは公式地図より) ---------- */
 const prPts=D.prRoute.map(([x,z])=>V(x,groundY(x,z)+.2,z));
 const prCurve=new T.CatmullRomCurve3(prPts,true,'centripetal');const prLen=prCurve.getLength();
+/* 街なかの路線(①のレベル4で増える分、想像): 台場・青海の循環と、青海〜有明の循環。PLATEAUの道路の形の真ん中をたどり、車線の左側(左側通行)を走る。東京テレポート・台場・お台場海浜公園・テレコムセンター・青海・東京ビッグサイト・有明・有明テニスの森の近くを通る */
+const CB=['A','B'].map(k=>{const a=D.cbus[k],P=[];for(let i=0;i<a.length;i+=3)P.push(V(a[i],a[i+1]+.05,a[i+2]));const c=new T.CatmullRomCurve3(P,true);return{c,len:c.getLength()}});
 // e-Palette(PALETTE RIDEの車): 全長4.95m・幅2.08m・高さ2.65m、床の高さ0.37m、左側に大きなスライドドア(開口幅1.28m)、丸目のライト(トヨタ公表の諸元と報道の写真による)。前が+z
 const ePal=(()=>{const n=12,W=2.08,Lh=2.475,RB=(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,2,r);
  const bodyG=mergeC([[RB(W,.82,4.95,.14).translate(0,.66,0),'#eceeed'],[RB(W,.48,4.95,.16).translate(0,2.41,0),'#eceeed'],
@@ -102,7 +104,7 @@ const SF=D.sf.map(([b,x,z,fp,h,base])=>({b,x,z,y:Math.max(base,groundY(x,z))}));
 const siteOf=b=>SF.find(s=>s.b===b);
 
 /* ① 本物の計画(東京ベイeSGプロジェクト Version2.0 ほか) */
-const bus=item({p:1,y:2035,name:'自動運転バス レベル4',fact:'台場・有明では2025年1月から自動運転バスがレベル2で通年運行中。都は2035年にレベル4の普及を目標にしている',lab:prCurve.getPointAt(.25).clone().setY(30),view:vw(400,0,250,-700,520,700)});
+const bus=item({p:1,y:2035,name:'自動運転バス レベル4',fact:'台場・有明では2025年1月から自動運転バスがレベル2で通年運行中。都は2035年にレベル4の普及を目標にしている。ここでは今のPALETTE RIDEのルートに加えて、台場・青海・有明の一般道を走る路線を描いた(路線は想像)',lab:V(0,0,0),view:vw(400,0,250,-700,520,700)});
 bus.tick=()=>{};
 const vp={x:2250,z:-430};vp.y=groundY(vp.x,vp.z);
 const evtol=item({p:1,y:2030,name:'空飛ぶクルマ',fact:'都は2030年に街なかでの商用運航を目指す。2026年2月、SkyDriveの3人乗り「SD-05」が、ビッグサイト東棟の屋外臨時駐車場につくった仮設の離着陸場(20m四方)から海の上を飛んだ。ここはその場所。翼のある機体(Joby・Archerの型)と、羽田・都心へ向かう道すじは想定',lab:V(vp.x,vp.y+60,vp.z),view:vw(vp.x,8,vp.z,-120,70,150)});
@@ -1525,7 +1527,7 @@ window.FUTF=(dtIn,tIn)=>{
  // フジテレビ(kuroの手作りの建物と球体展望室)は、光る球の劇場が建つと消える
  if(sphere.k>.5){if(window.FUJI)FUJI.visible=false;if(window.FUJISPH)FUJISPH.visible=false}
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
- {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const u=(t*6/prLen+i/Math.max(1,nb)+.05)%1;placeAlong(prCurve,prLen,u,-1.8,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix)}
+ {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const r=CB[i<4?0:1],na=i<4?4:6,ii=i<4?i:i-4;const u=(t*6/r.len+ii/na+(i<4?.03:.11))%1;placeAlong(r.c,r.len,u,0,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix);if(i===4)bus.lab.set(Ob.position.x,Ob.position.y+7,Ob.position.z)}
   for(const m of ePal.parts){m.count=nb;m.instanceMatrix.needsUpdate=true}}
  // 夜の光
  for(const[p,o,bl]of NIGHT){const a=o*sm((n-.25)/.4);p.material.opacity=bl?a*(Math.sin(t*3.1)>0?1:.15):a}
