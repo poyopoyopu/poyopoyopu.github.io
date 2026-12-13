@@ -178,7 +178,11 @@ solar.noScale=true;
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {vec2 q=vSW.xz/vec2(2.2,1.3);vec2 f=abs(fract(q)-.5);float w=max(fwidth(q.x),fwidth(q.y));float fr=mix(smoothstep(.43,.48,max(f.x,f.y)),.25,clamp(w*2.-.3,0.,1.));
    float cell=mix(smoothstep(.46,.5,abs(fract(q.x*6.)-.5)),0.,clamp(w*12.-.5,0.,1.));
-   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-cell*.25),vec3(.78,.8,.82),fr);metalnessFactor=mix(metalnessFactor,.8,fr);roughnessFactor=mix(roughnessFactor,.35,fr);}`)};
+   vec2 id=floor(q);float hp=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453);
+   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-cell*.25)*(.88+.22*hp),vec3(.78,.8,.82),fr);metalnessFactor=mix(metalnessFactor,.8,fr);roughnessFactor=mix(roughnessFactor,.35,fr);
+   /* 本物の屋上の太陽光と同じく、点検用の通路(コンクリート)を数列ごとに空ける */
+   float wk=max(step(6.,mod(id.y,7.)),step(11.,mod(id.x,12.)));float dirt=fract(sin(dot(floor(vSW.xz*.7),vec2(7.1,3.7)))*9631.7);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.49,.47)*(.85+.25*dirt),wk);metalnessFactor=mix(metalnessFactor,0.,wk);roughnessFactor=mix(roughnessFactor,.92,wk);}`)};
  const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;solar.g.add(mesh)})();
 // 臨海地下鉄: 都の事業計画案(2022年11月)。東京・新銀座・新築地・勝どき・晴海・豊洲市場・有明・東京ビッグサイトの7駅(仮称)、約6.1km。晴海からは環状2号線ぞい
 const ST=[['晴海',265,-2425],['豊洲市場',800,-1740],['有明・東京ビッグサイト',1480,-600]];
