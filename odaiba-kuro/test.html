@@ -1986,7 +1986,8 @@ e=(sky*fr*(1.-.4*win)*(1.-.3*line)+vec3(1.,.97,.9)*sp*1.2)*.5;`));m.position.set
  const ti=mk(`vec2 tg=normalize(vec2(-n.z,n.x)+1e-4);float a=dot(vW.xz,tg)/.36,b=vW.y/.31;vec3 V=normalize(vW-cameraPosition),R=reflect(V,n);
 float l1=abs(fract(b)-.5),l2=abs(fract(a+b*.5)-.5),l3=abs(fract(a-b*.5)-.5);float ln=1.-smoothstep(.0,.035,min(l1,min(l2,l3)));
 float pn=fract(sin(dot(floor(vec2(a*2.+b,b)),vec2(12.9,78.2)))*43758.5);t=vec3(.60,.57,.52)*(.93+.07*pn)*(1.-.22*ln)*(.86+.14*smoothstep(-.6,.6,n.y));
-float sp=pow(max(dot(R,normalize(vec3(-.4,.8,.3))),0.),10.);e=vec3(.55,.55,.56)*smoothstep(-.1,.7,R.y)*.12+vec3(1.,.97,.9)*sp*.18;`);
+float sp=pow(max(dot(R,normalize(vec3(-.4,.8,.3))),0.),10.);e=vec3(.55,.55,.56)*smoothstep(-.1,.7,R.y)*.12+vec3(1.,.97,.9)*sp*.18;
+/* v127:夜は下からの投光でシャンパンゴールドに光る(夜の写真:airial.travelの東京ビッグサイトの夜景) */gw=vec3(1.,.64,.30)*.44*(1.-.5*ln)*(.78+.22*smoothstep(.5,-.5,n.y))*(.9+.1*pn);`);
  const gl=mk(`float u=abs(n.x)>abs(n.z)?vW.z:vW.x;u=dot(vW.xz,normalize(vec2(-n.z,n.x)+1e-4));vec2 cc=vec2(u/.18,(vW.y-Y0X)/.2);vec2 f=fract(cc);float mu=1.-step(.07,f.x)*step(f.x,.93)*step(.08,f.y)*step(f.y,.92);
 vec3 V=normalize(vW-cameraPosition),R=reflect(V,n);t=mix(vec3(.15,.24,.27),vec3(.62,.64,.63),mu);e=(1.-mu)*mix(vec3(.05,.09,.10),vec3(.30,.42,.48),smoothstep(-.2,.6,R.y))*(.3+.7*pow(1.-abs(dot(V,n)),2.));
 gw=(1.-mu)*vec3(1.,.82,.56)*.55*step(.35,fract(sin(dot(floor(cc),vec2(17.3,91.7)))*43758.5));`.replace('Y0X','.6'));
@@ -1997,6 +1998,7 @@ gw=(1.-mu)*vec3(1.,.82,.56)*.55*step(.35,fract(sin(dot(floor(cc),vec2(17.3,91.7)
  const sh=new THREE.Shape();sh.moveTo(-.56,0);sh.lineTo(.56,0);sh.lineTo(0,.9);sh.closePath();
  const pr=new THREE.ExtrudeGeometry(sh,{depth:2*H,bevelEnabled:false});pr.translate(0,5.1,-H);pr.computeVertexNormals();
  add(pr,gl,0,0,0);const p2=add(pr.clone(),gl,0,0,0);p2.rotation.y=Math.PI/2;
+ {/* v127:屋上の四隅の赤い航空障害灯(夜の写真) */const rl=lookMat('vec3 gw=vec3(1.,.08,.05)*1.4;t=vec3(.35,.05,.04);');rl.fragmentShader=rl.fragmentShader.replace('+e*uDay;','+e*uDay+gw*(1.-uDay);');for(const sx of[-1,1])for(const sz of[-1,1])add(new THREE.BoxGeometry(.11,.11,.11),rl,sx*(H-.02),6.45,sz*(H-.02))}
  g.position.set(CX,0,CZ);g.rotation.y=-56*Math.PI/180;scene.add(g);window.BSC=g;
  things.push({f:y=>{g.visible=y>1995.8}})}
 // v116:自由の女神像(お台場海浜公園)。1998年4月から約1年はパリから来た像、2000年12月からはブロンズのレプリカ(東京都港湾局:高さ約11m・約9t)。
