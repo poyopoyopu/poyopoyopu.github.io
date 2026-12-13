@@ -1168,6 +1168,7 @@ const SUN=(()=>{const rad=PI/180,LAT=35.63,LNG=139.78;
  // 影の地図: 太陽の向きから街を見下ろした深さの絵。太陽が動いた・見る場所が変わった・年や案が変わったときだけ描き直す(多くても0.7秒に1回)
  const SZ=MOB?1024:2048,rt=new T.WebGLRenderTarget(SZ,SZ,{depthBuffer:true});rt.depthTexture=new T.DepthTexture(SZ,SZ);rt.depthTexture.minFilter=rt.depthTexture.magFilter=T.NearestFilter;
  const sc=new T.OrthographicCamera(-1,1,1,-1,1,1400),VP=new T.Matrix4(),ctr=V(0,0,0),lastC=V(1e9,0,0),lastD=V(0,0,0);let lastS=0,lastT=-9,dirty=1,shK=0;
+ const DUM=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);DUM.needsUpdate=true;
  if(SU){SU.uShM.value=rt.depthTexture;SU.uShT.value=1/SZ}
  if(/[?&](night|day)(&|=|$)/.test(location.search))manual=true;// ?night ?day で開いたときは自動で切り替えない
  const hide=[];const castable=o=>!(o.isPoints||o.isSprite||o.isLine||o.isReflector||o.name==='future-sky')&&!(o.material&&(Array.isArray(o.material)?false:(o.material.transparent||o.material.depthWrite===false||o.material.side===T.BackSide||o.material.blending!==T.NormalBlending)));
@@ -1175,7 +1176,8 @@ const SUN=(()=>{const rad=PI/180,LAT=35.63,LNG=139.78;
   sc.left=sc.bottom=-S;sc.right=sc.top=S;sc.updateProjectionMatrix();sc.position.copy(ctr).addScaledVector(sd,700);sc.up.set(0,1,0);if(Math.abs(sd.y)>.99)sc.up.set(0,0,-1);sc.lookAt(ctr);sc.updateMatrixWorld();
   hide.length=0;scn.traverseVisible(o=>{if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&!castable(o)){o.visible=false;hide.push(o)}});
   const prev=R.getRenderTarget(),ac=R.autoClear,xr=R.xr.enabled,bg=scn.background,ov=scn.overrideMaterial;R.xr.enabled=false;R.autoClear=true;scn.background=null;
-  R.setRenderTarget(rt);R.clear(true,true,false);R.render(scn,sc);R.setRenderTarget(prev);R.autoClear=ac;R.xr.enabled=xr;scn.background=bg;
+  const on0=SU.uShOn.value;SU.uShM.value=DUM;SU.uShOn.value=0;// 描いている影の地図を自分で読まないように
+  R.setRenderTarget(rt);R.clear(true,true,false);R.render(scn,sc);R.setRenderTarget(prev);SU.uShM.value=rt.depthTexture;SU.uShOn.value=on0;R.autoClear=ac;R.xr.enabled=xr;scn.background=bg;
   for(const o of hide)o.visible=true;
   VP.multiplyMatrices(sc.projectionMatrix,sc.matrixWorldInverse);SU.uShVP.value.copy(VP);
   // ずれ止め: 1画素の大きさと太陽の低さに合わせる
@@ -1198,6 +1200,15 @@ const SUN=(()=>{const rad=PI/180,LAT=35.63,LNG=139.78;
   if(ct.distanceTo(lastC)>S*.2||Math.abs(S-lastS)>lastS*.2)dirty=1;
   const yk=(FUT.S&&(FUT.S.override??FUT.S.year))||0;if(yk!==tick.y){tick.y=yk;dirty=1}
   if(dirty&&t-lastT>.7){dirty=0;lastT=t;ctr.copy(ct);lastC.copy(ct);lastS=S;try{shadowPass(S)}catch(e){console.error('shadow',e);SU.uShOn.value=0;tick.off=1}}};
+ // 未来の建物(三次元の普通の材質)にも影: 太陽からの直接の光だけを影で弱める
+ if(SU)SU.uVI={value:new T.Matrix4()};
+ const SHS='uniform sampler2D uShM;uniform mat4 uShVP,uVI;uniform float uShOn,uShB,uShT;\nfloat futShd2(vec3 p){if(uShOn<.01)return 1.;vec4 c=uShVP*vec4(p,1.);vec3 q=c.xyz/c.w*.5+.5;float f=smoothstep(0.,.06,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));if(f<=0.||q.z>=1.)return 1.;float z=q.z-uShB,s=0.;\n s+=step(z,texture2D(uShM,q.xy+vec2(-.5,-.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(.5,-.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(-.5,.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(.5,.5)*uShT).r);return mix(1.,s*.25,f);}\n';
+ const inject=s=>{if(!s.fragmentShader.includes('#include <lights_fragment_end>')||!s.fragmentShader.includes('vViewPosition'))return;Object.assign(s.uniforms,{uShM:SU.uShM,uShVP:SU.uShVP,uVI:SU.uVI,uShOn:SU.uShOn,uShB:SU.uShB,uShT:SU.uShT});
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SHS).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float shd=mix(1.,futShd2((uVI*vec4(-vViewPosition,1.)).xyz),uShOn);reflectedLight.directDiffuse*=shd;reflectedLight.directSpecular*=shd;}')};
+ const wrap=m=>{if(!m||m.__sh||m.transparent||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;m.__sh=1;const ob=m.onBeforeCompile,k0=m.customProgramCacheKey();
+  m.onBeforeCompile=function(s,r){ob.call(this,s,r);try{inject(s)}catch(e){console.error('shadow inject',e)}};m.customProgramCacheKey=()=>k0+'|sh';m.needsUpdate=true};
+ const wrapAll=()=>FUT.scene.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(wrap)});
+ if(SU){wrapAll();let wa=0;const t0=tick,t1=(dt,t)=>{SU.uVI.value.copy(cam.matrixWorld);if(t-wa>5){wa=t;wrapAll()}t0(dt,t)};return{tick:(dt,t)=>{if(!t0.off)t1(dt,t)},mark:()=>{dirty=1},pos,dir}}
  return{tick:(dt,t)=>{if(!tick.off)tick(dt,t)},mark:()=>{dirty=1},pos,dir}})();
 
 /* ---------- 画面(タブ・説明・ツアー) ---------- */
