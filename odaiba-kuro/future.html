@@ -379,6 +379,24 @@ import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+// 今の時刻の太陽(2026-12-14): 建物・地面の光の向きを太陽に合わせ、未来の街の作業(future.js)が描く影の地図で影を落とす
+{const SUNU={uSunD:{value:new THREE.Vector3(-.4,.8,.3).normalize()},uShM:{value:null},uShVP:{value:new THREE.Matrix4()},uShOn:{value:0},uShB:{value:.0005},uShT:{value:1/2048}};window.SUNU=SUNU;
+ const L1='normalize(vec3(-.4,.8,.3))',L2='normalize(vec3(-.45,.75,.35))';
+ const SHF='uniform sampler2D uShM;uniform mat4 uShVP;uniform float uShOn,uShB,uShT;\nfloat futShd(vec3 p){if(uShOn<.01)return 1.;vec4 c=uShVP*vec4(p,1.);vec3 q=c.xyz/c.w*.5+.5;float f=smoothstep(0.,.06,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));if(f<=0.||q.z>=1.)return 1.;float z=q.z-uShB,s=0.;\n s+=step(z,texture2D(uShM,q.xy+vec2(-.5,-.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(.5,-.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(-.5,.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(.5,.5)*uShT).r);return mix(1.,s*.25,f);}\n';
+ const ob=THREE.ShaderMaterial.prototype.onBeforeCompile;
+ THREE.ShaderMaterial.prototype.onBeforeCompile=function(s,r){if(ob)ob.call(this,s,r);try{
+  let fs=s.fragmentShader,vs=s.vertexShader,used=false;
+  if(fs.includes(L1)||fs.includes(L2)){fs='uniform vec3 uSunD;\n'+fs.split(L1).join('uSunD').split(L2).join('uSunD');used=true}
+  if(vs.includes(L1)||vs.includes(L2)){vs='uniform vec3 uSunD;\n'+vs.split(L1).join('uSunD').split(L2).join('uSunD');used=true}
+  const m=fs.match(/varying vec3 (vW|w);/);
+  if(m&&!this.transparent&&this.blending===THREE.NormalBlending&&!fs.includes('tDiffuse')&&fs.includes('uDay')&&fs.split('void main(){').length===2){
+   fs=fs.replace('void main(){',SHF+'void futMain0(){')+'\nvoid main(){futMain0();gl_FragColor.rgb*=mix(1.,.62,(1.-futShd('+m[1]+'))*uShOn);}\n';used=true}
+  if(used){s.fragmentShader=fs;s.vertexShader=vs;Object.assign(s.uniforms,SUNU)}}catch(e){console.error('sun hook',e)}};
+ THREE.ShaderMaterial.prototype.customProgramCacheKey=function(){return 'sun'+(this.transparent?1:0)+'_'+this.blending};
+ // 端末の今の日時で、お台場の太陽が出ているか(SunCalcと同じ式)
+ window.FUTSUNUP=()=>{const r=Math.PI/180,d=Date.now()/864e5-.5+2440588-2451545,M=r*(357.5291+.98560028*d),L=M+r*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M))+r*102.9372+Math.PI,e=r*23.4397,
+  dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),H=r*(280.16+360.9856235*d)+r*139.78-ra,ph=r*35.63;
+  return Math.asin(Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(H))>-.5*r}}
 const Q=new URLSearchParams(location.search),OFF=k=>Q.has(k)||Q.has('lite');{// v76:本物の街(PLATEAU)を標準にした。?lod2 は付けなくてよい(付いていても同じ)。昔の簡単な街は ?nolod2。札は確認用のtest.htmlと、試しのスイッチを付けたときだけ出す
  const on=['nodeck','nophoto','noz17','small','nobloom','norefl','noholo','nofx','noaa','nopts','nowin','lite','nolod2','ktx2','ktx','kurabe','nomip','lin','keep','bptc'].filter(k=>Q.has(k)),TP=/test/.test(location.pathname);if(on.length||TP){const b=document.createElement('div');b.id='tbadge';b.dataset.base=(TP?'テスト版':'テスト')+(on.length?': '+on.join(' / '):'');b.textContent=b.dataset.base;b.style.cssText='position:fixed;top:56px;right:10px;z-index:70;background:#ff3d6e;color:#fff;font:700 12px sans-serif;padding:4px 10px;border-radius:10px';document.body.appendChild(b)}}
 const S=window.ODB,cv=document.getElementById('gl'),ld=document.getElementById('ld'),LOAD=window.LOAD||{set(){},p(){},done(){}};LOAD.set(.1,'3Dエンジンを起動');
@@ -2131,8 +2149,9 @@ function t18Update(now){if(window.RIDE&&RIDE.on){Z18.value=0;return}// v74:ゆ�
 function t18Off(){T18.gen++;T18.busy=false;T18.key='';Z18.value=0;AER18.value=null;if(T18.tex){T18.tex.dispose();T18.tex=null}T18.cv=null}
 function aerOff(){t18Off();aerGen++;aerOn=false;aerWant=null;aerCur=null;clearTimeout(aerT);HAS.value=0;Z17.value=0;AERT.value=null;Object.keys(AERTX).forEach(k=>{AERTX[k].dispose();delete AERTX[k]});if(AER17.value){AER17.value.dispose();AER17.value=null}z17P=null;HN.value=0;if(AERN.value){AERN.value.dispose();AERN.value=null}aerNP=null}
 things.push({f:y=>setAer(y)});
-// v66m:最初は昼で開く(2026-12-10)。夜で見たいときは ?night
-const DAY0=Q.has('night')?0:1;if(DAY0){DAY.t=1;DAY.value=.999;loadAer();document.getElementById('mapday').textContent='夜にする'}
+// v66m:最初は昼で開く(2026-12-10)。夜で見たいときは ?night、昼に固定は ?day
+const DAY0=Q.has('night')?0:Q.has('day')?1:(window.FUTSUNUP()?1:0);// v20:何も付けなければ端末の今の時刻で昼か夜か決める
+if(DAY0){DAY.t=1;DAY.value=.999;loadAer();document.getElementById('mapday').textContent='夜にする'}
 // 地図モード:文章を隠して、地図を自由に回して見る(2026-12-08)
 const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MAP;
 {const c=MAP.ctl;c.enabled=false;c.enableDamping=true;c.dampingFactor=.08;c.minDistance=6;c.maxDistance=900;c.maxPolarAngle=1.48;c.screenSpacePanning=false;c.zoomSpeed=1.2;
@@ -2208,6 +2227,6 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
 window.FUT={scene,cam,R,MAP,S,DAY,labels,demH,things,getT:()=>tMat,getB:()=>bMat};
 frame();cv.classList.add('on');
 </script>
-<script type="module" src="future/future.js?v=20"></script>
+<script type="module" src="future/future.js?v=21"></script>
 </body>
 </html>

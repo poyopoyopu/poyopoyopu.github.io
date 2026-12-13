@@ -1137,6 +1137,50 @@ void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
  return {mesh,u,tick(on,dt){if(wTry<60)patchWater();u.uK.value+=((on?1:0)-u.uK.value)*Math.min(1,dt*2.5);if(Math.abs((on?1:0)-u.uK.value)<.003)u.uK.value=on?1:0;
   mesh.visible=u.uK.value>0;u.uDay.value=DAY.value;if(DAY.t!==lt){if(lt!==null){du=0;u.uDir.value=DAY.t<.5?-1:1}lt=DAY.t}if(du<6){du+=dt;u.uDusk.value=sm(du/.35)*(1-sm((du-.6)/4.2))}else u.uDusk.value=0;mesh.position.copy(cam.position);}};
 })();
+// 今の時刻の太陽: 端末の日時から、お台場(北緯35.63・東経139.78)の太陽の方位と高さを計算(SunCalcと同じ式、外への通信なし)
+// 光の向き(kuroの建物・地面・海のきらめき、未来の建物の光)と、空の太陽の位置、建物の影に使う
+const SUN=(()=>{const rad=PI/180,LAT=35.63,LNG=139.78;
+ const pos=dt=>{const d=dt/864e5-.5+2440588-2451545,M=rad*(357.5291+.98560028*d),Cc=rad*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)),L=M+Cc+rad*102.9372+PI,e=rad*23.4397,
+  dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),th=rad*(280.16+360.9856235*d)+rad*LNG,H=th-ra,phi=rad*LAT;
+  return{alt:Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H)),az:Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))}};
+ // 方位は南から西まわり。世界の向きは x=東、z=南
+ const dir=(p,v)=>v.set(-Math.sin(p.az)*Math.cos(p.alt),Math.sin(p.alt),Math.cos(p.az)*Math.cos(p.alt));
+ const SU=window.SUNU,FALL=V(-.4,.8,.3).normalize(),sd=FALL.clone(),tmp=V(0,0,0);let p=pos(Date.now()),last=-99,manual=false,chk=0;
+ const db=$('#mapday');if(db)db.addEventListener('click',e=>{if(e.isTrusted)manual=true});
+ // 影の地図: 太陽の向きから街を見下ろした深さの絵。太陽が動いた・見る場所が変わった・年や案が変わったときだけ描き直す(多くても0.7秒に1回)
+ const SZ=MOB?1024:2048,rt=new T.WebGLRenderTarget(SZ,SZ,{depthBuffer:true});rt.depthTexture=new T.DepthTexture(SZ,SZ);rt.depthTexture.minFilter=rt.depthTexture.magFilter=T.NearestFilter;
+ const sc=new T.OrthographicCamera(-1,1,1,-1,1,1400),VP=new T.Matrix4(),ctr=V(0,0,0),lastC=V(1e9,0,0),lastD=V(0,0,0);let lastS=0,lastT=-9,dirty=1,shK=0;
+ if(SU){SU.uShM.value=rt.depthTexture;SU.uShT.value=1/SZ}
+ if(/[?&](night|day)(&|=|$)/.test(location.search))manual=true;// ?night ?day で開いたときは自動で切り替えない
+ const hide=[];const castable=o=>!(o.isPoints||o.isSprite||o.isLine||o.isReflector||o.name==='future-sky')&&!(o.material&&(Array.isArray(o.material)?false:(o.material.transparent||o.material.depthWrite===false||o.material.side===T.BackSide||o.material.blending!==T.NormalBlending)));
+ const shadowPass=S=>{const R=FUT.R,scn=FUT.scene;
+  sc.left=sc.bottom=-S;sc.right=sc.top=S;sc.updateProjectionMatrix();sc.position.copy(ctr).addScaledVector(sd,700);sc.up.set(0,1,0);if(Math.abs(sd.y)>.99)sc.up.set(0,0,-1);sc.lookAt(ctr);sc.updateMatrixWorld();
+  hide.length=0;scn.traverseVisible(o=>{if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&!castable(o)){o.visible=false;hide.push(o)}});
+  const prev=R.getRenderTarget(),ac=R.autoClear,xr=R.xr.enabled,bg=scn.background,ov=scn.overrideMaterial;R.xr.enabled=false;R.autoClear=true;scn.background=null;
+  R.setRenderTarget(rt);R.clear(true,true,false);R.render(scn,sc);R.setRenderTarget(prev);R.autoClear=ac;R.xr.enabled=xr;scn.background=bg;
+  for(const o of hide)o.visible=true;
+  VP.multiplyMatrices(sc.projectionMatrix,sc.matrixWorldInverse);SU.uShVP.value.copy(VP);
+  // ずれ止め: 1画素の大きさと太陽の低さに合わせる
+  const tx=2*S/SZ,al=Math.max(.09,Math.asin(Math.min(1,sd.y)));SU.uShB.value=tx*(1.2+.9/Math.tan(al))/1399};
+ const tick=(dt,t)=>{if(!SU)return;
+  if(t-last>1){last=t;p=pos(Date.now());
+   // 「昼にする/夜にする」を押していない間は、日の出・日の入りで自動で切り替える
+   if(!manual&&db&&++chk>=10){chk=0;const up=p.alt>-.5*rad;if((DAY.t>.5)!==up)db.click()}}
+  const up=p.alt>-.5*rad;if(up)dir(p,tmp);else tmp.copy(FALL);if(tmp.y<.06){tmp.y=.06;tmp.normalize()}
+  if(tmp.angleTo(sd)>.002){sd.copy(tmp);dirty=1}
+  // 建物の明るさに使う向きは、朝夕でも真っ暗にならないよう少しだけ持ち上げる(影の向きは本物のまま)
+  SU.uSunD.value.copy(sd);if(SU.uSunD.value.y<.35){SU.uSunD.value.y=.35;SU.uSunD.value.normalize()}
+  if(sky&&sky.u)sky.u.uSun.value.copy(up?sd:V(-.45,.75,.35).normalize());
+  // 未来の建物を照らすkuroの光も太陽の向きに(夜は元の月の向き)
+  if(!tick.L){FUT.scene.traverse(o=>{if(o.isDirectionalLight&&!tick.L){tick.L=o;tick.P0=o.position.clone()}})}
+  if(tick.L){if(DAY.value>.5)tick.L.position.copy(sd).multiplyScalar(110);else tick.L.position.copy(tick.P0)}
+  // 影の強さは昼の明るさに合わせ、夜は消す
+  shK+=((DAY.value>.02?1:0)-shK)*Math.min(1,dt*2);SU.uShOn.value=shK*DAY.value*sm((sd.y-.03)/.12);if(SU.uShOn.value<.01)return;
+  const ct=MAP.ctl&&MAP.ctl.target?MAP.ctl.target:ctr,dist=cam.position.distanceTo(ct),S=Math.min(350,Math.max(25,dist*.75));
+  if(ct.distanceTo(lastC)>S*.2||Math.abs(S-lastS)>lastS*.2)dirty=1;
+  const yk=(FUT.S&&(FUT.S.override??FUT.S.year))||0;if(yk!==tick.y){tick.y=yk;dirty=1}
+  if(dirty&&t-lastT>.7){dirty=0;lastT=t;ctr.copy(ct);lastC.copy(ct);lastS=S;try{shadowPass(S)}catch(e){console.error('shadow',e);SU.uShOn.value=0;tick.off=1}}};
+ return{tick:(dt,t)=>{if(!tick.off)tick(dt,t)},mark:()=>{dirty=1},pos,dir}})();
 
 /* ---------- 画面(タブ・説明・ツアー) ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -1315,7 +1359,7 @@ window.FUTF=(dtIn,tIn)=>{
  U.solar.value=solar.k;
  // 建て替えの年(③はスライダーの年、②は開いたときに2026年から一気に進める)
  if(mode===2)rySw=Math.min(2081,rySw+dt*20);U.ry.value=mode===3?yr:mode===2?rySw:0;
- syncSites();syncRenew();sky.tick(mode!==0,dt);
+ syncSites();syncRenew();sky.tick(mode!==0,dt);SUN.tick(dt,now/1000);
  // フジテレビ(kuroの手作りの建物と球体展望室)は、光る球の劇場が建つと消える
  if(sphere.k>.5){if(window.FUJI)FUJI.visible=false;if(window.FUJISPH)FUJISPH.visible=false}
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
