@@ -106,6 +106,18 @@ const siteOf=b=>SF.find(s=>s.b===b);
 /* ① 本物の計画(東京ベイeSGプロジェクト Version2.0 ほか) */
 const bus=item({p:1,y:2035,name:'自動運転バス レベル4',fact:'台場・有明では2025年1月から自動運転バスがレベル2で通年運行中。都は2035年にレベル4の普及を目標にしている。ここでは今のPALETTE RIDEのルートに加えて、台場・青海・有明の一般道を走る路線を描いた(路線は想像)',lab:V(0,0,0),view:vw(400,0,250,-700,520,700)});
 bus.tick=()=>{};
+/* 街なかの路線のバス停(想像の位置): 駅の近くの、走る向きの左の歩道に。都内でよく見る形(屋根・背中のガラス・ベンチ・丸い標識の柱) */
+(()=>{const S=[[172,312],[-415,457],[253,10],[473,588],[311,1384],[-264,957],[1391,-24],[1568,-504],[1157,-1125]],Bx=(x,y,z)=>new T.BoxGeometry(x,y,z),parts=[
+ [Bx(4.2,.08,1.7).translate(0,2.55,-.15),'#d9dde0'],[Bx(4.2,.12,.06).translate(0,2.5,.7),'#5c6670'],
+ [Bx(.09,2.5,.09).translate(-1.95,1.25,-.8),'#5c6670'],[Bx(.09,2.5,.09).translate(1.95,1.25,-.8),'#5c6670'],
+ [Bx(3.8,1.9,.03).translate(0,1.3,-.85),'#9fb3bf'],[Bx(1.9,.06,.4).translate(-.6,.48,-.6),'#8a7a66'],[Bx(1.9,.4,.05).translate(-.6,.3,-.42),'#5c6670'],
+ [new T.CylinderGeometry(.045,.045,2.6,8).translate(2.6,1.3,.55),'#6d7780'],[new T.CylinderGeometry(.3,.3,.04,20).rotateX(PI/2).translate(2.6,2.45,.55),'#e8ecee'],
+ [Bx(.34,.6,.06).translate(2.6,1.75,.55),'#f2f4f5'],[Bx(.42,.9,.25).translate(1.25,.45,-.65),'#2f3a44']];
+ const m=new T.InstancedMesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.35}),S.length*2);const o=new T.Object3D();let n=0;
+ for(const r of CB){const a=r.c.getSpacedPoints(800);for(const[sx,sz]of S){let bi=-1,bd=1e9;a.forEach((p,i)=>{const d=(p.x-sx)**2+(p.z-sz)**2;if(d<bd){bd=d;bi=i}});if(bd>160*160)continue;
+  const p=a[bi],q=a[(bi+1)%a.length],dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1,lx=dz/l,lz=-dx/l;
+  o.position.set(p.x+lx*4.2,p.y+.15,p.z+lz*4.2);o.rotation.set(0,Math.atan2(lx,lz)+PI,0);o.updateMatrix();m.setMatrixAt(n++,o.matrix)}}
+ m.count=n;bus.g.add(m)})();
 const vp={x:2250,z:-430};vp.y=groundY(vp.x,vp.z);
 const evtol=item({p:1,y:2030,name:'空飛ぶクルマ',fact:'都は2030年に街なかでの商用運航を目指す。2026年2月、SkyDriveの3人乗り「SD-05」が、ビッグサイト東棟の屋外臨時駐車場につくった仮設の離着陸場(20m四方)から海の上を飛んだ。ここはその場所。翼のある機体(Joby・Archerの型)と、羽田・都心へ向かう道すじは想定',lab:V(vp.x,vp.y+60,vp.z),view:vw(vp.x,8,vp.z,-120,70,150)});
 const crafts=[];
