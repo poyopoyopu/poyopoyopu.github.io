@@ -153,10 +153,23 @@ const metro=item({p:1,y:2040,name:'臨海地下鉄',fact:'東京〜有明・東�
 (()=>{const g=metro.g;const c=new T.CatmullRomCurve3(MR.map(([x,z])=>V(x,0,z)),false,'centripetal');const n=300,P=[];for(let i=0;i<=n;i++){const p=c.getPointAt(i/n);p.y=Math.max(3,groundY(p.x,p.z))+3;P.push(p)}
  const tube=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),n,4,6,false),glow(0x3fe0b0,.55));g.add(tube);
  const dash=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),n,1.6,6,false),glow(0xffffff,.5));g.add(dash);
- for(const[nm,x,z]of ST){const y=groundY(x,z);const e=new T.Group();box(14,4,6,M.glass,0,2,0,0,e);box(15,.6,7,M.white,0,4.3,0,0,e);e.position.set(x,y,z);g.add(e);
-  const r=new T.Mesh(new T.TorusGeometry(18,1.2,6,40),glow(0x3fe0b0,.8));r.rotation.x=PI/2;r.position.set(x,y+1.5,z);g.add(r)}
+ // 駅の出入口: 東京の地下鉄でよく見る形(ガラスの上屋の下に下り階段、横にエレベーターの塔、駅名の看板の柱)。寸法は都営・東京メトロの出入口の目安、デザインと色は未発表なので想定
+ const sgM=new T.MeshBasicMaterial({color:C('#3fe0b0')}),lmM=new T.MeshBasicMaterial({color:C('#fff1d6')}),mtk=[];
+ for(const[nm,x,z]of ST){const y=groundY(x,z);let bi=0,bd=1e9;MR.forEach(([mx,mz],i)=>{const d=Math.hypot(mx-x,mz-z);if(d<bd){bd=d;bi=i}});const q0=MR[Math.max(0,bi-1)],q1=MR[Math.min(MR.length-1,bi+1)];const ry=Math.atan2(q1[0]-q0[0],q1[1]-q0[1]);
+  const e=new T.Group();box(12,.25,6.5,M.conc,0,.12,0,0,e);box(7.6,.06,2.4,M.dark,-.6,.27,.4,0,e);// 床と、下り階段の口
+  for(const sx of[-4.45,3.25])box(.08,.9,2.4,M.steel,sx,.75,.4,0,e);// 手すり
+  box(.12,2.6,4.6,M.glass,-4.9,1.55,0,0,e);box(.12,2.6,4.6,M.glass,4.3,1.55,0,0,e);box(9.3,2.6,.12,M.glass,-.3,1.55,-2.3,0,e);// ガラスの壁(3方)
+  box(10.4,.32,5.6,M.steel,-.3,3.02,.2,0,e);box(9.4,.04,.35,lmM,-.3,2.84,.2,0,e);// 屋根と、裏の照明の帯
+  box(2.4,3.8,2.4,M.glass,6.6,1.9,-.4,0,e);box(2.7,.3,2.7,M.steel,6.6,3.95,-.4,0,e);box(2.6,4.2,.08,M.steel,6.6,2.1,.82,0,e);// エレベーターの塔
+  box(.3,3.4,.3,M.steel,-6,1.7,2.6,0,e);box(1.3,1.3,.32,sgM,-6,3.9,2.6,0,e);// 駅の看板の柱(線の色は未発表なので想定)
+  e.position.set(x,y,z);e.rotation.y=ry;g.add(e);
+  const r=new T.Mesh(new T.TorusGeometry(22,.7,6,48),glow(0x3fe0b0,.45));r.rotation.x=PI/2;r.position.set(x,y+.6,z);g.add(r);
+  // 乗り降りの人: 出入口の前と、周りの歩道(陸の上だけ)を行き来する
+  const fx=Math.sin(ry),fz=Math.cos(ry),ex=x+fx*5-Math.cos(ry)*.6,ez=z+fz*5+Math.sin(ry)*.6,land=(px,pz)=>{const d=FUT.demH(px/10,pz/10);return d!=null&&isFinite(d)};
+  if(land(ex,ez))mtk.push(crowd(g,26,p=>{let px=ex,pz=ez;for(let k=0;k<6;k++){const a=rnd()*PI*2,d=12+rnd()*30;const qx=ex+Math.cos(a)*d,qz=ez+Math.sin(a)*d;if(land(qx,qz)){px=qx;pz=qz;break}}
+   const yy=Math.max(y,groundY(px,pz))+.27;return rnd()<.5?[ex,ez,px,pz,yy]:[px,pz,ex,ez,yy]}))}
  metro.extra=[...ST.map(([nm,x,z])=>[nm+'駅(推定)',V(x,groundY(x,z)+30,z)]),['勝どき・新築地・新銀座・東京へ',V(40,60,-2990)]];
- metro.tick=t=>{dash.material.opacity=.3+.25*Math.sin(t*3)}})();
+ metro.tick=t=>{dash.material.opacity=.3+.25*Math.sin(t*3);for(const f of mtk)f(t)}})();
 const H2={x:3050,z:3650};H2.y=4.5;
 const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央防波堤の外側の埋立地で、太陽光の電気で水から水素をつくる施設(メガワット級)を計画し、2025年6月に東京電力ホールディングスを事業者に選んだ。動き出す時期はまだ発表されていない。海の森公園とは別の場所。2035年には臨海部へ水素をパイプラインで送る目標。施設の形・細かい位置・パイプの道すじは想定',lab:V(H2.x,H2.y+70,H2.z),view:vw(H2.x,0,H2.z,-550,420,-650)});
 (()=>{const g=h2.g,pm=new T.MeshStandardMaterial({color:C('#1b2a52'),roughness:.25,metalness:.4});
@@ -421,6 +434,24 @@ vec3 scn(int k,vec3 d,float t){
    ring(o,1-(o.crown||.1),L);if(o.h>=150)ring(o,.5,L);for(const p of L){v.set(...p).applyMatrix4(mm);pts.push(v.x,v.y,v.z)}});
   if(!pts.length)continue;const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(pts,3));
   const pm=new T.Points(gg,AVI);pm.frustumCulled=false;it.g.add(pm)}})();
+/* 人の流れ: 駅の出入口と、光る球の劇場の広場を歩く人(身長約1.7m)。駅は乗り降りの人が出入口と周りの歩道を行き来し、劇場は開演前に広場から入口へ集まる */
+function crowd(g,n,pick){const geo=new T.CapsuleGeometry(.23,1.15,2,6);geo.translate(0,.8,0);const im=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.85}),n);im.castShadow=false;
+ const PAL=['#2b2f36','#3c4a5c','#e8e4dc','#7a2f2f','#2f5a46','#c9b28a','#1d1d22','#5b6f8a','#d9d4cb','#8a5a3c'].map(c=>C(c));const P=[];
+ for(let i=0;i<n;i++){im.setColorAt(i,PAL[Math.floor(rnd()*PAL.length)]);const p={u:rnd(),s:(1.1+rnd()*.5)};p.r=pick(p);P.push(p)}
+ const o=new T.Object3D();let lt=null;g.add(im);
+ return t=>{const dt=lt==null?0:Math.min(.1,t-lt);lt=t;for(let i=0;i<n;i++){const p=P[i],[ax,az,bx,bz,y]=p.r,L=Math.hypot(bx-ax,bz-az)||1;p.u+=dt*p.s/L;if(p.u>=1){p.u=0;p.r=pick(p)}
+  const k=p.u;o.position.set(ax+(bx-ax)*k,y+Math.abs(Math.sin((t*p.s+i)*6))*.05,az+(bz-az)*k);o.rotation.y=Math.atan2(bx-ax,bz-az);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.instanceMatrix.needsUpdate=true}}
+// 劇場の広場: 外の輪から入口(球の足もと)へ歩く。少しは帰る人
+(()=>{const rb=Math.sqrt(SPH.r*SPH.r-Math.pow(5.5-33.5,2));
+ const tk=crowd(sphere.g,220,p=>{const a=rnd()*PI*2,a2=a+(rnd()-.5)*.5,r0=rb+10+rnd()*22,r1=rb+2.5;const out=rnd()<.25;
+  const A=[SPH.x+Math.cos(a)*r0,SPH.z+Math.sin(a)*r0],B=[SPH.x+Math.cos(a2)*r1,SPH.z+Math.sin(a2)*r1];return out?[B[0],B[1],A[0],A[1],SPH.y+.15]:[A[0],A[1],B[0],B[1],SPH.y+.15]});
+ const st0=sphere.tick;sphere.tick=t=>{st0(t);tk(t)}})();
+// 超高層の足もと: ガラスの吹き抜けのロビー(高さ約9m)と、張り出した庇。夜はロビーが暖かく灯る(実在の超高層の低層部の造りにならう)
+(()=>{const lm=new T.MeshStandardMaterial({color:C('#5d7080'),roughness:.08,metalness:.6,emissive:C('#ffd29a'),emissiveIntensity:1});lm.customProgramCacheKey=()=>'lobby';
+ lm.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=.04+uNight*.9;')};
+ for(const it of[sft,spire])for(const ms of[...it.g.children])if(ms.isMesh&&ms.geometry.userData.tw){const o=ms.geometry.userData.tw;const R=o.r*(1+(o.la||0))*Math.max(1,o.asp||1)*((o.sq||2)>2.5?1.25:1.08)+3;
+  const lb=new T.Mesh(new T.CylinderGeometry(R,R,9,48,1,true),lm);lb.position.set(ms.position.x,ms.position.y+4.5,ms.position.z);it.g.add(lb);
+  const cp=new T.Mesh(new T.CylinderGeometry(R+5,R+5,.6,48),M.steel);cp.position.set(ms.position.x,ms.position.y+9.3,ms.position.z);it.g.add(cp)}})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色]
 const RN=D.rn||[];
