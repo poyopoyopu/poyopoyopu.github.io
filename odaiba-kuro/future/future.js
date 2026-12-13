@@ -548,30 +548,30 @@ uniform float uN;varying float vJ,vY;void main(){vec3 c=mix(vec3(.95,.72,.12),ve
   ay[t*3]=ay[t*3+1]=ay[t*3+2]=y}
  mesh.geometry.setAttribute('aRY',new T.BufferAttribute(ay,1));const m=mesh.material,ob=m.onBeforeCompile;
  m.onBeforeCompile=s=>{ob(s);s.uniforms.uRY=U.ry;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aRY;uniform float uRY;').replace('#include <begin_vertex>','#include <begin_vertex>\nif(aRY>0.&&uRY>aRY-.3)transformed=vec3(0.);')}})();
-// 未来のタブだけの空: 昼の青いグラデーションと雲、夜の星と月と街明かりの空、昼夜が切り替わる途中は西の空が夕焼けになる
+// 未来のタブだけの空: 昼の青いグラデーションと雲、夜の星と月と街明かりの空、昼夜を切り替えたときは数秒だけ夕焼け(朝焼け)になる
 // 不透明の一番先に描く(建物より前に描いて上書きされる)。地平線ちかくは透明にして、kuroの霧と背景の色がそのまま見えるようにする(遠くの建物とつなぎ目が出ない)
 const sky=(()=>{
  const L=c=>C(c);
- const u={uDay:{value:1},uK:{value:0},uT:U.time,
+ const u={uDay:{value:1},uK:{value:0},uT:U.time,uDusk:{value:0},uDir:{value:-1},
   uZD:{value:L('#5d8fc7')},uMD:{value:L('#a9c3dc')},uZN:{value:L('#03081a')},uGN:{value:L('#3a3340')},
   uSet:{value:L('#ff8a48')},uPink:{value:L('#d87a8a')},
   uSun:{value:V(-.45,.75,.35).normalize()},uMoon:{value:V(.67,.33,-.67).normalize()}};
  const m=new T.ShaderMaterial({uniforms:u,transparent:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,depthWrite:false,depthTest:false,fog:false,toneMapped:false,side:T.BackSide,
   vertexShader:`varying vec3 vD;void main(){vD=normalize((modelMatrix*vec4(position,1.)).xyz-cameraPosition);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}`,
-  fragmentShader:`uniform float uDay,uK,uT;uniform vec3 uZD,uMD,uZN,uGN,uSet,uPink,uSun,uMoon;varying vec3 vD;
+  fragmentShader:`uniform float uDay,uK,uT,uDusk,uDir;uniform vec3 uZD,uMD,uZN,uGN,uSet,uPink,uSun,uMoon;varying vec3 vD;
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
- float day=uDay,ni=1.-day,dusk=smoothstep(.0,.5,1.-abs(day-.5)*2.);
+ float day=uDay,ni=1.-day,dusk=uDusk;
  // 昼: 地平線は白っぽく、上ほど青い
  vec3 cd=mix(uMD,uZD,pow(smoothstep(0.,.9,h),.7));float sd=max(dot(d,uSun),0.);cd+=vec3(1.,.95,.85)*(pow(sd,200.)*.8+pow(sd,12.)*.12);
  // 夜: 東京の空は地平線が街明かりでぼんやり明るい
  vec3 cn=mix(uGN,uZN,smoothstep(0.,.32,h));
  vec3 c=mix(cn,cd,day);
- // 夕焼け(西=マイナスx)
- vec2 dx=normalize(d.xz+1e-4);float west=pow(max(dot(dx,normalize(vec2(-1.,.15))),0.),2.);
+ // 夕焼け: 夜にしたときは西(マイナスx)、昼にしたときは東の空が数秒だけ赤く染まる
+ vec2 dx=normalize(d.xz+1e-4);float west=pow(max(dot(dx,normalize(vec2(uDir,.15))),0.),2.);
  float sg=dusk*(.35+.65*west)*exp(-h*5.);c=mix(c,mix(uPink,uSet,exp(-h*9.)),clamp(sg*1.1,0.,1.));
  // 星(明るい星だけ。街明かりで地平線ちかくは見えない)
  vec3 sp=d*220.;vec3 ci=floor(sp);float r=h3(ci);float st=0.;
@@ -579,17 +579,18 @@ void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
  c+=vec3(.9,.95,1.)*st*ni*smoothstep(.06,.3,h)*1.3;
  // 月(夕方から夜は東の低い空に出る)
  float md=acos(clamp(dot(d,uMoon),-1.,1.));float mo=1.-smoothstep(.0075,.0085,md);
- vec3 mp=d-uMoon;float mar=fbm(mp.xz*900.+7.);c=mix(c,vec3(.95,.93,.86)*(.75+.25*smoothstep(.35,.7,mar)),mo*ni);c+=vec3(.55,.6,.7)*exp(-md*30.)*.12*ni;
+ if(mo>0.&&ni>0.){vec3 mp=d-uMoon;float mar=fbm(mp.xz*900.+7.);c=mix(c,vec3(.95,.93,.86)*(.75+.25*smoothstep(.35,.7,mar)),mo*ni);}c+=vec3(.55,.6,.7)*exp(-md*30.)*.12*ni;
  // 雲(昼は白、夕方は下が赤く、夜は街明かりで鈍く照らされる)
- vec2 cu=d.xz/(h+.12)*1.6+vec2(uT*.006,uT*.002);float cl=smoothstep(.52,.82,fbm(cu))*smoothstep(.04,.25,h)*(1.-smoothstep(.75,.95,h));
+ float cl=0.;if(h>.04&&h<.95){vec2 cu=d.xz/(h+.12)*1.6+vec2(uT*.006,uT*.002);cl=smoothstep(.52,.82,fbm(cu))*smoothstep(.04,.25,h)*(1.-smoothstep(.75,.95,h));}
  vec3 cc=mix(vec3(.13,.12,.15),vec3(.97,.97,.98),day);cc=mix(cc,mix(uSet,vec3(1.,.85,.75),.4),dusk*.6);c=mix(c,cc,cl*mix(.6,.85,day));
  float a=smoothstep(-.005,mix(.05,.35,day),h);a=max(a,clamp(sg,0.,1.)*smoothstep(-.005,.02,h));a=max(a,cl*.8*smoothstep(.04,.2,h));
  gl_FragColor=vec4(c,a*uK);
  #include <colorspace_fragment>
 }`});
  const mesh=new T.Mesh(new T.SphereGeometry(4000,48,24),m);mesh.name='future-sky';mesh.frustumCulled=false;mesh.renderOrder=-1000;mesh.visible=false;FUT.scene.add(mesh);
+ let lt=null,du=9;
  return {mesh,tick(on,dt){u.uK.value+=((on?1:0)-u.uK.value)*Math.min(1,dt*2.5);if(Math.abs((on?1:0)-u.uK.value)<.003)u.uK.value=on?1:0;
-  mesh.visible=u.uK.value>0;u.uDay.value=DAY.value;mesh.position.copy(cam.position);}};
+  mesh.visible=u.uK.value>0;u.uDay.value=DAY.value;if(DAY.t!==lt){if(lt!==null){du=0;u.uDir.value=DAY.t<.5?-1:1}lt=DAY.t}if(du<6){du+=dt;u.uDusk.value=sm(du/.35)*(1-sm((du-.6)/4.2))}else u.uDusk.value=0;mesh.position.copy(cam.position);}};
 })();
 
 /* ---------- 画面(タブ・説明・ツアー) ---------- */
