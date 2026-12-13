@@ -505,13 +505,13 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,16),new THREE.ShaderMa
 const coarse0=matchMedia('(pointer: coarse)').matches,rs=coarse0?.5:.6;// 反射の解像度(v59で下げた。波でぼかすので見た目はほぼ同じ)
 const WS={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0},uDay:{value:0},uFogC:{value:new THREE.Color(0xbccbd9)}},
 vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 w;void main(){vUv=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:DEMGL+`uniform sampler2D tDiffuse;uniform float t,uDay;uniform vec3 uFogC;varying vec4 vUv;varying vec3 w;
+fragmentShader:DEMGL+'uniform sampler2D uLY,uBM;uniform float uYA;'+AERGL.slice(AERGL.indexOf('float landYear'),AERGL.indexOf('uniform sampler2D uLotO'))+`uniform sampler2D tDiffuse;uniform float t,uDay;uniform vec3 uFogC;varying vec4 vUv;varying vec3 w;
 /* v107:テレポートブリッジの下の掘割(湾岸道路、底は海面のすぐ上)で、水面が地面より手前に描かれて、車が水の上を走って見えていた。掘割の帯の中で地形がある所は水面を描かない */
 float sgd(vec2 p,vec2 a,vec2 b){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h);}bool trench(vec2 p){return min(sgd(p,vec2(46.,5.5),vec2(-8.,40.)),sgd(p,vec2(-8.,40.),vec2(-80.,96.)))<6.;}float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 // v59:水面。動く波の高さから向き(法線)を出して、映り込みのゆらぎ・フレネル・太陽と月のきらめきに使う。遠くは波を弱めてチラつきを抑える
 float wh(vec2 q){return n(q+vec2(t*.10,t*.06))*.62+n(q*2.3-vec2(t*.17,t*.04))*.38;}
-void main(){if(trench(w.xz)&&demOn(w))discard;vec2 p=w.xz*.06;float v=n(p*2.+vec2(t*.12,t*.08))*.55+n(p*6.-vec2(t*.25,t*.05))*.45;float d=length(w.xz-cameraPosition.xz);
+void main(){if(trench(w.xz)&&demOn(w)&&!landGone(w))discard;/* v118:掘割の地面がまだ無い年(1853年など)まで水面を抜いていて、海に白い帯(背景の色)が出ていた。地面がある年だけ抜く */vec2 p=w.xz*.06;float v=n(p*2.+vec2(t*.12,t*.08))*.55+n(p*6.-vec2(t*.25,t*.05))*.45;float d=length(w.xz-cameraPosition.xz);
 vec2 q=w.xz*.32;float e=.08,h0=wh(q),gx=(wh(q+vec2(e,0.))-h0)/e,gz=(wh(q+vec2(0.,e))-h0)/e;float near=1.-smoothstep(70.,520.,d);
 vec3 N=normalize(vec3(-gx*.55*near,1.,-gz*.55*near));vec3 V=normalize(cameraPosition-w);
 vec4 uv=vUv;uv.xy+=N.xz*(.03+.03*near)*uv.w;vec3 rf=texture2DProj(tDiffuse,uv).rgb;
@@ -523,7 +523,7 @@ vec3 Rs=reflect(-V,normalize(vec3(-gx*.14*near,1.,-gz*.14*near)));float sg=pow(m
 vec3 dc=mix(vec3(.035,.075,.085),vec3(.055,.10,.11),v*.7+h0*.3)*(.9+.2*N.y);dc+=rf*fr*.22;dc+=vec3(1.,.97,.9)*sg*.05;dc=mix(dc,uFogC*.85,smoothstep(400.,2600.,d));// v71:昼の海を東京湾らしい暗い青緑に(前は空の映り込みで絵の具の青だった)。白い点のきらめきも弱める
 c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);}`};
 const water=new Reflector(new THREE.PlaneGeometry(6000,6000),{clipBias:.003,textureWidth:Math.round(innerWidth*rs*Math.min(devicePixelRatio,2)),textureHeight:Math.round(innerHeight*rs*Math.min(devicePixelRatio,2)),color:0xffffff,shader:WS});
-water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);water.material.uniforms.uDM=DEMT;water.material.uniforms.uDB=DEMB;if(OFF('norefl')){water.onBeforeRender=()=>{};}
+water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);water.material.uniforms.uDM=DEMT;water.material.uniforms.uDB=DEMB;water.material.uniforms.uLY=LYT;water.material.uniforms.uBM=BMT;water.material.uniforms.uYA=YA;if(OFF('norefl')){water.onBeforeRender=()=>{};}
 // v59:反射は街をもう一度まるごと描くので重い。地面・道路・木・ホログラム・光の点は水面にほぼ映らない(波でぼける)ので反射の時だけ隠す。スマホは2フレームに1回だけ反射を描き直す
 else{const rb=water.onBeforeRender;let rf=0;window.REFL_HIDE=[];water.onBeforeRender=(r,sc,c)=>{if(coarse0&&(rf++&1))return;const H=window.REFL_HIDE,v=H.map(o=>o.visible);H.forEach(o=>o.visible=false);rb(r,sc,c);H.forEach((o,i)=>o.visible=v[i])}}
 
