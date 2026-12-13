@@ -51,6 +51,23 @@ p{margin:.55em 0}a{color:var(--aqua)}
 body.mapmode main,body.mapmode nav.top,body.mapmode .hud,body.mapmode .rail,body.mapmode .mapbtn{opacity:0!important;pointer-events:none!important}
 body.mapmode .mappanel,body.mapmode .mapclose{display:block}body.mapmode #gl{z-index:6;touch-action:none}body.mapmode #lab{z-index:6}
 html.mapmode,html.mapmode body{overflow:hidden}
+/* v119:ボタンの置き場所(おっちゃん「地図を見るとページへ戻るの位置をベストな場所にして」2026-12-13)。
+   ①「地図を見る」はカードの本文に重なっていた→画面の一番下の帯(年の数字と同じ段の右)に置き、帯は下から暗くしてカードがその下を通るとき文字が重ならないようにする
+   ②「ページに戻る」は右上の道具の列の一番上で、ほかのボタンと同じ見た目だった→左上の「戻る」の定位置に、矢印つきの水色で置く。道具の列は右上に詰める
+   ③上のタブの後ろに前のカードの文字が透けていた→タブの帯を不透明にして、下にだけ短いぼかしを付ける */
+.mapclose#mapclose{left:max(12px,env(safe-area-inset-left));right:auto;top:calc(10px + env(safe-area-inset-top));padding:9px 16px 9px 12px;background:rgba(95,225,255,.95);color:#04121c;border-color:#5fe1ff;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.mapclose#mapclose::before{content:"‹";display:inline-block;margin-right:6px;font-size:20px;line-height:14px;transform:translateY(1px)}
+.maplab{top:calc(10px + env(safe-area-inset-top))!important}.mapday{top:calc(56px + env(safe-area-inset-top))!important}.mapyuri{top:calc(102px + env(safe-area-inset-top))!important}.mapspd{top:calc(148px + env(safe-area-inset-top))!important}
+body.mapmode #tbadge{top:auto!important;right:auto!important;left:12px;bottom:calc(132px + env(safe-area-inset-bottom));opacity:.85}
+body nav.top{background:rgba(4,12,22,.94)}body nav.top::after{content:"";position:fixed;left:0;right:0;top:56px;height:18px;background:linear-gradient(rgba(4,12,22,.94),rgba(4,12,22,0));pointer-events:none}
+@media(max-width:600px){
+ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));background:linear-gradient(rgba(4,12,22,0),rgba(4,12,22,.9) 38%,rgba(4,12,22,.96));z-index:3;pointer-events:none;transition:opacity .4s}
+ body.inzone::after,body.mapmode::after{opacity:0}
+ .hud{bottom:calc(10px + env(safe-area-inset-bottom))}.hud .cap{max-width:calc(100vw - 170px)}
+ .mapbtn{bottom:calc(22px + env(safe-area-inset-bottom))}
+ .inzone .mapbtn{opacity:0;pointer-events:none}
+ .step{padding-bottom:max(22vh,130px)}
+}
 
 #lab{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;z-index:1}
 .nogl body,.nogl{background:radial-gradient(120% 80% at 70% 30%,#0b2742,#040c16 70%) fixed}
