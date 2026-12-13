@@ -937,7 +937,7 @@ async function loadLod2d(){
     gr.scene.updateMatrixWorld(true);gr.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const P=o.geometry.attributes.position,ix=o.geometry.index.array,keep=[];const hit=k=>{v.fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld);const b=q(v.y);return H.has(q(v.x)+','+b+','+q(v.z))||H.has(q(v.x)+','+(b+1)+','+q(v.z))||H.has(q(v.x)+','+(b-1)+','+q(v.z))};
      for(let i=0;i<ix.length;i+=3)if(!(hit(ix[i])&&hit(ix[i+1])&&hit(ix[i+2])))keep.push(ix[i],ix[i+1],ix[i+2]);o.geometry.setIndex(keep)});
     ykLate(gc.scene);cutEsc(gc.scene);cutAomi(gc.scene);if(window.YGCUT2&&!Q.has('nogcut'))window.YGCUT2C=YGCUT2(gc.scene,.8,window.RB1U??2);city.add(gc.scene);window.BRIDC=gc.scene}).catch(e=>console.error('brid-central.glb',e)).then(()=>{
-   ykLate(gr.scene);cutAomi(gr.scene);city.add(gr.scene);window.BRIDR=gr.scene;Promise.resolve(window.BRIDLP).then(g=>{if(g)g.removeFromParent()});if(window.RBTOWERS)RBTOWERS.forEach(t=>t.removeFromParent())})}).catch(e=>console.error('brid-rainbow.glb',e))}).catch(e=>{console.error('brid-shibaura.glb',e);loadBrid('brid-shibaura',y=>sm(1961.5,1962.4,y))});gt.scene.traverse(o=>{if(o.isMesh)o.material.uniforms.uGlow={value:1}});city.add(gd.scene,gt.scene);window.LOD2D=gd.scene;window.TOWER=gt.scene;
+   ykLate(gr.scene);cutAomi(gr.scene);city.add(gr.scene);window.BRIDR=gr.scene;Promise.resolve(window.BRIDLP).then(g=>{if(g)g.removeFromParent()});if(window.RBTOWERS)RBTOWERS.forEach(t=>t.removeFromParent())})}).catch(e=>console.error('brid-rainbow.glb',e))}).catch(e=>{console.error('brid-shibaura.glb',e);loadBrid('brid-shibaura',y=>sm(1961.5,1962.4,y))});gt.scene.traverse(o=>{if(o.isMesh)o.material.uniforms.uGlow={value:1}});city.add(gd.scene,gt.scene);window.LOD2D=gd.scene;if(!Q.has('no126')){let n=0;const v=new THREE.Vector3();gd.scene.updateMatrixWorld(true);gd.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||o.name!=='53393680_2')return;const P=o.geometry.attributes.position,I=o.geometry.index.array,K=[];for(let t=0;t<I.length;t+=3){let cx=0,cz=0;for(let j=0;j<3;j++){v.fromBufferAttribute(P,I[t+j]).applyMatrix4(o.matrixWorld);cx+=v.x/3;cz+=v.z/3}if(cx>-137.9&&cz>-244&&cz<-228){n++;continue}K.push(I[t],I[t+1],I[t+2])}if(K.length<I.length)o.geometry.setIndex(K)});window.HP126CUT=n}/* v126:日の出桟橋の白い箱(浮き桟橋)を消す */window.TOWER=gt.scene;
  if(window.TTOWER)TTOWER.children.filter(c=>!c.isCSS2DObject).forEach(c=>TTOWER.remove(c));
  window.SKYCUTF=()=>{if(!window.SKYIM)return;const {im,all}=SKYIM,M=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);let n=0;
   all.forEach((b,k)=>{const r=Math.max(b[2],b[3])*.75;let hit=false;for(let dx=-r;dx<=r&&!hit;dx+=CS)for(let dz=-r;dz<=r&&!hit;dz+=CS)if(occ.has(Math.floor((b[0]+dx)/CS)+','+Math.floor((b[1]+dz)/CS)))hit=true;
@@ -2046,6 +2046,29 @@ if(!Q.has('no125')){const G=new THREE.Group();
  const Wb=unit(-34.49,11.12,.588);box(Wb,1.0,.2,2.9,hull,0,-.01,0);box(Wb,.98,.012,2.88,tan,0,.096,0);[[-.2,.6],[.2,.6],[-.2,1.0],[.2,1.0],[0,-.8]].forEach(([x,z])=>box(Wb,.16,.06,.22,blk,x,.13,z));box(Wb,.6,.07,.7,wh,0,.135,-.3);
  scene.add(G);window.BH125=G;const Pg=[P],Bg=[E,Wb];G.children.forEach(o=>{if(o!==E&&o!==Wb)Pg.push(o)});
  things.push({f:y=>{Pg.forEach(o=>o.visible=y>2001.94);Bg.forEach(o=>o.visible=y>2004.97)}})}
+// v126:日の出桟橋(水上バスの乗り場)の浮き桟橋3本。元データでは高さ5〜7mの白い箱だったので消し、乗船記の写真(play7masa.hatenablog.com 2022年7月「日の出桟橋に到着しました」)どおり、
+// 低い甲板の上に細い白い柱で平らな白い屋根をのせた吹きさらしの浮き桟橋、岸からの細い渡り桟橋、先の黒い鋼の杭の枠にする。位置・長さ・幅は都の航空写真(aerial-north-z17)から測った(甲板の幅約9m、長さ40〜42m)。
+// 屋根の高さ(甲板から約3m)は写真からの目安。出る年は資料が取れず目安(1980年〜)
+if(!Q.has('no126')){const G=new THREE.Group();
+ const wh=lookMat('float pn=fract(sin(dot(floor(vW.xz*150.+vW.y*90.),vec2(12.9,78.2)))*43758.5);t=vec3(.47,.48,.49)*(.92+.08*pn)*(.80+.20*smoothstep(-.3,.6,n.y));t*=mix(.62,1.,smoothstep(-.02,.05,vW.y));');
+ const rf=lookMat('t=vec3(.48,.49,.50)*(.78+.22*smoothstep(-.3,.6,n.y));');
+ const dk=lookMat('float pn=fract(sin(dot(floor(vW.xz*200.),vec2(12.9,78.2)))*43758.5);t=vec3(.33,.34,.34)*(.9+.1*pn);');
+ const hull=lookMat('t=mix(vec3(.10,.11,.12),vec3(.30,.31,.31),smoothstep(-.02,.06,vW.y))*(.85+.15*smoothstep(-.3,.6,n.y));');
+ const blk=lookMat('t=vec3(.08,.08,.09)*(.85+.15*smoothstep(-.3,.6,n.y));');
+ const box=(par,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);par.add(o);return o};
+ // [岸の点x,z, 浮き桟橋の岸側x,z, 先x,z, 幅]
+ [[-136.3,-242.2,-134.0,-241.65,-130.1,-240.65,.86],[-137.9,-239.0,-136.0,-238.45,-132.0,-237.5,.9],[-139.1,-231.7,-136.0,-231.1,-131.6,-229.75,.92]].forEach(([sx,sz,ax,az,bx,bz,PW])=>{
+  const dx=bx-ax,dz=bz-az,PL=Math.hypot(dx,dz),P=new THREE.Group();P.position.set((ax+bx)/2,0,(az+bz)/2);P.rotation.y=Math.atan2(dx,dz);G.add(P);
+  box(P,PW,.14,PL,hull,0,.02,0);box(P,PW-.02,.012,PL-.02,dk,0,.095,0);
+  const RY=.40,n=Math.max(4,Math.round(PL/.6));
+  box(P,PW+.08,.022,PL+.06,rf,0,RY,0);[-1,1].forEach(sd=>{box(P,.012,.045,PL+.06,wh,sd*(PW/2+.04),RY-.02,0);for(let i=0;i<=n;i++)box(P,.016,RY-.1,.016,wh,sd*(PW/2-.04),(RY+.1)/2,-PL/2+.08+(PL-.16)*i/n);box(P,.01,.01,PL-.1,wh,sd*(PW/2-.04),.19,0)});
+  box(P,PW+.08,.045,.012,wh,0,RY-.02,PL/2+.03);box(P,PW+.08,.045,.012,wh,0,RY-.02,-PL/2-.03);
+  // 先の杭の枠(黒い鋼):杭3本(三角)と上の梁
+  const tz=PL/2+.12;[[-PW/2-.02,tz],[PW/2+.02,tz],[0,tz+.42]].forEach(([x,z])=>box(P,.045,.75,.045,blk,x,.2,z));box(P,PW+.1,.05,.05,blk,0,.56,tz);box(P,.04,.04,.46,blk,-PW/4,.56,tz+.21).rotation.y=-.5;box(P,.04,.04,.46,blk,PW/4,.56,tz+.21).rotation.y=.5;
+  // 渡り桟橋:岸の岸壁(水面から約3m)から浮き桟橋の甲板へ
+  const A=new THREE.Vector3(sx,.30,sz),B=new THREE.Vector3(ax,.11,az),L=A.distanceTo(B),W=.32,g=new THREE.Group();g.position.copy(A).add(B).multiplyScalar(.5);g.lookAt(B);G.add(g);
+  box(g,W,.04,L,wh,0,0,0);[-1,1].forEach(sd=>{box(g,.02,.02,L,wh,sd*W/2,.11,0);for(let i=0;i<=8;i++)box(g,.012,.1,.012,wh,sd*W/2,.06,-L/2+L*i/8)})});
+ scene.add(G);window.HP126=G;things.push({f:y=>{G.visible=y>=1980}})}
 // v94:東京アクアシンフォニー(2026年3月28日から。お台場海浜公園の沖約170mの海上噴水。横幅約250m、いちばん高い噴水は約150m、真ん中に都の花ソメイヨシノの形の「桜噴水」)。
 // 水しぶきは点の粒(約5500個)を描く側で放物線に動かす。約1分で演目を回す: 波→首振り→桜→花火のような打ち上げ。夜は色の明かり、昼は白い水
 {const AQX=-51.3,AQZ=11.9,AQA=.562,W2=12.5;const N=[],add=(x,z,ty,k,s)=>N.push(x,z,ty,k,s);let r=1;const rd=()=>(r=(r*16807)%2147483647)/2147483647;
