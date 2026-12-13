@@ -1,9 +1,12 @@
 // お台場、未来の街: 作り込んだ今の街(odaiba-kuro)の上に、未来の案①②③を重ねる
 // 座標はメートル(x=東、z=南)。kuroの単位(10m)へは FG を0.1倍にして合わせる
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI;
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd();
 const C=h=>new T.Color(h);
+// 色つきの部品をまとめて1つの形に(部品ごとに頂点の色を持たせる)
+const mergeC=parts=>mergeGeometries(parts.map(([g,c])=>{g=g.index?g:g;const n=g.attributes.position.count,a=new Float32Array(n*3),cc=C(c);for(let i=0;i<n;i++){a[i*3]=cc.r;a[i*3+1]=cc.g;a[i*3+2]=cc.b}g.setAttribute('color',new T.BufferAttribute(a,3));if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g}));
 const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const wait=f=>new Promise(r=>{const k=()=>{const v=f();if(v)r(v);else setTimeout(k,120)};k()});
@@ -807,7 +810,13 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
   [[RC.x,140,RC.z],[300,180,1200],[1200,220,1500],[2200,200,2300],[900,160,2600]],
   [[1623,330,911],[2400,320,0],[2000,300,-1500],[800,320,-600],[-400,300,600],[600,330,1600]]].map(p=>new T.CatmullRomCurve3(p.map(a=>V(...a)),true,'catmullrom',.4));
  const per=[40,34,22,30],n=per.reduce((a,b)=>a+b,0);
- const body=new T.InstancedMesh(new T.SphereGeometry(1,10,6).scale(1.7,.8,3.6),new T.MeshStandardMaterial({color:C('#f3f6f8'),roughness:.2,metalness:.5,emissive:0x62d8ff,emissiveIntensity:.25}),n);g.add(body);
+ // 機体: 全長約7.5m・幅約8.5mの4つのダクト付きファン(SkyDrive SD-05やEHangのような街なか用の大きさ)。白い胴、濃い色のガラスの窓、ファンの輪、そり型の脚
+ const SG=(r,w,h)=>new T.SphereGeometry(1,r,w).scale(...h),Bx=(x,y,z)=>new T.BoxGeometry(x,y,z);
+ const parts=[[SG(18,10,[1.35,1.05,3]),'#f2f5f7'],[SG(16,8,[1.12,.72,1.45]).translate(0,.42,1.25),'#1b2a38'],[SG(12,6,[.5,.5,1.4]).translate(0,.15,-2.7),'#f2f5f7'],
+  [Bx(7.4,.16,.34).translate(0,.62,1.9),'#c9d0d6'],[Bx(7.4,.16,.34).translate(0,.62,-1.6),'#c9d0d6']];
+ for(const sx of[-1,1])for(const sz of[1.9,-1.6]){parts.push([new T.TorusGeometry(1.45,.13,6,22).rotateX(PI/2).translate(sx*3.6,.66,sz),'#e4e9ed']);parts.push([new T.CylinderGeometry(1.32,1.32,.04,20).translate(sx*3.6,.62,sz),'#4a5560']);parts.push([new T.CylinderGeometry(.18,.18,.3,8).translate(sx*3.6,.66,sz),'#2a3036'])}
+ for(const sx of[-.95,.95]){parts.push([Bx(.12,.1,3.6).translate(sx,-1.25,.1),'#8d969e']);for(const sz of[1.1,-.9])parts.push([Bx(.08,.7,.08).translate(sx*.9,-.9,sz),'#8d969e'])}
+ const body=new T.InstancedMesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45,emissive:0x62d8ff,emissiveIntensity:.08}),n);g.add(body);
  // 灯りは飛行機と同じ決まり: 左に赤、右に緑、後ろに白、上に赤い衝突防止灯(点滅)
  const lp=new Float32Array(n*12),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));const lc=new Float32Array(n*12);for(let i=0;i<n;i++){lc.set([1,.15,.12],i*12);lc.set([.15,1,.35],i*12+3);lc.set([1,1,.95],i*12+6)}lg.setAttribute('color',new T.BufferAttribute(lc,3));
  const pts=new T.Points(lg,new T.PointsMaterial({size:.5,map:dotTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;g.add(pts);
@@ -939,7 +948,16 @@ vec3 scn(int k,vec3 d,float t){
   if(!pts.length)continue;const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(pts,3));
   const pm=new T.Points(gg,AVI);pm.frustumCulled=false;it.g.add(pm)}})();
 /* 人の流れ: 駅の出入口と、光る球の劇場の広場を歩く人(身長約1.7m)。駅は乗り降りの人が出入口と周りの歩道を行き来し、劇場は開演前に広場から入口へ集まる */
-function crowd(g,n,pick){const geo=new T.CapsuleGeometry(.23,1.15,2,6);geo.translate(0,.8,0);const im=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.85}),n);im.castShadow=false;
+function crowd(g,n,pick){
+ // 人の形: 頭・首・胴(上着の色は人ごと)・腕・脚(濃い色)・靴。身長約1.7m
+ const geo=mergeC([[new T.SphereGeometry(.11,10,8).scale(1,1.12,1.05).translate(0,1.6,0),'#c9a184'],[new T.CylinderGeometry(.05,.05,.1,6).translate(0,1.47,0),'#c9a184'],
+  [new T.CapsuleGeometry(.17,.38,3,8).scale(1,1,.68).translate(0,1.18,0),'#ffffff'],[new T.CapsuleGeometry(.045,.5,2,6).translate(-.22,1.12,0),'#ffffff'],[new T.CapsuleGeometry(.045,.5,2,6).translate(.22,1.12,0),'#ffffff'],
+  [new T.CapsuleGeometry(.07,.66,2,6).translate(-.085,.47,0),'#23262c'],[new T.CapsuleGeometry(.07,.66,2,6).translate(.085,.47,0),'#23262c'],
+  [new T.BoxGeometry(.1,.07,.24).translate(-.085,.035,.04),'#141518'],[new T.BoxGeometry(.1,.07,.24).translate(.085,.035,.04),'#141518']]);
+ const pm=new T.MeshStandardMaterial({roughness:.85,vertexColors:true});pm.customProgramCacheKey=()=>'crowd';
+ // 人ごとの色は上着(白い部品)だけに掛ける。顔と脚の色はそのまま
+ pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
+ const im=new T.InstancedMesh(geo,pm,n);im.castShadow=false;
  const PAL=['#2b2f36','#3c4a5c','#e8e4dc','#7a2f2f','#2f5a46','#c9b28a','#1d1d22','#5b6f8a','#d9d4cb','#8a5a3c'].map(c=>C(c));const P=[];
  for(let i=0;i<n;i++){im.setColorAt(i,PAL[Math.floor(rnd()*PAL.length)]);const p={u:rnd(),s:(1.1+rnd()*.5)};p.r=pick(p);P.push(p)}
  const o=new T.Object3D();let lt=null;g.add(im);
