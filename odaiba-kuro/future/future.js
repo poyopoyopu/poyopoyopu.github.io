@@ -257,7 +257,7 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
 const holo=item({p:2,y:2080,name:'光の輪',fact:'お台場の空に浮かぶ、大きな光の輪',lab:V(-100,620,-150),view:vw(-100,300,-150,-1700,250,1700)});
 (()=>{const g=holo.g;const r1=new T.Mesh(new T.TorusGeometry(420,5,10,160),glow(0xff5ad1,.8)),r2=new T.Mesh(new T.TorusGeometry(380,3,10,160),glow(0x62d8ff,.8));
  for(const r of[r1,r2]){r.position.set(-100,460,-150);g.add(r)}r1.rotation.x=PI/2.3;r2.rotation.x=PI/1.9;
- holo.tick=t=>{r1.rotation.z=t*.05;r2.rotation.z=-t*.04;r2.rotation.y=Math.sin(t*.1)*.2}})();
+ holo.noScale=true;const hb=r1.material.opacity;holo.tick=t=>{r1.material.opacity=r2.material.opacity=hb*holo.k;r1.rotation.z=t*.05;r2.rotation.z=-t*.04;r2.rotation.y=Math.sin(t*.1)*.2}})();
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
 // 超高層をさらに3棟(青海の南・有明の東・台場の西の、低い建物があった場所)
 (()=>{const more=[[845,{h:340,r:24,lobes:3,la:.2,tw:-PI*.5,taper:.4,crown:.15,tint:'#6d8aa0'}],[41,{h:300,r:26,sq:3.2,tw:PI*.25,taper:.3,crown:.1,tint:'#7a93a3',green:1}],[539,{h:290,r:21,sq:2,asp:1.3,tw:PI*.6,taper:.45,crown:.18,tint:'#5f8296',warm:1}]];
@@ -312,12 +312,12 @@ const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに�
   for(let k=0;k<3;k++){const a=k*2.1+r,d=r*.45;const tw=new T.Mesh(towerGeo({h:28+k*14,r:5+k,tw:PI*.4,taper:.4,crown:.25,seg:24,rows:20}),towerMat('#7d9db0',0,1));tw.position.set(Math.cos(a)*d,0,Math.sin(a)*d);e.add(tw)}
   const tr=new T.InstancedMesh(new T.ConeGeometry(2.2,7,6),new T.MeshStandardMaterial({color:C('#3f6a3a'),roughness:1}),24);const Mx=new T.Matrix4();for(let k=0;k<24;k++){const a=rnd()*PI*2,d=(.25+rnd()*.65)*r;Mx.makeTranslation(Math.cos(a)*d,3.5,Math.sin(a)*d);tr.setMatrixAt(k,Mx)}e.add(tr);
   e.position.set(x,y,z);e.traverse(o=>{if(o.isMesh&&o.material!==rim.material)o.castShadow=true});g.add(e);IS.push([e,y,rnd()*6])}
- isle.tick=t=>{for(const[e,y,ph]of IS){e.position.y=y+Math.sin(t*.25+ph)*5;e.rotation.y=t*.01+ph}}})();
+ isle.noScale=true;isle.tick=t=>{const k=isle.k,ke=k*k*(3-2*k);for(const[e,y,ph]of IS){e.scale.setScalar(Math.max(.02,ke));e.position.y=y*(.3+.7*ke)+Math.sin(t*.25+ph)*5;e.rotation.y=t*.01+ph}}})();
 // 光の看板(ホログラム): 超高層の横に浮かぶ、透ける光の面
 const holoS=item({p:2,y:2066,name:'光の看板',fact:'超高層の横に浮かぶ、透けて見える光の看板(想像)。文字ではなく、ゆっくり動く光の模様',lab:towerSites[1]?V(towerSites[1].x,330,towerSites[1].z):V(700,330,-800),view:vw(800,200,-600,-600,120,700)});
-(()=>{const g=holoS.g;const mk=(col1,col2,ph)=>new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+(()=>{const g=holoS.g,hsK={value:0};holoS.noScale=true;holoS.tick=()=>{hsK.value=holoS.k};const mk=(col1,col2,ph)=>new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uK:hsK},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float uT,uN;varying vec2 vU;void main(){vec2 p=vU;float t=uT+${ph.toFixed(2)};
+  fragmentShader:`uniform float uT,uN,uK;varying vec2 vU;void main(){vec2 p=vU;float t=uT+${ph.toFixed(2)};
    float edge=smoothstep(0.,.03,p.x)*smoothstep(1.,.97,p.x)*smoothstep(0.,.015,p.y)*smoothstep(1.,.985,p.y);
    float frame=1.-smoothstep(.0,.012,min(min(p.x,1.-p.x),min(p.y,1.-p.y)));
    float d=length((p-vec2(.5,.66))*vec2(1.,2.6));float rings=pow(.5+.5*sin(d*38.-t*1.6),6.)*smoothstep(.55,.1,d);
@@ -325,7 +325,7 @@ const holoS=item({p:2,y:2066,name:'光の看板',fact:'超高層の横に浮か�
    float bars=step(.6,fract(p.x*14.))*step(.04,p.y)*step(p.y,.04+.1*(.5+.5*sin(floor(p.x*14.)*1.7+t*1.3)));
    float scan=.75+.25*sin(p.y*260.-t*5.);
    vec3 col=mix(vec3(${col1}),vec3(${col2}),p.y);
-   float a=(edge*(.05+rings*.55+wave*.6+bars*.5)+frame*.6)*scan*(.45+uN*.75);
+   float a=(edge*(.05+rings*.55+wave*.6+bars*.5)+frame*.6)*scan*(.45+uN*.75)*uK;
    gl_FragColor=vec4(col*a,1.);}`});
  const C1=['.35,.85,1.','1.,.45,.85','.55,1.,.8'],C2=['.75,.55,1.','.55,.8,1.','.4,.7,1.'];
  towerSites.slice(0,6).forEach((s,i)=>{const h=[110,90,80,100,80,70][i];const p=new T.Mesh(new T.PlaneGeometry(h*.42,h),mk(C1[i%3],C2[i%3],i*1.7));
@@ -343,7 +343,7 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
  const pts=new T.Points(lg,new T.PointsMaterial({size:.5,map:dotTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;g.add(pts);
  const lane=[];per.forEach((c,k)=>{for(let i=0;i<c;i++)lane.push([k,i/c+rnd()*.01,(rnd()-.5)*18,(rnd()-.5)*10])});
  const o=new T.Object3D(),P=V(0,0,0),Q=V(0,0,0),S=V(0,0,0);
- swarm.tick=t=>{lane.forEach(([k,u0,ox,oy],i)=>{const c=L[k];const u=(t*(.006-k*.0008)+u0)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
+ swarm.noScale=true;swarm.tick=t=>{const nv=Math.round(n*swarm.k);body.count=nv;lg.setDrawRange(0,nv*4);lane.forEach(([k,u0,ox,oy],i)=>{const c=L[k];const u=(t*(.006-k*.0008)+u0)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
   o.position.set(P.x-S.z*ox,P.y+oy,P.z+S.x*ox);o.lookAt(o.position.x+S.x,o.position.y+S.y,o.position.z+S.z);o.updateMatrix();body.setMatrixAt(i,o.matrix);
   const X=o.position.x,Y=o.position.y,Z=o.position.z,j=i*12;lp[j]=X+S.z*1.8;lp[j+1]=Y;lp[j+2]=Z-S.x*1.8;lp[j+3]=X-S.z*1.8;lp[j+4]=Y;lp[j+5]=Z+S.x*1.8;
   lp[j+6]=X-S.x*3.9;lp[j+7]=Y;lp[j+8]=Z-S.z*3.9;lp[j+9]=X;lp[j+10]=Y+.9;lp[j+11]=Z;const f=(t*.9+i*.137)%1,st=f<.05||(f>.12&&f<.17)?1:0;lc[j+9]=st;lc[j+10]=lc[j+11]=st*.12});
@@ -557,14 +557,14 @@ const sky=(()=>{
  const u={uDay:{value:1},uK:{value:0},uT:U.time,uDusk:{value:0},uDir:{value:-1},
   uZD:{value:L('#5d8fc7')},uMD:{value:L('#a9c3dc')},uZN:{value:L('#03081a')},uGN:{value:L('#3a3340')},
   uSet:{value:L('#ff8a48')},uPink:{value:L('#d87a8a')},
-  uSun:{value:V(-.45,.75,.35).normalize()},uMoon:{value:V(.67,.33,-.67).normalize()}};
+  uSun:{value:V(-.45,.75,.35).normalize()},uMoon:{value:V(.25,.32,-.91).normalize()}};
  const m=new T.ShaderMaterial({uniforms:u,transparent:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,depthWrite:false,depthTest:false,fog:false,toneMapped:false,side:T.BackSide,
   vertexShader:`varying vec3 vD;void main(){vD=normalize((modelMatrix*vec4(position,1.)).xyz-cameraPosition);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}`,
   fragmentShader:`uniform float uDay,uK,uT,uDusk,uDir;uniform vec3 uZD,uMD,uZN,uGN,uSet,uPink,uSun,uMoon;varying vec3 vD;
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<${MOB?3:4};i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
  float day=uDay,ni=1.-day,dusk=uDusk;
  // 昼: 地平線は白っぽく、上ほど青い
@@ -589,9 +589,17 @@ void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
  gl_FragColor=vec4(c,a*uK);
  #include <colorspace_fragment>
 }`});
- const mesh=new T.Mesh(new T.SphereGeometry(4000,48,24),m);mesh.name='future-sky';mesh.frustumCulled=false;mesh.renderOrder=-1000;mesh.visible=false;FUT.scene.add(mesh);
+ const mesh=new T.Mesh(new T.SphereGeometry(4000,48,24),m);mesh.name='future-sky';mesh.frustumCulled=false;mesh.renderOrder=-1000;mesh.visible=false;FUT.scene.add(mesh);if(MOB&&window.REFL_HIDE)REFL_HIDE.push(mesh);
+ // 未来のタブの夜だけ、kuroの海に月の光の道(波で揺れる細長いきらめき)を足す。kuroのファイルは変えず、読み込んだ後に水面の色の計算へ1行足すだけ
+ const WA='uniform sampler2D tDiffuse;uniform float t,uDay;uniform vec3 uFogC;',WB='c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);';
+ const WADD='c+=uFutK*vec3(.92,.9,.82)*(pow(max(dot(reflect(-V,normalize(vec3(-gx*.3,1.,-gz*.3))),uMoonD),0.),70.)*.5+pow(max(dot(R,uMoonD),0.),300.)*.7);';
+ let wTry=0;const patchWater=()=>{wTry++;let w=null;FUT.scene.traverse(o=>{if(o.isReflector&&o.material&&o.material.fragmentShader)w=o});if(!w)return false;const m=w.material;
+  if(!m.fragmentShader.includes(WA)||!m.fragmentShader.includes(WB)){wTry=99;return false}
+  m.fragmentShader=m.fragmentShader.replace(WA,'uniform sampler2D tDiffuse;uniform float t,uDay,uFutK;uniform vec3 uFogC,uMoonD;').replace(WB,WADD+WB);
+  m.uniforms.uFutK=u.uK;m.uniforms.uMoonD=u.uMoon;m.needsUpdate=true;wTry=99;return true};
+ patchWater();
  let lt=null,du=9;
- return {mesh,tick(on,dt){u.uK.value+=((on?1:0)-u.uK.value)*Math.min(1,dt*2.5);if(Math.abs((on?1:0)-u.uK.value)<.003)u.uK.value=on?1:0;
+ return {mesh,tick(on,dt){if(wTry<60)patchWater();u.uK.value+=((on?1:0)-u.uK.value)*Math.min(1,dt*2.5);if(Math.abs((on?1:0)-u.uK.value)<.003)u.uK.value=on?1:0;
   mesh.visible=u.uK.value>0;u.uDay.value=DAY.value;if(DAY.t!==lt){if(lt!==null){du=0;u.uDir.value=DAY.t<.5?-1:1}lt=DAY.t}if(du<6){du+=dt;u.uDusk.value=sm(du/.35)*(1-sm((du-.6)/4.2))}else u.uDusk.value=0;mesh.position.copy(cam.position);}};
 })();
 
@@ -752,6 +760,8 @@ const MET=[];FG.traverse(o=>{for(const m of[].concat(o.material||[]))if(m&&m.isM
 // 色の計算(シェーダー)を先に作っておき、タブを切り替えたときに止まらないようにする
 {for(const it of ITEMS)it.g.visible=true;const fc=[];FG.traverse(o=>{if(o.frustumCulled){fc.push(o);o.frustumCulled=false}});
  sky.mesh.visible=true;try{FUT.R.compile(FUT.scene,cam)}catch(e){console.error('future compile',e)}for(const o of fc)o.frustumCulled=true;sky.mesh.visible=false;for(const it of ITEMS)it.g.visible=false}
+// 光の点(航空障害灯・機体の灯り・クレーンの灯り)は水面では波でぼけて見えないので、反射を描くときだけ隠して軽くする(kuroと同じやり方)
+if(window.REFL_HIDE)FG.traverse(o=>{if(o.isPoints)REFL_HIDE.push(o)});
 let yAcc=0,lastD=-1;const tmp=V(0,0,0),Pa=V(0,0,0),Pb=V(0,0,0),Ob=new T.Object3D(),camM=V(0,0,0);
 function placeAlong(curve,len,u,off,ob){curve.getPointAt(u,Pa);curve.getPointAt(Math.min(1,u+2/len),Pb);const dx=Pb.x-Pa.x,dz=Pb.z-Pa.z,l=Math.hypot(dx,dz)||1;ob.position.set(Pa.x-dz/l*off,Pa.y,Pa.z+dx/l*off);ob.lookAt(Pb.x-dz/l*off,Pb.y,Pb.z+dx/l*off);ob.updateMatrix()}
 window.FUTF=(dtIn,tIn)=>{
