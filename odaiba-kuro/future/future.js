@@ -828,15 +828,36 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
 // 空に浮かぶ島: 白い逆円錐の底と、上に庭と小さな塔。ゆっくり上下する
 const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに浮かぶ、庭のある島(想像)。底から淡い光を落とし、ゆっくり上下する',lab:V(250,520,-350),view:vw(300,380,-300,-700,120,700)});
 (()=>{const g=isle.g,IS=[];const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.25,metalness:.35});
+ // 木: 幹と、3つ重ねた丸い葉のかたまり。葉の色は木ごとに少し変える
+ const treeG=mergeC([[new T.CylinderGeometry(.35,.5,5,6).translate(0,2.5,0),'#6b5642'],[new T.IcosahedronGeometry(3.2,1).translate(0,6.6,0),'#ffffff'],[new T.IcosahedronGeometry(2.4,1).translate(1.6,5.4,.8),'#ffffff'],[new T.IcosahedronGeometry(2.2,1).translate(-1.3,5.8,-1.1),'#ffffff']]);
+ const treeM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});treeM.customProgramCacheKey=()=>'crowd';
+ treeM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
+ const TRC=['#4f7d3c','#5c8a42','#3f6b36','#6e9548','#7a9a4a','#4a7444'].map(C);
+ const wfM=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,side:T.DoubleSide,
+  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform float uT,uN;varying vec2 vU;float h(float x){return fract(sin(x*91.7)*437.5);}void main(){float x=vU.x,y=vU.y;float st=0.;for(int i=0;i<3;i++){float c=floor(x*9.+float(i)*3.1);st+=.5+.5*sin((y*18.+uT*(2.2+h(c)))+h(c)*6.28);}st/=3.;float ed=smoothstep(0.,.25,x)*smoothstep(1.,.75,x);float fade=smoothstep(0.,.55,y);float a=ed*fade*(.25+.45*st);vec3 c=mix(vec3(.85,.93,1.),vec3(.55,.75,1.),uN);gl_FragColor=vec4(c*(1.-uN*.5),a*(1.-uN*.4));}'});
  for(const[x,y,z,r]of[[250,420,-350,70],[-700,330,900,52],[1250,460,350,58],[2000,360,-700,44]]){const e=new T.Group();
-  const top=new T.Mesh(new T.CylinderGeometry(r,r*.97,5,64),wm);top.position.y=-2.5;e.add(top);
-  const gr=new T.Mesh(new T.CircleGeometry(r*.96,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#6c9356'),roughness:1}));gr.position.y=.1;e.add(gr);
+  const top=new T.Mesh(new T.CylinderGeometry(r,r*.97,5,64),wm);top.position.y=-3.5;e.add(top);
+  // 上の地面: ゆるい丘と池、池から縁へ流れる小川。草の色にむら、水ぎわは砂
+  const pa0=r*.3,PX=Math.cos(pa0)*r*.42,PZ=Math.sin(pa0)*r*.42,PR=r*.16,ED=Math.atan2(PZ,PX);
+  const hgt=(x,z)=>{const d=Math.hypot(x,z),a=Math.atan2(z,x),dp=Math.hypot(x-PX,z-PZ);let h=1+r*.09*Math.exp(-Math.pow(Math.hypot(x+r*.25,z+r*.1)/(r*.38),2))+.8*Math.sin(a*3+d*.12)*Math.min(1,d/(r*.3));
+   h*=1-sm((d-r*.8)/(r*.16));const cr=Math.abs(Math.sin(a-ED))*d,cl=(d>Math.hypot(PX,PZ)&&Math.cos(a-ED)>0)?sm(1-cr/3.5):0;return Math.min(h,Math.max(-.6,h-(1-sm((dp-PR)/4))*3-cl*2))};
+  const NR=26,NA=96,ps=[],cs=[],ix=[],gA=C('#5f8b47'),gB=C('#4c7a3e'),sd=C('#d6c9a4'),wt=C('#2f6170'),cc=new T.Color();
+  for(let i=0;i<=NR;i++)for(let j=0;j<=NA;j++){const rr2=r*.985*i/NR,a=j/NA*PI*2,x=Math.cos(a)*rr2,z=Math.sin(a)*rr2,h=hgt(x,z);ps.push(x,h,z);
+   cc.copy(gA).lerp(gB,.5+.5*Math.sin(x*.21+z*.17)*Math.cos(z*.13));if(h<.25)cc.lerp(sd,sm((.25-h)/.4));if(h<-.3)cc.copy(wt);cs.push(cc.r,cc.g,cc.b)}
+  for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;ix.push(a,b,a+1,a+1,b,b+1)}
+  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(ps,3));gg.setAttribute('color',new T.Float32BufferAttribute(cs,3));gg.setIndex(ix);gg.computeVertexNormals();
+  const gr=new T.Mesh(gg,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));gr.receiveShadow=true;e.add(gr);
+  const pd=new T.Mesh(new T.CircleGeometry(PR+1,40).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#3c7484'),roughness:.08,metalness:.3}));pd.position.set(PX,-.35,PZ);e.add(pd);
+  // 縁から落ちる細い滝と、下でほどける霧
+  const fh=r*.9,fw=new T.Mesh(new T.PlaneGeometry(3.2,fh,1,1),wfM);fw.position.set(Math.cos(ED)*(r+.9),-fh/2,Math.sin(ED)*(r+.9));fw.rotation.y=-ED+PI/2;e.add(fw);
   const cn=new T.Mesh(new T.ConeGeometry(r*.97,r*1.7,64,1,true).rotateX(PI),towerMat('#9bb6c6'));cn.position.y=-5-r*.85;e.add(cn);
   const cg=cn.geometry,pa=cg.attributes.position,at=[];for(let i=0;i<pa.count;i++){const x2=pa.getX(i),y2=pa.getY(i),z2=pa.getZ(i);at.push(Math.atan2(z2,x2)*r/3.6,y2+r*.85,(y2+r*.85)/(r*1.7))}cg.setAttribute('aT',new T.Float32BufferAttribute(at,3));
   const rim=new T.Mesh(new T.TorusGeometry(r+.6,.9,6,96),flowMat(0x9fe8ff,.2,50.));rim.rotation.x=PI/2;rim.position.y=-3;e.add(rim);
   const beam=new T.Mesh(new T.ConeGeometry(r*.5,y*.9,32,1,true),glow(0x9fe8ff,.06));beam.position.y=-5-r*1.7-y*.45+r*.85;e.add(beam);
   for(let k=0;k<3;k++){const a=k*2.1+r,d=r*.45;const tw=new T.Mesh(towerGeo({h:28+k*14,r:5+k,tw:PI*.4,taper:.4,crown:.25,seg:24,rows:20}),towerMat('#7d9db0',0,1));tw.position.set(Math.cos(a)*d,0,Math.sin(a)*d);e.add(tw)}
-  const tr=new T.InstancedMesh(new T.ConeGeometry(2.2,7,6),new T.MeshStandardMaterial({color:C('#3f6a3a'),roughness:1}),24);const Mx=new T.Matrix4();for(let k=0;k<24;k++){const a=rnd()*PI*2,d=(.25+rnd()*.65)*r;Mx.makeTranslation(Math.cos(a)*d,3.5,Math.sin(a)*d);tr.setMatrixAt(k,Mx)}e.add(tr);
+  const NT=MOB?36:64,tr=new T.InstancedMesh(treeG,treeM,NT),o2=new T.Object3D();for(let k=0;k<NT;k++){let x=0,z=0;for(let q=0;q<8;q++){const a=rnd()*PI*2,d=(.12+rnd()*.72)*r;x=Math.cos(a)*d;z=Math.sin(a)*d;if(hgt(x,z)>.4&&Math.hypot(x-PX,z-PZ)>PR+3)break}
+   o2.position.set(x,hgt(x,z)-.2,z);o2.rotation.y=rnd()*PI*2;o2.scale.setScalar(.7+rnd()*.7);o2.updateMatrix();tr.setMatrixAt(k,o2.matrix);tr.setColorAt(k,TRC[(rnd()*TRC.length)|0])}tr.castShadow=true;e.add(tr);
   e.position.set(x,y,z);e.traverse(o=>{if(o.isMesh&&o.material!==rim.material)o.castShadow=true});g.add(e);IS.push([e,y,rnd()*6])}
  isle.noScale=true;isle.tick=t=>{const k=isle.k,ke=k*k*(3-2*k);for(const[e,y,ph]of IS){e.scale.setScalar(Math.max(.02,ke));e.position.y=y*(.3+.7*ke)+Math.sin(t*.25+ph)*5;e.rotation.y=t*.01+ph}}})();
 // 光の看板: 超高層のまわりを、ビルの曲面にそって浮かぶ薄い光の膜(②の想像)。枠や箱はなく、奥の街が透けて見える。
