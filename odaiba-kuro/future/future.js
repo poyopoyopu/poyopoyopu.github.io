@@ -314,9 +314,12 @@ const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'青海ふ頭と有明の�
   return WL-1.2+(h-WL+1.2)*ss2(4,10,cd(x,z))};
  function ss2(a,b,x){const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
  // 地面: 丘と水路を1枚の面で。水ぎわは砂の色
- const NR=44,NA=120,pos=[],col=[],idx=[],cG=[C('#5d8a45'),C('#6e9a4e'),C('#4f7a3f')],cS=C('#d9ccaa');const cc=new T.Color();
+ /* 芝・林の濃い緑・土の色を、なめらかな模様でまだらに(規則的な縞にしない) */
+ const hJ=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},vnJ=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+  const a=hJ(i,j),b=hJ(i+1,j),c=hJ(i,j+1),d=hJ(i+1,j+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
+ const NR=44,NA=120,pos=[],col=[],idx=[],cG=[C('#6e9a4e'),C('#5d8a45'),C('#3f6b38')],cS=C('#d9ccaa'),cD=C('#7a6a4c');const cc=new T.Color();
  for(let i=0;i<=NR;i++)for(let j=0;j<=NA;j++){const r=RL*i/NR,a=j/NA*PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r,h=hgt(x,z);pos.push(X+x,h,Z+z);
-  cc.copy(cG[(i*7+j*3)%3]).lerp(cS,1-ss2(WL-.2,WL+.9,h));col.push(cc.r,cc.g,cc.b)}
+  {const n=vnJ(x*.05,z*.05)*.65+vnJ(x*.19,z*.19)*.35;cc.copy(cG[1]).lerp(cG[2],ss2(.45,.7,n)).lerp(cG[0],ss2(.55,.3,n)*.6).lerp(cD,ss2(.22,.12,n)*.5)}cc.lerp(cS,1-ss2(WL-.2,WL+.9,h));col.push(cc.r,cc.g,cc.b)}
  for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const q=i*(NA+1)+j;idx.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1)}
  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(pos,3));tg.setAttribute('color',new T.Float32BufferAttribute(col,3));tg.setIndex(idx);tg.computeVertexNormals();
  const land=new T.Mesh(tg,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide}));land.receiveShadow=true;g.add(land);
