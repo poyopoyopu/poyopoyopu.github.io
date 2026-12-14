@@ -327,11 +327,10 @@ const swim=item({p:1,y:2050,name:'泳げる海',fact:'eSGは2050年に「泳げ�
   sw.instanceMatrix.needsUpdate=rp.instanceMatrix.needsUpdate=tb.instanceMatrix.needsUpdate=true}})();
 
 /* ② 想像のSF都市(年も中身も想像) */
-const lroad=item({p:2,y:2055,name:'光の道',fact:'ゆりかもめの高架にそって、光る線路が街を走る',lab:yCurve.getPointAt(.62).clone().add(V(0,40,0)),view:vw(600,30,300,-700,350,700)});
-(()=>{const n=900,P=[];for(let i=0;i<=n;i++)P.push(yCurve.getPointAt(i/n).add(V(0,6,0)));const c=new T.CatmullRomCurve3(P);
- const l1=new T.Mesh(new T.TubeGeometry(c,n,1.4,6,false),glow(0x62d8ff,.75)),l2=new T.Mesh(new T.TubeGeometry(c,n,3.6,6,false),glow(0x62d8ff,.18));lroad.g.add(l1,l2);
- /* 昼は光が見えないので、薄い金属の帯だけ。夜に光る */
- lroad.g.add(new T.Mesh(new T.TubeGeometry(c,n,1.1,6,false),new T.MeshStandardMaterial({color:C('#c9d2d8'),roughness:.35,metalness:.6})));NIGHT.push([l1,.75*.75],[l2,.18*.75])})();
+const lroad=item({p:2,y:2055,name:'光の道',fact:'夜、ゆりかもめの高架の両側の縁に細い光の線が灯り、街をつないで走る(想像)。昼は見えない',lab:yCurve.getPointAt(.62).clone().add(V(0,40,0)),view:vw(600,30,300,-700,350,700)});
+(()=>{/* 宙に浮く管はやめて、本物の高架のライトアップと同じく、ゆりかもめの高架の両側の縁(桁の外側)にそって細い光の線。昼は見えず、夜だけ灯る */
+ const n=900,tg=V(0,0,0);for(const sd of[-4.6,4.6]){const P=[];for(let i=0;i<=n;i++){const u=i/n,p=yCurve.getPointAt(u);yCurve.getTangentAt(u,tg);const l=Math.hypot(tg.x,tg.z)||1;P.push(V(p.x+tg.z/l*sd,p.y-.9,p.z-tg.x/l*sd))}
+  const c=new T.CatmullRomCurve3(P),l1=new T.Mesh(new T.TubeGeometry(c,n,.14,4,false),glow(0x8fe0ff,.85)),l2=new T.Mesh(new T.TubeGeometry(c,n,.7,4,false),glow(0x62d8ff,.12));lroad.g.add(l1,l2);NIGHT.push([l1,.85*.75],[l2,.12*.75])}})();
 const FD={x:2500,z:900};
 const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'青海ふ頭と有明のあいだの海に浮かぶ、直径約410mの小さな街(想像)。細い骨組みのガラスのドームの中に、緑の丘・水路・段々の低い家・木がつながる。縁は砂浜で海へ下り、有明とはガラスのチューブの橋で結ぶ。夜はドームの中が暖かく灯る',lab:V(FD.x,150,FD.z),view:vw(FD.x,20,FD.z,-480,240,480)});
 (()=>{const g=fdome.g,X=FD.x,Z=FD.z,RL=178,WL=3.6,AC=.6;
