@@ -451,9 +451,12 @@ function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(t
    vec3 metal=vec3(.80,.84,.86),spc=vec3(.16,.19,.22);vec2 cell=floor(vec2(vT.x,fl));float pv=th1(cell*1.7+3.1);
    float gb=${green?'step(.82,fract(fl/7.))*(1.-step(.97,fract(fl/7.)))':'0.'};
    vec3 base=diffuseColor.rgb*mix(.75,1.15,vT.z)*(.92+.16*pv);
+   float mfl=mod(floor(fl),21.);float mch=step(15.5,mfl)*step(mfl,17.5)*step(18.,floor(fl))*(1.-gb);
    diffuseColor.rgb=mix(mix(base,spc,sE),metal,mE)*mix(.65,1.,smoothstep(0.,26.,vT.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.33,.17)*(.7+.6*th1(floor(vec2(vT.x*.5,fl)))),gb);
    metalnessFactor=mix(mix(metalnessFactor,.3,sE),.6,mE);metalnessFactor*=1.-gb;roughnessFactor=mix(mix(roughnessFactor,.22,sE),.32,mE);roughnessFactor=mix(roughnessFactor,.95,gb);
-   float rr=th1(cell),lit=step(${warm?'.42':'.52'},rr)*(1.-spd)*(1.-mul)*(1.-gb);
+   /* 設備階: 本物の超高層と同じく、約20階ごとに2階分、窓のない空調・避難の階。横長のガラリ(細い羽板)で、夜も暗い */
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.39,.41)*(.78+.4*mix(step(.45,fract(fl*7.)),.55,aa))*(1.-mul*.25),mch);metalnessFactor=mix(metalnessFactor,.45,mch);roughnessFactor=mix(roughnessFactor,.5,mch);
+   float rr=th1(cell),lit=step(${warm?'.42':'.52'},rr)*(1.-spd)*(1.-mul)*(1.-gb)*(1.-mch);
    vec3 wc=mix(vec3(1.,.80,.56),vec3(.92,.95,1.),step(.82,rr));
    totalEmissiveRadiance+=uNight*mix(lit*(.35+rr*.8),.22,aa)*wc*(1.-smoothstep(.9,.97,vT.z));
    totalEmissiveRadiance+=(1.-uNight)*lit*(1.-aa)*vec3(.9,.95,1.)*.018;
