@@ -907,7 +907,7 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
 })();
 // 空に浮かぶ島: 白い逆円錐の底と、上に庭と小さな塔。ゆっくり上下する
 const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに浮かぶ、庭のある島(想像)。底から淡い光を落とし、ゆっくり上下する',lab:V(250,520,-350),view:vw(300,380,-300,-700,120,700)});
-(()=>{const g=isle.g,IS=[];const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.25,metalness:.35});
+(()=>{const g=isle.g,IS=[];const hI=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},vnI=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=hI(i,j),b=hI(i+1,j),c=hI(i,j+1),d=hI(i+1,j+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.25,metalness:.35});
  /* 白い外装の雨だれ汚れ: 本物の白い建物と同じく、縦の筋と下ほど少しくすむ */
  wm.customProgramCacheKey=()=>'isleW';wm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <project_vertex>','#include <project_vertex>\nvWq=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;float hq(float x){return fract(sin(x*78.233)*43758.5453);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -927,9 +927,9 @@ const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに�
   const pa0=r*.3,PX=Math.cos(pa0)*r*.42,PZ=Math.sin(pa0)*r*.42,PR=r*.16,ED=Math.atan2(PZ,PX);
   const hgt=(x,z)=>{const d=Math.hypot(x,z),a=Math.atan2(z,x),dp=Math.hypot(x-PX,z-PZ);let h=1+r*.09*Math.exp(-Math.pow(Math.hypot(x+r*.25,z+r*.1)/(r*.38),2))+.8*Math.sin(a*3+d*.12)*Math.min(1,d/(r*.3));
    h*=1-sm((d-r*.8)/(r*.16));const cr=Math.abs(Math.sin(a-ED))*d,cl=(d>Math.hypot(PX,PZ)&&Math.cos(a-ED)>0)?sm(1-cr/3.5):0;return Math.min(h,Math.max(-.6,h-(1-sm((dp-PR)/4))*3-cl*2))};
-  const NR=26,NA=96,ps=[],cs=[],ix=[],gA=C('#5f8b47'),gB=C('#4c7a3e'),sd=C('#d6c9a4'),wt=C('#2f6170'),cc=new T.Color();
+  const NR=26,NA=96,ps=[],cs=[],ix=[],gA=C('#668f49'),gB=C('#4a763c'),gC=C('#86955a'),gD=C('#7a6a4c'),sd=C('#d6c9a4'),wt=C('#2f6170'),cc=new T.Color();
   for(let i=0;i<=NR;i++)for(let j=0;j<=NA;j++){const rr2=r*.985*i/NR,a=j/NA*PI*2,x=Math.cos(a)*rr2,z=Math.sin(a)*rr2,h=hgt(x,z);ps.push(x,h,z);
-   cc.copy(gA).lerp(gB,.5+.5*Math.sin(x*.21+z*.17)*Math.cos(z*.13));if(h<.25)cc.lerp(sd,sm((.25-h)/.4));if(h<-.3)cc.copy(wt);cs.push(cc.r,cc.g,cc.b)}
+   {const n1=vnI(x*.06+r,z*.06),n2=vnI(x*.19,z*.19+r),n3=vnI(x*.5+7,z*.5);cc.copy(gA).lerp(gB,sm((n1-.3)/.45)).lerp(gC,sm((n2-.62)/.2)*.7).multiplyScalar(.9+.2*n3);if(n2<.2&&h>.3)cc.lerp(gD,sm((.2-n2)/.12)*.75)}if(h<.25)cc.lerp(sd,sm((.25-h)/.4));if(h<-.3)cc.copy(wt);cs.push(cc.r,cc.g,cc.b)}
   for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;ix.push(a,b,a+1,a+1,b,b+1)}
   const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(ps,3));gg.setAttribute('color',new T.Float32BufferAttribute(cs,3));gg.setIndex(ix);gg.computeVertexNormals();
   const gr=new T.Mesh(gg,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));gr.receiveShadow=true;e.add(gr);
@@ -1264,8 +1264,14 @@ renew.noScale=true;
      diffuseColor.rgb=mix(vec3(.07,.08,.09),metal*.8,lm);metalnessFactor=mix(.25,.55,lm);roughnessFactor=mix(.1,.35,lm);
      totalEmissiveRadiance+=(1.-lm)*step(.25,sh)*mix(vec3(1.,.86,.66),vec3(.92,.95,1.),step(.7,sh))*(.035+uNight*.6);}
     float crown=kind<.5?smoothstep(.972,.988,vT.z)*step(110.,vTop):0.;totalEmissiveRadiance+=uNight*crown*vec3(.85,.93,1.)*.9;}
-   if(vG<.999){float band=smoothstep(vTop-7.,vTop-.5,vT.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.72,.7),band*.8);metalnessFactor*=1.-band;roughnessFactor=mix(roughnessFactor,.8,band);
-    totalEmissiveRadiance+=band*vec3(1.,.9,.7)*(.05+uNight*.6)*step(.5,fract(vT.x*.5+uTime*.3));}}`)
+   if(vG<.999){/* 建設中の上の3階ほど: 本物の現場と同じく、むき出しのコンクリートの床と柱、白っぽい養生シート。夜は作業灯 */
+    float zt=vTop-vT.y;float band=1.-smoothstep(12.,13.,zt);float fl2=fract(vT.y/4.2);float slab=1.-smoothstep(.07,.11,fl2);
+    float col=smoothstep(.9,.95,abs(fract(vT.x*.5)-.5)*2.);float sheet=step(.35,fract(sd*4.1))*step(4.2,zt);
+    vec3 bc=mix(vec3(.15,.15,.14),vec3(.66,.65,.62)*(.9+.2*rh(floor(vec2(vT.x,vT.y/4.2)))),max(slab,col));
+    vec2 gq=fract(vec2(vT.x*1.1,vT.y*.3));float sg=step(.95,max(gq.x,gq.y));vec3 sc=mix(vec3(.8,.82,.8),vec3(.62,.64,.62),sg)*(.93+.1*rh(floor(vec2(vT.x*1.1,vT.y*.3))+sd));
+    bc=mix(bc,sc,sheet);diffuseColor.rgb=mix(diffuseColor.rgb,bc,band);metalnessFactor*=1.-band;roughnessFactor=mix(roughnessFactor,.92,band);
+    float wl=slab*step(.55,rh(floor(vec2(vT.x*.7,vT.y/4.2))+sd*3.));
+    totalEmissiveRadiance*=1.-band;totalEmissiveRadiance+=band*uNight*(wl*vec3(1.,.92,.75)*.8+(1.-max(slab,col))*mix(vec3(1.,.85,.6)*.07,vec3(.9,.92,.9)*.05,sheet));}}`)
   .replace('#include <common>','#include <common>\nvarying vec3 vWP;');
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;')};
  const TINT=['#557488','#8797a3','#9a8a70','#527f7a'].map(C),POD=C('#cdc4b5'),TER=C('#d9d6cf');
