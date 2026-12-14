@@ -582,6 +582,13 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
  const ant=new T.Mesh(new T.CylinderGeometry(.5,2.2,90,8),M.steel);ant.position.set(SP.x,SP.y+H+30,SP.z);g.add(ant);
  const tip=new T.Mesh(new T.SphereGeometry(2.2,12,8),glow(0xffffff,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
  const pz=new T.Mesh(new T.CircleGeometry(150,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#cfc9bd'),roughness:.9}));pz.position.set(SP.x,SP.y+.15,SP.z);pz.receiveShadow=true;g.add(pz);
+ /* 広場の外まわりの街灯: 超高層の広場と同じ形(高さ約4.5m)、約15mごと。夜だけ灯る */
+ {const NLP=60,lg=mergeC([[new T.CylinderGeometry(.06,.09,4.5,6).translate(0,2.25,0),'#3c4246'],[new T.CylinderGeometry(.32,.22,.35,10).translate(0,4.6,0),'#3c4246']]),
+   lp=new T.InstancedMesh(lg,new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5}),NLP),lh=new T.InstancedMesh(new T.CylinderGeometry(.28,.28,.08,10),glow(0xffe9c8,1),NLP),
+   pl=new T.InstancedMesh(new T.PlaneGeometry(10,10).rotateX(-PI/2),glow(0xffe2b8,.3),NLP),o=new T.Object3D();pl.material.map=dotTex;
+  for(let k=0;k<NLP;k++){const a=k/NLP*PI*2,x=SP.x+Math.cos(a)*146,z=SP.z+Math.sin(a)*146;o.position.set(x,SP.y+.15,z);o.updateMatrix();lp.setMatrixAt(k,o.matrix);
+   o.position.y=SP.y+4.38;o.updateMatrix();lh.setMatrixAt(k,o.matrix);o.position.y=SP.y+.2;o.updateMatrix();pl.setMatrixAt(k,o.matrix)}
+  lp.castShadow=true;g.add(lp,lh,pl);NIGHT.push([lh,.75],[pl,.3*.75])}
  /* 塔の足もとの広場も石畳(60×30cmを互い違い、色むらと目地、円に沿う濃い帯) */
  {const pm=pz.material;pm.customProgramCacheKey=()=>'sppz';pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vZW;').replace('#include <project_vertex>','#include <project_vertex>\nvZW=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vZW;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
