@@ -484,10 +484,16 @@ const tubes=item({p:2,y:2068,name:'ガラスのチューブ',fact:'超高層ど�
  const fm=flowMat(0x7fe8ff,.5,60.),rm=new T.MeshStandardMaterial({color:C('#e8eef2'),roughness:.3,metalness:.6});
  const cvs=[];for(const[a,b]of E){const m=a.clone().lerp(b,.5);m.y-=a.distanceTo(b)*.035;const c=new T.CatmullRomCurve3([a,a.clone().lerp(m,.5).setY((a.y+m.y)/2),m,b.clone().lerp(m,.5).setY((b.y+m.y)/2),b]);cvs.push(c);
   const L=Math.max(20,Math.round(c.getLength()/12));g.add(new T.Mesh(new T.TubeGeometry(c,L,5,14,false),gm));g.add(new T.Mesh(new T.TubeGeometry(c,L,.7,5,false),fm));
-  for(let k=0;k<=Math.floor(c.getLength()/60);k++){const p=c.getPointAt(k/Math.max(1,Math.floor(c.getLength()/60)));const r=new T.Mesh(new T.TorusGeometry(5.3,.35,5,18),rm);r.position.copy(p);r.lookAt(c.getPointAt(Math.min(1,k/Math.max(1,Math.floor(c.getLength()/60))+.002)));g.add(r)}}
+  /* 本物のガラスの連絡通路と同じく、下に鉄骨の背骨(トラスの下弦)を通す */
+  {const kp=c.getSpacedPoints(L).map(p=>p.clone().setY(p.y-5.4));g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(kp),L,.45,6,false),rm))}}
+ /* ガラスを支える細い骨(約9mごと)と、60mごとの太い輪。1つの束で描いて軽く */
+ {const RB=[];for(const c of cvs){const Lc=c.getLength(),nr=Math.max(2,Math.floor(Lc/9));for(let k=0;k<=nr;k++)RB.push([c,k/nr,k%7===0||k===nr])}
+  const P1=V(0,0,0),P2=V(0,0,0),Oo=new T.Object3D();
+  for(const[thick,geo]of[[0,new T.TorusGeometry(5.08,.09,4,22)],[1,new T.TorusGeometry(5.3,.35,5,18)]]){const L2=RB.filter(r=>r[2]==thick),im=new T.InstancedMesh(geo,rm,L2.length);
+   L2.forEach(([c,u],i)=>{c.getPointAt(u,P1);c.getPointAt(Math.min(1,u+.002),P2);if(u>=.998)c.getPointAt(.996,P2).sub(P1).negate().add(P1);Oo.position.copy(P1);Oo.lookAt(P2);Oo.updateMatrix();im.setMatrixAt(i,Oo.matrix)});g.add(im)}}
  const n=cvs.length*2,cap=new T.InstancedMesh(new T.SphereGeometry(1,12,8).scale(1.9,1.9,6.5),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.15,metalness:.5,emissive:0x9fe8ff,emissiveIntensity:.35}),n);g.add(cap);
  const o=new T.Object3D(),P=V(0,0,0),Q=V(0,0,0);
- tubes.tick=t=>{for(let i=0;i<n;i++){const c=cvs[i>>1];let u=(t*.05/Math.max(.3,c.getLength()/1000)+i*.37)%2;if(u>1)u=2-u;u=Math.min(.999,Math.max(.001,u));c.getPointAt(u,P);c.getPointAt(Math.min(1,u+.002),Q);o.position.copy(P);o.lookAt(Q);o.updateMatrix();cap.setMatrixAt(i,o.matrix)}cap.instanceMatrix.needsUpdate=true}})();
+ tubes.tick=t=>{cap.material.emissiveIntensity=.04+.4*U.night.value;for(let i=0;i<n;i++){const c=cvs[i>>1];let u=(t*.05/Math.max(.3,c.getLength()/1000)+i*.37)%2;if(u>1)u=2-u;u=Math.min(.999,Math.max(.001,u));c.getPointAt(u,P);c.getPointAt(Math.min(1,u+.002),Q);o.position.copy(P);o.lookAt(Q);o.updateMatrix();cap.setMatrixAt(i,o.matrix)}cap.instanceMatrix.needsUpdate=true}})();
 // 海に浮かぶ輪の都市: 品川側の海に、高さが波のように変わる輪。外側は段々の緑のテラス、内側はガラスの壁
 // 湖のオーロラの映像の色の計算
 const AUR_FS=`
