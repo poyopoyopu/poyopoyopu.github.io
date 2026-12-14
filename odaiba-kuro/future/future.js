@@ -1370,6 +1370,68 @@ function crowd(g,n,pick){
  for(const it of[sft,spire])for(const ms of[...it.g.children])if(ms.isMesh&&ms.geometry.userData.tw){const o=ms.geometry.userData.tw;const R=o.r*(1+(o.la||0))*Math.max(1,o.asp||1)*((o.sq||2)>2.5?1.25:1.08)+3;
   const lb=new T.Mesh(new T.CylinderGeometry(R,R,9,48,1,true),lm);lb.position.set(ms.position.x,ms.position.y+4.5,ms.position.z);it.g.add(lb);
   const cp=new T.Mesh(new T.CylinderGeometry(R+5,R+5,.6,48),M.steel);cp.position.set(ms.position.x,ms.position.y+9.3,ms.position.z);it.g.add(cp)}})();
+/* v97: 空いたクルーズターミナルに未来の大型客船(想像)。岸壁の位置は都の航空写真(2023年春)の桟橋の西の面(約430m、先のドルフィンまで)。
+   大きさは今いちばん大きい客船(全長約365m)より少し大きい全長約400m・幅約56m。煙突はなく、屋根の太陽光パネルと、たためる3枚の硬い帆(表面も太陽光パネル)を持つ形は、
+   ノルウェーの船会社が2023年に発表した2030年ごろの帆と太陽光の客船の構想を参考にした(想像)。ふだんは着岸、ときどき帆を上げて南へ出港し、また戻って向きを変えて着く(約16分で一回り) */
+const cship=item({p:2,y:2050,noScale:true,name:'未来の大型客船',fact:'クルーズターミナルの岸壁に着く、未来の大型客船(想像)。全長約400m・幅約56mで、今いちばん大きい客船(全長約365m)より少し大きい。煙突はなく、水素と電池で静かに走る。屋根の上に太陽光パネル、背中にたためる3枚の硬い帆(表面も太陽光パネル)。形はノルウェーの船会社が2030年ごろの実現を目指して発表した、帆と太陽光の客船の構想を参考にした。ふだんは岸壁に着いていて、ときどき帆を上げて南へ出港し、しばらくすると戻ってくる。夜は客室の窓明かりと航海灯(左が赤・右が緑・マストと船尾が白)',lab:V(-430,95,1470),view:vw(-430,30,1470,-620,170,240)});
+(()=>{const g=cship.g,s=new T.Group();g.add(s);let sd=97;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+ const qA=[-552.8,1294.9],qB=[-350.9,1599.7],QL=Math.hypot(qB[0]-qA[0],qB[1]-qA[1]),Ux=(qB[0]-qA[0])/QL,Uz=(qB[1]-qA[1])/QL,Nx=-Uz,Nz=Ux,MX=(qA[0]+qB[0])/2+Ux*20,MZ=(qA[1]+qB[1])/2+Uz*20;
+ const HL=200,HB=28;
+ const sh=(hb,xs,xt,xb)=>{const S=new T.Shape();S.moveTo(xs+4,-hb);S.quadraticCurveTo(xs-1,-hb,xs-1,-hb*.55);S.lineTo(xs-1,hb*.55);S.quadraticCurveTo(xs-1,hb,xs+4,hb);S.lineTo(xt,hb);S.quadraticCurveTo(xt+(xb-xt)*.72,hb*.9,xb,0);S.quadraticCurveTo(xt+(xb-xt)*.72,-hb*.9,xt,-hb);S.closePath();return S};
+ const ex=(S,y0,y1)=>{const e=new T.ExtrudeGeometry(S,{depth:y1-y0,bevelEnabled:false,curveSegments:10});e.rotateX(-PI/2);e.translate(0,y0,0);return e};
+ // 船体: 白、水ぎわは紺、上の縁に淡い青の線
+ const hull=new T.Mesh(mergeC([[ex(sh(HB,-HL,95,HL),-7,1.5),'#1b2b44'],[ex(sh(HB+.05,-HL,95,HL),1.5,16.4),'#f3f5f6'],[ex(sh(HB+.15,-HL+.3,95,HL+.2),16.4,17),'#8fb3cc']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.15}));hull.castShadow=true;s.add(hull);
+ // 客室の胴(上から見ると後ろが四角、前が丸いガラスの展望室)
+ const cs=new T.Shape();cs.moveTo(-190,-26);cs.lineTo(92,-26);cs.absellipse(92,0,30,26,-PI/2,PI/2,false);cs.lineTo(-190,26);cs.closePath();
+ const wht=new T.MeshStandardMaterial({color:C('#eef1f3'),roughness:.4,metalness:.1}),dk=new T.MeshStandardMaterial({color:C('#1d2833'),roughness:.12,metalness:.6});
+ const core=new T.Mesh(ex(cs,17,62),wht);core.castShadow=true;s.add(core);
+ const ns=new T.Shape();ns.moveTo(92,-26.3);ns.absellipse(92,0,30.3,26.3,-PI/2,PI/2,false);ns.closePath();
+ const nose=new T.MeshStandardMaterial({color:C('#22303c'),roughness:.08,metalness:.7,emissive:C('#ffcf8a'),emissiveIntensity:0});s.add(new T.Mesh(ex(ns,20,58),nose));
+ {const n2=new T.Shape();n2.moveTo(92,-26.5);n2.absellipse(92,0,30.5,26.5,-PI/2,PI/2,false);n2.closePath();for(let y=23;y<58;y+=6)s.add(new T.Mesh(ex(n2,y,y+.35),wht))}// 展望室のガラスの床の線
+ // 側面: バルコニーの並ぶ客室(15層)。昼はガラスと白い手すり、夜は窓が灯る
+ const tex=(night)=>{const c=document.createElement('canvas');c.width=2048;c.height=512;const x=c.getContext('2d');x.fillStyle=night?'#000':'#e9edf0';x.fillRect(0,0,2048,512);
+  for(let r=0;r<15;r++){const y0=r*34.13;if(night){for(let i=0;i<70;i++)if(rn()<.55){x.fillStyle=rn()<.7?'#ffd39a':'#fff1d6';x.fillRect(i*29.26+4,y0+9,21,15)}}
+   else{x.fillStyle='#46525e';x.fillRect(0,y0+7,2048,18);x.fillStyle='#9fb4c2';x.fillRect(0,y0+18,2048,9);x.fillStyle='#f4f6f7';for(let i=0;i<=70;i++)x.fillRect(i*29.26-1,y0+5,3,23)}}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+ const sideM=new T.MeshStandardMaterial({map:tex(false),roughness:.35,metalness:.1}),nwM=new T.MeshBasicMaterial({map:tex(true),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});
+ const nw=new T.Group();for(const sg of[-1,1]){const a=new T.Mesh(new T.PlaneGeometry(280,44),sideM);a.position.set(-50,39.5,sg*26.06);a.rotation.y=sg>0?0:PI;s.add(a);
+  const b=new T.Mesh(new T.PlaneGeometry(280,44),nwM);b.position.set(-50,39.5,sg*26.15);b.rotation.y=sg>0?0:PI;nw.add(b)}s.add(nw);NIGHT.push([{material:nwM},.9]);
+ // 船体の上の方のガラスの散歩道、救命ボートの列(オレンジ)
+ box(280,3,HB*2+.3,dk,-55,11.5,0,0,s);
+ {const n=17,ib=new T.InstancedMesh(new T.BoxGeometry(10,3,3.2),new T.MeshStandardMaterial({color:C('#f08a24'),roughness:.5}),n*2),o=new T.Object3D();let k=0;for(let i=0;i<n;i++)for(const sg of[-1,1]){o.position.set(-170+i*14,19,sg*26.6);o.updateMatrix();ib.setMatrixAt(k++,o.matrix)}s.add(ib)}
+ // 屋上: 一段引っ込んだ上の甲板、黒いガラスの帯、太陽光パネル、前のプール、操舵室とマスト
+ box(200,4,40,wht,-40,64,0,0,s);box(200.3,1.6,40.3,dk,-40,64.6,0,0,s);
+ box(180,.4,34,new T.MeshStandardMaterial({color:C('#1f3352'),roughness:.25,metalness:.55}),-45,66.2,0,0,s);
+ box(42,.2,46,new T.MeshStandardMaterial({color:C('#b89a74'),roughness:.8}),76,62.1,0,0,s);box(24,.3,18,new T.MeshStandardMaterial({color:C('#3fb6c8'),roughness:.1,metalness:.2}),74,62.2,0,0,s);
+ box(9,4,60,dk,86,54,0,0,s);box(9.6,.6,60.6,wht,86,56.3,0,0,s);box(1,18,1,M.steel,84,71,0,0,s);
+ // たためる硬い帆3枚(着岸中は低く、出港すると高さ約58mまで上がる)
+ const sailG=mergeC([[new T.BoxGeometry(20,1,2.4).translate(0,.5,0),'#22364d'],[new T.BoxGeometry(.6,1,2.6).translate(-10,.5,0),'#eef1f3'],[new T.BoxGeometry(.6,1,2.6).translate(10,.5,0),'#eef1f3']]);
+ const sailM=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.5}),SL=[];
+ for(const x of[-120,-55,10]){const sg=new T.Group();sg.position.set(x,66.4,0);const b=new T.Mesh(sailG,sailM);b.castShadow=true;const cap=new T.Mesh(new T.BoxGeometry(20.6,.6,3),wht);sg.add(b,cap);s.add(sg);SL.push([sg,b,cap])}
+ // 航海灯: マストの白、左舷の赤・右舷の緑(操舵室の両端)、船尾の白
+ const nav=new T.Mesh(mergeC([[new T.BoxGeometry(1.4,1.4,1.4).translate(84,80.8,0),'#ffffff'],[new T.BoxGeometry(1.2,1.2,1.2).translate(86,55,-30.8),'#ff2a1a'],[new T.BoxGeometry(1.2,1.2,1.2).translate(86,55,30.8),'#22ff6a'],[new T.BoxGeometry(1.4,1.4,1.4).translate(-201,20,0),'#ffffff']]),
+  new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));s.add(nav);NIGHT.push([nav,1]);
+ // 走るときの白い航跡
+ const wkT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d'),im=x.createImageData(64,256);
+  for(let j=0;j<256;j++){const d=j/255,fd=Math.pow(1-d,1.4);for(let i=0;i<64;i++){const u=(i-31.5)/31.5,eL=.25+.7*d,n=Math.sin(i*1.7+j*.9)*Math.sin(j*.37+i*.5);
+   const ctr=Math.exp(-Math.pow(u/(.2+.25*d),2))*(.75+.25*n),ed=Math.exp(-Math.pow((Math.abs(u)-eL)/.05,2))*.6;const a=Math.min(1,(ctr+ed)*fd);const k=(j*64+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=255;im.data[k+3]=a*200}}
+  x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;return t})();
+ const wkM=new T.MeshBasicMaterial({map:wkT,transparent:true,depthWrite:false,color:0xf4f8fa,opacity:0});
+ const wk=new T.Mesh(new T.PlaneGeometry(130,620).rotateX(-PI/2).rotateY(PI/2).translate(-HL-300,.12,0),wkM);wk.frustumCulled=false;s.add(wk);
+ // 動き(秒): 0〜240 着岸、240〜300 岸を離れる、300〜540 南へ出港、540〜580 見えない、580〜820 南から戻る、820〜880 向きを変える、880〜940 岸に寄せる
+ const CY=960,Q0=HB+4,Q1=230,V0=7.5,ez=x=>x*x*(3-2*x),pOut=s=>s<40?V0*s*s/80:V0*20+V0*(s-40);
+ const place=(p,q,a)=>{s.position.set(MX+Ux*p+Nx*q,0,MZ+Uz*p+Nz*q);s.rotation.y=-Math.atan2(Uz,Ux)+a};
+ let lt=null,lpp=0,spd=0;// 向きを変える時に船尾が桟橋にかからないよう、岸から約230m離れた所で回る
+ cship.tick=t=>{const c=((t%CY)+CY)%CY;let p=0,q=Q0,a=0,sl=0;
+  if(c<240){}else if(c<300){q=Q0+(Q1-Q0)*ez((c-240)/60);sl=ez((c-250)/50)}
+  else if(c<540){q=Q1;p=pOut(c-300);sl=1}else if(c<580){p=1e4}
+  else if(c<820){q=Q1;p=pOut(820-c);a=PI;sl=1}else if(c<880){q=Q1;a=PI*(1-ez((c-820)/60));sl=1-ez((c-830)/50)}
+  else if(c<940)q=Q1+(Q0-Q1)*ez((c-880)/60);
+  s.visible=p<1640;place(Math.min(p,1640),q,a);
+  const P=s.position,pc=Math.min(p,1640);if(lt!==null){const dt=t-lt;if(dt>0)spd+=(Math.min(Math.abs(pc-lpp)/dt,V0)-spd)*Math.min(1,dt*2)}lt=t;lpp=pc;wkM.opacity=.8*Math.min(1,spd/V0);
+  const h=20+38*sl;for(const[sg,b,cap]of SL){b.scale.y=h;cap.position.y=h+.3;sg.rotation.y=.25*sl}
+  nose.emissiveIntensity=.55*U.night.value;cship.lab.set(P.x,95,P.z)}
+})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
