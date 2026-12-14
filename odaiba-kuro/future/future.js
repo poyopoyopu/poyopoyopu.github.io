@@ -1974,3 +1974,50 @@ window.FUTF=(dtIn,tIn)=>{
 /* ---------- はじめ: 地図モードにして、今の街から ---------- */
 {const b=$('#mapbtn');if(b&&!MAP.on)b.click();FUT.S.override=2026.9;render();
  const v=viewTo(MODES[0].view);cam.position.copy(v[0]);ctl.target.copy(v[1]);ctl.update()}
+
+/* ---------- v98: ②SF都市だけ「空飛ぶクルマに乗る」(①③と今の街はゆりかもめのまま) ----------
+   1機に乗って、浮かぶ街の上の島の下・超高層の間・空中の道路の下をくぐり、1000mタワーの横を高さ約850mまで回り上がって、
+   海上都市の上を回り、客船の岸壁の前を通って戻る(1周約13km、巡航は時速約100kmで約8分、想像) */
+{const ybtn=$('#mapyuri'),sbtn=$('#mapspd');
+ const FP=[[-450,90,700],[-300,160,250],[60,230,-180],[250,225,-350],[480,210,-520],[735,160,-610],[1100,165,-430],[1300,230,100],[1140,420,420],[1340,520,840],
+  [1600,640,1150],[1880,760,980],[1860,850,650],[2300,650,350],[3000,380,260],[3650,260,620],[3450,200,1200],[2600,190,1350],[1600,170,1450],[600,150,1250],[-250,130,1700],[-700,130,1350],[-760,160,900],[-650,110,760]];
+ const curve=new T.CatmullRomCurve3(FP.map(a=>V(...a)),true,'centripetal');const LEN=curve.getLength();
+ const NAMES=[[0,'球の劇場'],[.06,'空に浮かぶ島'],[.13,'超高層と空中の道路'],[.23,'空に浮かぶ島'],[.28,'1000mタワー'],[.44,'海上都市'],[.68,'有明の南の海'],[.78,'大型客船の岸壁'],[.93,'お台場']];
+ // 乗る機体: 白い卵形の胴、黒いガラスの窓、4つのダクト(輪の中にプロペラ)、夜は航法灯(左が赤・右が緑・後ろが白)
+ const fc=new T.Group();fc.visible=false;scene.add(fc);
+ {const wm=new T.MeshStandardMaterial({color:C('#f2f4f6'),roughness:.3,metalness:.3}),gm=new T.MeshStandardMaterial({color:C('#1b2530'),roughness:.08,metalness:.7}),dm=new T.MeshStandardMaterial({color:C('#59636d'),roughness:.4,metalness:.6});
+  const b=new T.Mesh(new T.SphereGeometry(1,24,16),wm);b.scale.set(1.3,1.0,3.0);fc.add(b);
+  const w=new T.Mesh(new T.SphereGeometry(1,20,12,0,PI*2,0,PI*.5),gm);w.scale.set(1.15,.85,1.6);w.position.set(0,.35,.9);fc.add(w);
+  for(const[x,z]of[[-2.6,1.8],[2.6,1.8],[-2.6,-1.9],[2.6,-1.9]]){const r=new T.Mesh(new T.TorusGeometry(1.25,.16,8,24),wm);r.rotation.x=PI/2;r.position.set(x,.35,z);fc.add(r);
+   const a=new T.Mesh(new T.BoxGeometry(Math.abs(x)-1,.18,.3),dm);a.position.set(x/2+(x>0?.5:-.5),.3,z);fc.add(a);
+   const p=new T.Mesh(new T.BoxGeometry(2.3,.04,.22),dm);p.position.set(x,.38,z);p.userData.prop=1;fc.add(p)}
+  const nl=new T.Mesh(mergeC([[new T.BoxGeometry(.3,.3,.3).translate(-3.9,.35,1.8),'#ff2a1a'],[new T.BoxGeometry(.3,.3,.3).translate(3.9,.35,1.8),'#22ff6a'],[new T.BoxGeometry(.3,.3,.3).translate(0,.4,-3),'#ffffff']]),
+   new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));fc.add(nl);NIGHT.push([nl,1])}
+ const props=fc.children.filter(o=>o.userData.prop);
+ const FLY={on:false,u:0,ha:0},P=V(0,0,0),Q=V(0,0,0),tgt=V(0,0,0),prev=V(0,0,0),tmp=V(0,0,0),UP=V(0,1,0);let lt=0,spd=0,roll=0,hd0=null;
+ const where=()=>{let n=NAMES[0][1];for(const[u,s]of NAMES)if(FLY.u>=u)n=s;return n};
+ function on(){const R=window.RIDE;if(!R)return;window.ODB_PSTOP&&ODB_PSTOP();FLY.on=true;FLY.u=0;FLY.t=0;spd=0;roll=0;hd0=null;
+  FLY.rs=R.step;FLY.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.fast=false;window.RCU&&(RCU.value.w=0);fc.visible=true;
+  curve.getPointAt(0,P);curve.getPointAt(.002,Q);tgt.copy(P).multiplyScalar(.1);prev.copy(tgt);tmp.subVectors(Q,P).setY(0).normalize();FLY.ha=Math.atan2(tmp.x,tmp.z);
+  cam.position.copy(tgt).addScaledVector(tmp,-2.2).addScaledVector(UP,.7);ctl.target.copy(tgt);ctl.minDistance=.6;ctl.maxDistance=30;ctl.enablePan=false;cam.near=.2;cam.updateProjectionMatrix();ctl.update();
+  ybtn.classList.add('on');ybtn.textContent='降りる';document.body.classList.add('ridemode');if(sbtn)sbtn.textContent='早送り';lt=performance.now();requestAnimationFrame(step)}
+ function off(){if(!FLY.on)return;FLY.on=false;const R=window.RIDE;R.on=false;R.step=FLY.rs;R.re=FLY.rr;fc.visible=false;
+  ybtn.classList.remove('on');ybtn.textContent='空飛ぶクルマに乗る';document.body.classList.remove('ridemode');ctl.minDistance=6;ctl.maxDistance=900;ctl.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
+  tmp.subVectors(cam.position,ctl.target).setLength(40);cam.position.copy(ctl.target).add(tmp);ctl.update()}
+ function step(now){if(!FLY.on)return;const R=window.RIDE;if(!R.on){FLY.on=false;fc.visible=false;R.step=FLY.rs;R.re=FLY.rr;return}// 地図を閉じたときなど、もとの仕組みが降ろした
+  requestAnimationFrame(step);const dt=Math.min(.05,(now-lt)/1000);lt=now;
+  // 出発はゆっくり、あとは時速約100km(早送りは4倍)
+  FLY.t+=dt;const v=28*(R.fast?4:1)*Math.min(1,.25+FLY.t/6);spd+=(v-spd)*Math.min(1,dt*1.5);FLY.u=(FLY.u+spd*dt/LEN)%1;
+  curve.getPointAt(FLY.u,P);curve.getPointAt((FLY.u+.003)%1,Q);fc.position.copy(P);
+  tmp.subVectors(Q,P);const ang=Math.atan2(tmp.x,tmp.z),pitch=Math.atan2(tmp.y,Math.hypot(tmp.x,tmp.z));
+  if(hd0==null)hd0=ang;let dh=Math.atan2(Math.sin(ang-hd0),Math.cos(ang-hd0));hd0=ang;roll+=(Math.max(-.45,Math.min(.45,-dh/Math.max(dt,.001)*.6))-roll)*Math.min(1,dt*2);
+  fc.rotation.set(0,0,0);fc.rotateY(ang);fc.rotateX(-pitch*.6);fc.rotateZ(roll);for(const p of props)p.rotation.y+=dt*40;
+  // カメラは機体の少し後ろ上。指で回した向きは保ったまま、機体の向きの変化だけ一緒に回す
+  tgt.copy(P).multiplyScalar(.1);tgt.y+=.12;const k=1-Math.exp(-dt/.5);let da=Math.atan2(Math.sin(ang-FLY.ha),Math.cos(ang-FLY.ha))*k;FLY.ha+=da;
+  tmp.subVectors(cam.position,prev).applyAxisAngle(UP,da);cam.position.copy(tgt).add(tmp);ctl.target.copy(tgt);prev.copy(tgt);
+  const hn=$('#mhint'),tx=`空飛ぶクルマ　高さ約${Math.round(P.y/10)*10}m　${where()}のあたり(1本指で見回す・2本指で寄る)`;if(hn&&hn.textContent!==tx)hn.textContent=tx}
+ // ②のときだけゆりかもめのボタンを横取りする(ほかのタブではもとのまま)
+ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#mapyuri'))return;
+  if(FLY.on){e.stopPropagation();e.preventDefault();off();return}
+  if(mode===2&&!(window.RIDE&&RIDE.on)){e.stopPropagation();e.preventDefault();on()}},true);
+ setInterval(()=>{if(FLY.on||(window.RIDE&&RIDE.on)||!ybtn)return;const t=mode===2?'空飛ぶクルマに乗る':'ゆりかもめに乗る';if(ybtn.textContent!==t)ybtn.textContent=t},400)}
