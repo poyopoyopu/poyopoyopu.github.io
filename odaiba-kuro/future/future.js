@@ -453,7 +453,7 @@ const sft=item({p:2,y:2065,name:'しなやかな超高層',fact:'青海ふ頭の
 const SKY=[];
 (()=>{const g=sft.g;const T4=[{h:480,r:30,lobes:3,la:.16,sq:2,tw:PI*.45,taper:.42,crown:.14,tint:'#6b8ea3'},{h:380,r:27,sq:4,tw:PI*.32,taper:.28,crown:.1,tint:'#7b8f9c',green:1},{h:330,r:20,sq:2,asp:1.5,tw:0,taper:.18,crown:.08,tint:'#55788c',twin:1},{h:420,r:28,lobes:4,la:.08,sq:2.6,tw:-PI*.3,taper:.36,crown:.13,tint:'#8199a6',warm:1}];
  towerSites.forEach((s,i)=>{const o=T4[i];const mt=towerMat(o.tint,o.green,o.warm);
-  const add=(dx,dz,ry,hs)=>{const m=new T.Mesh(towerGeo(Object.assign({},o,{h:o.h*(hs||1)})),mt);m.position.set(s.x+dx,s.y,s.z+dz);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m};
+  const add=(dx,dz,ry,hs)=>{const m=new T.Mesh(towerGeo(Object.assign({},o,{h:o.h*(hs||1)})),mt);m.position.set(s.x+dx,s.y,s.z+dz);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);towerEntr(m,o.lobes||2,Math.min(1,Math.max(.6,o.r/30)));return m};
   if(o.twin){add(-34,0,.2,1);add(34,0,.2,.88);for(const y of[.42,.66])box(44,9,12,M.glass,s.x,s.y+o.h*y,s.z,.2,g)}
   else add(0,0,i*.7);
   const tip=new T.Mesh(new T.CylinderGeometry(.25,1.1,36,6),M.steel);tip.position.set(s.x+(o.twin?-34:0),s.y+o.h+16,s.z);g.add(tip);SKY.push(tip)});
@@ -566,7 +566,19 @@ const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の�
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
 // 超高層をさらに3棟(青海の南・有明の東・台場の西の、低い建物があった場所)
 (()=>{const more=[[845,{h:340,r:24,lobes:3,la:.2,tw:-PI*.5,taper:.4,crown:.15,tint:'#6d8aa0'}],[41,{h:300,r:26,sq:3.2,tw:PI*.25,taper:.3,crown:.1,tint:'#7a93a3',green:1}],[539,{h:290,r:21,sq:2,asp:1.3,tw:PI*.6,taper:.45,crown:.18,tint:'#5f8296',warm:1}]];
- for(const[b,o]of more){const s=siteOf(b);if(!s)continue;const m=new T.Mesh(towerGeo(o),towerMat(o.tint,o.green,o.warm));m.position.set(s.x,s.y,s.z);m.rotation.y=b*.37;m.castShadow=m.receiveShadow=true;sft.g.add(m);sft.sites.push(b);towerSites.push(s)}})();
+ for(const[b,o]of more){const s=siteOf(b);if(!s)continue;const m=new T.Mesh(towerGeo(o),towerMat(o.tint,o.green,o.warm));m.position.set(s.x,s.y,s.z);m.rotation.y=b*.37;m.castShadow=m.receiveShadow=true;sft.g.add(m);towerEntr(m,o.lobes||2,Math.min(1,Math.max(.6,o.r/30)));sft.sites.push(b);towerSites.push(s)}})();
+/* 超高層の足もとの入口(1000mタワーと同じ形を、塔の太さに合わせて縮める): 断面のくぼみ、なければ等間隔の向きに、ガラスの風除室・方立て・ひさし・柱2本 */
+var ENG=null,ENM=null;
+function towerEntr(m,cnt,sc){if(!ENG){const L=[[new T.BoxGeometry(18,6.5,.3).translate(0,3.25,.4),'#1d2b33'],[new T.BoxGeometry(22,.7,11).translate(0,7.6,5),'#e9ecee'],[new T.BoxGeometry(21,.08,10).translate(0,7.21,5),'#cfd6da'],
+   [new T.CylinderGeometry(.35,.35,7.3,10).translate(-9.5,3.65,9.8),'#d9dde0'],[new T.CylinderGeometry(.35,.35,7.3,10).translate(9.5,3.65,9.8),'#d9dde0'],[new T.BoxGeometry(6,4,6).translate(0,2,3.6),'#24343e']];
+  for(let i=0;i<=9;i++)L.push([new T.BoxGeometry(.14,6.5,.36).translate(-9+i*2,3.25,.42),'#b9c0c5']);L.push([new T.BoxGeometry(18,.25,.36).translate(0,6.4,.42),'#b9c0c5']);
+  ENG=mergeC(L);ENM=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45})}
+ const pa=m.geometry.attributes.position,mp=new Map();for(let i=0;i<pa.count;i++){if(pa.getY(i)>1)continue;const x=pa.getX(i),z=pa.getZ(i),r=Math.hypot(x,z);if(r<1)continue;const a=Math.round(((Math.atan2(z,x)/(PI*2)+1)%1)*3600);mp.set(a,Math.max(mp.get(a)||0,r))}
+ const ar=[...mp].sort((p,q)=>p[0]-q[0]),NA=ar.length;if(!NA)return;let vs=[],rmn=1e9,rmx=0;for(const[,r]of ar){rmn=Math.min(rmn,r);rmx=Math.max(rmx,r)}
+ if(rmx-rmn>1){const cand=[];for(let k=0;k<NA;k++){const a=ar[(k+NA-1)%NA][1],b=ar[k][1],c2=ar[(k+1)%NA][1];if(b<=a&&b<c2)cand.push([b,ar[k][0]/3600*PI*2])}cand.sort((p,q)=>p[0]-q[0]);
+  for(const c of cand){if(vs.length>=cnt)break;if(vs.every(v=>{const d=Math.abs(((v[1]-c[1])%(PI*2)+PI*3)%(PI*2)-PI);return d>.6}))vs.push(c)}}
+ if(vs.length<cnt){vs=[];for(let k=0;k<cnt;k++){const t=Math.round(((k/cnt)%1)*NA);vs.push([ar[t][1],ar[t][0]/3600*PI*2])}}
+ for(const[r0,a]of vs){const e=new T.Mesh(ENG,ENM);e.position.set(Math.cos(a)*(r0-.6*sc),.15,Math.sin(a)*(r0-.6*sc));e.rotation.y=PI/2-a;e.scale.setScalar(sc);e.castShadow=true;m.add(e)}}
 // 光の材料: 線にそって光の粒が流れる(チューブの芯・輪の縁)
 function flowMat(col,sp,n){return new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uC:{value:new T.Color(col)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
