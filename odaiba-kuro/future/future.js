@@ -389,6 +389,14 @@ const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'青海ふ頭と有明の�
  for(const[r,a]of[[122,1.7],[122,3.4],[122,5.1],[60,AC],[-75,AC]]){let p0,p1;if(r>100){p0=V(X+Math.cos(a)*(r-11),0,Z+Math.sin(a)*(r-11));p1=V(X+Math.cos(a)*(r+11),0,Z+Math.sin(a)*(r+11))}
   else{const cx=Math.cos(AC)*r,cz=Math.sin(AC)*r,nx=-Math.sin(AC),nz=Math.cos(AC);p0=V(X+cx+nx*11,0,Z+cz+nz*11);p1=V(X+cx-nx*11,0,Z+cz-nz*11)}
   p0.y=hgt(p0.x-X,p0.z-Z)+.4;p1.y=hgt(p1.x-X,p1.z-Z)+.4;const m=p0.clone().lerp(p1,.5);m.y=Math.max(p0.y,p1.y)+2.6;g.add(new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(p0,m,p1),16,.9,5),wm))}
+ /* 丸い水路を行く小さな電動ボート(長さ約4.5m、白い船体・木の床・日よけの屋根)5艘。ゆっくり(約1m/秒)、右回りと左回り。人が2〜3人乗る(想像) */
+ {const bL=[[new RoundedBoxGeometry(1.7,.62,4.5,2,.25).translate(0,.1,0),'#f2f2ee'],[new T.BoxGeometry(1.42,.06,3.8).translate(0,.42,0),'#9b7b58'],[new T.BoxGeometry(1.72,.08,4.4).translate(0,.4,0),'#2f6f8f'],
+   [new T.BoxGeometry(1.6,.05,2.4).translate(0,1.95,-.3),'#e9e6dc'],...[[.72,.85],[-.72,.85],[.72,-1.45],[-.72,-1.45]].map(([x,z])=>[new T.CylinderGeometry(.025,.025,1.5,5).translate(x,1.2,z),'#c9ccce']),
+   [new T.BoxGeometry(1.3,.35,.4).translate(0,.62,-1.6),'#3c4248'],[new T.BoxGeometry(1.3,.35,.4).translate(0,.62,.2),'#3c4248']];
+  for(const[x,z,c]of[[-.35,-1.6,'#3d5a7a'],[.35,.2,'#b5654a'],[-.3,.2,'#e0d6c2']]){bL.push([new T.CylinderGeometry(.17,.15,.62,6).translate(x,1.05,z),c],[new T.SphereGeometry(.12,8,6).translate(x,1.48,z),'#c99a7a'])}
+  const NB=5,bt=new T.InstancedMesh(mergeC(bL),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.1}),NB),Ob=new T.Object3D();bt.frustumCulled=false;g.add(bt);
+  const BA=[...Array(NB)].map((_,i)=>[i*1.26+.3,i&1?1:-1]);
+  fdome.tick=t=>{BA.forEach(([a0,d],i)=>{const a=a0+d*t*.0082,r=122+d*1.6;Ob.position.set(X+Math.cos(a)*r,WL-.2+Math.sin(t*1.3+i)*.04,Z+Math.sin(a)*r);Ob.rotation.set(0,-a+(d>0?0:PI),Math.sin(t*.9+i*2)*.02);Ob.updateMatrix();bt.setMatrixAt(i,Ob.matrix)});bt.instanceMatrix.needsUpdate=true}}
  // 細い骨組みのガラスのドーム(ひし形の細い線)。昼は空を映し、夜は内側が暖かく灯る
  const DR=RL+6,DY=.5;const dg=new T.SphereGeometry(DR,72,28,0,PI*2,0,PI/2);
  const dm=new T.Mesh(dg,new T.MeshStandardMaterial({color:C('#d8efff'),roughness:.03,metalness:.92,envMapIntensity:1.6,transparent:true,opacity:.13,depthWrite:false}));dm.scale.y=DY;dm.position.set(X,WL-.5,Z);dm.renderOrder=2;g.add(dm);
