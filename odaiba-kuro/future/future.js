@@ -973,7 +973,7 @@ void main(){vec4 tx=texture2D(map,vU);
  float ex=smoothstep(0.,.06,vU.x)*smoothstep(1.,.94,vU.x);// 左右の端は空気に溶ける
  float scan=.82+.18*sin(vU.y*520.-uT*5.);
  float th=h1(floor(vU*vec2(64.,36.)))*.45+(1.-vU.y)*.55;float r=uA*uK*1.15;float m=smoothstep(th-.06,th,r);float front=smoothstep(th-.16,th-.06,r)-m;
- float sw=exp(-pow((vU.x+vU.y*.35-fract(uT*.07)*1.8+.4)*7.,2.));
+ float sw=exp(-(((vU.x+vU.y*.35-fract(uT*.07)*1.8+.4)*7.)*((vU.x+vU.y*.35-fract(uT*.07)*1.8+.4)*7.)));
  vec3 tint=mix(vec3(.03,.11,.2),vec3(.01,.04,.09),uN);
  float bgA=(.2+.2*(1.-uN))*ex+.05*sw*ex;
  vec3 col=mix(tint,tx.rgb*(1.15+uN*.5),tx.a)*scan+uC*sw*.18*ex+uC*front*1.4;
@@ -1059,7 +1059,7 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
  const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.18,metalness:.75}),sm2=new T.MeshStandardMaterial({color:C('#c9d3da'),roughness:.3,metalness:.8});
  const disc=`uniform float uT,uN,uAge,uK,uR;uniform vec2 uHit;uniform vec3 uC;varying vec2 vP;
 void main(){float r=length(vP)/uR;if(r>1.)discard;float d=length(vP-uHit);
- float rip=exp(-pow((d-uAge*48.)/5.,2.))*exp(-uAge*1.5)+exp(-pow((d-uAge*30.)/3.,2.))*exp(-uAge*2.2)*.6;
+ float rip=exp(-(((d-uAge*48.)/5.)*((d-uAge*48.)/5.)))*exp(-uAge*1.5)+exp(-(((d-uAge*30.)/3.)*((d-uAge*30.)/3.)))*exp(-uAge*2.2)*.6;
  float ang=atan(vP.y,vP.x),edge=smoothstep(.72,1.,r);float sh=.55+.45*sin(r*34.-uT*1.6+ang*5.);
  float a=(edge*edge*.22*sh+rip*.85*smoothstep(1.,.85,r))*(.22+uN*.95)*uK;gl_FragColor=vec4(uC*a,1.);}`;
  const G=[],o=V(0,0,0),Q=V(0,0,0);let first=null;
@@ -1119,7 +1119,7 @@ vec3 scn(int k,vec3 d,float t){
  if(k==1){vec3 e=ry(d,t*.03);float f=fb3(e*3.);float cr=0.;for(int i=0;i<3;i++){vec3 q=e*(4.+float(i)*3.);vec3 c0=floor(q)+.5;float r=hs3(c0);cr+=smoothstep(.35,.3,length(fract(q)-.5))*step(.62,r)*(.5+.5*r);}
   float g=.42+.5*f-.18*cr;return vec3(g,g*.98,g*.95)*1.05;}
  if(k==2){float a=atan(d.z,d.x);float y=d.y;
-  float b1=exp(-pow((y-.25-.12*sin(a*3.+t*.25))*7.,2.)),b2=exp(-pow((y-.05-.1*sin(a*5.-t*.18))*9.,2.));
+  float b1=exp(-(((y-.25-.12*sin(a*3.+t*.25))*7.)*((y-.25-.12*sin(a*3.+t*.25))*7.))),b2=exp(-(((y-.05-.1*sin(a*5.-t*.18))*9.)*((y-.05-.1*sin(a*5.-t*.18))*9.)));
   vec3 c=vec3(.0,.015,.05)+vec3(.05,1.,.55)*b1*(.6+.4*sin(a*11.+t*.6))+vec3(.55,.25,1.)*b2*(.6+.4*sin(a*7.-t*.5));
   return c+vec3(1.)*step(.997,hs3(floor(d*160.)))*.6;}
  float y=d.y;vec3 sky=mix(vec3(1.,.42,.12),vec3(.98,.75,.45),smoothstep(-.2,.15,y));sky=mix(sky,vec3(.25,.2,.55),smoothstep(.15,.6,y));sky=mix(sky,vec3(.02,.03,.12),smoothstep(.6,1.,y));
