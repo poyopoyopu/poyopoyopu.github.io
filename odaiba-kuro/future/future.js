@@ -330,10 +330,11 @@ const swim=item({p:1,y:2050,name:'泳げる海',fact:'eSGは2050年に「泳げ�
  const lgm=new T.MeshStandardMaterial({roughness:.6,vertexColors:true});
  for(const u of[.3,.72]){const i=Math.round(u*(N-1)),x=SWS[i][0]+6,z=SWS[i][1],m=new T.Mesh(lg,lgm);m.position.set(x,groundY(x,z),z);m.rotation.y=-PI/2;m.castShadow=true;g.add(m)}
  const ctk=crowd(g,MOB?30:50,()=>{const [ax,az]=sand(rnd()),[bx,bz]=sand(rnd());return [ax,az,bx,bz,Math.max(groundY(ax,az),groundY(bx,bz))+.05]});
- let fr=0;swim.tick=t=>{ctk(t);if(MOB&&(fr++&1))return;
+ let fr=0;swim.tick=t=>{ctk(t);/* 本物の海水浴場と同じく、泳げるのは昼だけ。夜は泳ぐ人・浮き輪・パラソル・タオルを片づける(浮きのロープと監視台は残す) */
+  const day=U.night.value<.5;sw.visible=rp.visible=tb.visible=pc.visible=pp.visible=tw.visible=day;if(MOB&&(fr++&1))return;
   for(let i=0;i<FO.length;i++){const [p,a]=FO[i];o.position.set(p.x,p.y+.03*Math.sin(t*1.3+i*.45),p.z);o.rotation.set(0,a,.08*Math.sin(t*1.1+i*.3));o.updateMatrix();fl.setMatrixAt(i,o.matrix)}fl.instanceMatrix.needsUpdate=true;
   for(let i=0;i<BO.length;i++){const p=BO[i];o.position.set(p.x,WY+.18+.06*Math.sin(t*1.2+i),p.z);o.rotation.set(0,0,0);o.updateMatrix();bu.setMatrixAt(i,o.matrix)}bu.instanceMatrix.needsUpdate=true;
-  for(let i=0;i<NS;i++){const s=SP[i],a=s.a+t*s.s,x=s.x+Math.cos(a)*s.r,z=s.z+Math.sin(a)*s.r,y=WY+.03*Math.sin(t*1.6+s.h);
+  if(day)for(let i=0;i<NS;i++){const s=SP[i],a=s.a+t*s.s,x=s.x+Math.cos(a)*s.r,z=s.z+Math.sin(a)*s.r,y=WY+.03*Math.sin(t*1.6+s.h);
    o.position.set(x,y,z);o.rotation.set(0,s.ry+Math.sin(t*.3+s.h)*.6,0);o.updateMatrix();sw.setMatrixAt(i,o.matrix);
    o.position.y=WY+.01;o.scale.setScalar(1+.35*((t*.5+s.h)%1));o.rotation.set(0,0,0);o.updateMatrix();rp.setMatrixAt(i,o.matrix);o.scale.setScalar(1);
    if(i<NR){o.position.set(x,y+.05,z);o.updateMatrix();tb.setMatrixAt(i,o.matrix)}}
