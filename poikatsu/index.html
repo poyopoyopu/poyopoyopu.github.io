@@ -63,7 +63,7 @@ ITEMS.forEach(it => {
   visible++;
   const a = document.createElement("a");
   a.className = "btn" + (done.includes(it.url) ? " done" : "");
-  a.href = it.url;
+  a.href = it.url; a.target = "_blank"; a.rel = "noopener";
   a.innerHTML = '<span class="name"></span>' + (dlText ? '<span class="dl' + (soon ? " soon" : "") + '"></span>' : "");
   a.querySelector(".name").textContent = it.name;
   if (dlText) a.querySelector(".dl").textContent = dlText;
