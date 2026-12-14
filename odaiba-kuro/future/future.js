@@ -528,14 +528,15 @@ let pods=null;
   const br=new T.Mesh(bg,dm);br.position.set(p.x,p.y-4.6,p.z);br.rotation.y=Math.atan2(s.x,s.z)+PI/2;g.add(br)}
  // 小さな乗り物: 白い丸みのある箱に濃い窓の帯。2車線を逆向きに走る
  const n=MOB?28:40,pg=mergeC([[new RoundedBoxGeometry(2.3,1.5,4.6,3,.55).translate(0,1.05,0),'#f4f6f7'],[new RoundedBoxGeometry(2.36,.6,3.6,3,.25).translate(0,1.35,.15),'#1b2a36'],
-  [new T.BoxGeometry(1.6,.08,.04).translate(0,.75,2.31),'#bfeaff'],[new T.BoxGeometry(1.6,.08,.04).translate(0,.75,-2.31),'#ff4a3a'],
   /* 車輪4つ(タイヤ径約0.66m・銀のホイール)と床下の黒い帯: 浮いて見えないように */
   ...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([a,b])=>[[new T.CylinderGeometry(.33,.33,.24,14).rotateZ(PI/2).translate(a*1.04,.33,b*1.5),'#1c1d1f'],[new T.CylinderGeometry(.2,.2,.02,10).rotateZ(PI/2).translate(a*1.17,.33,b*1.5),'#a7aeb5']]),
   [new T.BoxGeometry(2.1,.22,3.9).translate(0,.4,0),'#26292c']]);
  pods=new T.InstancedMesh(pg,new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.2}),n);pods.frustumCulled=false;g.add(pods);
+ /* 前の白いライトと後ろの赤いライトの帯は、それ自体が光る(昼も見え、夜は暗い中でくっきり) */
+ const plt=new T.InstancedMesh(mergeC([[new T.BoxGeometry(1.6,.08,.04).translate(0,.75,2.31),'#e8f6ff'],[new T.BoxGeometry(1.6,.08,.04).translate(0,.75,-2.31),'#ff3a2a']]),new T.MeshBasicMaterial({vertexColors:true}),n);plt.frustumCulled=false;g.add(plt);
  const P=V(0,0,0),Q=V(0,0,0),o=new T.Object3D(),S=V(0,0,0);
  lanes.tick=t=>{for(let i=0;i<n;i++){const d=i&1?1:-1,u=((d>0?t*.008:-t*.008)+i/n+1e3)%1;c.getPointAt(u,P);c.getPointAt((u+d*.002+1)%1,Q);
-  S.set(Q.x-P.x,0,Q.z-P.z).normalize();const off=-3.2;o.position.set(P.x-S.z*off,P.y+.05,P.z+S.x*off);o.lookAt(Q.x-S.z*off,Q.y+.05,Q.z+S.x*off);o.updateMatrix();pods.setMatrixAt(i,o.matrix)}pods.instanceMatrix.needsUpdate=true}})();
+  S.set(Q.x-P.x,0,Q.z-P.z).normalize();const off=-3.2;o.position.set(P.x-S.z*off,P.y+.05,P.z+S.x*off);o.lookAt(Q.x-S.z*off,Q.y+.05,Q.z+S.x*off);o.updateMatrix();pods.setMatrixAt(i,o.matrix);plt.setMatrixAt(i,o.matrix)}pods.instanceMatrix.needsUpdate=true;plt.instanceMatrix.needsUpdate=true}})();
 const SP=siteOf(363)||{x:1623,z:911,y:3,b:-1};
 const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の端に建つ、高さ1000mの塔(想像)。三つ葉の断面が上へ細くなり、ゆるくねじれる。展望台は3段',lab:V(SP.x,1060,SP.z),view:vw(SP.x,450,SP.z,-1700,250,1700),sites:[SP.b]});
 (()=>{const g=spire.g,H=1000;const m=new T.Mesh(towerGeo({h:H,r:74,lobes:3,la:.3,sq:2,tw:PI*.35,taper:.86,tpe:1.15,crown:.16,seg:96,rows:160}),towerMat('#7d9db0'));m.position.set(SP.x,SP.y,SP.z);m.castShadow=true;g.add(m);
