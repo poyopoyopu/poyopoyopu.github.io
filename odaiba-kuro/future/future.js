@@ -498,6 +498,13 @@ const SKY=[];
    for(const sd of[-2.85,2.85])box(10.6,.5,.3,cpM,s.x+ca*56-sa*sd,s.y+.6,s.z+sa*56+ca*sd,-an,g);SPATH.push([s.x+ca*70,s.z+sa*70,dx,dz,s.y+.2,-sa,ca])}
   for(let k=0;k<NPT;k++){const a=k/NPT*PI*2+.05,k2=.85+rnd()*.35;Mt.compose(V(s.x+Math.cos(a)*65,s.y+.1,s.z+Math.sin(a)*65),Qt.setFromEuler(Et.set(0,rnd()*PI*2,0)),V(k2,k2,k2));trs.setMatrixAt(ti,Mt);trs.setColorAt(ti++,TCs[(rnd()*5)|0])}});
  trs.castShadow=true;g.add(trs);
+ /* 広場の街灯: 本物の公開空地と同じく、高さ約4.5mの細い柱に丸い灯具。並木のあいだに約11mごと、夜だけ灯り足もとに丸い明るみ */
+ {const NLP=18*towerSites.length,lg=mergeC([[new T.CylinderGeometry(.06,.09,4.5,6).translate(0,2.25,0),'#3c4246'],[new T.CylinderGeometry(.32,.22,.35,10).translate(0,4.6,0),'#3c4246']]),
+   lp=new T.InstancedMesh(lg,new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5}),NLP),lh=new T.InstancedMesh(new T.CylinderGeometry(.28,.28,.08,10),glow(0xffe9c8,1),NLP),
+   pl=new T.InstancedMesh(new T.PlaneGeometry(10,10).rotateX(-PI/2),glow(0xffe2b8,.3),NLP),o=new T.Object3D();pl.material.map=dotTex;let li=0;
+  towerSites.forEach(s=>{for(let k=0;k<18;k++){const a=(k+.5)/18*PI*2+.05,x=s.x+Math.cos(a)*63,z=s.z+Math.sin(a)*63;o.position.set(x,s.y+.15,z);o.updateMatrix();lp.setMatrixAt(li,o.matrix);
+   o.position.y=s.y+4.38;o.updateMatrix();lh.setMatrixAt(li,o.matrix);o.position.y=s.y+.2;o.updateMatrix();pl.setMatrixAt(li++,o.matrix)}});
+  lp.castShadow=true;g.add(lp,lh,pl);NIGHT.push([lh,.75],[pl,.3*.75])}
  if(SPATH.length){const tk=crowd(g,MOB?40:80,()=>{const[ox,oz,dx,dz,y,nx,nz]=SPATH[(rnd()*SPATH.length)|0],w=rr(-1.8,1.8),w2=rr(-8,8),a=[ox+nx*w2,oz+nz*w2],b=[dx+nx*w*.6,dz+nz*w*.6];return rnd()<.55?[...a,...b,y]:[...b,...a,y]});sft.tick=t=>tk(t)}})();
 const ringPts=[...towerSites.map(s=>V(s.x,0,s.z))];
 const lanes=item({p:2,y:2070,name:'空中の道路',fact:'超高層どうしを高さ約200mの空中の道でつなぎ、小さな乗り物が走る',lab:V(1300,260,0),view:vw(1300,200,0,-900,350,900)});
