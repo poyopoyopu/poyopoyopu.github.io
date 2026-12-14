@@ -500,7 +500,10 @@ let pods=null;
   const br=new T.Mesh(bg,dm);br.position.set(p.x,p.y-4.6,p.z);br.rotation.y=Math.atan2(s.x,s.z)+PI/2;g.add(br)}
  // 小さな乗り物: 白い丸みのある箱に濃い窓の帯。2車線を逆向きに走る
  const n=MOB?28:40,pg=mergeC([[new RoundedBoxGeometry(2.3,1.5,4.6,3,.55).translate(0,1.05,0),'#f4f6f7'],[new RoundedBoxGeometry(2.36,.6,3.6,3,.25).translate(0,1.35,.15),'#1b2a36'],
-  [new T.BoxGeometry(1.6,.08,.04).translate(0,.75,2.31),'#bfeaff'],[new T.BoxGeometry(1.6,.08,.04).translate(0,.75,-2.31),'#ff4a3a']]);
+  [new T.BoxGeometry(1.6,.08,.04).translate(0,.75,2.31),'#bfeaff'],[new T.BoxGeometry(1.6,.08,.04).translate(0,.75,-2.31),'#ff4a3a'],
+  /* 車輪4つ(タイヤ径約0.66m・銀のホイール)と床下の黒い帯: 浮いて見えないように */
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].flatMap(([a,b])=>[[new T.CylinderGeometry(.33,.33,.24,14).rotateZ(PI/2).translate(a*1.04,.33,b*1.5),'#1c1d1f'],[new T.CylinderGeometry(.2,.2,.02,10).rotateZ(PI/2).translate(a*1.17,.33,b*1.5),'#a7aeb5']]),
+  [new T.BoxGeometry(2.1,.22,3.9).translate(0,.4,0),'#26292c']]);
  pods=new T.InstancedMesh(pg,new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.2}),n);pods.frustumCulled=false;g.add(pods);
  const P=V(0,0,0),Q=V(0,0,0),o=new T.Object3D(),S=V(0,0,0);
  lanes.tick=t=>{for(let i=0;i<n;i++){const d=i&1?1:-1,u=((d>0?t*.008:-t*.008)+i/n+1e3)%1;c.getPointAt(u,P);c.getPointAt((u+d*.002+1)%1,Q);
