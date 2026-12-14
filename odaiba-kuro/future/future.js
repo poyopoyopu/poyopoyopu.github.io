@@ -457,12 +457,27 @@ const SP=siteOf(363)||{x:1623,z:911,y:3,b:-1};
 const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の端に建つ、高さ1000mの塔(想像)。三つ葉の断面が上へ細くなり、ゆるくねじれる。展望台は3段',lab:V(SP.x,1060,SP.z),view:vw(SP.x,450,SP.z,-1700,250,1700),sites:[SP.b]});
 (()=>{const g=spire.g,H=1000;const m=new T.Mesh(towerGeo({h:H,r:74,lobes:3,la:.3,sq:2,tw:PI*.35,taper:.86,tpe:1.15,crown:.16,seg:96,rows:160}),towerMat('#7d9db0'));m.position.set(SP.x,SP.y,SP.z);m.castShadow=true;g.add(m);
  const sh=(y)=>{const t=y/H;return 74*(1-.86*Math.pow(t,1.15))*(1+.035*Math.sin(PI*t))};
- for(const y of[350,620,880]){const r=sh(y)*1.45+6;const d=new T.Mesh(new T.CylinderGeometry(r,r*.86,12,64),M.glass);d.position.set(SP.x,SP.y+y,SP.z);g.add(d);
+ /* 展望台のガラス: 本物の展望台と同じく、約3mごとの縦の方立てと、2つの階の床の帯。夜は中が暖かく灯る */
+ const deckMat=r=>{const N=Math.round(PI*2*r/3),m=new T.MeshStandardMaterial({color:C('#22323d'),roughness:.06,metalness:.7,envMapIntensity:1.3});m.customProgramCacheKey=()=>'deck'+N;
+  m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vDk;').replace('#include <begin_vertex>','#include <begin_vertex>\nvDk=position;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDk;uniform float uNight;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   {float q=atan(vDk.z,vDk.x)/6.2832*${N}.;float w=fwidth(q);float mu=mix(smoothstep(.42,.47,abs(fract(q)-.5)),.12,clamp(w*2.-.3,0.,1.));
+    float fl=max(step(vDk.y,-4.9),step(-.4,vDk.y)*step(vDk.y,.5));float fr=max(mu,fl);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.8,.82),fr);metalnessFactor=mix(metalnessFactor,.75,fr);roughnessFactor=mix(roughnessFactor,.35,fr);
+    float lit=(1.-fr)*(.55+.45*fract(sin(floor(q)*12.9898)*43758.5));totalEmissiveRadiance+=lit*vec3(1.,.82,.6)*(.015+uNight*.55)*smoothstep(-4.9,-3.,vDk.y);}`)};return m};
+ for(const y of[350,620,880]){const r=sh(y)*1.45+6;const d=new T.Mesh(new T.CylinderGeometry(r,r*.86,12,64),deckMat(r));d.position.set(SP.x,SP.y+y,SP.z);g.add(d);
   const lip=new T.Mesh(new T.CylinderGeometry(r+1.2,r+1.2,1.2,64),M.white);lip.position.set(SP.x,SP.y+y+6.4,SP.z);g.add(lip);
   const e=new T.Mesh(new T.TorusGeometry(r+1.4,.6,6,96),glow(0x9fe3ff,.9));e.rotation.x=PI/2;e.position.set(SP.x,SP.y+y-6,SP.z);g.add(e);NIGHT.push([e,.9*.75])}
  const ant=new T.Mesh(new T.CylinderGeometry(.5,2.2,90,8),M.steel);ant.position.set(SP.x,SP.y+H+30,SP.z);g.add(ant);
  const tip=new T.Mesh(new T.SphereGeometry(2.2,12,8),glow(0xffffff,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
  const pz=new T.Mesh(new T.CircleGeometry(150,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#cfc9bd'),roughness:.9}));pz.position.set(SP.x,SP.y+.15,SP.z);pz.receiveShadow=true;g.add(pz);
+ /* 塔の足もとの広場も石畳(60×30cmを互い違い、色むらと目地、円に沿う濃い帯) */
+ {const pm=pz.material;pm.customProgramCacheKey=()=>'sppz';pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vZW;').replace('#include <project_vertex>','#include <project_vertex>\nvZW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vZW;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {vec2 q=vZW.xz/vec2(.6,.3);q.x+=.5*mod(floor(q.y),2.);vec2 id=floor(q),f=abs(fract(q)-.5);float w=max(fwidth(q.x),fwidth(q.y));
+   float jt=mix(smoothstep(.44,.49,max(f.x*.5,f.y)),.15,clamp(w*1.5-.3,0.,1.));float h=fract(sin(dot(id,vec2(12.99,78.23)))*43758.55);
+   float r=length(vZW.xz-vec2(${SP.x.toFixed(1)},${SP.z.toFixed(1)}));float bd=step(.85,fract(r/15.));
+   vec3 c=mix(vec3(.76,.74,.7),vec3(.44,.44,.45),bd)*(.9+.16*h);diffuseColor.rgb=mix(c,c*.7,jt);roughnessFactor=mix(.8,.95,jt);}`)}}
  spire.tick=t=>{const f=(t%1.5)<.12;tip.visible=f;tip.scale.setScalar(f?1.6:1)}/* 頂部の高光度航空障害灯: 白い閃光(約40回/分) */})();
 const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の道に浮かぶ、細い輪のゲート(想像)。白い2本の輪を斜めの細い骨でつなぎ、ゆっくり回る。機体が通り抜けるたびに輪の中に光の波紋が広がり、夜は縁を光が走って海に映る。輪の上には赤い航空障害灯。北の海の上に3つ連なる門と、台場の上空・有明の上空に1つずつ',lab:V(-100,620,-150),view:vw(-100,300,-150,-1700,250,1700)});
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
