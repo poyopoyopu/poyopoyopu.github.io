@@ -1463,6 +1463,14 @@ void main(){vec3 n=normalize(cross(dFdx(vV),dFdy(vV)));float sh=.55+.45*abs(dot(
 }`}),n);cm.material.uniforms.uRY=U.ry;cm.material.uniforms.uN=U.night;
   tall.forEach((o,i)=>{const a=-o.ang+(o.R[1]*6.28),c=Math.cos(-o.ang),s=Math.sin(-o.ang),ox=o.w*.5+5;O.position.set(o.x+c*ox,o.y,o.z-s*ox);O.rotation.set(0,a,0);O.scale.set(1,1,1);O.updateMatrix();cm.setMatrixAt(i,O.matrix);ci.set([o.R[0],o.h,0,0],i*4)});
   cg.setAttribute('aC',new T.InstancedBufferAttribute(ci,4));cm.frustumCulled=false;renew.g.add(cm);
+  /* クレーンの赤い灯: 本物の高いタワークレーンと同じく、塔のてっぺんと腕の先に赤い灯。夜だけ、建物の灯と同じ間隔で点滅。クレーンが伸びるのに合わせて上がる */
+  {const cp=[],cy=[],ch=[],co=[];tall.forEach(o=>{const a=-o.ang+(o.R[1]*6.28),c=Math.cos(-o.ang),s=Math.sin(-o.ang),ox=o.w*.5+5,bx=o.x+c*ox,bz=o.z-s*ox,ca=Math.cos(a),sa=Math.sin(a);
+    for(const[lx,oy]of[[0,23.2],[48,15]]){cp.push(bx+lx*ca,o.y,bz-lx*sa);cy.push(o.R[0]);ch.push(o.h);co.push(oy)}});
+   const kg=new T.BufferGeometry();kg.setAttribute('position',new T.Float32BufferAttribute(cp,3));kg.setAttribute('aY',new T.Float32BufferAttribute(cy,1));kg.setAttribute('aH',new T.Float32BufferAttribute(ch,1));kg.setAttribute('aO',new T.Float32BufferAttribute(co,1));
+   const kp=new T.Points(kg,new T.ShaderMaterial({uniforms:{uRY:U.ry,uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`attribute float aY,aH,aO;uniform float uRY,uT;varying float vA;void main(){float g=smoothstep(aY-.3,aY+1.7,uRY);float on=step(.002,g)*step(g,.995);vec3 p=position;p.y+=g*aH+aO;
+     vec4 mv=modelViewMatrix*vec4(p,1.);float ph=fract(uT*.667);vA=on*smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=on*clamp(2200./-mv.z,2.,9.);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.2+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));kp.frustumCulled=false;renew.g.add(kp)}
   // 航空障害灯: 60m以上は屋上の四隅に赤い灯(航空法51条)。東京の夜景と同じく全部いっしょに点滅させる
   const TS={s:.42,q:.58,r:.86,p:.93,t:.8};for(const k in lists)for(const o of lists[k])o.ts=TS[k];
   const hi=tall.filter(o=>o.h>=60),pp=new Float32Array(hi.length*12),py=new Float32Array(hi.length*4);
