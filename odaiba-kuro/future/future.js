@@ -462,7 +462,11 @@ const SKY=[];
 (()=>{const g=sft.g;const T4=[{h:480,r:30,lobes:3,la:.16,sq:2,tw:PI*.45,taper:.42,crown:.14,tint:'#6b8ea3'},{h:380,r:27,sq:4,tw:PI*.32,taper:.28,crown:.1,tint:'#7b8f9c',green:1},{h:330,r:20,sq:2,asp:1.5,tw:0,taper:.18,crown:.08,tint:'#55788c',twin:1},{h:420,r:28,lobes:4,la:.08,sq:2.6,tw:-PI*.3,taper:.36,crown:.13,tint:'#8199a6',warm:1}];
  towerSites.forEach((s,i)=>{const o=T4[i];const mt=towerMat(o.tint,o.green,o.warm);
   const add=(dx,dz,ry,hs)=>{const m=new T.Mesh(towerGeo(Object.assign({},o,{h:o.h*(hs||1)})),mt);m.position.set(s.x+dx,s.y,s.z+dz);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);towerEntr(m,o.lobes||2,Math.min(1,Math.max(.6,o.r/30)));return m};
-  if(o.twin){add(-34,0,.2,1);add(34,0,.2,.88);for(const y of[.42,.66])box(44,9,12,M.glass,s.x,s.y+o.h*y,s.z,.2,g)}
+  if(o.twin){add(-34,0,.2,1);add(34,0,.2,.88);for(const y of[.42,.66]){box(44,9,12,M.glass,s.x,s.y+o.h*y,s.z,.2,g);
+   /* 2つの塔をつなぐ空中の渡り廊下: 本物と同じく、上と下の白い床の帯と、約3mごとの縦の方立て */
+   const L=[[new T.BoxGeometry(44.4,.7,12.4).translate(0,4.6,0),'#e6eaec'],[new T.BoxGeometry(44.4,1,12.4).translate(0,-4.7,0),'#e6eaec'],[new T.BoxGeometry(44.2,.18,12.2).translate(0,0,0),'#cfd5d9']];
+   for(let x=-21;x<=21;x+=3)for(const z of[6.05,-6.05])L.push([new T.BoxGeometry(.14,9,.12).translate(x,0,z),'#b9c0c5']);
+   const sb=new T.Mesh(mergeC(L),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.5}));sb.position.set(s.x,s.y+o.h*y,s.z);sb.rotation.y=.2;sb.castShadow=true;g.add(sb)}}
   else add(0,0,i*.7);
   const tip=new T.Mesh(new T.CylinderGeometry(.25,1.1,36,6),M.steel);tip.position.set(s.x+(o.twin?-34:0),s.y+o.h+16,s.z);g.add(tip);SKY.push(tip)});
  // 足もとの広場: 水盤と並木
