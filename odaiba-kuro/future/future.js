@@ -147,7 +147,10 @@ const crafts=[];
   const um=new T.Mesh(mergeC(pp),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.2}));um.castShadow=um.receiveShadow=true;tr.add(um)}
  tr.position.set(vp.x+21,vp.y,vp.z+2);g.add(tr);
  const pole=new T.Mesh(new T.CylinderGeometry(.08,.1,6,6),M.steel);pole.position.set(vp.x-14,vp.y+3,vp.z-12);g.add(pole);
- const sock=new T.Mesh(new T.ConeGeometry(.45,2.4,10,1,true).rotateZ(PI/2),new T.MeshStandardMaterial({color:C('#ff7a1a'),side:T.DoubleSide}));sock.position.set(vp.x-12.8,vp.y+5.6,vp.z-12);g.add(sock);
+ /* 吹き流し: 本物と同じく、柱の側が太い口(輪の枠つき)で先へ細くなり、だいだいと白の5つの帯。風下へ少し垂れる */
+ const SK=[];for(let i=0;i<5;i++){const r0=.45-i*.05,r1=.45-(i+1)*.05;SK.push([new T.CylinderGeometry(r1,r0,.48,12,1,true).rotateZ(-PI/2).translate(i*.48+.24,-i*i*.012,0),i&1?'#f4f4f0':'#ff6a14'])}
+ SK.push([new T.TorusGeometry(.45,.025,4,16).rotateY(PI/2),'#9aa0a5']);
+ const sock=new T.Mesh(mergeC(SK),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.8}));sock.position.set(vp.x-14,vp.y+5.6,vp.z-12);g.add(sock);
  // SD-05: 3人乗り、ドームのように曲がった枠に12個のローター、ローターこみで全長約11.5m・全幅約11.3m・高さ約3m(万博のモックアップ、dronelife 2025/4)、パノラマ窓、そり型の脚
  const rotM=new T.MeshBasicMaterial({color:0x2a3238,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide});
  const mkSD=()=>{const c=new T.Group();
