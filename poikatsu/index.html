@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>今日のポイ活</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#101014;color:#f2f2f5;margin:0;padding:20px 16px 40px}
+  h1{font-size:24px;margin:0}
+  .sub{color:#9a9aa5;font-size:14px;margin:4px 0 18px}
+  a.btn{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1d1d24;color:#f2f2f5;
+    text-decoration:none;border:1px solid #2c2c36;border-radius:16px;padding:20px 18px;margin-bottom:10px;font-size:18px;font-weight:600}
+  a.btn:active{background:#26262f}
+  a.btn .dl{color:#ffb340;font-size:13px;font-weight:500;white-space:nowrap}
+  a.btn .dl.soon{color:#ff5c5c}
+  a.btn.done{opacity:.35}
+  a.btn.done .name{text-decoration:line-through}
+  .note{color:#77777f;font-size:12px;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<h1>今日のポイ活</h1>
+<div class="sub" id="sub"></div>
+<div id="list"></div>
+<p class="note">タップで開いて済みチェック。日付が変わるとリセット。締切を過ぎたものは消えます。Safariで開くこと（LINEに飛んでポイントが付きます）。</p>
+<script>
+const ITEMS = [
+  {name:"ジョジョージア", url:"https://zko.jp/sdmezy", deadline:"2026-12-27"},
+  {name:"クリスマスコーラ", url:"https://zko.jp/b3bc72", deadline:"2026-12-27"},
+  {name:"紅茶家伝", url:"https://zko.jp/q/pwsmlv", deadline:"2027-01-10"},
+  {name:"プレミアリーグ", url:"https://zko.jp/ddb8f9", deadline:"2027-03-09"},
+  {name:"リアゴ", url:"https://zko.jp/efaf77", deadline:null},
+  {name:"綾鷹", url:"https://zko.jp/567cce", deadline:null},
+  {name:"ポケモン×BOSS", url:"http://suntory.jp/29307/", deadline:null},
+  {name:"ワンダ 1日1P", url:"https://wonda.spexperts.jp/?c=FZAWJOIt4fcApUGeANmr32b5a7hrf6Pb", deadline:null},
+  {name:"ペヤング千本引き", url:"https://www.peyoung.co.jp/special/senbonbiki/", deadline:null},
+  {name:"ZONe", url:"https://zmp.zone-energy.jp/api/qs/zone/34c94a2557b34649b387", deadline:null},
+  {name:"サントリー系", url:"http://suntory.jp/68438/?sh=00000000014054", deadline:null}
+];
+const now = new Date();
+const todayKey = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+const key = "poikatsu-done-" + todayKey;
+let done = [];
+try { done = JSON.parse(localStorage.getItem(key) || "[]"); } catch(e) {}
+const list = document.getElementById("list");
+let visible = 0;
+function renderSub(){
+  const remain = visible - done.filter(u => ITEMS.some(i => i.url === u)).length;
+  document.getElementById("sub").textContent =
+    now.toLocaleDateString("ja-JP",{month:"long",day:"numeric",weekday:"short"}) + " ・ 残り " + Math.max(remain,0) + " 件";
+}
+ITEMS.forEach(it => {
+  let dlText = "", soon = false;
+  if (it.deadline) {
+    const dl = new Date(it.deadline + "T23:59:59");
+    if (dl < now) return;
+    const days = Math.ceil((dl - now) / 86400000);
+    dlText = "〜" + it.deadline.slice(5).replace("-","/") + (days <= 7 ? " あと" + days + "日" : "");
+    soon = days <= 7;
+  }
+  visible++;
+  const a = document.createElement("a");
+  a.className = "btn" + (done.includes(it.url) ? " done" : "");
+  a.href = it.url;
+  a.innerHTML = '<span class="name"></span>' + (dlText ? '<span class="dl' + (soon ? " soon" : "") + '"></span>' : "");
+  a.querySelector(".name").textContent = it.name;
+  if (dlText) a.querySelector(".dl").textContent = dlText;
+  a.addEventListener("click", () => {
+    if (!done.includes(it.url)) {
+      done.push(it.url);
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch(e) {}
+    }
+    a.classList.add("done");
+    list.appendChild(a);
+    renderSub();
+  });
+  list.appendChild(a);
+});
+renderSub();
+</script>
+</body>
+</html>
