@@ -259,6 +259,13 @@ const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央�
   [new T.BoxGeometry(.8,1.6,4).translate(-4.5,-1.9,0),'#8e969d'],[new T.BoxGeometry(.8,1.6,4).translate(4.5,-1.9,0),'#8e969d'],[new T.CylinderGeometry(.08,.08,1.4,6).translate(0,2.8,0),'#c9ccce'],[new T.BoxGeometry(14,.12,.12).translate(0,-.4,2.25),'#2f6fb0']]);
  const tkm=new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.2});
  for(let i=0;i<4;i++){const t=new T.Mesh(tg,tkm);t.position.set(H2.x+70,H2.y+3,H2.z+18+i*6);t.castShadow=true;g.add(t)}
+ /* 水素を運ぶトレーラー: 本物の高圧水素トレーラーと同じく、白いトラクターが引く台車に、細長いボンベ(長さ約11m)を束ねて鉄の枠で積む。タンクのそばに1台止まっている(配置は想像) */
+ {const L=[[new T.BoxGeometry(2.4,2.9,2.3).translate(1.15,1.95,0),'#f3f4f2'],[new T.BoxGeometry(.08,1.1,2.1).translate(2.36,2.55,0),'#26313a'],[new T.BoxGeometry(.6,.4,2.3).translate(2.2,.7,0),'#3a3f44'],
+   [new T.BoxGeometry(13.6,.35,1.1).translate(-6.2,1.05,0),'#2b2e31'],[new T.BoxGeometry(11.6,2.5,.12).translate(-7,2.6,1.2),'#9aa1a6'],[new T.BoxGeometry(11.6,2.5,.12).translate(-7,2.6,-1.2),'#9aa1a6'],
+   [new T.BoxGeometry(.25,2.7,2.5).translate(-1.2,2.6,0),'#9aa1a6'],[new T.BoxGeometry(.6,2.7,2.5).translate(-12.9,2.6,0),'#7d858b']];
+  for(let a=0;a<4;a++)for(let b=0;b<4;b++)L.push([new T.CylinderGeometry(.27,.27,11,10).rotateZ(PI/2).translate(-7,1.6+a*.6,-.9+b*.6),'#e3e5e2']);
+  for(const[x,z]of[[1.6,1.05],[1.6,-1.05],[-.4,1.05],[-.4,-1.05],[-9.6,1.05],[-9.6,-1.05],[-10.9,1.05],[-10.9,-1.05],[-12.2,1.05],[-12.2,-1.05]])L.push([new T.CylinderGeometry(.5,.5,.3,12).rotateX(PI/2).translate(x,.5,z),'#1c1d1f']);
+  const tr=new T.Mesh(mergeC(L),new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.35}));tr.position.set(H2.x+40,H2.y,H2.z+30);tr.castShadow=true;g.add(tr)}
  // 建物の細部: 上の換気ガラリの帯、正面のシャッター3つ、屋上の室外機
  box(48.3,1.4,18.3,new T.MeshStandardMaterial({color:C('#c4cace'),roughness:.6}),H2.x+70,H2.y+7.2,H2.z-30,0,g);
  for(let i=0;i<3;i++)box(4.6,5.2,.2,new T.MeshStandardMaterial({color:C('#9aa3ab'),roughness:.5,metalness:.3}),H2.x+52+i*14,H2.y+2.6,H2.z-39.05,0,g);
