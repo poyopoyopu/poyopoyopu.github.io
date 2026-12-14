@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お台場 むかしと今(かんたん版)</title>
+<meta name="description" content="1853年の台場から今まで、お台場の埋め立てが広がる様子を地図でたどる、軽いかんたん版。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お台場 むかしと今(かんたん版)">
+<meta property="og:description" content="1853年の台場から今まで、お台場の埋め立てが広がる様子を地図でたどる、軽いかんたん版。">
+<meta property="og:image" content="https://poyopoyopu.github.io/odaiba-kuro/ogp.jpg">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#061626;color:#fff;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 2px;font-weight:700}
+h1 small{font-size:15px;font-weight:400;opacity:.75;margin-left:.4em}
+.year{display:flex;align-items:baseline;gap:.4em;margin:6px 0 8px}
+.year b{font-size:52px;line-height:1;letter-spacing:.02em}
+.year span{font-size:20px;opacity:.85}
+.mapw{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2);touch-action:manipulation}
+#map{display:block;width:100%;height:auto;cursor:pointer}
+.hint{font-size:16px;margin:8px 2px 0;opacity:.85}
+.nav{display:flex;gap:10px;margin:14px 0 6px}
+.nav button{flex:1;font:inherit;font-size:19px;font-weight:700;padding:14px 6px;border-radius:12px;border:2px solid #5fe1ff;background:#0d2c46;color:#fff;cursor:pointer}
+.nav button:active{background:#1b4a70}
+input[type=range]{width:100%;height:56px;margin:4px 0;-webkit-appearance:none;appearance:none;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#3a6b8c,#ff3d6e)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-16px;border-radius:50%;background:#fff;border:4px solid #ff3d6e}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#3a6b8c,#ff3d6e)}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:#fff;border:4px solid #ff3d6e}
+.ends{display:flex;justify-content:space-between;font-size:15px;opacity:.75;margin-top:-6px}
+.ev{margin-top:14px;padding:14px 16px;border-radius:12px;background:#0d2236;border:1px solid rgba(255,255,255,.15);font-size:19px;line-height:1.6}
+.ev .t{display:block;font-size:15px;opacity:.7;margin-bottom:2px}
+.legend{font-size:15px;line-height:1.6;opacity:.8;margin:14px 2px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.src{font-size:13px;opacity:.6;margin:10px 2px 0;line-height:1.6}
+.src a{color:#9fd8ff}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;max-height:70vh;overflow:auto;background:#0a1d30;border-top:2px solid #5fe1ff;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+#sheet[hidden]{display:none}
+#sheet .in{max-width:560px;margin:0 auto}
+#sheet h2{font-size:24px;margin:0 0 10px}
+#sheet .row{display:block;width:100%;text-align:left;font:inherit;font-size:19px;line-height:1.55;color:#fff;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);padding:10px 2px;cursor:pointer}
+#sheet .row b{color:#5fe1ff;margin-right:.6em}
+#sheet .row.f{opacity:.45}
+#sheet .pick{display:block;width:100%;font:inherit;font-size:20px;font-weight:700;color:#fff;background:#0d2c46;border:2px solid #5fe1ff;border-radius:12px;padding:14px;margin:0 0 10px;cursor:pointer;text-align:left}
+#sheet .note{font-size:15px;opacity:.7;margin:10px 0 0}
+#sheet .close{display:block;width:100%;margin-top:14px;font:inherit;font-size:20px;font-weight:700;padding:14px;border-radius:12px;border:0;background:#ff3d6e;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>お台場 むかしと今<small>かんたん版</small></h1>
+<div class="year"><b id="yr">1853</b><span id="era"></span></div>
+<div class="mapw"><canvas id="map" width="572" height="428" aria-label="お台場の地図。場所を押すと歴史が出ます"></canvas></div>
+<p class="hint">● を押すと、その場所の歴史が出ます</p>
+<div class="nav"><button id="prev" type="button">◀ 前のできごと</button><button id="next" type="button">次のできごと ▶</button></div>
+<input id="sl" type="range" min="1853" max="2026" step="1" value="1853" aria-label="年を動かす">
+<div class="ends"><span>1853年</span><span>いま</span></div>
+<div class="ev" id="ev"></div>
+<p class="legend"><i style="background:#ff3d6e"></i>その年に海から陸になった所 <i style="background:#4e80a0;margin-left:.6em"></i>それより前からの陸</p>
+<p class="src">陸の形は国土交通省のPLATEAU(土地利用)、陸になった年は国土地理院の航空写真(1947〜1988年)からの推定です。1947年より前は大まかです。消えた台場の形と位置は目安です。<br><a href="./">3Dで見る版はこちら</a>(新しいスマホ向け)</p>
+</main>
+<div id="sheet" hidden><div class="in" id="sin"></div></div>
+<script>
+(()=>{
+const CX=62,CY=104,CW=286,CH=214,S=2;/* 地図画像(376×384)のうち使う範囲と、描く倍率 */
+/* 場所:名前、地図の上の位置、短い名前、歴史[年,文]、なくなった年 */
+const PL=[
+['レインボーブリッジ',131.1,148.5,'レインボーブリッジ',[[1993.6,'開通。首都高速、一般道、ゆりかもめが同じ橋を通る'],[1995.85,'ゆりかもめが走り始める(新橋〜有明)']]],
+['第三台場',182.7,169.6,'第三台場',[[1853.5,'ペリー来航を受け、江川英龍の設計で築造が始まる'],[1875,'陸軍省の持ち物になる'],[1915,'東京市へ払い下げ'],[1926,'国の史跡になる'],[1928,'台場公園として開園'],[1983,'まわりの海は、この年まで丸太を浮かべておく貯木場だった']]],
+['第六台場',151.0,169.3,'第六台場',[[1853.5,'ペリー来航を受けて築かれた砲台の一つ'],[1915,'東京市へ払い下げ'],[1926,'国の史跡になる。いまも海の中に保全されている']]],
+['第一台場',86.2,231.0,'第一台場',[[1853.5,'ペリー来航を受けて築造が始まる'],[1854.5,'第二・第三台場とともに完成'],[1875,'陸軍省の持ち物になる'],[1948.6,'第五台場から子どもの施設が移ってくる。1949年の台風で建物がこわれ、翌年なくなる'],[1963,'品川埠頭の埋め立てで、埠頭の中に埋まる']],1963.5],
+['第二台場',131.7,197.0,'第二台場',[[1853.5,'ペリー来航を受けて築造が始まる'],[1854.5,'第一・第三台場とともに完成'],[1870,'西の端に品川灯台が建つ(灯台は今、愛知県の明治村にある)'],[1875,'陸軍省の持ち物になる'],[1961,'船の通り道のじゃまになるため撤去']],1961.5],
+['第五台場',102.3,198.8,'第五台場',[[1853.5,'ペリー来航を受けて築造が始まる'],[1854.9,'第六台場とともに完成'],[1875,'陸軍省の持ち物になる'],[1933.7,'東京水上警察署が高さ約20mの見張所を建て、港に入る船を見張る'],[1946.7,'戦争で親を亡くした子どもの施設「東水園」ができる'],[1962,'品川埠頭の埋め立てで、埠頭の中に埋まる']],1962.5],
+['お台場海浜公園',197.2,190.5,'海浜公園',[[1975.9,'開園'],[1998.3,'パリの自由の女神像が約1年置かれる'],[2000.9,'自由の女神のブロンズのレプリカが建つ'],[2021.55,'東京2020でトライアスロンとマラソンスイミングの会場に'],[2026.24,'沖で東京アクアシンフォニーが始まる']]],
+['東京アクアシンフォニー',172.9,202.8,'アクアシンフォニー',[[2026.24,'海の上の噴水ショーが始まる。横幅約250m、いちばん高い噴水は約150m']]],
+['フジテレビ',196.6,218.2,'フジテレビ',[[1997.3,'本社が台場2丁目へ移ってくる']]],
+['船の科学館・宗谷',192.8,274.1,'船の科学館',[[1974,'船の科学館が開館'],[1979,'南極観測船「宗谷」の公開が始まる'],[2011.75,'本館が展示を休止'],[2024.1,'本館の解体が始まり、2025年夏に更地になる']]],
+['パレットタウン跡',242.8,221.6,'パレットタウン跡',[[1999.2,'MEGA WEB、Zepp Tokyo、ヴィーナスフォート、高さ115mの大観覧車が開業'],[2018.47,'チームラボ ボーダレスが開業'],[2022.67,'大観覧車とチームラボ ボーダレスが営業を終える。観覧車は延べ約2,100万人が乗った']]],
+['MEGA WEB跡',248.1,222.3,'MEGA WEB跡',[[1999.2,'トヨタのショールーム、MEGA WEBが開業'],[2022,'2021年12月31日で終了。累計約1.27億人'],[2025.75,'跡地にTOYOTA ARENA TOKYOが開業']]],
+['TOYOTA ARENA TOKYO',246.1,219.2,'トヨタアリーナ',[[2025.75,'MEGA WEB跡地に開業。収容約10,000人']]],
+['旧ヴィーナスフォート',229.8,232.6,'旧ヴィーナスフォート',[[1999.65,'ヴィーナスフォートが開業'],[2022.24,'営業を終える'],[2024.17,'建物を借りてイマーシブ・フォート東京が開業'],[2026.16,'イマーシブ・フォート東京が閉館']]],
+['シティサーキット東京ベイ',238.1,225.0,'シティサーキット',[[2023.82,'パレットタウン跡地の一部で開業(暫定利用)']]],
+['大江戸温泉物語跡',214.9,300.2,'大江戸温泉物語跡',[[2003,'開業。年間約100万人が訪れる'],[2021.68,'2021年9月5日に閉館。都との定期借地の期限のため']]],
+['ダイバーシティ東京',205.6,230.4,'ダイバーシティ',[[2012.3,'ダイバーシティ東京プラザが開業。前に実物大ガンダムが移ってくる'],[2017.73,'ユニコーンガンダムが立つ'],[2026.66,'ユニコーンの展示が終わる。11月21日から頭部だけを展示']]],
+['潮風公園',177.2,240.7,'潮風公園',[[2009.55,'実物大ガンダムが立ち、約50日間で約415万人'],[2021.55,'東京2020でビーチバレーの会場に']]],
+['東京ビッグサイト',310.5,196.3,'ビッグサイト',[[1996.6,'開業。夏には晴海からコミックマーケットが移ってくる']]],
+['有明アリーナ',303.4,135.4,'有明アリーナ',[[2021.55,'東京2020でバレーボールの会場に']]],
+['アーバンスポーツパーク',262.4,129.1,'アーバンスポーツパーク',[[2021.55,'東京2020では、有明アーバンスポーツパークがBMXとスケートボードの会場']]],
+['有明ガーデン',293.8,144.8,'有明ガーデン',[[2020.46,'東京ガーデンシアターが開業']]],
+['TOKYO DREAM PARK',274.8,200.4,'ドリームパーク',[[2026.24,'テレビ朝日の複合エンタメ施設が有明に開業']]],
+['東京国際クルーズターミナル',178.3,285.2,'クルーズターミナル',[[2020.7,'2020年9月10日に開業。世界最大のクルーズ客船にも対応']]],
+['世界都市博の予定地',273.8,205.3,'都市博の予定地',[[1995.4,'1996年3月に開くはずだった世界都市博が、1995年5月31日に中止']]],
+['13号埋立地と区の境目',232.0,221.4,'13号埋立地',[[1961,'埋め立てが始まる'],[1976.8,'都が区の意見を聞く。港区と江東区が強く自分の区だと主張'],[1979,'埋め立てが終わる。この時はまだ、どの区にも入っていない'],[1980.4,'品川区が全部を自分の区にと求め、3区の話し合い(1978〜1981年に7回)がまとまらない'],[1981.8,'土地を買った会社が登記できず困り、都が5区の区長を集めて話し合う'],[1982,'1月、3区が都の自治紛争調停で決めることにする'],[1982.8,'10月の調停案で港区・江東区・品川区の3つに分かれる。3区から同じ距離の線を基本に、街は連絡橋と環状道路の計画で港区と江東区に、公園と船の科学館は品川区、ふ頭は江東区へ'],[1989,'臨海副都心の開発が始まる']]]];
+/* 年表(テスト版の年表と、読み込み画面のできごと) */
+const EV={1853:'品川台場の築造が始まる。',1925:'日の出ふ頭ができる。',1941:'東京港が開港。',1961:'13号地の埋め立てが始まる。',1967:'品川ふ頭に日本初のコンテナターミナル。',1973:'中央防波堤内側でごみの埋め立てが始まる。',1974:'船の科学館が開館。',1975:'お台場海浜公園が開園。',1979:'13号地の埋め立てが終わる。',1982:'13号地が港区・江東区・品川区に分かれる。',1990:'夢の大橋が完成(長さ約360m、幅はいちばん広い所で約60m)。',1993:'レインボーブリッジ開通。',1995:'世界都市博の中止が発表される。11月、ゆりかもめ開業。',1996:'りんかい線の第一期が開業。東京ビッグサイトが開業し、コミケがビッグサイトへ。',1997:'フジテレビが台場へ。',1998:'パリの自由の女神像がお台場へ。',1999:'パレットタウン開業。4施設が一斉に誕生。',2000:'自由の女神のレプリカが建つ。',2002:'りんかい線が全線開業。',2003:'大江戸温泉物語が開業。',2006:'ゆりかもめが豊洲まで延びる。',2009:'潮風公園に実物大ガンダム。',2012:'ダイバーシティ東京プラザ開業。',2017:'ユニコーンガンダムが立つ。',2018:'チームラボ ボーダレス開業。',2020:'東京国際クルーズターミナル開業。',2021:'東京2020大会。大江戸温泉物語とMEGA WEBが閉館。',2022:'パレットタウンの全施設が終了。',2023:'跡地の一部でシティサーキット東京ベイが開業(暫定利用)。',2024:'イマーシブ・フォート東京が開業。',2025:'TOYOTA ARENA TOKYO開業。海の森公園が開園。',2026:'イマーシブ閉館、TOKYO DREAM PARK開業。東京アクアシンフォニーが始まる。'};
+const EY=Object.keys(EV).map(Number).sort((a,b)=>a-b);
+/* 消えた台場(地図画像に無いので、目安の四角で描く) */
+const GONE=[[86.2,231.0,1963.5],[131.7,197.0,1961.5],[102.3,198.8,1962.5],[182.7,169.6,9999],[151.0,169.3,9999]];
+/* 名前を先に出す順(重なったら後の名前は出さない) */
+const PRI=['東京ビッグサイト','フジテレビ','レインボーブリッジ','第三台場','パレットタウン跡','ダイバーシティ東京','船の科学館・宗谷','お台場海浜公園','第六台場','第二台場','第一台場','第五台場','13号埋立地と区の境目','有明アリーナ','潮風公園','東京国際クルーズターミナル','大江戸温泉物語跡','有明ガーデン'];const pri=p=>{const i=PRI.indexOf(p[0]);return i<0?99:i};
+const cv=document.getElementById('map'),cx=cv.getContext('2d'),sl=document.getElementById('sl');
+const off=document.createElement('canvas');off.width=CW;off.height=CH;const ox=off.getContext('2d'),ID=ox.createImageData(CW,CH);
+let CODE=null,Y=1853,drawnY=-1;
+const era=y=>{const E=[[2019,'令和'],[1989,'平成'],[1926,'昭和'],[1912,'大正'],[1868,'明治'],[1865,'慶応'],[1864,'元治'],[1861,'文久'],[1860,'万延'],[1854,'安政'],[1848,'嘉永']];for(const[s,n]of E)if(y>=s){const k=y-s+1;return n+(k===1?'元':k)+'年'}return''};
+const live=p=>p[4][0][0]<=Y+.5&&!(p[5]&&Y>=p[5]);
+const toC=(x,y)=>[(x-CX)*S,(y-CY)*S];
+function land(){if(!CODE)return;const d=ID.data;for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const v=CODE[(j+CY)*376+i+CX],o=(j*CW+i)*4;let r=8,g=30,b=52;if(v){const ly=1850+v;if(ly<=Y){const a=Math.min(1,Math.max(0,(Y-ly)/10));r=255+(78-255)*a;g=61+(128-61)*a;b=110+(160-110)*a}}d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}ox.putImageData(ID,0,0)}
+function draw(){if(drawnY!==Y){land();drawnY=Y}
+ cx.imageSmoothingEnabled=true;cx.drawImage(off,0,0,CW*S,CH*S);
+ /* 消えた台場 */GONE.forEach(([x,y,g])=>{if(Y<1853||Y>=g)return;const[a,b]=toC(x,y);cx.save();cx.translate(a,b);cx.rotate(-.27);cx.fillStyle=Y-1853<10?'#ff3d6e':'#4e80a0';cx.fillRect(-12,-12,24,24);cx.restore()});
+ /* 点と名前(重なる名前は出さない) */const boxes=[];cx.font='bold 27px "Hiragino Sans","Noto Sans JP",sans-serif';cx.textBaseline='middle';
+ PL.filter(live).forEach(p=>{const[a,b]=toC(p[1],p[2]);cx.beginPath();cx.arc(a,b,9,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=4;cx.strokeStyle='#061626';cx.stroke()});
+ PL.filter(live).sort((a,b)=>pri(a)-pri(b)).forEach(p=>{const[a,b]=toC(p[1],p[2]),t=p[3],w=cx.measureText(t).width;let x=a+14;if(x+w>CW*S-4)x=a-14-w;const bx=[x-3,b-16,x+w+3,b+16];if(boxes.some(o=>!(bx[2]<o[0]||bx[0]>o[2]||bx[3]<o[1]||bx[1]>o[3])))return;boxes.push(bx);cx.lineWidth=7;cx.strokeStyle='rgba(6,22,38,.9)';cx.strokeText(t,x,b);cx.fillStyle='#fff';cx.fillText(t,x,b)});}
+function setY(y){Y=Math.max(1853,Math.min(2026,Math.round(y)));sl.value=Y;document.getElementById('yr').textContent=Y+'年';document.getElementById('era').textContent=Y===2026?'(いま)':'('+era(Y)+')';
+ let k=-1;for(let i=0;i<EY.length;i++)if(EY[i]<=Y)k=i;const e=document.getElementById('ev');e.innerHTML='';const t=document.createElement('span');t.className='t';const s=document.createElement('span');
+ if(k<0){t.textContent='この年のできごと';s.textContent='まだ台場はありません。'}else{const ey=EY[k];t.textContent=ey===Y?'この年のできごと':'いちばん近い前のできごと('+ey+'年)';s.textContent=EV[ey]}
+ e.append(t,s);draw();if(cur)show(cur)}
+sl.addEventListener('input',()=>setY(+sl.value));
+document.getElementById('prev').addEventListener('click',()=>{const p=EY.filter(y=>y<Y);setY(p.length?p[p.length-1]:1853)});
+document.getElementById('next').addEventListener('click',()=>{const n=EY.find(y=>y>Y);setY(n??2026)});
+/* 場所を押す */
+const sh=document.getElementById('sheet'),si=document.getElementById('sin');let cur=null;
+function closeS(){sh.hidden=true;cur=null}
+function show(p){cur=p;si.innerHTML='';const h=document.createElement('h2');h.textContent=p[0];si.append(h);
+ p[4].forEach(([y,t])=>{const b=document.createElement('button');b.type='button';b.className='row'+(y>Y+.5?' f':'');const n=document.createElement('b');n.textContent=Math.floor(y)+'年';b.append(n,t);b.addEventListener('click',()=>setY(Math.floor(y)));si.append(b)});
+ const n=document.createElement('p');n.className='note';n.textContent='年を押すと、その年の地図になります';si.append(n);addClose();sh.hidden=false}
+function addClose(){const c=document.createElement('button');c.type='button';c.className='close';c.textContent='とじる';c.addEventListener('click',closeS);si.append(c)}
+function choose(L){cur=null;si.innerHTML='';const h=document.createElement('h2');h.textContent='どの場所ですか?';si.append(h);L.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='pick';b.textContent=p[0];b.addEventListener('click',()=>show(p));si.append(b)});addClose();sh.hidden=false}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),k=r.width/(CW*S),mx=(e.clientX-r.left)/k,my=(e.clientY-r.top)/k;const R=34/k;/* 画面で約34pxの範囲 */
+ const c=PL.filter(live).map(p=>{const[a,b]=toC(p[1],p[2]);return[Math.hypot(a-mx,b-my),p]}).filter(a=>a[0]<R).sort((a,b)=>a[0]-b[0]);
+ if(!c.length){closeS();return}if(c.length===1||c[1][0]>c[0][0]*2.2)show(c[0][1]);else choose(c.map(a=>a[1]))});
+/* 地図画像を読む(値=陸になった年-1850、0=海) */
+const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=376;c.height=384;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,376,384).data;CODE=new Uint8Array(376*384);for(let i=0;i<CODE.length;i++)CODE[i]=d[i*4];drawnY=-1;draw()};im.src='loadmap.png?v=132';
+setY(1853);
+})();
+</script>
+</body>
+</html>
