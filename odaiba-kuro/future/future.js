@@ -1376,7 +1376,10 @@ function crowd(g,n,pick){
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
-const RN=D.rn||[];
+const RN=(D.rn||[]).slice();
+/* 大江戸温泉物語の跡地(青海、約3ha): 2021年に閉館して更地になり都へ返された。使い道は未定。②③では区画の形に合わせた想像の街区を建てる */
+const OE=D.oe;
+if(OE){const c=Math.cos(OE.a),s=Math.sin(OE.a);OE.b.forEach(([u,v,w,d,H,ci],k)=>{const x=OE.x+u*c-v*s,z=OE.z+u*s+v*c;RN.push([60000+k,x,z,w,d,OE.a,groundY(x,z),H,OE.yr+k*.6,ci,0])})}
 const renew=item({p:2,y:2030,name:'古いビルの建て替え',fact:'今の街の建物のうち、建った年が古いものから順に、新しいビルに建て替わる(想像)。芝浦の古い倉庫やビルから始まり、2060〜70年代には台場・青海・有明の1990年代の建物も建て替わる。形はガラスの超高層、低い店の階と屋上の庭、段々に緑のある中低層。屋上にはソーラーか庭。年・高さ・形は想像で、ビッグサイトなど大きな名所は残す',lab:V(-1950,200,-200),view:vw(-1900,40,-150,900,520,950)});
 renew.noScale=true;
 (()=>{
@@ -1485,6 +1488,25 @@ renew.noScale=true;
    const tmesh=new T.InstancedMesh(tg,tm,TL.length),tc=new T.Color();
    TL.forEach(([x,y,z,r,yr],i)=>{Op.position.set(x,y,z);Op.rotation.set(0,rnd()*6.28,0);Op.scale.set(r*.5,r*.42,r*.5);Op.updateMatrix();tmesh.setMatrixAt(i,Op.matrix);tc.setHSL(rr(.24,.32),rr(.32,.48),rr(.24,.34));tmesh.setColorAt(i,tc);ty[i]=yr});
    tg.setAttribute('aY',new T.InstancedBufferAttribute(ty,1));tmesh.frustumCulled=false;tmesh.castShadow=true;renew.g.add(tmesh)}}
+
+ /* 跡地の街区: 区画いっぱいの石張りの広場、駅側の芝生の広場と木立、外周の並木。建物ができあがってから現れる */
+ if(OE){const c=Math.cos(OE.a),s=Math.sin(OE.a),W=(u,v)=>[OE.x+u*c-v*s,OE.z+u*s+v*c],g0=groundY(OE.x,OE.z),yr=OE.yr+OE.b.length*.6;
+  const sm=(col,key,top)=>{const m=new T.MeshStandardMaterial({color:C(col),roughness:.9});m.customProgramCacheKey=()=>key;
+   m.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uRY;varying vec3 vWq;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nif(uRY<'+yr.toFixed(1)+'+1.7)transformed=vec3(0.);').replace('#include <project_vertex>','#include <project_vertex>\nvWq=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(top?'diffuseColor.rgb*=.86+.22*fract(sin(dot(floor(vWq.xz/1.6),vec2(12.9,78.2)))*437.5);':'vec2 tq=fract(vWq.xz/1.2);diffuseColor.rgb*=(.93+.1*fract(sin(dot(floor(vWq.xz/1.2),vec2(12.9,78.2)))*437.5))*(1.-.18*step(.94,max(tq.x,tq.y)));'))};return m};
+  const slab=new T.Mesh(new T.BoxGeometry(OE.w-2,.5,OE.d-2).translate(0,-.15,0),sm('#c9c3b7','oepave',0));slab.position.set(OE.x,g0,OE.z);slab.rotation.y=-OE.a;slab.receiveShadow=true;renew.g.add(slab);
+  const[lu,lv,lw,ld]=OE.lawn,[lx,lz]=W(lu,lv);const lawn=new T.Mesh(new T.BoxGeometry(lw,.5,ld).translate(0,-.08,0),sm('#5f7f43','oelawn',1));lawn.position.set(lx,g0,lz);lawn.rotation.y=-OE.a;lawn.receiveShadow=true;renew.g.add(lawn);
+  const TP=[],hw=OE.w/2-3.5,hd=OE.d/2-3.5;seed=9191;
+  for(const[u0,v0,du,dv,L]of[[-hw,-hd,1,0,2*hw],[-hw,hd,1,0,2*hw],[-hw,-hd,0,1,2*hd],[hw,-hd,0,1,2*hd]]){const k=Math.floor(L/8);for(let j=0;j<=k;j++){const t=j/k*L;TP.push([u0+du*t,v0+dv*t])}}
+  for(let u=lu-lw/2-4;u<=lu+lw/2+4;u+=9)for(const v of[lv-ld/2-5,lv+ld/2+5])TP.push([u+rr(-1,1),v+rr(-1,1)]);
+  for(let k=0;k<14;k++)TP.push([lu+rr(-.45,.45)*lw,lv+rr(-.45,.45)*ld]);
+  const tg=mergeC([[new T.CylinderGeometry(.15,.21,2.6,6).translate(0,1.3,0),'#5b4a3a'],[new T.IcosahedronGeometry(1,1).scale(1,1.15,1).translate(0,3.6,0),'#ffffff']]);
+  const tm=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});tm.customProgramCacheKey=()=>'oetree';
+  tm.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uRY;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed*=smoothstep('+(yr+1.7).toFixed(1)+','+(yr+3.5).toFixed(1)+',uRY);')};
+  const tmesh=new T.InstancedMesh(tg,tm,TP.length),tc=new T.Color(),Ot=new T.Object3D();
+  TP.forEach(([u,v],i)=>{const[x,z]=W(u,v),r=rr(2.6,3.6);Ot.position.set(x,g0+.1,z);Ot.rotation.set(0,rnd()*6.28,0);Ot.scale.set(r*.55,r*.45,r*.55);Ot.updateMatrix();tmesh.setMatrixAt(i,Ot.matrix);tc.setHSL(rr(.24,.32),rr(.32,.48),rr(.24,.34));tmesh.setColorAt(i,tc)});
+  tmesh.frustumCulled=false;tmesh.castShadow=true;renew.g.add(tmesh)}
  const O=new T.Object3D();
  for(const[key,geo]of[['s',gStep],['p',gPlain],['t',gTer],['r',gRound],['q',gTaper]]){const L=lists[key];if(!L.length)continue;
   const g=geo.clone(),aR=new Float32Array(L.length*4);const m=new T.InstancedMesh(g,mat,L.length);
@@ -1570,6 +1592,15 @@ void main(){vec3 n=normalize(cross(dFdx(vV),dFdy(vV)));float sh=.55+.45*abs(dot(
   ay[t*3]=ay[t*3+1]=ay[t*3+2]=y}
  mesh.geometry.setAttribute('aRY',new T.BufferAttribute(ay,1));const m=mesh.material,ob=m.onBeforeCompile;
  m.onBeforeCompile=s=>{ob(s);s.uniforms.uRY=U.ry;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aRY;uniform float uRY;').replace('#include <begin_vertex>','#include <begin_vertex>\nif(aRY>0.&&uRY>aRY-.3)transformed=vec3(0.);')}})();
+
+/* ①: 大江戸温泉物語の跡地は、今も使い道が決まっていない更地。本物の空き地と同じく、白い仮囲いで囲っておく(③では建物が建つ少し前に消える) */
+if(OE){const vac=item({p:1,y:2026,name:'大江戸温泉物語の跡地(計画未定)',fact:'青海の約3haの都有地。2021年9月に閉館して建物を取り壊し、都へ返された。都は2023年11月の都議会で「適切な処分に向けて検討」と答えたが、何を建てるか・いつかはまだ決まっていない(報道による)。①では更地のまま',lab:V(OE.x,40,OE.z),view:vw(OE.x,10,OE.z,-260,230,-300)});
+ vac.noScale=true;const c=Math.cos(OE.a),s=Math.sin(OE.a),hw=OE.w/2-1.5,hd=OE.d/2-1.5,P=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]];
+ const fm=new T.MeshStandardMaterial({color:C('#eceeeb'),roughness:.75,side:T.DoubleSide});fm.customProgramCacheKey=()=>'oefence';
+ fm.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uRY;varying float vHy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHy=position.y;if(uRY>'+(OE.yr-.5).toFixed(1)+')transformed=vec3(0.);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHy;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ndiffuseColor.rgb*=1.-.12*step(2.8,vHy)-.08*step(vHy,.1);')};
+ for(let i=0;i<4;i++){const[a,b]=[P[i],P[(i+1)%4]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),mu=(a[0]+b[0])/2,mv=(a[1]+b[1])/2,x=OE.x+mu*c-mv*s,z=OE.z+mu*s+mv*c;
+  const f=new T.Mesh(new T.PlaneGeometry(L,3).translate(0,1.5,0),fm);f.position.set(x,groundY(x,z),z);f.rotation.y=-Math.atan2((b[1]-a[1])*c+(b[0]-a[0])*s,(b[0]-a[0])*c-(b[1]-a[1])*s);vac.g.add(f)}}
 // 未来のタブだけの空: 昼の青いグラデーションと雲、夜の星と月と街明かりの空、昼夜を切り替えたときは数秒だけ夕焼け(朝焼け)になる
 // 不透明の一番先に描く(建物より前に描いて上書きされる)。地平線ちかくは透明にして、kuroの霧と背景の色がそのまま見えるようにする(遠くの建物とつなぎ目が出ない)
 const sky=(()=>{
