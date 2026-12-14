@@ -894,7 +894,11 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
  for(let k=0;k<3;k++){const a=AC+PI+(k-1)*2.0;const p0=V(RC.x+Math.cos(a)*56,3,RC.z+Math.sin(a)*56),p1=V(RC.x+Math.cos(a)*(R0-2),2,RC.z+Math.sin(a)*(R0-2)),m=p0.clone().lerp(p1,.5);m.y=16;
   const c=new T.QuadraticBezierCurve3(p0,m,p1);g.add(new T.Mesh(new T.TubeGeometry(c,48,1.3,6),wm));g.add(new T.Mesh(new T.TubeGeometry(c,48,.25,3).translate(0,1.3,0),lm))}
  // 桟橋と、入り江を行き来する白い船
- for(let k=0;k<5;k++){const a=A0+.5+k*(A1-A0-1)/4;const r1=R0-34;const mx=RC.x+Math.cos(a)*(R0+r1)/2,mz=RC.z+Math.sin(a)*(R0+r1)/2;box(3,.6,34,wm,mx,1.1,mz,-a+PI/2,g)}
+ {const PI2=[],Mp=new T.Matrix4(),Qp=new T.Quaternion();for(let k=0;k<5;k++){const a=A0+.5+k*(A1-A0-1)/4;const r1=R0-34;const mx=RC.x+Math.cos(a)*(R0+r1)/2,mz=RC.z+Math.sin(a)*(R0+r1)/2;box(3,.6,34,wm,mx,1.1,mz,-a+PI/2,g);
+  /* 本物の桟橋と同じく、下に杭(約4mごと、左右2本)と、両側に細い手すり */
+  const ux=Math.cos(a),uz=Math.sin(a),vx=-uz,vz=ux;for(let j=-4;j<=4;j++)for(const sd of[-1.2,1.2])PI2.push([mx+ux*j*4+vx*sd,mz+uz*j*4+vz*sd]);
+  for(const sd of[-1.45,1.45])box(.06,.9,34,M.steel,mx+vx*sd,1.85,mz+vz*sd,-a+PI/2,g)}
+ const pil=new T.InstancedMesh(new T.CylinderGeometry(.22,.22,4,8).translate(0,-.9,0),new T.MeshStandardMaterial({color:C('#6f6a60'),roughness:.9}),PI2.length);PI2.forEach(([x,z],i)=>pil.setMatrixAt(i,Mp.makeTranslation(x,0,z)));g.add(pil)}
  /* 船: 本物の小さな旅客船の形(先の尖った船体、紺の帯、白い甲板、窓の黒い船室) */
  const hull=new T.BoxGeometry(4.4,1.6,15,1,1,6);{const p=hull.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),y=p.getY(i),t=Math.max(0,(z-2)/5.5);p.setX(i,p.getX(i)*(1-.92*t*t)*(y<0?.82:1));if(y<0)p.setY(i,y+.25*t)}hull.computeVertexNormals();hull.translate(0,.8,0)}
  const btG=mergeC([[hull,'#f4f5f3'],[new T.BoxGeometry(4.46,.28,10).translate(0,.62,-1.6),'#1f3550'],[new T.BoxGeometry(3.4,1.9,6.5).translate(0,2.55,-1.8),'#f2f3f1'],[new T.BoxGeometry(3.46,.8,6.2).translate(0,2.8,-1.8),'#1d2a33'],[new T.BoxGeometry(3.6,.12,7).translate(0,3.55,-1.8),'#e3e5e3']]);
