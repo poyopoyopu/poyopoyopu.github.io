@@ -484,12 +484,16 @@ const SKY=[];
  const tG=mergeC([[new T.CylinderGeometry(.16,.24,3,6).translate(0,1.5,0),'#6b5642'],[new T.IcosahedronGeometry(1.8,1).translate(0,4.3,0),'#ffffff'],[new T.IcosahedronGeometry(1.3,1).translate(.9,3.6,.5),'#ffffff'],[new T.IcosahedronGeometry(1.2,1).translate(-.8,3.8,-.6),'#ffffff']]);
  const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
  tM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
- const TCs=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(C),NPT=36,trs=new T.InstancedMesh(tG,tM,NPT*towerSites.length),Mt=new T.Matrix4(),Qt=new T.Quaternion(),Et=new T.Euler();let ti=0;
+ const SPATH=[],TCs=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(C),NPT=36,trs=new T.InstancedMesh(tG,tM,NPT*towerSites.length),Mt=new T.Matrix4(),Qt=new T.Quaternion(),Et=new T.Euler();let ti=0;
  towerSites.forEach(s=>{const p=new T.Mesh(new T.CircleGeometry(70,64).rotateX(-PI/2),pzM);p.position.set(s.x,s.y+.15,s.z);p.receiveShadow=true;g.add(p);
   const w=new T.Mesh(new T.RingGeometry(52.4,59.6,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#2f5b6c'),roughness:.05,metalness:.3}));w.position.set(s.x,s.y+.1,s.z);g.add(w);
   for(const[r0,r1]of[[51.8,52.4],[59.6,60.2]]){const c=new T.Mesh(new T.CylinderGeometry(r1,r1,.45,64,1,true),cpM);c.position.set(s.x,s.y+.1,s.z);g.add(c);const tp=new T.Mesh(new T.RingGeometry(r0,r1,64).rotateX(-PI/2),cpM);tp.position.set(s.x,s.y+.33,s.z);g.add(tp)}
+  /* 水盤を渡る石の橋(幅6m): 入口の向きごとに1本。広場の外から橋を渡って入口へ歩く人 */
+  for(const[dx,dz]of(ENT||[])){if(Math.hypot(dx-s.x,dz-s.z)>90)continue;const an=Math.atan2(dz-s.z,dx-s.x),ca=Math.cos(an),sa=Math.sin(an);box(10.6,.32,6,cpM,s.x+ca*56,s.y+.22,s.z+sa*56,-an,g);
+   for(const sd of[-2.85,2.85])box(10.6,.5,.3,cpM,s.x+ca*56-sa*sd,s.y+.6,s.z+sa*56+ca*sd,-an,g);SPATH.push([s.x+ca*70,s.z+sa*70,dx,dz,s.y+.2,-sa,ca])}
   for(let k=0;k<NPT;k++){const a=k/NPT*PI*2+.05,k2=.85+rnd()*.35;Mt.compose(V(s.x+Math.cos(a)*65,s.y+.1,s.z+Math.sin(a)*65),Qt.setFromEuler(Et.set(0,rnd()*PI*2,0)),V(k2,k2,k2));trs.setMatrixAt(ti,Mt);trs.setColorAt(ti++,TCs[(rnd()*5)|0])}});
- trs.castShadow=true;g.add(trs)})();
+ trs.castShadow=true;g.add(trs);
+ if(SPATH.length){const tk=crowd(g,MOB?40:80,()=>{const[ox,oz,dx,dz,y,nx,nz]=SPATH[(rnd()*SPATH.length)|0],w=rr(-1.8,1.8),w2=rr(-8,8),a=[ox+nx*w2,oz+nz*w2],b=[dx+nx*w*.6,dz+nz*w*.6];return rnd()<.55?[...a,...b,y]:[...b,...a,y]});sft.tick=t=>tk(t)}})();
 const ringPts=[...towerSites.map(s=>V(s.x,0,s.z))];
 const lanes=item({p:2,y:2070,name:'空中の道路',fact:'超高層どうしを高さ約200mの空中の道でつなぎ、小さな乗り物が走る',lab:V(1300,260,0),view:vw(1300,200,0,-900,350,900)});
 let pods=null;
@@ -590,7 +594,7 @@ const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の�
    vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;sft.g.add(ap)}})();
 /* 超高層の足もとの入口(1000mタワーと同じ形を、塔の太さに合わせて縮める): 断面のくぼみ、なければ等間隔の向きに、ガラスの風除室・方立て・ひさし・柱2本 */
-var ENG,ENM,AVL;
+var ENG,ENM,AVL,ENT;
 function towerEntr(m,cnt,sc){
  /* 屋上の航空障害灯の位置: 塔のいちばん上の縁の4方向(あとでまとめて赤く点滅させる) */
  {m.updateMatrix();const pa=m.geometry.attributes.position;let ym=0;for(let i=0;i<pa.count;i++)ym=Math.max(ym,pa.getY(i));const best=[[0,null],[0,null],[0,null],[0,null]];
@@ -604,7 +608,7 @@ function towerEntr(m,cnt,sc){
  if(rmx-rmn>1){const cand=[];for(let k=0;k<NA;k++){const a=ar[(k+NA-1)%NA][1],b=ar[k][1],c2=ar[(k+1)%NA][1];if(b<=a&&b<c2)cand.push([b,ar[k][0]/3600*PI*2])}cand.sort((p,q)=>p[0]-q[0]);
   for(const c of cand){if(vs.length>=cnt)break;if(vs.every(v=>{const d=Math.abs(((v[1]-c[1])%(PI*2)+PI*3)%(PI*2)-PI);return d>.6}))vs.push(c)}}
  if(vs.length<cnt){vs=[];for(let k=0;k<cnt;k++){const t=Math.round(((k/cnt)%1)*NA);vs.push([ar[t][1],ar[t][0]/3600*PI*2])}}
- for(const[r0,a]of vs){const e=new T.Mesh(ENG,ENM);e.position.set(Math.cos(a)*(r0-.6*sc),.15,Math.sin(a)*(r0-.6*sc));e.rotation.y=PI/2-a;e.scale.setScalar(sc);e.castShadow=true;m.add(e)}}
+ for(const[r0,a]of vs){const e=new T.Mesh(ENG,ENM);e.position.set(Math.cos(a)*(r0-.6*sc),.15,Math.sin(a)*(r0-.6*sc));e.rotation.y=PI/2-a;e.scale.setScalar(sc);e.castShadow=true;m.add(e);const dv=V(Math.cos(a)*r0,0,Math.sin(a)*r0).applyMatrix4(m.matrix);(ENT=ENT||[]).push([dv.x,dv.z])}}
 // 光の材料: 線にそって光の粒が流れる(チューブの芯・輪の縁)
 function flowMat(col,sp,n){return new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uC:{value:new T.Color(col)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
