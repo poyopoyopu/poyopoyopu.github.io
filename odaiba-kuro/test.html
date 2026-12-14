@@ -2176,45 +2176,76 @@ if(!Q.has('no126')){const G=new THREE.Group();
  {const sh=new THREE.Shape();[[-55.28, 129.49], [-47.52, 127.56], [-46.16, 130.27], [-34.61, 148.65], [-37.81, 150.59], [-32.66, 158.81], [-35.09, 159.97], [-41.89, 149.62]].forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.02,0);g.add(new THREE.Mesh(e,stdM(0x9aa0a6,0x20262c,.2,.85,.02)))}
  const an=new THREE.Object3D();an.position.set(...P(L/2,0,0));g.add(an);scene.add(g);window.CRUISE=g;label('cruise','東京国際クルーズターミナル',an,4.2);things.push({f:y=>setFade(g,on(y,2020.7,null))})}
 // v134:東京国際クルーズターミナルに来る大型客船。モデルは2025年9月18日に初寄港したスペクトラム・オブ・ザ・シーズ(都の発表:全長347.11m、169,379総トン。幅41.2m=Wikipedia/DNV)。
-// 色と形はWikipediaの写真(2019年大阪)で確認:水色の船体、白い上部(客室のバルコニーが何段も並ぶ)、船体の上に黄色い救命ボートの列、前の上に黒いガラスの帯、後ろ寄りの煙突。高さ約55mは写真の比率からの目安。
-// 岸壁は都の航空写真(2023年春)の桟橋の西の面(長さ約430m)。ふだんは着岸、ときどき南へ出港し、北から戻って向きを変えて着く(約5分で一回り)
+// v135:箱を積んだ形だったので作り込み。色と形はWikipediaの写真(2019年大阪)で確認:水色の船体(船首ほど水色が高い)、船首の上は白、水線に紺の帯、白い上部に客室のバルコニーが11段、その下に黄色い救命ボートの列、前の上に操舵室と黒いガラス、後ろ寄りに後ろへ傾いた煙突、船尾は段々のテラス。
+// 屋上:北の星(ノーススター、展望カプセルのアーム)と船尾寄りの波乗りプール(フローライダー)はcruisemapperの16階の案内にある。置き場所は目安。高さ約55mは写真の比率からの目安。
+// 部品はまとめて5つ(色を頂点に持たせた本体、バルコニー面、船名、灯り、係留ロープ)。
 {const qA=[-55.28,129.49],qB=[-35.09,159.97],qL=Math.hypot(qB[0]-qA[0],qB[1]-qA[1]),U=[(qB[0]-qA[0])/qL,(qB[1]-qA[1])/qL],NO=[-U[1],U[0]];
- const MID=[(qA[0]+qB[0])/2,(qA[1]+qB[1])/2],LN=34.71,HL=LN/2,BM=4.12,HB=BM/2,s=new THREE.Group(),body=new THREE.Group();s.add(body);
- const blue=stdM(0x9fc2df,0x0a1018,.3,.55,.1),wht=stdM(0xeef1f3,0x141a20,.35,.5,.05),dk=stdM(0x1d2630,0x30281a,.6,.35,.3),ylw=stdM(0xf2b632,0x302008,.3,.6,.05);
- // 客室の側面:白地にバルコニーのガラスの帯(11段)、夜は窓の明かり
+ const MID=[(qA[0]+qB[0])/2,(qA[1]+qB[1])/2],LN=34.71,HL=LN/2,BM=4.12,HB=BM/2,s=new THREE.Group();
+ const cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+ const C=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},RED=C(0x8a2a22),NAV=C(0x1f2c44),BLU=C(0x8db3d6),GL=C(0x41566a),WH=C(0xeef1f3),DK=C(0x1b232d),GR=C(0xb8bec4),YL=C(0xf2b632),PL=C(0x5a92b4),FR=C(0x6fb3d6);
+ // ここに部品を集め、最後に1つにまとめる(位置・法線・色)
+ const PP=[],NN=[],CC=[];
+ const put=(g,col,m)=>{g=g.index?g.toNonIndexed():g;if(m)g.applyMatrix4(m);if(!g.attributes.normal)g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){PP.push(p.getX(i),p.getY(i),p.getZ(i));NN.push(n.getX(i),n.getY(i),n.getZ(i));CC.push(...(typeof col==='function'?col(p.getX(i),p.getY(i),p.getZ(i)):col))}};
+ const M4=(x,y,z,ry=0,rz=0,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,rz)),new THREE.Vector3(sx,sy,sz));
+ const bx=(u0,u1,v,y0,y1,col)=>put(new THREE.BoxGeometry(u1-u0,y1-y0,2*v),col,M4((u0+u1)/2,(y0+y1)/2,0));
+ // 船体:船首は上ほど張り出し(フレア)、船首の先は上ほど前へ出る。船首ほど甲板が高く、水色の線も上がる
+ const top=u=>1.52+1.3*ss(HL-10.5,HL-7.5,u),sh=u=>1.42+.6*ss(HL-13,HL-3,u);
+ const tip=y=>HL-1.8*Math.pow(1-cl((y+.5)/3.35),1.3);
+ const lev=u=>{const t=top(u),h=sh(u);return[-.5,-.03,0,.12,.15,h-.03,h,(h+t)/2,t]},LC=[RED,RED,NAV,NAV,BLU,BLU,WH,WH,WH];
+ const NS=60,K=9,hp=(s0,j)=>{const ub=-HL+s0*(HL*2),y=lev(ub)[j],ut=tip(y),u=-HL+s0*(ut+HL),y2=lev(u)[j];const t=cl((u-(HL-10))/(ut-(HL-10)));let w=HB*Math.sqrt(Math.max(0,1-Math.pow(t,2.2)))*(1-t*(1-(.72+.28*ss(-.5,1.8,y2))));w*=.86+.14*ss(-.5,-.2,y2);w*=.9+.1*ss(-HL,-HL+1.2,u);return[u,y2,w]};
+ const G=[];for(let i=0;i<=NS;i++){const r=[];for(let j=0;j<K;j++)r.push(hp(i/NS,j));G.push(r)}
+ for(const sg of[1,-1]){const pos=[],col=[],idx=[];for(let i=0;i<=NS;i++)for(let j=0;j<K;j++){const[u,y,w]=G[i][j];pos.push(u,y,sg*w);col.push(...LC[j])}
+  for(let i=0;i<NS;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=(i+1)*K+j,c=a+1,d=b+1;sg>0?idx.push(a,b,c,b,d,c):idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const cs=col;let k=0;put(g,()=>{const i=idx[k++];return[cs[i*3],cs[i*3+1],cs[i*3+2]]})}
+ {const pos=[];for(let i=0;i<NS;i++){const[a,ay,aw]=G[i][K-1],[b,by,bw]=G[i+1][K-1];pos.push(a,ay,-aw,a,ay,aw,b,by,-bw,b,by,-bw,a,ay,aw,b,by,bw)}
+  for(let j=0;j<K-1;j++){const[u,y,w]=G[0][j],[u2,y2,w2]=G[0][j+1];pos.push(u,y,-w,u,y,w,u2,y2,-w2,u2,y2,-w2,u,y,w,u2,y2,w2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();put(g,(x,y)=>y>1.4?GR:y>.15?BLU:NAV)}
+ // 救命ボートの甲板(奥まった暗い帯)と、立体の救命ボート(黄色)の列
+ bx(-HL+.6,HL-9,HB-.35,1.52,1.9,DK);
+ {const lb=new THREE.CapsuleGeometry(.13,.66,2,8);for(let i=0;i<16;i++)for(const sg of[-1,1]){put(lb.clone(),(x,y)=>y>1.8?WH:YL,M4(-HL+2.2+i*1.32,1.72,sg*(HB-.17),0,Math.PI/2,1,1,1.15))}}
+ // 客室の胴:白い箱(船尾は段々のテラス)。側面は別の面にバルコニーの絵
+ const ST=[[-HL+.4,-HL+1.3,HB-.1,1.9,3.3],[-HL+1.3,-HL+2.3,HB-.1,1.9,4.2],[-HL+2.3,HL-8.6,HB-.1,1.9,4.95]];ST.forEach(([a,b,v,y0,y1])=>bx(a,b,v,y0,y1,WH));
+ bx(-HL+3,HL-9.2,HB-.25,4.95,5.2,WH);
+ // 前の上:操舵室。黒い窓の帯は両舷へ張り出す(ウィング)。その上に白い部屋とガラス屋根
+ bx(HL-12,HL-8.2,HB+.38,4.72,4.92,DK);bx(HL-10.7,HL-9.3,HB+.45,4.62,4.72,WH);bx(HL-12.2,HL-8.25,HB-.2,4.92,5.42,WH);bx(HL-11.8,HL-8.5,HB-.5,5.42,5.6,GL);for(let u=HL-11.6;u<HL-8.6;u+=.55)bx(u,u+.06,HB-.48,5.42,5.62,WH);
+ // 船首と船尾の甲板の係船機械(暗い灰色)
+ [HL-4.2,HL-5.6].forEach(u=>[-.8,.8].forEach(v=>put(new THREE.CylinderGeometry(.11,.11,.12,8),C(0x7a838c),M4(u,top(u)+.06,v))));bx(-HL+.6,-HL+1.2,1.2,1.52,1.62,DK);
+ put(new THREE.CylinderGeometry(.05,.07,1.1,6),GR,M4(HL-10.2,6.17,0));put(new THREE.SphereGeometry(.2,10,6),WH,M4(HL-10.9,5.8,.6));
+ // 上の甲板:プール、ガラス屋根の部屋、上の建屋、船尾寄りの波乗りプール
+ bx(-4.2,1.2,1.15,5.2,5.235,PL);bx(1.8,6.5,1.4,5.2,5.6,GL);for(let u=2.1;u<6.4;u+=.55)bx(u,u+.06,1.42,5.2,5.63,WH);bx(1.75,6.55,1.45,5.6,5.64,WH);bx(-14.2,-10.4,1.5,5.2,5.78,WH);bx(-14.1,-10.5,1.4,5.78,5.82,GR);
+ put(new THREE.BoxGeometry(2.1,.06,1.6),FR,M4(-HL+4.4,5.28,0,0,.08));
+ // 煙突:後ろへ傾いた形、白で上が黒
+ {const f=new THREE.Shape([new THREE.Vector2(-8.8,5.2),new THREE.Vector2(-5.9,5.2),new THREE.Vector2(-7.5,6.5),new THREE.Vector2(-9.7,6.5)]);const e=new THREE.ExtrudeGeometry(f,{depth:1.3,bevelEnabled:false});e.translate(0,0,-.65);put(e,(x,y)=>y>6.38?DK:WH)}
+ // 北の星:台座、斜めのアーム、ガラスのカプセル(置き場所は目安)
+ put(new THREE.CylinderGeometry(.2,.24,.35,8),WH,M4(-4.8,5.38,1.2));put(new THREE.BoxGeometry(2.3,.14,.18),GR,M4(-5.75,5.95,1.2,0,-.45));put(new THREE.SphereGeometry(.3,10,8),DK,M4(-6.8,6.45,1.2));
+ const gv=new THREE.BufferGeometry();gv.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));gv.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));gv.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
+ const bodyM=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x141a20,emissiveIntensity:.35,roughness:.5,metalness:.05,side:THREE.DoubleSide}));bodyM.userData.ei=.35;EMI.push(bodyM);s.add(new THREE.Mesh(gv,bodyM));
+ // バルコニーの絵:白い手すりの線、暗いガラス、客室ごとの縦の仕切り。11段で胴の高さ。夜は窓の明かり
  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const cx=cv.getContext('2d'),ce=document.createElement('canvas');ce.width=512;ce.height=128;const ex=ce.getContext('2d');
- cx.fillStyle='#eef1f3';cx.fillRect(0,0,1024,256);ex.fillStyle='#000';ex.fillRect(0,0,512,128);
- let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
- for(let r=0;r<11;r++){const y0=10+r*21.5;cx.fillStyle='#55606c';cx.fillRect(0,y0,1024,13);cx.fillStyle='#c9d0d6';for(let x=0;x<1024;x+=11)cx.fillRect(x,y0,2,13);cx.fillStyle='#8f9aa5';cx.fillRect(0,y0+13,1024,2);
-  for(let x=0;x<512;x+=5.5)if(rnd()<.45){ex.fillStyle=rnd()<.7?'#ffd9a0':'#fff2d8';ex.fillRect(x+1,y0/2,4,6)}}
- const tx=new THREE.CanvasTexture(cv),te=new THREE.CanvasTexture(ce);tx.colorSpace=te.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
- const side=tr(new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:te,emissiveIntensity:1.1,roughness:.45,metalness:.05}));side.userData.ei=1.1;EMI.push(side);
- const bx=(u0,u1,v0,v1,y0,y1,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(u1-u0,y1-y0,v1-v0),m);b.position.set((u0+u1)/2,(y0+y1)/2,(v0+v1)/2);body.add(b);return b};
- // 船体:上から見た形(とがった船首、丸い船尾)を立てて押し出す。水色、上の縁に白い線
- const hs=(w)=>{const sh=new THREE.Shape();sh.moveTo(-HL,-w*.92);sh.quadraticCurveTo(-HL-.25,0,-HL,w*.92);sh.lineTo(-HL+1,w);sh.lineTo(HL-8.5,w);sh.quadraticCurveTo(HL-1.5,w*.9,HL,0);sh.quadraticCurveTo(HL-1.5,-w*.9,HL-8.5,-w);sh.lineTo(-HL+1,-w);sh.closePath();return sh};
- const ext=(w,y0,y1,m)=>{const e=new THREE.ExtrudeGeometry(hs(w),{depth:y1-y0,bevelEnabled:false,curveSegments:8});e.rotateX(-Math.PI/2);e.translate(0,y0,0);body.add(new THREE.Mesh(e,m))};
- ext(HB,-.5,1.45,blue);ext(HB+.02,1.45,1.52,wht);
- // 船首の上の白い部分(丸窓の並ぶ所)。前ほど高い
- {const e=new THREE.ExtrudeGeometry(hs(HB-.02),{depth:1.3,bevelEnabled:false,curveSegments:8});e.rotateX(-Math.PI/2);e.translate(0,1.52,0);const p=e.attributes.position;for(let i=0;i<p.count;i++){if(p.getX(i)<HL-9.5){p.setX(i,HL-9.5)}}p.needsUpdate=true;e.computeVertexNormals();body.add(new THREE.Mesh(e,wht))}
- // 救命ボートの甲板(奥まった暗い帯)と黄色いボートの列
- bx(-HL+.6,HL-9,-HB+.35,HB-.35,1.52,1.9,dk);
- {const n=16,ib=new THREE.InstancedMesh(new THREE.BoxGeometry(.95,.28,.34),ylw,n*2),o=new THREE.Object3D();let k=0;for(let i=0;i<n;i++)for(const sg of[-1,1]){o.position.set(-HL+2.2+i*1.32,1.72,sg*(HB-.12));o.updateMatrix();ib.setMatrixAt(k++,o.matrix)}body.add(ib)}
- // 客室の胴(側面にバルコニー)、上に行くほど少し短い
- // 船尾は段々のテラス(写真の後ろ姿)
- const SM=[wht,side,wht,wht,side,side];bx(-HL+.4,-HL+1.3,-HB+.1,HB-.1,1.9,3.3,SM);bx(-HL+1.3,-HL+2.3,-HB+.1,HB-.1,1.9,4.2,SM);bx(-HL+2.3,HL-8.6,-HB+.1,HB-.1,1.9,4.95,SM);
- bx(-HL+3,HL-9.2,-HB+.25,HB-.25,4.95,5.2,wht);
- // 上の甲板:プール(水色)、ガラス屋根の室内プール、小さな建屋
- bx(-3.5,1.5,-1.3,1.3,5.2,5.23,stdM(0x5389a6,0x0a1a24,.2,.2,.1));bx(2.2,6.2,-1.5,1.5,5.2,5.55,dk);bx(-12,-9.2,-1.2,1.2,5.2,5.6,wht);
- // 前の上:操舵室と展望の黒いガラスの帯、両舷に少し張り出す
- bx(HL-12,HL-8.2,-HB-.1,HB+.1,4.72,4.92,dk);bx(HL-12.2,HL-8.2,-HB+.2,HB-.2,4.92,5.42,wht);bx(HL-11.8,HL-8.5,-HB+.5,HB-.5,5.42,5.56,dk);
- // 後ろの上の煙突(白、上が黒)
- bx(-8.6,-6.2,-.65,.65,5.25,6.25,wht);bx(-8.65,-6.15,-.7,.7,6.25,6.45,dk);
- // 夜の航海灯(マストの白、左右の赤緑)
- const lamp=(c,u,v,y)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),stdM(c,c,2.2,.5,0));m.position.set(u,y,v);body.add(m)};lamp(0xffffff,HL-10,0,6.1);lamp(0xff2020,HL-10,-HB-.15,5.1);lamp(0x20ff40,HL-10,HB+.15,5.1);
+ cx.fillStyle='#eef1f3';cx.fillRect(0,0,1024,256);ex.fillStyle='#000';ex.fillRect(0,0,512,128);let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+ for(let r=0;r<11;r++){const y0=4+r*21.2;cx.fillStyle='#46525f';cx.fillRect(0,y0,1024,14);cx.fillStyle='#6d7a88';cx.fillRect(0,y0,1024,3);cx.fillStyle='#e6eaed';for(let x=0;x<1024;x+=12)cx.fillRect(x,y0,2,14);cx.fillStyle='#c7ced4';cx.fillRect(0,y0+10,1024,2);cx.fillStyle='#ffffff';cx.fillRect(0,y0+14,1024,3);
+  for(let x=0;x<512;x+=6)if(rnd()<.45){ex.fillStyle=rnd()<.7?'#ffd9a0':'#fff2d8';ex.fillRect(x+1,y0/2+.5,4,5)}}
+ const tx=new THREE.CanvasTexture(cv),te=new THREE.CanvasTexture(ce);[tx,te].forEach(t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4});
+ const sideM=tr(new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:te,emissiveIntensity:1.1,roughness:.45,metalness:.05}));sideM.userData.ei=1.1;EMI.push(sideM);
+ {const pos=[],uv=[],nr=[];const quad=(p0,p1,p2,p3,n,t0,t1,t2,t3)=>{pos.push(...p0,...p1,...p2,...p0,...p2,...p3);uv.push(...t0,...t1,...t2,...t0,...t2,...t3);for(let i=0;i<6;i++)nr.push(...n)};const Y=y=>(y-1.9)/3.05;
+  ST.forEach(([a,b,v,y0,y1],k)=>{const o=v+.006;quad([a,y0,o],[b,y0,o],[b,y1,o],[a,y1,o],[0,0,1],[a/3,Y(y0)],[b/3,Y(y0)],[b/3,Y(y1)],[a/3,Y(y1)]);quad([b,y0,-o],[a,y0,-o],[a,y1,-o],[b,y1,-o],[0,0,-1],[-b/3,Y(y0)],[-a/3,Y(y0)],[-a/3,Y(y1)],[-b/3,Y(y1)]);
+   const ua=a-.006;quad([ua,y0,-v],[ua,y0,v],[ua,y1,v],[ua,y1,-v],[-1,0,0],[-v/3,Y(y0)],[v/3,Y(y0)],[v/3,Y(y1)],[-v/3,Y(y1)]);
+   if(k===2){const ub=b+.006,yb=top(b)+.02;quad([ub,yb,v],[ub,yb,-v],[ub,y1,-v],[ub,y1,v],[1,0,0],[-v/3,Y(yb)],[v/3,Y(yb)],[v/3,Y(y1)],[-v/3,Y(y1)])}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));s.add(new THREE.Mesh(g,sideM))}
+ // 船名(写真では船首寄りの水色の所に紺の文字)
+ {const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#1f3358';x.font='bold 40px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('SPECTRUM OF THE SEAS',256,34);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  const m=tr(new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.6}));m.userData.base=1;const pg=new THREE.PlaneGeometry(3.4,.42),g=new THREE.BufferGeometry();const a=pg.clone().applyMatrix4(M4(HL-12.4,1.12,HB+.012)),b=pg.clone().applyMatrix4(M4(HL-12.4,1.12,-HB-.012,Math.PI));
+  const ps=[...a.toNonIndexed().attributes.position.array,...b.toNonIndexed().attributes.position.array],us=[...a.toNonIndexed().attributes.uv.array,...b.toNonIndexed().attributes.uv.array];g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(us,2));g.computeVertexNormals();s.add(new THREE.Mesh(g,m))}
+ // 航海灯(マストの白、左の赤、右の緑)
+ {const ps=[],cs=[];[[0xffffff,HL-10.2,6.75,0],[0xff2020,HL-10,4.82,-HB-.4],[0x20ff40,HL-10,4.82,HB+.4]].forEach(([h,u,y,v])=>{const g=new THREE.SphereGeometry(.11,6,4).toNonIndexed();g.translate(u,y,v);ps.push(...g.attributes.position.array);const c=C(h);for(let i=0;i<g.attributes.position.count;i++)cs.push(...c)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));s.add(new THREE.Mesh(g,tr(new THREE.MeshBasicMaterial({vertexColors:true}))))}
+ // 係留ロープ:船首と船尾から岸壁の係船柱へ、少したるませて(着岸中だけ)
+ const Q0=HB+.25;const rope=(()=>{const ps=[];[[HL-3,HL+1.6],[HL-9,HL-5],[-HL+9,-HL+5],[-HL+2,-HL-1.4]].forEach(([u0,u1])=>[-.08,.08].forEach(d=>{const a=new THREE.Vector3(u0+d,1.45,-HB+.05),b=new THREE.Vector3(u1+d,.26,-Q0-.35);let pv=a;for(let i=1;i<=10;i++){const t=i/10,p=a.clone().lerp(b,t);p.y-=.35*Math.sin(Math.PI*t);ps.push(pv.x,pv.y,pv.z,p.x,p.y,p.z);pv=p}}));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));const l=new THREE.LineSegments(g,tr(new THREE.LineBasicMaterial({color:0x5b5145})));s.add(l);return l})();
  scene.add(s);window.SHIP=s;
  // 動き:向き a(0=船首が南の出口向き)、位置は岸壁の中心から岸の向き U に p、海側 NO に q
  const place=(p,q,a)=>{s.position.set(MID[0]+U[0]*p+NO[0]*q,0,MID[1]+U[1]*p+NO[1]*q);s.rotation.y=-Math.atan2(U[1],U[0])+a};
- const ez=x=>x*x*(3-2*x),CY=300,Q0=HB+.25,Q1=21;
+ const ez=x=>x*x*(3-2*x),CY=300,Q1=21;
  things.push({f:(y,t)=>{const yv=on(y,2025.71,null);if(yv<.005){s.visible=false;return}
   const c=window.SHIPC??(((t%CY)+CY)%CY);let p=0,q=Q0,a=0,v=1;
   if(c<170){}                                           // 着岸中
@@ -2224,7 +2255,7 @@ if(!Q.has('no126')){const G=new THREE.Group();
   else if(c<270){const k=(c-240)/30;q=Q1;p=100*(1-ez(k));a=Math.PI;v=sm(0,.25,k)} // 南から戻る(船首は北)
   else if(c<288){const k=(c-270)/18;q=Q1;a=Math.PI*(1-ez(k))} // その場で向きを変える
   else{q=Q1+(Q0-Q1)*ez((c-288)/12)}                      // 岸に寄せて着く
-  place(p,q,a);setFade(s,yv*v)}});
+  place(p,q,a);setFade(s,yv*v);rope.visible=s.visible&&q<Q0+.02}});
 }
 // v77:ライブドア アーバンスポーツパーク(正式名称:有明アーバンスポーツパーク、有明1-13-7、約3.1ha、2024年10月12日全面開業)。データも2023年春の写真も開業前なので手で足す。
 // 敷地の形と施設の並びは公開情報と写真の更地から決めたイメージ(実測ではない)
