@@ -114,7 +114,7 @@ bus.tick=()=>{};
  [new T.CylinderGeometry(.045,.045,2.6,8).translate(2.6,1.3,.55),'#6d7780'],[new T.CylinderGeometry(.3,.3,.04,20).rotateX(PI/2).translate(2.6,2.45,.55),'#e8ecee'],
  [Bx(.34,.6,.06).translate(2.6,1.75,.55),'#f2f4f5'],[Bx(.42,.9,.25).translate(1.25,.45,-.65),'#2f3a44']];
  const m=new T.InstancedMesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.35}),S.length*2);const o=new T.Object3D();let n=0;
- for(const r of CB){const a=r.c.getSpacedPoints(800);for(const[sx,sz]of S){let bi=-1,bd=1e9;a.forEach((p,i)=>{const d=(p.x-sx)**2+(p.z-sz)**2;if(d<bd){bd=d;bi=i}});if(bd>160*160)continue;
+ for(const r of CB){r.stops=[];const a=r.c.getSpacedPoints(800);for(const[sx,sz]of S){let bi=-1,bd=1e9;a.forEach((p,i)=>{const d=(p.x-sx)**2+(p.z-sz)**2;if(d<bd){bd=d;bi=i}});if(bd>160*160)continue;r.stops.push(bi/800);
   const p=a[bi],q=a[(bi+1)%a.length],dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1,lx=dz/l,lz=-dx/l;
   o.position.set(p.x+lx*4.2,p.y+.15,p.z+lz*4.2);o.rotation.set(0,Math.atan2(lx,lz)+PI,0);o.updateMatrix();m.setMatrixAt(n++,o.matrix)}}
  m.count=n;bus.g.add(m)})();
@@ -1607,6 +1607,15 @@ const MET=[];FG.traverse(o=>{for(const m of[].concat(o.material||[]))if(m&&m.isM
 // 光の点(航空障害灯・機体の灯り・クレーンの灯り)は水面では波でぼけて見えないので、反射を描くときだけ隠して軽くする(kuroと同じやり方)
 if(window.REFL_HIDE)FG.traverse(o=>{if(o.isPoints)REFL_HIDE.push(o)});
 let yAcc=0,lastD=-1;const tmp=V(0,0,0),Pa=V(0,0,0),Pb=V(0,0,0),Ob=new T.Object3D(),camM=V(0,0,0);
+/* 街なかのバス: 本物の路線バスと同じく、バス停で約18秒止まり、ゆっくり加速・減速して走る(最高 約22km/h) */
+function busSch(r){if(r.sch)return r.sch;const v=6,ac=.9,D=18,L=r.len,st=(r.stops||[]).map(u=>u*L).sort((a,b)=>a-b),seg=[];let T0=0;
+ if(!st.length){r.sch={T:L/v,seg:null};return r.sch}
+ for(let k=0;k<st.length;k++){const s0=st[k],Lk=(k+1<st.length?st[k+1]:st[0]+L)-s0;let vp=v,ta=v/ac,tk;if(Lk<v*v/ac){vp=Math.sqrt(ac*Lk);ta=vp/ac;tk=2*ta}else tk=Lk/v+v/ac;
+  seg.push({s0,Lk,vp,ta,tk,t0:T0});T0+=D+tk}r.sch={T:T0,seg,D,ac};return r.sch}
+function busT(r){return busSch(r).T}
+function busU(r,t){const S=busSch(r),L=r.len;if(!S.seg)return(t*6/L)%1;const tau=((t%S.T)+S.T)%S.T;let g=S.seg[S.seg.length-1];for(const q of S.seg)if(q.t0<=tau)g=q;else break;
+ let tl=tau-g.t0-S.D,d=0;if(tl>0){const{vp,ta,tk,Lk}=g,a=S.ac;if(tl<ta)d=.5*a*tl*tl;else if(tl<tk-ta)d=.5*a*ta*ta+vp*(tl-ta);else{const tr=Math.max(0,tk-tl);d=Lk-.5*a*tr*tr}}
+ return(((g.s0+d)/L)%1+1)%1}
 function placeAlong(curve,len,u,off,ob){curve.getPointAt(u,Pa);curve.getPointAt(Math.min(1,u+2/len),Pb);const dx=Pb.x-Pa.x,dz=Pb.z-Pa.z,l=Math.hypot(dx,dz)||1;ob.position.set(Pa.x-dz/l*off,Pa.y,Pa.z+dx/l*off);ob.lookAt(Pb.x-dz/l*off,Pb.y,Pb.z+dx/l*off);ob.updateMatrix()}
 window.FUTF=(dtIn,tIn)=>{
  const now=performance.now(),dt=Math.max(0,Math.min(.05,dtIn||0));
@@ -1628,7 +1637,7 @@ window.FUTF=(dtIn,tIn)=>{
  // フジテレビ(kuroの手作りの建物と球体展望室)は、光る球の劇場が建つと消える
  if(sphere.k>.5){if(window.FUJI)FUJI.visible=false;if(window.FUJISPH)FUJISPH.visible=false}
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
- {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const r=CB[i<4?0:1],na=i<4?4:6,ii=i<4?i:i-4;const u=(t*6/r.len+ii/na+(i<4?.03:.11))%1;placeAlong(r.c,r.len,u,0,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix);if(i===4)bus.lab.set(Ob.position.x,Ob.position.y+7,Ob.position.z)}
+ {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const r=CB[i<4?0:1],na=i<4?4:6,ii=i<4?i:i-4;const u=busU(r,t+(ii/na+(i<4?.03:.11))*busT(r));placeAlong(r.c,r.len,u,0,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix);if(i===4)bus.lab.set(Ob.position.x,Ob.position.y+7,Ob.position.z)}
   for(const m of ePal.parts){m.count=nb;m.instanceMatrix.needsUpdate=true}}
  // 夜の光
  for(const[p,o,bl]of NIGHT){const a=o*sm((n-.25)/.4);p.material.opacity=bl?a*(Math.sin(t*3.1)>0?1:.15):a}
