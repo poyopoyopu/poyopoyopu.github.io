@@ -200,14 +200,24 @@ const metro=item({p:1,y:2040,name:'臨海地下鉄',fact:'東京〜有明・東�
  const tube=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),n,4,6,false),glow(0x3fe0b0,.55));g.add(tube);
  const dash=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),n,1.6,6,false),glow(0xffffff,.5));g.add(dash);
  // 駅の出入口: 東京の地下鉄でよく見る形(ガラスの上屋の下に下り階段、横にエレベーターの塔、駅名の看板の柱)。寸法は都営・東京メトロの出入口の目安、デザインと色は未発表なので想定
- const sgM=new T.MeshBasicMaterial({color:C('#3fe0b0')}),lmM=new T.MeshBasicMaterial({color:C('#fff1d6')}),mtk=[];
+ const SFONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif',mfM=new T.MeshStandardMaterial({vertexColors:true,metalness:.6,roughness:.4}),lmM=new T.MeshBasicMaterial({color:C('#fff1d6')}),mtk=[];
  for(const[nm,x,z]of ST){const y=groundY(x,z);let bi=0,bd=1e9;MR.forEach(([mx,mz],i)=>{const d=Math.hypot(mx-x,mz-z);if(d<bd){bd=d;bi=i}});const q0=MR[Math.max(0,bi-1)],q1=MR[Math.min(MR.length-1,bi+1)];const ry=Math.atan2(q1[0]-q0[0],q1[1]-q0[1]);
   const e=new T.Group();box(12,.25,6.5,M.conc,0,.12,0,0,e);box(7.6,.06,2.4,M.dark,-.6,.27,.4,0,e);// 床と、下り階段の口
   for(const sx of[-4.45,3.25])box(.08,.9,2.4,M.steel,sx,.75,.4,0,e);// 手すり
   box(.12,2.6,4.6,M.glass,-4.9,1.55,0,0,e);box(.12,2.6,4.6,M.glass,4.3,1.55,0,0,e);box(9.3,2.6,.12,M.glass,-.3,1.55,-2.3,0,e);// ガラスの壁(3方)
   box(10.4,.32,5.6,M.steel,-.3,3.02,.2,0,e);box(9.4,.04,.35,lmM,-.3,2.84,.2,0,e);// 屋根と、裏の照明の帯
   box(2.4,3.8,2.4,M.glass,6.6,1.9,-.4,0,e);box(2.7,.3,2.7,M.steel,6.6,3.95,-.4,0,e);box(2.6,4.2,.08,M.steel,6.6,2.1,.82,0,e);// エレベーターの塔
-  box(.3,3.4,.3,M.steel,-6,1.7,2.6,0,e);box(1.3,1.3,.32,sgM,-6,3.9,2.6,0,e);// 駅の看板の柱(線の色は未発表なので想定)
+  /* ガラスの壁の縦の枠(約1.15mごと) */
+  {const mp=[];for(let k=0;k<=4;k++){const zz=-2.3+k*1.15;mp.push([new T.BoxGeometry(.07,2.6,.07).translate(-4.9,1.55,zz),'#9aa1a6'],[new T.BoxGeometry(.07,2.6,.07).translate(4.3,1.55,zz),'#9aa1a6'])}
+   for(let k=0;k<=8;k++)mp.push([new T.BoxGeometry(.07,2.6,.07).translate(-4.95+k*1.16,1.55,-2.3),'#9aa1a6']);mp.push([new T.BoxGeometry(9.4,.07,.07).translate(-.3,.28,-2.3),'#9aa1a6']);
+   e.add(new T.Mesh(mergeC(mp),mfM))}
+  /* 駅の看板: 東京の地下鉄と同じく、柱の上に内側から光る白い箱。線の印(丸)と「地下鉄」、駅名(仮称)。印の色は未発表なので想定 */
+  box(.22,3.2,.22,M.steel,-6,1.6,2.6,0,e);{const cv=document.createElement('canvas');cv.width=128;cv.height=320;const x2=cv.getContext('2d');
+   if(x2){x2.fillStyle='#f3f4f1';x2.fillRect(0,0,128,320);x2.strokeStyle='#1fa982';x2.lineWidth=11;x2.beginPath();x2.arc(64,62,38,0,PI*2);x2.stroke();
+    x2.fillStyle='#1c2730';x2.textAlign='center';x2.font='bold 24px '+SFONT;x2.fillText('地下鉄',64,140);const nn=nm.length>4?nm.split('・')[0]:nm;
+    x2.font='bold '+(nn.length>3?26:32)+'px '+SFONT;[...nn].forEach((ch,k)=>x2.fillText(ch,64,184+k*(nn.length>3?30:36)))}
+   const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const fm=new T.MeshStandardMaterial({map:tx,emissiveMap:tx,emissive:C('#ffffff'),emissiveIntensity:.55,roughness:.4});
+   const sg=new T.Mesh(new T.BoxGeometry(.9,2.25,.3),[M.steel,M.steel,M.steel,M.steel,fm,fm]);sg.position.set(-6,4.3,2.6);e.add(sg)}
   e.position.set(x,y,z);e.rotation.y=ry;g.add(e);
   const r=new T.Mesh(new T.TorusGeometry(22,.7,6,48),glow(0x3fe0b0,.45));r.rotation.x=PI/2;r.position.set(x,y+.6,z);g.add(r);
   // 乗り降りの人: 出入口の前と、周りの歩道(陸の上だけ)を行き来する
