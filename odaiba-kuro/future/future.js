@@ -448,8 +448,22 @@ const SKY=[];
   else add(0,0,i*.7);
   const tip=new T.Mesh(new T.CylinderGeometry(.25,1.1,36,6),M.steel);tip.position.set(s.x+(o.twin?-34:0),s.y+o.h+16,s.z);g.add(tip);SKY.push(tip)});
  // 足もとの広場: 水盤と並木
- towerSites.forEach(s=>{const p=new T.Mesh(new T.CircleGeometry(70,48).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#c9c4b8'),roughness:.9}));p.position.set(s.x,s.y+.15,s.z);p.receiveShadow=true;g.add(p);
-  const w=new T.Mesh(new T.RingGeometry(52,60,48).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#2f5b6c'),roughness:.05,metalness:.3}));w.position.set(s.x,s.y+.25,s.z);g.add(w)})})();
+ /* 本物の超高層の公開空地と同じく: 60cm角の石の舗装(1枚ずつ色むら、10mごとに濃い帯)、水盤は石の縁で囲み水面は少し下、外まわりに並木 */
+ const pzM=new T.MeshStandardMaterial({color:C('#cbc6ba'),roughness:.85});pzM.customProgramCacheKey=()=>'sftpz';
+ pzM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPz;').replace('#include <project_vertex>','#include <project_vertex>\nvPz=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPz;float hz(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {vec2 q=vPz.xz/.6;vec2 f=abs(fract(q)-.5)*2.;float w=fwidth(q.x)+fwidth(q.y);float jt=smoothstep(.9,.97,max(f.x,f.y))*(1.-clamp(w*1.5-.3,0.,1.));
+   float bd=step(.88,fract(vPz.x/10.))+step(.88,fract(vPz.z/10.));diffuseColor.rgb*=(.9+.16*hz(floor(q)))*(1.-.22*min(bd,1.))*(1.-.18*jt);}`)};
+ const cpM=new T.MeshStandardMaterial({color:C('#d9d4c9'),roughness:.7});
+ const tG=mergeC([[new T.CylinderGeometry(.16,.24,3,6).translate(0,1.5,0),'#6b5642'],[new T.IcosahedronGeometry(1.8,1).translate(0,4.3,0),'#ffffff'],[new T.IcosahedronGeometry(1.3,1).translate(.9,3.6,.5),'#ffffff'],[new T.IcosahedronGeometry(1.2,1).translate(-.8,3.8,-.6),'#ffffff']]);
+ const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
+ tM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
+ const TCs=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(C),NPT=36,trs=new T.InstancedMesh(tG,tM,NPT*towerSites.length),Mt=new T.Matrix4(),Qt=new T.Quaternion(),Et=new T.Euler();let ti=0;
+ towerSites.forEach(s=>{const p=new T.Mesh(new T.CircleGeometry(70,64).rotateX(-PI/2),pzM);p.position.set(s.x,s.y+.15,s.z);p.receiveShadow=true;g.add(p);
+  const w=new T.Mesh(new T.RingGeometry(52.4,59.6,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#2f5b6c'),roughness:.05,metalness:.3}));w.position.set(s.x,s.y+.1,s.z);g.add(w);
+  for(const[r0,r1]of[[51.8,52.4],[59.6,60.2]]){const c=new T.Mesh(new T.CylinderGeometry(r1,r1,.45,64,1,true),cpM);c.position.set(s.x,s.y+.1,s.z);g.add(c);const tp=new T.Mesh(new T.RingGeometry(r0,r1,64).rotateX(-PI/2),cpM);tp.position.set(s.x,s.y+.33,s.z);g.add(tp)}
+  for(let k=0;k<NPT;k++){const a=k/NPT*PI*2+.05,k2=.85+rnd()*.35;Mt.compose(V(s.x+Math.cos(a)*65,s.y+.1,s.z+Math.sin(a)*65),Qt.setFromEuler(Et.set(0,rnd()*PI*2,0)),V(k2,k2,k2));trs.setMatrixAt(ti,Mt);trs.setColorAt(ti++,TCs[(rnd()*5)|0])}});
+ trs.castShadow=true;g.add(trs)})();
 const ringPts=[...towerSites.map(s=>V(s.x,0,s.z))];
 const lanes=item({p:2,y:2070,name:'空中の道路',fact:'超高層どうしを高さ約200mの空中の道でつなぎ、小さな乗り物が走る',lab:V(1300,260,0),view:vw(1300,200,0,-900,350,900)});
 let pods=null;
