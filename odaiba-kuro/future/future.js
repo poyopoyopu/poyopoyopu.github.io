@@ -347,8 +347,9 @@ const lroad=item({p:2,y:2055,name:'光の道',fact:'夜、ゆりかもめの高�
 (()=>{/* 宙に浮く管はやめて、本物の高架のライトアップと同じく、ゆりかもめの高架の両側の縁(桁の外側)にそって細い光の線。昼は見えず、夜だけ灯る */
  const n=900,tg=V(0,0,0);for(const sd of[-4.6,4.6]){const P=[];for(let i=0;i<=n;i++){const u=i/n,p=yCurve.getPointAt(u);yCurve.getTangentAt(u,tg);const l=Math.hypot(tg.x,tg.z)||1;P.push(V(p.x+tg.z/l*sd,p.y-.9,p.z-tg.x/l*sd))}
   const c=new T.CatmullRomCurve3(P),l1=new T.Mesh(new T.TubeGeometry(c,n,.14,4,false),glow(0x8fe0ff,.85)),l2=new T.Mesh(new T.TubeGeometry(c,n,.7,4,false),glow(0x62d8ff,.12));lroad.g.add(l1,l2);NIGHT.push([l1,.85*.75],[l2,.12*.75])}})();
-const FD={x:2500,z:900};
-const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'青海ふ頭と有明のあいだの海に浮かぶ、直径約410mの小さな街(想像)。細い骨組みのガラスのドームの中に、緑の丘・水路・段々の低い家・木がつながる。縁は砂浜で海へ下り、有明とはガラスのチューブの橋で結ぶ。夜はドームの中が暖かく灯る',lab:V(FD.x,150,FD.z),view:vw(FD.x,20,FD.z,-480,240,480)});
+// v96: 輪の都市と合体させて、有明の南東、防波堤の内側の角へ(中防北水路・北の水路のブイの列・中央防波堤の岸壁の前をよけた位置、航空写真と東京都港湾局の東側水域の資料で確かめた。位置は推定)
+const FD={x:3400,z:770};
+const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'有明の南東の海に浮かぶ、直径約410mの小さな街(想像)。まわりを輪の都市がぐるりと囲み、1つの海上都市になる。細い骨組みのガラスのドームの中に、緑の丘・水路・段々の低い家・木がつながる。縁は砂浜で海へ下り、有明とはガラスのチューブの橋で結ぶ。夜はドームの中が暖かく灯る',lab:V(FD.x,150,FD.z),view:vw(FD.x,20,FD.z,-480,240,480)});
 (()=>{const g=fdome.g,X=FD.x,Z=FD.z,RL=178,WL=3.6,AC=.6;
  const cd=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);return Math.min(Math.abs(r-122),Math.abs(r*Math.sin(a-AC)))};// 水路までの距離(丸い水路と、まっすぐ横切る水路)
  const hgt=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);let h=4.4+15*Math.exp(-Math.pow(r/90,2))+3.2*Math.sin(a*3+r*.035)*Math.min(1,r/60)*(1-ss2(140,175,r));
@@ -417,7 +418,8 @@ const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'青海ふ頭と有明の�
   fragmentShader:'uniform float uN;varying float vY;void main(){gl_FragColor=vec4(vec3(1.,.72,.42)*uN*.16*(1.-vY)*(1.-vY),1.);}'}));gl.scale.set(.985,DY*.985,.985);gl.position.copy(dm.position);g.add(gl);
  const ring=new T.Mesh(new T.TorusGeometry(DR,.9,6,120).rotateX(PI/2),wm);ring.position.set(X,WL-.2,Z);g.add(ring);
  // 有明へ: ガラスのチューブの橋(白い輪の骨と細い柱)と、縁のチューブの駅
- const c=new T.CatmullRomCurve3([V(X-DR+2,9,Z),V(X-260,13,Z-12),V(2150,16,850),V(1990,13,760),V(1900,9,700)]);
+ /* v96: 輪の都市の壁を抜けて、有明の岸まで、北の水路の船の上を高く渡る(桁下は約55mでレインボーブリッジと同じくらい。船が下を通れる高さ、想像) */
+ const c=new T.CatmullRomCurve3([V(X-DR+2,9,Z),V(X-110,22,Z-6),V(X-330,44,Z-30),V(2900,56,700),V(2650,58,620),V(2450,42,550),V(2340,20,515),V(2270,9,495)]);
  g.add(new T.Mesh(new T.TubeGeometry(c,80,4.2,14,false),new T.MeshStandardMaterial({color:C('#cfe8f4'),roughness:.04,metalness:.9,transparent:true,opacity:.28,depthWrite:false,envMapIntensity:1.5})));
  g.add(new T.Mesh(new T.TubeGeometry(c,160,.3,3,false).translate(0,-3.6,0),flowMat(0x9fe6ff,.6,6)));
  const NRb=44,rb=new T.InstancedMesh(new T.TorusGeometry(4.4,.28,4,20),wm,NRb),tn=V(0,0,0),o=new T.Object3D();
@@ -640,7 +642,7 @@ function flowMat(col,sp,n){return new T.ShaderMaterial({uniforms:{uT:U.time,uN:U
  fragmentShader:`uniform float uT,uN;uniform vec3 uC;varying vec2 vU;void main(){float f=fract(vU.x*${(n||40).toFixed(1)}-uT*${(sp||.6).toFixed(3)});float p=smoothstep(.0,.08,f)*(1.-smoothstep(.12,.5,f));gl_FragColor=vec4(uC*(.25+p*1.4)*(.1+uN*1.),1.);}`})}
 // ガラスのチューブ(空中リニア): 超高層・1000mタワーを結ぶ(v95: 輪の都市は沖へ移したのでつながない)
 // v95: クルーズターミナル・青海ふ頭の前と東京西航路(青海の西岸ぞい)にかかっていたので、東京港の外の沖(中央防波堤のさらに南、位置は推定)へ移す
-const RC={x:1900,z:6100,R:320};
+const RC={x:FD.x,z:FD.z,R:320};// v96: 遠すぎたので浮かぶ街を囲む形で合体させる(浮かぶ街の縁は半径約208m、輪の内側の水ぎわは半径約294m)
 const tubes=item({p:2,y:2068,name:'ガラスのチューブ',fact:'超高層どうしを高さ200〜350mの透明なチューブで結び、その中をリニアのカプセルが走る(想像)',lab:V(1000,330,200),view:vw(1100,250,100,-900,250,1000)});
 (()=>{const g=tubes.g;const N=towerSites.map(s=>s);const node=(i,y)=>{const s=N[i];return V(s.x,y,s.z)};
  const E=[[node(0,260),V(SP.x,350,SP.z)],[node(0,260),node(2,220)],[node(2,220),node(1,240)],[node(2,230),node(3,250)],[node(3,250),V(SP.x,350,SP.z)]];
@@ -962,7 +964,7 @@ const LIVE=(()=>{const FPS=MOB?18:30;
  const use=(i,t)=>{const w=all[i];if(last[i]>=0&&t-last[i]<1/FPS)return w;const dt=last[i]<0?1/FPS:Math.min(.1,t-last[i]);last[i]=t;try{w.step(t,dt)}catch(e){console.error('live art',e);w.step=()=>{}}return w};
  return{W:W2,WIDE:W3,use,now:-1,SEG:24}})();
 
-const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'東京港の外、中央防波堤のさらに南の沖に浮かぶ、直径約780mの輪の形の街(想像。航路とふ頭の前を避けた位置で、場所は推定)。外側は海から内へ段々に上がる庭のテラス、内側のガラスの壁の奥はひと続きのLEDの画面で、壁一面に映像作品が1つずつ動いて映る(40秒ごとに次の作品へ)。輪の上端はゆるい波の形で、外洋側の南が切れて船の出入口になり、中の入り江には浅瀬・桟橋・船、まん中の庭の島へ細い橋がかかる。夜は段ごとに暖かい明かり',lab:V(RC.x,150,RC.z),view:vw(RC.x,30,RC.z,-380,280,720)});
+const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'有明の南東の海で、浮かぶ街をぐるりと囲む直径約780mの輪の形の街(想像。2つで1つの海上都市。船の通り道とふ頭の前をよけた位置で、場所は推定)。外側は海から内へ段々に上がる庭のテラス、内側のガラスの壁の奥はひと続きのLEDの画面で、壁一面に映像作品が1つずつ動いて映る(40秒ごとに次の作品へ)。輪の上端はゆるい波の形で、南が切れて船の出入口になり、中の入り江には浅瀬・桟橋・船、まん中の浮かぶ街へ細い橋が3本かかる。夜は段ごとに暖かい明かり',lab:V(RC.x,135,RC.z-345),view:vw(RC.x,30,RC.z,-420,300,780)});
 (()=>{const g=ring.g,R=RC.R,GAP=.5,AC=1.75,A0=AC+GAP,A1=AC-GAP+PI*2,seg=200;
  const ss=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
  const F=a=>ss(0,.45,a-A0)*ss(0,.45,A1-a);// 切れ目に向かって低く細くなる
@@ -1038,15 +1040,9 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'東京港�
   vertexShader:`varying float vR;void main(){vR=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform float uN;varying float vR;void main(){float k=smoothstep(${(R0-70).toFixed(1)},${R0.toFixed(1)},vR);gl_FragColor=vec4(mix(vec3(.1,.45,.5),vec3(.55,.85,.8),k*k),(.05+.45*k*k)*(1.-uN*.6));}`}));
  sh.position.set(RC.x,.35,RC.z);g.add(sh);
- // まん中の庭の島と、白い円い屋根の休み場、島へ渡る3本の細い橋
- const isl=new T.Mesh(new T.CylinderGeometry(56,62,3,64),sm2);isl.position.set(RC.x,1.2,RC.z);g.add(isl);
- const gr=new T.Mesh(new T.CircleGeometry(52,64).rotateX(-PI/2),pm);gr.position.set(RC.x,2.75,RC.z);g.add(gr);
- const cnp=new T.Mesh(new T.CylinderGeometry(24,26,.8,64),wm);cnp.position.set(RC.x,13,RC.z);cnp.castShadow=true;g.add(cnp);
- for(let k=0;k<8;k++){const a=k/8*PI*2;box(.6,10,.6,wm,RC.x+Math.cos(a)*20,8,RC.z+Math.sin(a)*20,0,g)}
- const cg=new T.Mesh(new T.TorusGeometry(25.5,.35,4,64).rotateX(PI/2),lm);cg.position.set(RC.x,12.5,RC.z);g.add(cg);
- const it=new T.InstancedMesh(tg,tr.material,40);for(let i=0;i<40;i++){const a=rnd()*PI*2,d=30+rnd()*18,s=2+rnd()*3;Pp.set(RC.x+Math.cos(a)*d,2.8+s*.7,RC.z+Math.sin(a)*d);Sc.set(s,s,s);Mx.compose(Pp,Q,Sc);it.setMatrixAt(i,Mx);it.setColorAt(i,TC[i%5])}g.add(it);
- for(let k=0;k<3;k++){const a=AC+PI+(k-1)*2.0;const p0=V(RC.x+Math.cos(a)*56,3,RC.z+Math.sin(a)*56),p1=V(RC.x+Math.cos(a)*(R0-2),2,RC.z+Math.sin(a)*(R0-2)),m=p0.clone().lerp(p1,.5);m.y=16;
-  const c=new T.QuadraticBezierCurve3(p0,m,p1);g.add(new T.Mesh(new T.TubeGeometry(c,48,1.3,6),wm));g.add(new T.Mesh(new T.TubeGeometry(c,48,.25,3).translate(0,1.3,0),lm))}
+ // v96: まん中は浮かぶ街(縁の浮きは半径約208m)。輪の内側の遊歩道から浮かぶ街の砂浜へ、細い橋を3本(長さ約80m、まん中で約14mの高さ)
+ for(let k=0;k<3;k++){const a=AC+PI+(k-1)*2.0;const p0=V(RC.x+Math.cos(a)*212,3.4,RC.z+Math.sin(a)*212),p1=V(RC.x+Math.cos(a)*(R0-2),2,RC.z+Math.sin(a)*(R0-2)),m=p0.clone().lerp(p1,.5);m.y=14;
+  const c=new T.QuadraticBezierCurve3(p0,m,p1);g.add(new T.Mesh(new T.TubeGeometry(c,32,1.3,6),wm));g.add(new T.Mesh(new T.TubeGeometry(c,32,.25,3).translate(0,1.3,0),lm))}
  // 桟橋と、入り江を行き来する白い船
  {const PI2=[],Mp=new T.Matrix4(),Qp=new T.Quaternion();for(let k=0;k<5;k++){const a=A0+.5+k*(A1-A0-1)/4;const r1=R0-34;const mx=RC.x+Math.cos(a)*(R0+r1)/2,mz=RC.z+Math.sin(a)*(R0+r1)/2;box(3,.6,34,wm,mx,1.1,mz,-a+PI/2,g);
   /* 本物の桟橋と同じく、下に杭(約4mごと、左右2本)と、両側に細い手すり */
@@ -1064,7 +1060,7 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'東京港�
   x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;return t})();
  const wk=new T.InstancedMesh(new T.PlaneGeometry(14,34).rotateX(-PI/2).translate(0,.06,-24),new T.MeshBasicMaterial({map:wkT,transparent:true,depthWrite:false,color:0xf4f8fa,opacity:.8}),NB);wk.frustumCulled=false;g.add(wk);
  const nl=new T.InstancedMesh(mergeC([[new T.BoxGeometry(.15,.15,.15).translate(1.8,3.7,-.4),'#ff2a1a'],[new T.BoxGeometry(.15,.15,.15).translate(-1.8,3.7,-.4),'#22ff6a'],[new T.BoxGeometry(.18,.18,.18).translate(0,5.2,-.6),'#ffffff'],
-  [new T.BoxGeometry(3.5,.55,6.25).translate(0,2.8,-1.8),'#ffcf8a']]),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),NB);nl.frustumCulled=false;g.add(nl);NIGHT.push([nl,.9]);const BT=[...Array(NB)].map(()=>[120+rnd()*120,rnd()*PI*2,(rnd()<.5?-1:1)*(.008+rnd()*.01)]);
+  [new T.BoxGeometry(3.5,.55,6.25).translate(0,2.8,-1.8),'#ffcf8a']]),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),NB);nl.frustumCulled=false;g.add(nl);NIGHT.push([nl,.9]);const BT=[...Array(NB)].map(()=>[232+rnd()*30,rnd()*PI*2,(rnd()<.5?-1:1)*(.008+rnd()*.01)]);
  const o=new T.Object3D();let at=-9;ring.tick=t=>{{const P=40,ph=t/P,i=(Math.floor(ph)+1)%3,e=(ph%1)*P,w=LIVE.use(3+i,t);uLT.value=w.tex;uLD.value=w.lin?1:0;uLOn.value=Math.min(sm(e/1.5),sm((P-e)/1.5))}BT.forEach(([r,a0,w],i)=>{const a=a0+t*w;o.position.set(RC.x+Math.cos(a)*r,-.15,RC.z+Math.sin(a)*r);o.rotation.set(0,-a+(w>0?0:PI),0);o.scale.set(1,1,1);o.updateMatrix();bt.setMatrixAt(i,o.matrix);wk.setMatrixAt(i,o.matrix);nl.setMatrixAt(i,o.matrix)});bt.instanceMatrix.needsUpdate=wk.instanceMatrix.needsUpdate=nl.instanceMatrix.needsUpdate=true};
 })();
 // 空に浮かぶ島: 白い逆円錐の底と、上に庭と小さな塔。ゆっくり上下する
@@ -1182,7 +1178,7 @@ void main(){vec4 tx=texture2D(map,vU);
 const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120〜320mの見えない空の道を、たくさんの空飛ぶクルマが流れる(想像)',lab:V(600,300,1100),view:vw(700,200,600,-800,150,900)});
 (()=>{const g=swarm.g;const L=[[[-900,160,-1200],[200,140,-700],[1300,170,-900],[2300,190,-400],[1900,160,600],[700,130,900],[-500,150,300]],
   [[-200,260,1800],[800,240,1200],[1700,280,500],[1500,300,-1500],[300,260,-1900],[-1000,250,-300]],
-  [[RC.x,140,RC.z],[700,170,3900],[300,180,1200],[1200,220,1500],[2200,200,2300],[2600,170,4300]],
+  [[RC.x,140,RC.z],[2300,170,1900],[1200,220,1500],[300,180,1200],[900,200,500],[2400,170,300]],
   [[1623,330,911],[2400,320,0],[2000,300,-1500],[800,320,-600],[-400,300,600],[600,330,1600]]].map(p=>new T.CatmullRomCurve3(p.map(a=>V(...a)),true,'catmullrom',.4));
  const per=[40,34,22,30],n=per.reduce((a,b)=>a+b,0);
  // 機体: 全長約7.5m・幅約8.5mの4つのダクト付きファン(SkyDrive SD-05やEHangのような街なか用の大きさ)。白い胴、濃い色のガラスの窓、ファンの輪、そり型の脚
