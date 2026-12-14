@@ -98,12 +98,17 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 .lt{font-size:clamp(40px,10vw,64px);font-weight:900;line-height:1.1}
 .ls{color:var(--aqua);font-size:15px;margin:.3em 0 1.4em}
 .ly{font-size:clamp(64px,18vw,120px);line-height:1;color:var(--pink);text-shadow:0 0 30px rgba(255,61,110,.55)}
+#lmap{display:block;width:min(290px,64vw,34vh);aspect-ratio:376/384;margin:0 auto 10px;border-radius:14px;border:1px solid rgba(95,225,255,.25);box-shadow:0 0 40px rgba(95,225,255,.12);background:#081a2e}
+#lmap[hidden]{display:none}
+#lmap:not([hidden])~.ly{font-size:clamp(48px,13vw,84px)}
+.lev{font-size:14px;color:var(--ink);min-height:1.5em;margin-top:6px;font-weight:700}
+.lnote{font-size:11px;color:var(--mute);margin-top:4px}
 .lbar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin:22px 0 10px}
 .lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),#fff);box-shadow:0 0 12px var(--aqua);transition:width .3s}
 .lmsg{font-size:13px;color:var(--mute);min-height:1.4em}
 #lskip{margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 </style>
-<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">お台場</div><div class="ls">過去・現在・未来</div><div class="ly num" id="lyr">1853</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
+<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">お台場</div><div class="ls">過去・現在・未来</div><canvas id="lmap" width="376" height="384" hidden aria-hidden="true"></canvas><div class="ly num" id="lyr">1853</div><div class="lev" id="lev"></div><div class="lnote" id="lnote" hidden>ピンクはその年に陸になった所(航空写真からの推定)</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
 <nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
@@ -313,7 +318,14 @@ window.LOAD={state(){const d=[],w=[];for(const k in IT){if(IT[k]>=1)d.push(k);el
  done(){cityOK=true;if(document.documentElement.classList.contains('nogl'))lFinish()}};
 // 全部そろったら開く。来なかったファイルがあっても、読み込みが2.5秒止まったら開く(念のため街ができてから90秒で必ず開く)
 setInterval(()=>{if(lFin||!cityOK)return;const all=lShow();idle=(window.QN||0)===0?idle+.5:0;if(all||idle>=2.5||(window.CITYT&&performance.now()-CITYT>9e4))lFinish()},500);
-(function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';lyr.textContent=Math.round(1853+(2026-1853)*shownP);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
+/* v132:待っている間に、1853年の台場から今までの埋め立てが年号と一緒に広がっていく地図。陸地の形はPLATEAU港区・江東区の土地利用(2025年度)、各地点が陸になった年は3Dの地図と同じ推定(国土地理院の1947〜1988年の航空写真から。1947年より前は大まかな時期)。北が上 */
+const LMC=document.getElementById('lmap'),lev=document.getElementById('lev');let LMD=null,LMY=-1;
+const LML=[[1853,'台場',167,152],[1915,'芝浦',80,104],[1940,'豊洲',318,86],[1975,'お台場',200,236],[1975,'有明',305,214]];
+const LEV=[[1853,'品川台場の築造が始まる'],[1925,'日の出ふ頭ができる'],[1941,'東京港が開港'],[1967,'品川ふ頭ができる'],[1982,'13号地が3つの区に分かれる'],[1990,'夢の大橋が完成'],[1993,'レインボーブリッジ開通'],[1995,'ゆりかもめ開業'],[1996,'東京ビッグサイト開業'],[2026,'いまのお台場']];
+{const im=new Image();im.onload=()=>{try{const w=im.width,h=im.height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data,code=new Uint8Array(w*h);for(let i=0;i<w*h;i++)code[i]=d[i*4];const ctx=LMC.getContext('2d'),out=ctx.createImageData(w,h);LMD={code,ctx,out,w,h};LMC.hidden=false;document.getElementById('lnote').hidden=false;LMY=-1}catch(e){LMD=null}};im.src='loadmap.png?v=132'}
+const lmDraw=Y=>{if(!LMD||Y===LMY)return;LMY=Y;const {code,ctx,out}=LMD,o=out.data,n=code.length,yc=Y-1850;for(let i=0;i<n;i++){const c=code[i],j=i*4;if(c===0||c>yc){o[j]=8;o[j+1]=30;o[j+2]=52;o[j+3]=255;continue}const a=yc-c;if(a<10){const f=a/10;o[j]=255+(78-255)*f;o[j+1]=61+(128-61)*f;o[j+2]=110+(160-110)*f}else{o[j]=78;o[j+1]=128;o[j+2]=160}o[j+3]=255}ctx.putImageData(out,0,0);ctx.font='700 19px "Zen Kaku Gothic New",sans-serif';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=6;for(const [y,l,x,yy] of LML)if(Y>=y){ctx.fillStyle=y===1853?'#ffd2df':'rgba(235,245,255,.92)';ctx.fillText(l,x,yy)}ctx.shadowBlur=0;let t='';for(const [y,m] of LEV)if(y<=Y)t=y+'　'+m;lev.textContent=t};
+let YS=1853,YT=performance.now();/* 年号は読み込みの進み具合を上限に、見える速さで進める(埋め立てが多い1940〜2000年はゆっくり) */
+(function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';const tg=1853+(2026-1853)*shownP;const nw=performance.now(),dt=Math.min(.25,(nw-YT)/1000);YT=nw;YS=Math.min(tg,YS+dt*(lFin?120:(YS>1940&&YS<2000?7:22)));const Y=Math.round(YS);lyr.textContent=Y;lmDraw(Y);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
 setTimeout(()=>{lskip.hidden=false},9000);lskip.addEventListener('click',()=>{LD.classList.add('out')});
 if(document.documentElement.classList.contains('nogl'))lFinish();
 const S=window.ODB={year:2026.9,shown:2026.9,cam:'overview',focus:'bridge,wheel,arena',override:null};
