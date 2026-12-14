@@ -509,12 +509,13 @@ let pods=null;
  // 道の床(幅14m・厚さ1.4m)と、下の箱桁(幅8m)。上は明るいグレーの舗装、横と下は白い鋼
  const dm=new T.MeshStandardMaterial({color:C('#e6ecef'),roughness:.35,metalness:.45});
  g.add(new T.Mesh(ext([[-7,0],[7,0],[7,-1.4],[4,-1.4],[4,-3.4],[-4,-3.4],[-4,-1.4],[-7,-1.4]],true),dm));
- /* 舗装: 本物の道路と同じく、白いペンキの外側線(実線)と中央の線(5m塗って5m空ける破線)、アスファルトの細かいむら */
+ /* 舗装: 本物の道路と同じく、白いペンキの外側線(実線)と中央の線(5m塗って5m空ける破線)、アスファルトの細かいむら。柱の上ごとに幅約45cmの鋼の伸縮継手(高架道路のつなぎ目) */
  const tpM=new T.MeshStandardMaterial({color:C('#5b6168'),roughness:.85});tpM.customProgramCacheKey=()=>'skyrd';const LEN=c.getLength();
  tpM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vRd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRd=uv;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vRd;float hr2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float x=mix(6.6,-6.6,vRd.y),l=vRd.x*${LEN.toFixed(1)};float ed=step(abs(abs(x)-6.),.08);float cn=step(abs(x),.08)*step(.5,fract(l/10.));
-   float pt=max(ed,cn);diffuseColor.rgb*=.9+.14*hr2(floor(vec2(l,x)*3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.88,.85),pt*.9);roughnessFactor=mix(roughnessFactor,.6,pt);}`)};
+   float pt=max(ed,cn);diffuseColor.rgb*=.9+.14*hr2(floor(vec2(l,x)*3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.88,.85),pt*.9);roughnessFactor=mix(roughnessFactor,.6,pt);
+   float jd=abs(fract(vRd.x*24.+.5)-.5)*${(LEN/24).toFixed(1)};float jn=step(jd,.22)*step(abs(x),6.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.44,.46)+.08*step(.5,fract(x*2.5)),jn);roughnessFactor=mix(roughnessFactor,.45,jn);metalnessFactor=mix(metalnessFactor,.7,jn);}`)};
  const top=new T.Mesh(ext([[6.6,.02],[-6.6,.02]],false),tpM);g.add(top);
  // ふちのガラスの手すり(高さ1.2m)と、その上の細い金属の笠木
  g.add(new T.Mesh(ext([[7,0],[7,1.2]],false),new T.MeshStandardMaterial({color:C('#cfefff'),roughness:.05,metalness:.3,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide})));
