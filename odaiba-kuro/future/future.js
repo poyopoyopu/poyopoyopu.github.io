@@ -1220,6 +1220,18 @@ renew.noScale=true;
    const tmesh=new T.InstancedMesh(tg,tm,TR.length),tc=new T.Color();
    TR.forEach(([x,y,z,r,yr],i)=>{O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.set(r,r*rr(.8,1.15),r);O.updateMatrix();tmesh.setMatrixAt(i,O.matrix);tc.setHSL(rr(.24,.33),rr(.35,.5),rr(.2,.3));tmesh.setColorAt(i,tc);ay[i]=yr});
    tg.setAttribute('aY',new T.InstancedBufferAttribute(ay,1));tmesh.frustumCulled=false;renew.g.add(tmesh)}}
+ /* 屋上の設備: 本物の中低層ビルと同じく、屋上の角にエレベーターの機械室(階段室)と、空調の室外機の列。庭のない屋上だけ */
+ {const RQ=[];for(const o of lists.t)if(!o.R[2]){const hw=o.w*.4,hd=o.d*.4;if(hw<10||hd<6)continue;const c=Math.cos(-o.ang),s=Math.sin(-o.ang),f=o.R[1]<.5?1:-1,u=f*(hw-3.4),v=hd-2.8;
+   RQ.push([o.x+u*c+v*s,o.y-.4+o.h,o.z-u*s+v*c,-o.ang+(f<0?PI:0),o.R[0]])}
+  if(RQ.length){const Bx=(x,y,z)=>new T.BoxGeometry(x,y,z),hv=[];for(let k=0;k<3;k++){const x=-6.4-k*2.4;hv.push([Bx(1.9,1.4,1.1).translate(x,.7,.2),'#b8bbba'],[new T.CylinderGeometry(.42,.42,.04,14).translate(x,1.42,.2),'#2a2e31'],[Bx(1.9,.25,.08).translate(x,.4,-.38),'#8d9190'])}
+   const qg=mergeC([[Bx(5.6,3.4,4).translate(0,1.7,0),'#c9c6be'],[Bx(1.,2.1,.06).translate(-1.2,1.05,-2.03),'#6d7276'],[Bx(5.7,.15,4.1).translate(0,3.45,0),'#a8a59e'],
+    [Bx(.12,1.1,.12).translate(1.8,4.05,1.2),'#8a8f92'],...hv,[Bx(8.,.12,.12).translate(-8.8,.06,-.9),'#6f6b63']]);
+   const qm=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:.08});qm.customProgramCacheKey=()=>'rmech';
+   qm.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aY;uniform float uRY;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nfloat gt=step(aY+.8,uRY);transformed*=gt;')};
+   const ay=new Float32Array(RQ.length),qmesh=new T.InstancedMesh(qg,qm,RQ.length);
+   RQ.forEach(([x,y,z,r,yr],i)=>{O.position.set(x,y,z);O.rotation.set(0,r,0);O.scale.set(1,1,1);O.updateMatrix();qmesh.setMatrixAt(i,O.matrix);ay[i]=yr});
+   qg.setAttribute('aY',new T.InstancedBufferAttribute(ay,1));qmesh.frustumCulled=false;qmesh.receiveShadow=true;renew.g.add(qmesh)}}
  // 建てている間のタワークレーン(黄色と白の柱と腕)と、高いビルの屋上の赤い航空障害灯(60m以上、夜に点滅)
  {const tall=[...lists.s,...lists.p,...lists.t,...lists.r,...lists.q].filter(o=>o.R[3]!==1&&o.h>=40);
   const cg=(()=>{const pos=[],aj=[],idx=[];const bx=(x0,x1,y0,y1,z0,z1,j)=>{const b=pos.length/3;for(const y of[y0,y1])for(const[x,z]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){pos.push(x,y,z);aj.push(j)}
