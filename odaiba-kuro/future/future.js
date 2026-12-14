@@ -851,6 +851,13 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
    totalEmissiveRadiance+=a*1.55*edge*uLOn*mix(.75,1.6,uNight);}`)};
  const wm=new T.MeshStandardMaterial({color:C('#f1f3f2'),roughness:.35,metalness:.1,side:T.DoubleSide});
  const pm=new T.MeshStandardMaterial({color:C('#56744a'),roughness:.95,side:T.DoubleSide});
+ /* 植え込みの面: 芝・低木の茂み・土の見える所がまだらに混ざる(のっぺりした一色にしない) */
+ pm.customProgramCacheKey=()=>'ringp';pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPg;').replace('#include <project_vertex>','#include <project_vertex>\nvPg=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPg;float hg(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ng(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hg(i),hg(i+vec2(1,0)),f.x),mix(hg(i+vec2(0,1)),hg(i+vec2(1,1)),f.x),f.y);}')
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {vec2 q=vPg.xz;float n=ng(q*.08)*.6+ng(q*.3)*.3+ng(q*1.3)*.1;float sh=smoothstep(.5,.62,n);float soil=smoothstep(.2,.12,n);
+   vec3 lawn=vec3(.36,.5,.25),shrub=vec3(.18,.3,.15)*(.8+.4*ng(q*2.1)),dirt=vec3(.36,.3,.22);
+   diffuseColor.rgb=mix(mix(lawn,shrub,sh),dirt,soil*.7)*(.9+.2*ng(q*.6));}`)};
  const sm2=new T.MeshStandardMaterial({color:C('#d8d2c4'),roughness:.8,side:T.DoubleSide});
  for(const[k,m]of[['g',gm],['i',fm],['p',pm],['w',wm],['s',sm2]])if(B[k]){const ms=new T.Mesh(geo(B[k]),m);ms.castShadow=k!=='s';ms.receiveShadow=true;g.add(ms)}
  // 段の縁の明かり(夜に暖かく灯る細い線)
@@ -877,8 +884,11 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
   const c=new T.QuadraticBezierCurve3(p0,m,p1);g.add(new T.Mesh(new T.TubeGeometry(c,48,1.3,6),wm));g.add(new T.Mesh(new T.TubeGeometry(c,48,.25,3).translate(0,1.3,0),lm))}
  // 桟橋と、入り江を行き来する白い船
  for(let k=0;k<5;k++){const a=A0+.5+k*(A1-A0-1)/4;const r1=R0-34;const mx=RC.x+Math.cos(a)*(R0+r1)/2,mz=RC.z+Math.sin(a)*(R0+r1)/2;box(3,.6,34,wm,mx,1.1,mz,-a+PI/2,g)}
- const NB=9,bt=new T.InstancedMesh(new T.SphereGeometry(1,10,6),wm,NB);bt.castShadow=true;g.add(bt);const BT=[...Array(NB)].map(()=>[120+rnd()*120,rnd()*PI*2,(rnd()<.5?-1:1)*(.008+rnd()*.01)]);
- const o=new T.Object3D();let at=-9;ring.tick=t=>{{const P=40,ph=t/P,i=(Math.floor(ph)+1)%3,e=(ph%1)*P,w=LIVE.use(3+i,t);uLT.value=w.tex;uLD.value=w.lin?1:0;uLOn.value=Math.min(sm(e/1.5),sm((P-e)/1.5))}BT.forEach(([r,a0,w],i)=>{const a=a0+t*w;o.position.set(RC.x+Math.cos(a)*r,.6,RC.z+Math.sin(a)*r);o.rotation.set(0,-a+(w>0?0:PI),0);o.scale.set(2.2,1,7.5);o.updateMatrix();bt.setMatrixAt(i,o.matrix)});bt.instanceMatrix.needsUpdate=true};
+ /* 船: 本物の小さな旅客船の形(先の尖った船体、紺の帯、白い甲板、窓の黒い船室) */
+ const hull=new T.BoxGeometry(4.4,1.6,15,1,1,6);{const p=hull.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),y=p.getY(i),t=Math.max(0,(z-2)/5.5);p.setX(i,p.getX(i)*(1-.92*t*t)*(y<0?.82:1));if(y<0)p.setY(i,y+.25*t)}hull.computeVertexNormals();hull.translate(0,.8,0)}
+ const btG=mergeC([[hull,'#f4f5f3'],[new T.BoxGeometry(4.46,.28,10).translate(0,.62,-1.6),'#1f3550'],[new T.BoxGeometry(3.4,1.9,6.5).translate(0,2.55,-1.8),'#f2f3f1'],[new T.BoxGeometry(3.46,.8,6.2).translate(0,2.8,-1.8),'#1d2a33'],[new T.BoxGeometry(3.6,.12,7).translate(0,3.55,-1.8),'#e3e5e3']]);
+ const NB=9,bt=new T.InstancedMesh(btG,new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.15}),NB);bt.castShadow=true;g.add(bt);const BT=[...Array(NB)].map(()=>[120+rnd()*120,rnd()*PI*2,(rnd()<.5?-1:1)*(.008+rnd()*.01)]);
+ const o=new T.Object3D();let at=-9;ring.tick=t=>{{const P=40,ph=t/P,i=(Math.floor(ph)+1)%3,e=(ph%1)*P,w=LIVE.use(3+i,t);uLT.value=w.tex;uLD.value=w.lin?1:0;uLOn.value=Math.min(sm(e/1.5),sm((P-e)/1.5))}BT.forEach(([r,a0,w],i)=>{const a=a0+t*w;o.position.set(RC.x+Math.cos(a)*r,-.15,RC.z+Math.sin(a)*r);o.rotation.set(0,-a+(w>0?0:PI),0);o.scale.set(1,1,1);o.updateMatrix();bt.setMatrixAt(i,o.matrix)});bt.instanceMatrix.needsUpdate=true};
 })();
 // 空に浮かぶ島: 白い逆円錐の底と、上に庭と小さな塔。ゆっくり上下する
 const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに浮かぶ、庭のある島(想像)。底から淡い光を落とし、ゆっくり上下する',lab:V(250,520,-350),view:vw(300,380,-300,-700,120,700)});
