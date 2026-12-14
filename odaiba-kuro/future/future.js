@@ -534,9 +534,11 @@ let pods=null;
    o.position.set(P.x+Sd.x*4.6*sd,P.y+.07,P.z+Sd.z*4.6*sd);o.updateMatrix();pl.setMatrixAt(i,o.matrix)}
   lp.castShadow=true;g.add(lp,lh,pl);NIGHT.push([lh,.75],[pl,.3*.75])}
  // 支柱: 下が太く上が細い白い柱と、桁を受ける腕(約140mごと)
- const cg=new T.CylinderGeometry(2.2,3.6,1,20),bg=new T.BoxGeometry(10,2.4,5);
+ /* 高さ約200mの柱は、本物の高い橋脚(ミヨー橋など)と同じく下ほど太く(根元の直径約14m・上で約7m)、根元に低い基礎の台 */
+ const cg=new T.CylinderGeometry(3.5,7,1,24),bg=new T.BoxGeometry(10,2.4,5),fg=new T.CylinderGeometry(10,11,2.4,24);
  for(let i=0;i<24;i++){const [p,s]=FR[Math.round(i/24*NS)],gy=groundY(p.x,p.z),h=p.y-3.4-gy;if(h<20)continue;
   const col=new T.Mesh(cg,SFM2);col.scale.y=h;col.position.set(p.x,gy+h/2,p.z);col.castShadow=true;g.add(col);
+  const ft=new T.Mesh(fg,M.conc||SFM2);ft.position.set(p.x,gy+.9,p.z);ft.receiveShadow=true;g.add(ft);
   const br=new T.Mesh(bg,dm);br.position.set(p.x,p.y-4.6,p.z);br.rotation.y=Math.atan2(s.x,s.z)+PI/2;g.add(br)}
  // 小さな乗り物: 白い丸みのある箱に濃い窓の帯。2車線を逆向きに走る
  const n=MOB?28:40,pg=mergeC([[new RoundedBoxGeometry(2.3,1.5,4.6,3,.55).translate(0,1.05,0),'#f4f6f7'],[new RoundedBoxGeometry(2.36,.6,3.6,3,.25).translate(0,1.35,.15),'#1b2a36'],
