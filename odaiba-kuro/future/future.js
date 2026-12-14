@@ -574,10 +574,19 @@ const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の�
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
 // 超高層をさらに3棟(青海の南・有明の東・台場の西の、低い建物があった場所)
 (()=>{const more=[[845,{h:340,r:24,lobes:3,la:.2,tw:-PI*.5,taper:.4,crown:.15,tint:'#6d8aa0'}],[41,{h:300,r:26,sq:3.2,tw:PI*.25,taper:.3,crown:.1,tint:'#7a93a3',green:1}],[539,{h:290,r:21,sq:2,asp:1.3,tw:PI*.6,taper:.45,crown:.18,tint:'#5f8296',warm:1}]];
- for(const[b,o]of more){const s=siteOf(b);if(!s)continue;const m=new T.Mesh(towerGeo(o),towerMat(o.tint,o.green,o.warm));m.position.set(s.x,s.y,s.z);m.rotation.y=b*.37;m.castShadow=m.receiveShadow=true;sft.g.add(m);towerEntr(m,o.lobes||2,Math.min(1,Math.max(.6,o.r/30)));sft.sites.push(b);towerSites.push(s)}})();
+ for(const[b,o]of more){const s=siteOf(b);if(!s)continue;const m=new T.Mesh(towerGeo(o),towerMat(o.tint,o.green,o.warm));m.position.set(s.x,s.y,s.z);m.rotation.y=b*.37;m.castShadow=m.receiveShadow=true;sft.g.add(m);towerEntr(m,o.lobes||2,Math.min(1,Math.max(.6,o.r/30)));sft.sites.push(b);towerSites.push(s)}
+ /* 航空障害灯: 本物の東京の超高層と同じく、屋上の縁に赤い灯。夜、街の古いビルの灯と同じ間隔(約1.5秒)でいっしょに点滅 */
+ {const ag=new T.BufferGeometry();ag.setAttribute('position',new T.Float32BufferAttribute(AVL,3));
+  const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;sft.g.add(ap)}})();
 /* 超高層の足もとの入口(1000mタワーと同じ形を、塔の太さに合わせて縮める): 断面のくぼみ、なければ等間隔の向きに、ガラスの風除室・方立て・ひさし・柱2本 */
-var ENG=null,ENM=null;
-function towerEntr(m,cnt,sc){if(!ENG){const L=[[new T.BoxGeometry(18,6.5,.3).translate(0,3.25,.4),'#1d2b33'],[new T.BoxGeometry(22,.7,11).translate(0,7.6,5),'#e9ecee'],[new T.BoxGeometry(21,.08,10).translate(0,7.21,5),'#cfd6da'],
+var ENG,ENM,AVL;
+function towerEntr(m,cnt,sc){
+ /* 屋上の航空障害灯の位置: 塔のいちばん上の縁の4方向(あとでまとめて赤く点滅させる) */
+ {m.updateMatrix();const pa=m.geometry.attributes.position;let ym=0;for(let i=0;i<pa.count;i++)ym=Math.max(ym,pa.getY(i));const best=[[0,null],[0,null],[0,null],[0,null]];
+  for(let i=0;i<pa.count;i++){const y=pa.getY(i);if(y<ym*.985)continue;const x=pa.getX(i),z=pa.getZ(i),r=Math.hypot(x,z),q=Math.round(((Math.atan2(z,x)/(PI*2)+1)%1)*4)%4;if(r>best[q][0])best[q]=[r,V(x,y+1,z)]}
+  for(const[,v]of best)if(v){v.applyMatrix4(m.matrix);(AVL=AVL||[]).push(v.x,v.y,v.z)}}if(!ENG){const L=[[new T.BoxGeometry(18,6.5,.3).translate(0,3.25,.4),'#1d2b33'],[new T.BoxGeometry(22,.7,11).translate(0,7.6,5),'#e9ecee'],[new T.BoxGeometry(21,.08,10).translate(0,7.21,5),'#cfd6da'],
    [new T.CylinderGeometry(.35,.35,7.3,10).translate(-9.5,3.65,9.8),'#d9dde0'],[new T.CylinderGeometry(.35,.35,7.3,10).translate(9.5,3.65,9.8),'#d9dde0'],[new T.BoxGeometry(6,4,6).translate(0,2,3.6),'#24343e']];
   for(let i=0;i<=9;i++)L.push([new T.BoxGeometry(.14,6.5,.36).translate(-9+i*2,3.25,.42),'#b9c0c5']);L.push([new T.BoxGeometry(18,.25,.36).translate(0,6.4,.42),'#b9c0c5']);
   ENG=mergeC(L);ENM=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45})}
