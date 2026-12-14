@@ -1306,6 +1306,14 @@ vec3 scn(int k,vec3 d,float t){
    [new T.IcosahedronGeometry(2.2,1).scale(1,.85,1).translate(0,4.6,0),'#4d7a3a'],[new T.IcosahedronGeometry(1.6,1).translate(.9,4.,.5),'#5b8742'],[new T.IcosahedronGeometry(1.5,1).translate(-.8,4.2,-.6),'#45703a']]);
   const im=new T.InstancedMesh(tg,new T.MeshStandardMaterial({vertexColors:true,roughness:.85,flatShading:true}),pt.length);
   pt.forEach((a,i)=>{Ob2.position.set(SPH.x+Math.cos(a)*(rb+26),SPH.y+.12,SPH.z+Math.sin(a)*(rb+26));Ob2.rotation.set(0,a*3.7,0);Ob2.updateMatrix();im.setMatrixAt(i,Ob2.matrix)});im.castShadow=true;g.add(im);
+  /* 植え込みのあいだの街灯(高さ約4.5m、超高層の広場と同じ形)。夜だけ灯る */
+  {const la=[];for(let i=0;i<NT;i+=2){const a=(i+.5)/NT*PI*2;if(Math.abs(Math.sin(a*4))<.22)continue;la.push(a)}
+   const lg=mergeC([[new T.CylinderGeometry(.06,.09,4.5,6).translate(0,2.25,0),'#3c4246'],[new T.CylinderGeometry(.32,.22,.35,10).translate(0,4.6,0),'#3c4246']]),
+    lp=new T.InstancedMesh(lg,new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5}),la.length),lh=new T.InstancedMesh(new T.CylinderGeometry(.28,.28,.08,10),glow(0xffe9c8,1),la.length),
+    pl=new T.InstancedMesh(new T.PlaneGeometry(10,10).rotateX(-PI/2),glow(0xffe2b8,.3),la.length);pl.material.map=dotTex;
+   la.forEach((a,k)=>{const x=SPH.x+Math.cos(a)*(rb+26),z=SPH.z+Math.sin(a)*(rb+26);Ob2.rotation.set(0,0,0);Ob2.position.set(x,SPH.y+.12,z);Ob2.updateMatrix();lp.setMatrixAt(k,Ob2.matrix);
+    Ob2.position.y=SPH.y+4.35;Ob2.updateMatrix();lh.setMatrixAt(k,Ob2.matrix);Ob2.position.y=SPH.y+.17;Ob2.updateMatrix();pl.setMatrixAt(k,Ob2.matrix)});
+   lp.castShadow=true;g.add(lp,lh,pl);NIGHT.push([lh,.75],[pl,.3*.75])}
   const NBo=Math.round((rb+33)*PI*2/2.5),bo=new T.InstancedMesh(new T.CylinderGeometry(.1,.1,.85,8).translate(0,.42,0),new T.MeshStandardMaterial({color:C('#8b9094'),roughness:.4,metalness:.7}),NBo);
   for(let i=0;i<NBo;i++){const a=i/NBo*PI*2;Ob2.position.set(SPH.x+Math.cos(a)*(rb+33),SPH.y+.12,SPH.z+Math.sin(a)*(rb+33));Ob2.rotation.set(0,0,0);Ob2.updateMatrix();bo.setMatrixAt(i,Ob2.matrix)}g.add(bo)}
  // 夜に周りの地面と海へ落ちる光(画面の色に合わせて変わる)
