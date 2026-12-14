@@ -901,8 +901,15 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
  // 植え込みの木(丸い低木と木)
  const NT=640,tg=new T.IcosahedronGeometry(1,1),tr=new T.InstancedMesh(tg,new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.9}),NT);const Mx=new T.Matrix4(),Q=new T.Quaternion(),Sc=V(1,1,1),Pp=V(0,0,0),TC=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(c=>C(c));
  const pl=PR.map((r,i)=>[r,PR[i+1]]).filter(([r,n])=>n&&r[2]==='p');
- for(let i=0;i<NT;i++){const[[d0,h0],[d1]]=pl[Math.floor(rnd()*pl.length)];const a=A0+.25+(A1-A0-.5)*rnd();const d=d1+(d0-d1)*(.2+.6*rnd());const p=pt(a,d,h0);const s=2+rnd()*2.6;Pp.set(p[0],p[1]+s*.7,p[2]);Sc.set(s,s*(.8+rnd()*.5),s);Mx.compose(Pp,Q,Sc);tr.setMatrixAt(i,Mx);tr.setColorAt(i,TC[Math.floor(rnd()*TC.length)])}
+ for(let i=0;i<NT;i++){const[[d0,h0],[d1]]=pl[Math.floor(rnd()*pl.length)];const a=A0+.25+(A1-A0-.5)*rnd();const d=d1+(d0-d1)*(.2+.6*rnd());const p=pt(a,d,h0);const s=1.1+rnd()*1.6;Pp.set(p[0],p[1]+s*.55,p[2]);Sc.set(s*(1+rnd()*.6),s*(.6+rnd()*.3),s*(1+rnd()*.6));Mx.compose(Pp,Q,Sc);tr.setMatrixAt(i,Mx);tr.setColorAt(i,TC[Math.floor(rnd()*TC.length)])}
  tr.castShadow=true;g.add(tr);
+ /* 低木だけでなく、幹のある木も段の奥寄りに(屋上庭園の高木と同じく、高さ約5〜8m) */
+ {const tG=mergeC([[new T.CylinderGeometry(.18,.28,3.4,6).translate(0,1.7,0),'#6b5642'],[new T.IcosahedronGeometry(1.9,1).translate(0,4.4,0),'#ffffff'],[new T.IcosahedronGeometry(1.4,1).translate(1,3.7,.5),'#ffffff'],[new T.IcosahedronGeometry(1.3,1).translate(-.8,3.9,-.7),'#ffffff']]);
+  const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
+  tM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
+  const N2=MOB?120:220,t2=new T.InstancedMesh(tG,tM,N2),E2=new T.Euler();for(let i=0;i<N2;i++){const[[d0,h0],[d1]]=pl[Math.floor(rnd()*pl.length)];const a=A0+.3+(A1-A0-.6)*rnd();const d=d1+(d0-d1)*(.15+.35*rnd());const p=pt(a,d,h0);const k=.75+rnd()*.6;
+   Pp.set(p[0],p[1]-.1,p[2]);Sc.set(k,k*(.9+rnd()*.3),k);Mx.compose(Pp,Q.setFromEuler(E2.set(0,rnd()*PI*2,0)),Sc);t2.setMatrixAt(i,Mx);t2.setColorAt(i,TC[Math.floor(rnd()*TC.length)])}
+  Q.identity();t2.castShadow=true;g.add(t2)}
  // 入り江: 内側の浅瀬(水ぎわは淡い青緑に透ける)と砂浜
  const R0=R-26;const sh=new T.Mesh(new T.RingGeometry(R0-70,R0,128,1,A0,A1-A0).rotateX(PI/2),new T.ShaderMaterial({uniforms:{uN:U.night},transparent:true,depthWrite:false,side:T.DoubleSide,
   vertexShader:`varying float vR;void main(){vR=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
