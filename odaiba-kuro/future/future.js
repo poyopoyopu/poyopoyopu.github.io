@@ -550,6 +550,14 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
    float jt=mix(smoothstep(.44,.49,max(f.x*.5,f.y)),.15,clamp(w*1.5-.3,0.,1.));float h=fract(sin(dot(id,vec2(12.99,78.23)))*43758.55);
    float r=length(vZW.xz-vec2(${SP.x.toFixed(1)},${SP.z.toFixed(1)}));float bd=step(.85,fract(r/15.));
    vec3 c=mix(vec3(.76,.74,.7),vec3(.44,.44,.45),bd)*(.9+.16*h);diffuseColor.rgb=mix(c,c*.7,jt);roughnessFactor=mix(.8,.95,jt);}`)}}
+ /* 足もとの入口: 本物の超高層と同じく、3つの葉のくぼみごとに、ガラスの風除室と方立て、張り出したひさし(奥行約10m)と細い柱2本 */
+ {const pa=m.geometry.attributes.position,mp=new Map();for(let i=0;i<pa.count;i++){if(pa.getY(i)>1)continue;const x=pa.getX(i),z=pa.getZ(i),r=Math.hypot(x,z);if(r<1)continue;const a=Math.round(((Math.atan2(z,x)/(PI*2)+1)%1)*3600);mp.set(a,Math.max(mp.get(a)||0,r))}
+  const ar=[...mp].sort((p,q)=>p[0]-q[0]),NA=ar.length,vs=[];for(let k=0;k<NA;k++){const a=ar[(k+NA-1)%NA][1],b=ar[k][1],c2=ar[(k+1)%NA][1];if(b<=a&&b<c2)vs.push([b,ar[k][0]/3600*NA-.5])}vs.sort((p,q)=>p[0]-q[0]);
+  const L=[[new T.BoxGeometry(18,6.5,.3).translate(0,3.25,.4),'#1d2b33'],[new T.BoxGeometry(22,.7,11).translate(0,7.6,5),'#e9ecee'],[new T.BoxGeometry(21,.08,10).translate(0,7.21,5),'#cfd6da'],
+   [new T.CylinderGeometry(.35,.35,7.3,10).translate(-9.5,3.65,9.8),'#d9dde0'],[new T.CylinderGeometry(.35,.35,7.3,10).translate(9.5,3.65,9.8),'#d9dde0'],[new T.BoxGeometry(6,4,6).translate(0,2,3.6),'#24343e']];
+  for(let i=0;i<=9;i++)L.push([new T.BoxGeometry(.14,6.5,.36).translate(-9+i*2,3.25,.42),'#b9c0c5']);L.push([new T.BoxGeometry(18,.25,.36).translate(0,6.4,.42),'#b9c0c5']);
+  const eg=mergeC(L),em=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45});
+  for(const[r0,k]of vs.slice(0,3)){const a=(k+.5)/NA*PI*2,e=new T.Mesh(eg,em);e.position.set(SP.x+Math.cos(a)*(r0-.6),SP.y+.15,SP.z+Math.sin(a)*(r0-.6));e.rotation.y=PI/2-a;e.castShadow=true;g.add(e)}}
  spire.tick=t=>{const f=(t%1.5)<.12;tip.visible=f;tip.scale.setScalar(f?1.6:1)}/* 頂部の高光度航空障害灯: 白い閃光(約40回/分) */})();
 const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の道に浮かぶ、細い輪のゲート(想像)。白い2本の輪を斜めの細い骨でつなぎ、ゆっくり回る。機体が通り抜けるたびに輪の中に光の波紋が広がり、夜は縁を光が走って海に映る。輪の上には赤い航空障害灯。北の海の上に3つ連なる門と、台場の上空・有明の上空に1つずつ',lab:V(-100,620,-150),view:vw(-100,300,-150,-1700,250,1700)});
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
