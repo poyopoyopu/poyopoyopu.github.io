@@ -1301,12 +1301,19 @@ renew.noScale=true;
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aJ',new T.Float32BufferAttribute(aj,1));g.setIndex(idx);g.computeVertexNormals();return g})();
   const n=tall.length,ci=new Float32Array(n*4),cm=new T.InstancedMesh(cg,new T.ShaderMaterial({fog:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{}]),
    vertexShader:`#include <fog_pars_vertex>
-attribute float aJ;attribute vec4 aC;uniform float uRY;varying float vJ,vY;void main(){float g=smoothstep(aC.x-.3,aC.x+1.7,uRY);vec3 p=position;float top=g*aC.y+14.;
-    if(g<.002||g>.995){gl_Position=vec4(0.,0.,2.,1.);return;}if(aJ<.5)p.y*=top;else p.y+=top;vJ=aJ;vY=p.y;vec4 mvPosition=viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+attribute float aJ;attribute vec4 aC;uniform float uRY;varying float vJ,vY;varying vec3 vL,vV;void main(){float g=smoothstep(aC.x-.3,aC.x+1.7,uRY);vec3 p=position;float top=g*aC.y+14.;
+    if(g<.002||g>.995){gl_Position=vec4(0.,0.,2.,1.);return;}if(aJ<.5)p.y*=top;else p.y+=top;vJ=aJ;vY=p.y;vL=vec3(p.x,aJ<.5?p.y:p.y-top,p.z);vec4 mvPosition=viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);vV=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
    fragmentShader:`#include <fog_pars_fragment>
-uniform float uN;varying float vJ,vY;void main(){vec3 c=mix(vec3(.95,.72,.12),vec3(.92,.92,.9),step(.5,fract(vY/6.)))*(1.-uN*.8);gl_FragColor=vec4(c,1.);
+uniform float uN;varying float vJ,vY;varying vec3 vL,vV;
+/* 本物のタワークレーンと同じく、塔と腕は鉄骨の格子(すき間から向こうが見える)。色は塔も腕も黄色、後ろのおもりはコンクリートの灰色。日の当たり方で面の明るさを変える */
+void main(){vec3 n=normalize(cross(dFdx(vV),dFdy(vV)));float sh=.55+.45*abs(dot(n,normalize(vec3(.35,.85,.4))));
+ float cw=step(vL.x,-6.)*step(vL.y,-.55)*step(.5,vJ);
+ float u,v,hw;if(vJ<.5){u=abs(vL.x)>1.05?vL.z:vL.x;v=vL.y;hw=1.1;}else{u=abs(vL.z)>.85?vL.y-.1:vL.z;v=vL.x;hw=.7;}
+ float ch=step(hw-.18,abs(u));float dg=abs(fract((v+u)/(hw*2.))-.5)*2.;float d2=abs(fract((v-u)/(hw*2.))-.5)*2.;float bar=max(step(.88,max(dg,d2)),step(.9,abs(fract(v/(hw*2.))-.5)*2.));
+ float lat=max(ch,bar);float px=fwidth(v);if(cw<.5&&vY>.9&&px<.35&&lat<.5)discard;
+ vec3 c=mix(vec3(.93,.7,.1),vec3(.55,.55,.53),cw)*sh*(1.-uN*.8);gl_FragColor=vec4(c,1.);
 #include <fog_fragment>
 }`}),n);cm.material.uniforms.uRY=U.ry;cm.material.uniforms.uN=U.night;
   tall.forEach((o,i)=>{const a=-o.ang+(o.R[1]*6.28),c=Math.cos(-o.ang),s=Math.sin(-o.ang),ox=o.w*.5+5;O.position.set(o.x+c*ox,o.y,o.z-s*ox);O.rotation.set(0,a,0);O.scale.set(1,1,1);O.updateMatrix();cm.setMatrixAt(i,O.matrix);ci.set([o.R[0],o.h,0,0],i*4)});
