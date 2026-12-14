@@ -114,12 +114,15 @@ bus.tick=()=>{};
  [new T.CylinderGeometry(.045,.045,2.6,8).translate(2.6,1.3,.55),'#6d7780'],[new T.CylinderGeometry(.3,.3,.04,20).rotateX(PI/2).translate(2.6,2.45,.55),'#e8ecee'],
  [Bx(.34,.6,.06).translate(2.6,1.75,.55),'#f2f4f5'],[Bx(.42,.9,.25).translate(1.25,.45,-.65),'#2f3a44']];
  const m=new T.InstancedMesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.35}),S.length*2);const o=new T.Object3D();let n=0;const WP=[];
+ /* 夜: 本物の都内のバス停と同じく、屋根の下の照明と丸い標識が灯る */
+ const ng=new T.InstancedMesh(mergeC([[new T.PlaneGeometry(3.6,.9).rotateX(PI/2).translate(0,2.46,-.2),'#fff3dc'],[new T.CircleGeometry(.28,18).translate(2.6,2.45,.58),'#ffffff'],[new T.CircleGeometry(.28,18).rotateY(PI).translate(2.6,2.45,.52),'#ffffff'],[new T.PlaneGeometry(.3,.56).translate(2.6,1.75,.59),'#fff8ea']]),
+  new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}),S.length*2);NIGHT.push([ng,.75]);
  for(const r of CB){r.stops=[];const a=r.c.getSpacedPoints(800);for(const[sx,sz]of S){let bi=-1,bd=1e9;a.forEach((p,i)=>{const d=(p.x-sx)**2+(p.z-sz)**2;if(d<bd){bd=d;bi=i}});if(bd>160*160)continue;r.stops.push(bi/800);
   const p=a[bi],q=a[(bi+1)%a.length],dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1,lx=dz/l,lz=-dx/l;
-  o.position.set(p.x+lx*4.2,p.y+.15,p.z+lz*4.2);o.rotation.set(0,Math.atan2(lx,lz)+PI,0);o.updateMatrix();m.setMatrixAt(n++,o.matrix);
+  o.position.set(p.x+lx*4.2,p.y+.15,p.z+lz*4.2);o.rotation.set(0,Math.atan2(lx,lz)+PI,0);o.updateMatrix();ng.setMatrixAt(n,o.matrix);m.setMatrixAt(n++,o.matrix);
   /* バスを待つ人(0〜3人): 屋根の下や横に立って、道路の方を向く */
   const k=Math.floor(rnd()*4),dx2=dx/l,dz2=dz/l;for(let j=0;j<k;j++){const t2=rr(-2.2,3.2),w2=rr(3.2,3.9);WP.push([p.x+lx*w2+dx2*t2,p.y+.15,p.z+lz*w2+dz2*t2,Math.atan2(-lx,-lz)+rr(-.5,.5)])}}}
- m.count=n;bus.g.add(m);
+ m.count=n;bus.g.add(m);ng.count=n;ng.frustumCulled=false;bus.g.add(ng);
  if(WP.length){const pg=mergeC([[new T.SphereGeometry(.11,10,8).scale(1,1.12,1.05).translate(0,1.6,0),'#c9a184'],[new T.CapsuleGeometry(.17,.38,3,8).scale(1,1,.68).translate(0,1.18,0),'#ffffff'],
    [new T.CapsuleGeometry(.045,.5,2,6).translate(-.2,1.12,0),'#ffffff'],[new T.CapsuleGeometry(.045,.5,2,6).translate(.2,1.12,0),'#ffffff'],[new T.CapsuleGeometry(.07,.66,2,6).translate(-.085,.47,0),'#23262c'],[new T.CapsuleGeometry(.07,.66,2,6).translate(.085,.47,0),'#23262c']]);
   const pm=new T.MeshStandardMaterial({roughness:.85,vertexColors:true});pm.customProgramCacheKey=()=>'crowd';
