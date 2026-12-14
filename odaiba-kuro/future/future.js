@@ -891,6 +891,13 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
  // 段の縁の明かり(夜に暖かく灯る細い線)
  const lm=new T.ShaderMaterial({uniforms:{uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uN;void main(){gl_FragColor=vec4(vec3(1.,.78,.5)*(.04+uN*1.3),1.);}'});
  for(const[d,h]of[[66,.22],[42,.54],[18,.85],[7,1],[-26,.03]]){const P=[];for(let i=0;i<=120;i++){const a=A0+(A1-A0)*i/120;const p=pt(a,d,h);P.push(V(p[0],p[1]+.5,p[2]))}g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),240,.45,4,false),lm))}
+ /* 段の縁の手すり: 本物の屋上庭園やテラスと同じく、高さ約1.1mのガラスの手すりと、上に細い金属の笠木 */
+ {const gp=[],gi=[],rp=[],ri=[];for(const[[d0,h0]]of PR.map((r,i)=>[r,PR[i+1]]).filter(([r,n])=>n&&r[2]==='p')){const b0=gp.length/3,b1=rp.length/3;
+   for(let i=0;i<=seg;i++){const a=A0+(A1-A0)*i/seg,p=pt(a,d0-.3,h0);gp.push(p[0],p[1],p[2],p[0],p[1]+1.05,p[2]);rp.push(p[0],p[1]+1.02,p[2],p[0],p[1]+1.12,p[2])}
+   for(let i=0;i<seg;i++){const q=b0+i*2,r2=b1+i*2;gi.push(q,q+1,q+2,q+1,q+3,q+2);ri.push(r2,r2+1,r2+2,r2+1,r2+3,r2+2)}}
+  const mk=(P,I,m)=>{const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(P,3));gg.setIndex(I);gg.computeVertexNormals();g.add(new T.Mesh(gg,m))};
+  mk(gp,gi,new T.MeshStandardMaterial({color:C('#cfe0e6'),roughness:.05,metalness:.2,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}));
+  mk(rp,ri,new T.MeshStandardMaterial({color:C('#c7ccd0'),roughness:.35,metalness:.7,side:T.DoubleSide}))}
  // 植え込みの木(丸い低木と木)
  const NT=640,tg=new T.IcosahedronGeometry(1,1),tr=new T.InstancedMesh(tg,new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.9}),NT);const Mx=new T.Matrix4(),Q=new T.Quaternion(),Sc=V(1,1,1),Pp=V(0,0,0),TC=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(c=>C(c));
  const pl=PR.map((r,i)=>[r,PR[i+1]]).filter(([r,n])=>n&&r[2]==='p');
