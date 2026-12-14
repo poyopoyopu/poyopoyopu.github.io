@@ -282,7 +282,9 @@ const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央�
  box(50,.25,1.6,M.steel,H2.x+68,H2.y+4.6,H2.z+4,0,g);
  for(const[dz,c]of[[-.4,'#d7d9da'],[.4,'#2f6fb0']]){const p=new T.Mesh(new T.CylinderGeometry(.18,.18,50,8).rotateZ(PI/2),new T.MeshStandardMaterial({color:C(c),roughness:.4,metalness:.4}));p.position.set(H2.x+68,H2.y+5,H2.z+4+dz);g.add(p)}
  const pipe=[];for(const p of[[H2.x+70,H2.z-40],[2900,2950],[2600,1900],[2200,900],[1700,200],[1400,-100]])pipe.push(V(p[0],Math.max(3,groundY(p[0],p[1]))+2,p[1]));
- g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pipe),120,2.5,6,false),glow(0x7fd0ff,.5)))})();
+ /* パイプの道すじは地図の線として: 地下鉄の線と同じく、昼は控えめ、夜はくっきり */
+ const pp=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pipe),120,2.5,6,false),glow(0x7fd0ff,.5));g.add(pp);
+ const tk0=h2.tick;h2.tick=t=>{if(tk0)tk0(t);pp.material.opacity=.75*(.18+.32*U.night.value)}})();
 // 泳げる海: お台場海浜公園の砂浜の前に、浮きのロープで囲った遊泳区域。泳ぐ人・浮き輪、砂浜にパラソル・タオル・監視台
 const SWS=(()=>{const land=(x,z)=>{const d=FUT.demH(x/10,z/10);return d!=null&&isFinite(d)},S=[];
  for(let z=-305;z<=-135;z+=5){let x=-80;while(x<240&&!land(x,z))x+=1;S.push([x<240?x:null,z])}
