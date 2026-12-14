@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-12-14T06:27:09+09:00",
- "updated_label": "12/14 06:27",
- "date": "2026-12-14",
- "date_label": "12/14（月）",
+ "updated_at": "2026-12-15T06:27:15+09:00",
+ "updated_label": "12/15 06:27",
+ "date": "2026-12-15",
+ "date_label": "12/15（火）",
  "shift": {
   "today": {
    "kind": "off"
@@ -11,8 +11,8 @@
    "kind": "off"
   },
   "next_off": {
-   "date": "2026-12-14",
-   "label": "12/14（月）",
+   "date": "2026-12-15",
+   "label": "12/15（火）",
    "in_days": 0
   }
  },
@@ -32,7 +32,9 @@
    },
    {
     "short": "Zepp",
-    "events": []
+    "events": [
+     "A Perfect Circle Special Guest: Puscifer"
+    ]
    },
    {
     "short": "SGC",
@@ -41,26 +43,30 @@
   ]
  },
  "weather": {
-  "text": "雨昼過ぎから時々くもり",
-  "tmax": 10,
-  "tmin": 10,
-  "pop": 100,
+  "text": "くもり昼前から昼過ぎ晴れ所により明け方雨",
+  "tmax": 8,
+  "tmin": 6,
+  "pop": 10,
   "advice": "厚手のコート（傘を忘れずに）（風が強い）"
  },
  "plans": [
   {
-   "time": "12:00",
-   "title": "デミオ 12ヶ月点検（SA市川）"
+   "time": "10:30",
+   "title": "歯医者1030"
+  },
+  {
+   "time": "18:00",
+   "title": "有馬記念 指定席 一般抽選 申込開始（締切12/17 13:00）"
   }
  ],
  "look": "off",
  "tomorrow": {
-  "date": "2026-12-15",
-  "date_label": "12/15（火）",
+  "date": "2026-12-16",
+  "date_label": "12/16（水）",
   "route": {
    "kind": "run",
-   "code": "T02",
-   "name": "出会い橋〜有明",
+   "code": "T04",
+   "name": "出会い橋〜テレポート",
    "time": "12:00–18:00",
    "shuttle": false,
    "note": "アトラス特別便は運休"
@@ -69,35 +75,39 @@
    "venues": [
     {
      "short": "トヨタアリーナ",
-     "events": []
+     "events": [
+      "東京サンロッカーズ vs 佐賀バルーナーズ"
+     ]
     },
     {
      "short": "Zepp",
      "events": [
-      "A Perfect Circle Special Guest: Puscifer"
+      "真山りか生誕ソロライブ「まやまにあ-Level.11-」"
      ]
     },
     {
      "short": "SGC",
-     "events": []
+     "events": [
+      "CANDY TUNE 福山梨乃 生誕祭 2026"
+     ]
     }
    ]
   },
   "weather": {
-   "text": "くもり時々晴れ",
-   "tmax": 10,
-   "tmin": 5,
-   "pop": 20,
-   "advice": "厚手のコート（風が強い）"
+   "text": "くもり",
+   "tmax": 9,
+   "tmin": 4,
+   "pop": 10,
+   "advice": "厚手のコート"
   },
   "plans": [
    {
-    "time": "10:30",
-    "title": "歯医者1030"
+    "time": "",
+    "title": "全日本2歳優駿"
    },
    {
-    "time": "18:00",
-    "title": "有馬記念 指定席 一般抽選 申込開始（締切12/17 13:00）"
+    "time": "",
+    "title": "1130 八千代台　羽鳥さん"
    }
   ],
   "look": "off"

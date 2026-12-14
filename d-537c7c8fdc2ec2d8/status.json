@@ -1,25 +1,25 @@
 {
- "updated_at_epoch": 1797197293,
+ "updated_at_epoch": 1797283719,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.07,
-  "load5": 0.07,
-  "load15": 0.08,
+  "load1": 0.16,
+  "load5": 0.09,
+  "load15": 0.12,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7613,
-   "available_mb": 385,
+   "used_mb": 7569,
+   "available_mb": 429,
    "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 56.3,
-   "free_gb": 104.3,
+   "used_gb": 56.8,
+   "free_gb": 103.8,
    "used_pct": 35
   },
-  "boot_epoch": 1797195506,
+  "boot_epoch": 1797281934,
   "uptime_hours": 0.5
  },
  "tools": {
@@ -29,14 +29,14 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-13T13:27:00+09:00"
+  "ai_usage_updated_at": "2026-12-14T06:27:06+09:00"
  },
  "jobs": {
   "jobs": [
    {
     "id": "aeon-pokeca-result-check-20261214",
-    "title": "イオン ポケカ抽選 結果確認（12/14夜）",
-    "schedule": "2026-12-14 19:52（1回）",
+    "title": "イオン ポケカ当選分 購入期限リマインド（12/15夜）",
+    "schedule": "2026-12-15 20:43（1回）",
     "group": "見張り",
     "last_run_epoch": null,
     "last_status": null
@@ -54,7 +54,7 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1797197212,
+    "last_run_epoch": 1797283612,
     "last_status": "running"
    },
    {
@@ -62,15 +62,15 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1797136003,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797228985,
+    "last_status": "failed"
    },
    {
     "id": "ai-usage-stale-watch",
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1797159146,
+    "last_run_epoch": 1797245546,
     "last_status": "succeeded"
    },
    {
@@ -78,6 +78,14 @@
     "title": "AOYAMAカタログ月1チェック",
     "schedule": "毎月 15日 11:07",
     "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "arakoi-dubbing17-preorder-reminder",
+    "title": "あら恋 Dubbing17 プレオーダー開始リマインド",
+    "schedule": "2026-12-18 11:56（1回）",
+    "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -94,7 +102,7 @@
     "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
     "schedule": "毎日 20:44",
     "group": "ART",
-    "last_run_epoch": 1797162272,
+    "last_run_epoch": 1797248672,
     "last_status": "succeeded"
    },
    {
@@ -102,7 +110,7 @@
     "title": "夕張工業団地・1inamillion・RAYバンドセット・Texas 3000・神々のゴライコーズ ライブ見張り（週1）",
     "schedule": "毎週月曜 09:58",
     "group": "見張り",
-    "last_run_epoch": 1796605359,
+    "last_run_epoch": 1797209898,
     "last_status": "succeeded"
    },
    {
@@ -110,7 +118,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1797173077,
+    "last_run_epoch": 1797259477,
     "last_status": "succeeded"
    },
    {
@@ -118,63 +126,23 @@
     "title": "Codexトークン週次リフレッシュ",
     "schedule": "毎週月曜 09:58",
     "group": "基盤",
-    "last_run_epoch": 1796605198,
-    "last_status": "failed"
+    "last_run_epoch": 1797209898,
+    "last_status": "succeeded"
    },
    {
     "id": "daft-punk-lego-watch",
     "title": "ダフトパンク LEGO オンライン監視",
     "schedule": "毎週月曜 09:44",
     "group": "見張り",
-    "last_run_epoch": 1796604430,
+    "last_run_epoch": 1797209056,
     "last_status": "succeeded"
-   },
-   {
-    "id": "dankoe-1214-q1100",
-    "title": "Dan Koeプロトコル 質問11:00（12/14）",
-    "schedule": "2026-12-14 11:05（1回）",
-    "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "dankoe-1214-q1330",
-    "title": "Dan Koeプロトコル 質問13:30（12/14）",
-    "schedule": "2026-12-14 13:57（1回）",
-    "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "dankoe-1214-q1700",
-    "title": "Dan Koeプロトコル 質問17:00（12/14）",
-    "schedule": "2026-12-14 17:13（1回）",
-    "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "dankoe-1214-q2100",
-    "title": "Dan Koeプロトコル 質問21:00＋夜の統合（12/14）",
-    "schedule": "2026-12-14 21:03（1回）",
-    "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "dankoe-1214-start",
-    "title": "Dan Koeプロトコル 当日朝の開始リマインド（12/14）",
-    "schedule": "2026-12-14 09:52（1回）",
-    "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "dashboard-daily-refresh",
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1797115094,
+    "last_run_epoch": 1797201494,
     "last_status": "succeeded"
    },
    {
@@ -210,9 +178,41 @@
     "last_status": null
    },
    {
+    "id": "fridge-trash-remind-20261220",
+    "title": "小型冷蔵庫とゴミ箱を明日出すリマインド",
+    "schedule": "2026-12-20 20:44（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "gumroad-check-30d-20261228",
     "title": "Gumroad公開30日チェック（販売0なら終了）",
     "schedule": "2026-12-28 10:17（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "hyogaki-already-running-post-20261217",
+    "title": "「その仕組み、うちはもう回してる」ポスト（12/17）",
+    "schedule": "2026-12-17 11:00（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "hyogaki-influencer-daily",
+    "title": "氷河期おじさん 実数ポスト（IG/Threads・20時）",
+    "schedule": "毎日 20:00",
+    "group": "note",
+    "last_run_epoch": 1797245805,
+    "last_status": "succeeded"
+   },
+   {
+    "id": "hyogaki-influencer-review-20261222",
+    "title": "インフルエンサー化1週間 実数振り返り（12/22）",
+    "schedule": "2026-12-22 20:30（1回）",
     "group": "note",
     "last_run_epoch": null,
     "last_status": null
@@ -222,15 +222,23 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1797159146,
+    "last_run_epoch": 1797245546,
     "last_status": "succeeded"
+   },
+   {
+    "id": "hyogaki-skills18-post-20261215",
+    "title": "スキル18個リストポスト（12/15）",
+    "schedule": "2026-12-15 11:00（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "ikitai-map-new-items-notify",
     "title": "行きたいマップ 新着候補の通知",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797119426,
+    "last_run_epoch": 1797205826,
     "last_status": "succeeded"
    },
    {
@@ -246,7 +254,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797115477,
+    "last_run_epoch": 1797201877,
     "last_status": "succeeded"
    },
    {
@@ -262,7 +270,7 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1797178983,
+    "last_run_epoch": 1797265394,
     "last_status": "succeeded"
    },
    {
@@ -270,7 +278,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1797170009,
+    "last_run_epoch": 1797256409,
     "last_status": "succeeded"
    },
    {
@@ -294,7 +302,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797117436,
+    "last_run_epoch": 1797202228,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +310,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1797119086,
+    "last_run_epoch": 1797205486,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +318,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797126260,
+    "last_run_epoch": 1797212660,
     "last_status": "succeeded"
    },
    {
@@ -350,7 +358,7 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1797195562,
+    "last_run_epoch": 1797281963,
     "last_status": "running"
    },
    {
@@ -358,7 +366,7 @@
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1797158646,
+    "last_run_epoch": 1797245061,
     "last_status": "succeeded"
    },
    {
@@ -366,7 +374,7 @@
     "title": "お台場混雑予報 今週の予報（月曜8:44）",
     "schedule": "毎週月曜 08:44",
     "group": "お台場",
-    "last_run_epoch": 1796601749,
+    "last_run_epoch": 1797205483,
     "last_status": "succeeded"
    },
    {
@@ -398,7 +406,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797115477,
+    "last_run_epoch": 1797201877,
     "last_status": "succeeded"
    },
    {
@@ -438,7 +446,7 @@
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1796950080,
+    "last_run_epoch": 1797209099,
     "last_status": "succeeded"
    },
    {
@@ -454,7 +462,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797123498,
+    "last_run_epoch": 1797209898,
     "last_status": "succeeded"
    },
    {
@@ -470,7 +478,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1797127639,
+    "last_run_epoch": 1797214039,
     "last_status": "succeeded"
    },
    {
@@ -486,15 +494,39 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1797166935,
+    "last_run_epoch": 1797253335,
     "last_status": "succeeded"
+   },
+   {
+    "id": "unext-cancel-remind-20270112",
+    "title": "U-NEXT解約リマインド",
+    "schedule": "2027-01-12 20:44（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "unext-movie-20261220",
+    "title": "映画『サブスタンス』リマインド",
+    "schedule": "2026-12-20 09:44（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "unext-movie-20261226",
+    "title": "映画2本リマインド",
+    "schedule": "2026-12-26 09:44（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "unkan-2027-2nd-exam-watch",
     "title": "運行管理者試験（令和8年度第2回）案内チェック",
     "schedule": "毎週月曜・木曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1796863544,
+    "last_run_epoch": 1797209078,
     "last_status": "succeeded"
    },
    {
@@ -510,7 +542,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797112608,
+    "last_run_epoch": 1797199008,
     "last_status": "succeeded"
    },
    {
@@ -526,11 +558,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1797117001,
+    "last_run_epoch": 1797203401,
     "last_status": "succeeded"
    }
   ],
-  "count": 62,
-  "snapshot_epoch": 1797197285
+  "count": 66,
+  "snapshot_epoch": 1797283709
  }
 }
