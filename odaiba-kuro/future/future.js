@@ -1365,6 +1365,15 @@ renew.noScale=true;
   if(H>=55){const ph=Math.min(18,H*.18);lists.p.push({x,z,y:base,w:w*.94,d:d*.94,h:ph,ang,R:[yr,sd,.5<sd?1:0,1],c:POD});
    const tw=Math.min(w*.62,Math.max(22,H*.32)),td=Math.min(d*.66,tw);lists[H>110?(sd<.45?'q':'s'):(sd>.72?'r':'p')].push({x,z,y:base,w:tw,d:Math.max(14,td),h:H,ang,R:[yr,sd,0,0],c:TINT[ci]})}
   else lists.t.push({x,z,y:base,w:w*.9,d:d*.9,h:H,ang,R:[yr,sd,sd<.6?1:0,2],c:sd<.5?TER:TINT[ci]})}
+ /* 工事中の仮囲い: 本物の建設現場と同じく、敷地を高さ3mの白い鋼板の塀で囲む。古いビルが消える少し前から、新しいビルができあがるまで */
+ {const hg=new T.CylinderGeometry(Math.SQRT1_2,Math.SQRT1_2,1,4,1,true).rotateY(PI/4).translate(0,.5,0),n=RN.length,ay=new Float32Array(n);
+  const hm=new T.MeshStandardMaterial({color:C('#eceeeb'),roughness:.75,side:T.DoubleSide});hm.customProgramCacheKey=()=>'hoard';
+  hm.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aY;uniform float uRY;varying float vHy;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvHy=position.y;if(uRY<aY-.5||uRY>aY+1.85)transformed=vec3(0.);');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHy;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ndiffuseColor.rgb*=1.-.12*step(.93,vHy)-.08*step(vHy,.04);')};
+  const hb=new T.InstancedMesh(hg,hm,n),Oh=new T.Object3D();
+  RN.forEach(([b,x,z,w,d,ang,base,H,yr],i)=>{Oh.position.set(x,base,z);Oh.rotation.set(0,-ang,0);Oh.scale.set(w+6,3,d+6);Oh.updateMatrix();hb.setMatrixAt(i,Oh.matrix);ay[i]=yr});
+  hg.setAttribute('aY',new T.InstancedBufferAttribute(ay,1));hb.frustumCulled=false;renew.g.add(hb)}
  const O=new T.Object3D();
  for(const[key,geo]of[['s',gStep],['p',gPlain],['t',gTer],['r',gRound],['q',gTaper]]){const L=lists[key];if(!L.length)continue;
   const g=geo.clone(),aR=new Float32Array(L.length*4);const m=new T.InstancedMesh(g,mat,L.length);
