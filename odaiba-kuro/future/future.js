@@ -366,9 +366,13 @@ const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'青海ふ頭と有明の�
   for(let k=0;k<lv&&nh<NH;k++){const hh=k?3.6:rr(3.6,7.2);P.set(X+x,y+hh/2,Z+z);S.set(ww,hh,dp);Mx.compose(P,Q,S);hw.setMatrixAt(nh,Mx);P.y=y+hh+.3;S.set(ww+.4,.6,dp+.4);Mx.compose(P,Q,S);hr.setMatrixAt(nh,Mx);nh++;y+=hh;ww*=.62}}
  hw.count=hr.count=nh;hw.castShadow=hr.castShadow=true;hw.receiveShadow=true;g.add(hw,hr);
  // 木
- const NT=300,tr=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.9}),NT),TC=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#86a356'].map(c=>C(c));let nt=0;tries=0;
+ /* 木: 幹と、3つ重ねた丸い葉のかたまり(丸い球だけの木はやめる)。葉の色は木ごとに変える */
+ const tG=mergeC([[new T.CylinderGeometry(.16,.24,2.2,6).translate(0,-.2,0),'#6b5642'],[new T.IcosahedronGeometry(1,1).translate(0,1.55,0),'#ffffff'],[new T.IcosahedronGeometry(.72,1).translate(.55,1.15,.3),'#ffffff'],[new T.IcosahedronGeometry(.68,1).translate(-.45,1.3,-.4),'#ffffff']]);
+ const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
+ tM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
+ const NT=300,tr=new T.InstancedMesh(tG,tM,NT),TC=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#86a356'].map(c=>C(c));let nt=0;tries=0;
  while(nt<NT&&tries++<5000){const a=rnd()*PI*2,r=rnd()*168,x=Math.cos(a)*r,z=Math.sin(a)*r;if(cd(x,z)<7||spots.some(([sx,sz])=>Math.hypot(sx-x,sz-z)<9))continue;const s=rr(2,4.2),h=hgt(x,z);if(h<WL+.5)continue;
-  P.set(X+x,h+s*.8,Z+z);S.set(s,s*rr(.9,1.4),s);Mx.compose(P,Q.identity(),S);tr.setMatrixAt(nt,Mx);tr.setColorAt(nt,TC[nt%5]);nt++}
+  const k=s*rr(.7,1);P.set(X+x,h+1.3*k-.15,Z+z);S.set(k,k*rr(.9,1.3),k);Mx.compose(P,Q.setFromEuler(E.set(0,rnd()*PI*2,0)),S);tr.setMatrixAt(nt,Mx);tr.setColorAt(nt,TC[(rnd()*5)|0]);nt++}Q.identity();
  tr.count=nt;tr.castShadow=true;g.add(tr);
  // 水路にかかる小さな白い橋
  const wm=new T.MeshStandardMaterial({color:C('#f3f4f2'),roughness:.4});
