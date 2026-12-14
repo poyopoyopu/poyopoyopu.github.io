@@ -2175,6 +2175,57 @@ if(!Q.has('no126')){const G=new THREE.Group();
  // 建物が載る桟橋(都の航空写真2023年春の白い床の輪郭)
  {const sh=new THREE.Shape();[[-55.28, 129.49], [-47.52, 127.56], [-46.16, 130.27], [-34.61, 148.65], [-37.81, 150.59], [-32.66, 158.81], [-35.09, 159.97], [-41.89, 149.62]].forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.02,0);g.add(new THREE.Mesh(e,stdM(0x9aa0a6,0x20262c,.2,.85,.02)))}
  const an=new THREE.Object3D();an.position.set(...P(L/2,0,0));g.add(an);scene.add(g);window.CRUISE=g;label('cruise','東京国際クルーズターミナル',an,4.2);things.push({f:y=>setFade(g,on(y,2020.7,null))})}
+// v134:東京国際クルーズターミナルに来る大型客船。モデルは2025年9月18日に初寄港したスペクトラム・オブ・ザ・シーズ(都の発表:全長347.11m、169,379総トン。幅41.2m=Wikipedia/DNV)。
+// 色と形はWikipediaの写真(2019年大阪)で確認:水色の船体、白い上部(客室のバルコニーが何段も並ぶ)、船体の上に黄色い救命ボートの列、前の上に黒いガラスの帯、後ろ寄りの煙突。高さ約55mは写真の比率からの目安。
+// 岸壁は都の航空写真(2023年春)の桟橋の西の面(長さ約430m)。ふだんは着岸、ときどき南へ出港し、北から戻って向きを変えて着く(約5分で一回り)
+{const qA=[-55.28,129.49],qB=[-35.09,159.97],qL=Math.hypot(qB[0]-qA[0],qB[1]-qA[1]),U=[(qB[0]-qA[0])/qL,(qB[1]-qA[1])/qL],NO=[-U[1],U[0]];
+ const MID=[(qA[0]+qB[0])/2,(qA[1]+qB[1])/2],LN=34.71,HL=LN/2,BM=4.12,HB=BM/2,s=new THREE.Group(),body=new THREE.Group();s.add(body);
+ const blue=stdM(0x9fc2df,0x0a1018,.3,.55,.1),wht=stdM(0xeef1f3,0x141a20,.35,.5,.05),dk=stdM(0x1d2630,0x30281a,.6,.35,.3),ylw=stdM(0xf2b632,0x302008,.3,.6,.05);
+ // 客室の側面:白地にバルコニーのガラスの帯(11段)、夜は窓の明かり
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const cx=cv.getContext('2d'),ce=document.createElement('canvas');ce.width=512;ce.height=128;const ex=ce.getContext('2d');
+ cx.fillStyle='#eef1f3';cx.fillRect(0,0,1024,256);ex.fillStyle='#000';ex.fillRect(0,0,512,128);
+ let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+ for(let r=0;r<11;r++){const y0=10+r*21.5;cx.fillStyle='#55606c';cx.fillRect(0,y0,1024,13);cx.fillStyle='#c9d0d6';for(let x=0;x<1024;x+=11)cx.fillRect(x,y0,2,13);cx.fillStyle='#8f9aa5';cx.fillRect(0,y0+13,1024,2);
+  for(let x=0;x<512;x+=5.5)if(rnd()<.45){ex.fillStyle=rnd()<.7?'#ffd9a0':'#fff2d8';ex.fillRect(x+1,y0/2,4,6)}}
+ const tx=new THREE.CanvasTexture(cv),te=new THREE.CanvasTexture(ce);tx.colorSpace=te.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
+ const side=tr(new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:te,emissiveIntensity:1.1,roughness:.45,metalness:.05}));side.userData.ei=1.1;EMI.push(side);
+ const bx=(u0,u1,v0,v1,y0,y1,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(u1-u0,y1-y0,v1-v0),m);b.position.set((u0+u1)/2,(y0+y1)/2,(v0+v1)/2);body.add(b);return b};
+ // 船体:上から見た形(とがった船首、丸い船尾)を立てて押し出す。水色、上の縁に白い線
+ const hs=(w)=>{const sh=new THREE.Shape();sh.moveTo(-HL,-w*.92);sh.quadraticCurveTo(-HL-.25,0,-HL,w*.92);sh.lineTo(-HL+1,w);sh.lineTo(HL-8.5,w);sh.quadraticCurveTo(HL-1.5,w*.9,HL,0);sh.quadraticCurveTo(HL-1.5,-w*.9,HL-8.5,-w);sh.lineTo(-HL+1,-w);sh.closePath();return sh};
+ const ext=(w,y0,y1,m)=>{const e=new THREE.ExtrudeGeometry(hs(w),{depth:y1-y0,bevelEnabled:false,curveSegments:8});e.rotateX(-Math.PI/2);e.translate(0,y0,0);body.add(new THREE.Mesh(e,m))};
+ ext(HB,-.5,1.45,blue);ext(HB+.02,1.45,1.52,wht);
+ // 船首の上の白い部分(丸窓の並ぶ所)。前ほど高い
+ {const e=new THREE.ExtrudeGeometry(hs(HB-.02),{depth:1.3,bevelEnabled:false,curveSegments:8});e.rotateX(-Math.PI/2);e.translate(0,1.52,0);const p=e.attributes.position;for(let i=0;i<p.count;i++){if(p.getX(i)<HL-9.5){p.setX(i,HL-9.5)}}p.needsUpdate=true;e.computeVertexNormals();body.add(new THREE.Mesh(e,wht))}
+ // 救命ボートの甲板(奥まった暗い帯)と黄色いボートの列
+ bx(-HL+.6,HL-9,-HB+.35,HB-.35,1.52,1.9,dk);
+ {const n=16,ib=new THREE.InstancedMesh(new THREE.BoxGeometry(.95,.28,.34),ylw,n*2),o=new THREE.Object3D();let k=0;for(let i=0;i<n;i++)for(const sg of[-1,1]){o.position.set(-HL+2.2+i*1.32,1.72,sg*(HB-.12));o.updateMatrix();ib.setMatrixAt(k++,o.matrix)}body.add(ib)}
+ // 客室の胴(側面にバルコニー)、上に行くほど少し短い
+ // 船尾は段々のテラス(写真の後ろ姿)
+ const SM=[wht,side,wht,wht,side,side];bx(-HL+.4,-HL+1.3,-HB+.1,HB-.1,1.9,3.3,SM);bx(-HL+1.3,-HL+2.3,-HB+.1,HB-.1,1.9,4.2,SM);bx(-HL+2.3,HL-8.6,-HB+.1,HB-.1,1.9,4.95,SM);
+ bx(-HL+3,HL-9.2,-HB+.25,HB-.25,4.95,5.2,wht);
+ // 上の甲板:プール(水色)、ガラス屋根の室内プール、小さな建屋
+ bx(-3.5,1.5,-1.3,1.3,5.2,5.23,stdM(0x5389a6,0x0a1a24,.2,.2,.1));bx(2.2,6.2,-1.5,1.5,5.2,5.55,dk);bx(-12,-9.2,-1.2,1.2,5.2,5.6,wht);
+ // 前の上:操舵室と展望の黒いガラスの帯、両舷に少し張り出す
+ bx(HL-12,HL-8.2,-HB-.1,HB+.1,4.72,4.92,dk);bx(HL-12.2,HL-8.2,-HB+.2,HB-.2,4.92,5.42,wht);bx(HL-11.8,HL-8.5,-HB+.5,HB-.5,5.42,5.56,dk);
+ // 後ろの上の煙突(白、上が黒)
+ bx(-8.6,-6.2,-.65,.65,5.25,6.25,wht);bx(-8.65,-6.15,-.7,.7,6.25,6.45,dk);
+ // 夜の航海灯(マストの白、左右の赤緑)
+ const lamp=(c,u,v,y)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),stdM(c,c,2.2,.5,0));m.position.set(u,y,v);body.add(m)};lamp(0xffffff,HL-10,0,6.1);lamp(0xff2020,HL-10,-HB-.15,5.1);lamp(0x20ff40,HL-10,HB+.15,5.1);
+ scene.add(s);window.SHIP=s;
+ // 動き:向き a(0=船首が南の出口向き)、位置は岸壁の中心から岸の向き U に p、海側 NO に q
+ const place=(p,q,a)=>{s.position.set(MID[0]+U[0]*p+NO[0]*q,0,MID[1]+U[1]*p+NO[1]*q);s.rotation.y=-Math.atan2(U[1],U[0])+a};
+ const ez=x=>x*x*(3-2*x),CY=300,Q0=HB+.25,Q1=21;
+ things.push({f:(y,t)=>{const yv=on(y,2025.71,null);if(yv<.005){s.visible=false;return}
+  const c=window.SHIPC??(((t%CY)+CY)%CY);let p=0,q=Q0,a=0,v=1;
+  if(c<170){}                                           // 着岸中
+  else if(c<185){q=Q0+(Q1-Q0)*ez((c-170)/15)}            // 岸から離れる
+  else if(c<230){const k=(c-185)/45;q=Q1;p=100*k*k;v=1-sm(.75,1,k)} // 南へ出港して見えなくなる
+  else if(c<240){v=0}
+  else if(c<270){const k=(c-240)/30;q=Q1;p=100*(1-ez(k));a=Math.PI;v=sm(0,.25,k)} // 南から戻る(船首は北)
+  else if(c<288){const k=(c-270)/18;q=Q1;a=Math.PI*(1-ez(k))} // その場で向きを変える
+  else{q=Q1+(Q0-Q1)*ez((c-288)/12)}                      // 岸に寄せて着く
+  place(p,q,a);setFade(s,yv*v)}});
+}
 // v77:ライブドア アーバンスポーツパーク(正式名称:有明アーバンスポーツパーク、有明1-13-7、約3.1ha、2024年10月12日全面開業)。データも2023年春の写真も開業前なので手で足す。
 // 敷地の形と施設の並びは公開情報と写真の更地から決めたイメージ(実測ではない)
 {const g=new THREE.Group(),pl=(P,h,y,m)=>{const sh=new THREE.Shape();P.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,y,0);g.add(new THREE.Mesh(e,m))};
@@ -2363,7 +2414,7 @@ const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MA
   ['usport','アーバンスポーツパーク',null,4,[[2021.55,'東京2020では、有明アーバンスポーツパークがBMXとスケートボードの会場']]],
   ['ariakegarden','有明ガーデン',null,5,[[2020.46,'東京ガーデンシアターが開業']]],
   ['dream','TOKYO DREAM PARK',null,4,[[2026.24,'テレビ朝日の複合エンタメ施設が有明に開業']]],
-  ['cruise','東京国際クルーズターミナル',null,5,[[2020.7,'2020年9月10日に開業。世界最大のクルーズ客船にも対応']]],
+  ['cruise','東京国際クルーズターミナル',null,5,[[2020.7,'2020年9月10日に開業。世界最大のクルーズ客船にも対応。レインボーブリッジの下をくぐれない大きな客船のための岸壁(長さ430m)'],[2025.71,'2025年9月18日、スペクトラム・オブ・ザ・シーズ(全長347m)が初めて寄港']]],
   ['expo','世界都市博の予定地',null,8,[[1995.4,'1996年3月に開くはずだった世界都市博が、1995年5月31日に中止']]],
   ['land','13号埋立地',null,6,[[1961,'埋め立てが始まる'],[1979,'埋め立てが終わる'],[1982.8,'港区・江東区・品川区の3つに分かれる'],[1989,'臨海副都心の開発が始まる']]]];PL.push(...(window.WARDPL||[]));
   const box=document.createElement('div');box.id='hist';box.hidden=true;document.body.appendChild(box);
