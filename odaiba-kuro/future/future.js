@@ -133,8 +133,8 @@ const crafts=[];
  // 離着陸場: 20m四方の板、白い枠と円、四隅の灯り。横にトレーラーハウスの待合所(約12×7×3m)
  box(22,.5,22,new T.MeshStandardMaterial({color:C('#3c4248'),roughness:.8}),vp.x,vp.y+.25,vp.z,0,g);
  for(const[w,d,x,z]of[[20,.5,0,9.6],[20,.5,0,-9.6],[.5,20,9.6,0],[.5,20,-9.6,0]])box(w,.08,d,wm,vp.x+x,vp.y+.55,vp.z+z,0,g);
- const ci=new T.Mesh(new T.RingGeometry(5.6,6.1,48).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xffffff}));ci.position.set(vp.x,vp.y+.56,vp.z);g.add(ci);
- const cl=new T.Mesh(new T.RingGeometry(1.2,1.6,24).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x3fe0b0}));cl.position.set(vp.x,vp.y+.57,vp.z);g.add(cl);
+ const ci=new T.Mesh(new T.RingGeometry(5.6,6.1,48).rotateX(-PI/2),new T.MeshStandardMaterial({color:0xf2f2ee,roughness:.6}));ci.position.set(vp.x,vp.y+.56,vp.z);g.add(ci);
+ const cl=new T.Mesh(new T.RingGeometry(1.2,1.6,24).rotateX(-PI/2),new T.MeshStandardMaterial({color:0x2fb890,roughness:.6}));cl.position.set(vp.x,vp.y+.57,vp.z);g.add(cl);
  const pl=[];for(const[x,z]of[[10.5,10.5],[-10.5,10.5],[10.5,-10.5],[-10.5,-10.5],[0,10.5],[0,-10.5],[10.5,0],[-10.5,0]])pl.push(vp.x+x,vp.y+.8,vp.z+z);{const lp=lights(pl,0x55ff9a,3);g.add(lp);NIGHT.push([lp,1])}
  const tr=new T.Group();box(12,2.8,7,wm,0,1.7,0,0,tr);box(12.2,.25,7.2,M.steel,0,3.2,0,0,tr);box(10,1,.1,M.glass,0,2,3.52,0,tr);box(.1,1,5,M.glass,6.02,2,0,0,tr);
  tr.position.set(vp.x+21,vp.y,vp.z+2);g.add(tr);
@@ -278,7 +278,7 @@ const swim=item({p:1,y:2050,name:'泳げる海',fact:'eSGは2050年に「泳げ�
   [new T.CapsuleGeometry(.1,.26,2,6).rotateZ(PI/2).scale(1,1,.7).translate(0,-.13,0),'#c9a184']]);
  const sm2=new T.MeshStandardMaterial({roughness:.7,vertexColors:true});sm2.customProgramCacheKey=()=>'crowd';
  sm2.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
- const NS=MOB?60:90,sw=new T.InstancedMesh(sg,sm2,NS),rp=new T.InstancedMesh(new T.RingGeometry(.26,.36,18).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false}),NS);
+ const NS=MOB?60:90,sw=new T.InstancedMesh(sg,sm2,NS),rp=new T.InstancedMesh(new T.RingGeometry(.26,.36,18).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.14,depthWrite:false}),NS);
  const NR=Math.round(NS*.1),tb=new T.InstancedMesh(new T.TorusGeometry(.36,.11,8,18).rotateX(PI/2),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.4}),NR);
  const CAP=['#f4f4f2','#1c2a44','#d8342c','#f2c21c','#2f7fd0','#1d1d22','#e86aa0'].map(C),TUB=['#ff5a3c','#2fa0e6','#f6d21e','#ffffff','#3cc47a'].map(C),SP=[];
  for(let i=0;i<NS;i++){const [x,z]=inA();SP.push({x,z,a:rnd()*PI*2,r:.3+rnd()*1.2,s:.05+rnd()*.12,h:rnd()*PI*2,ry:rnd()*PI*2});sw.setColorAt(i,CAP[(rnd()*CAP.length)|0])}
