@@ -1086,6 +1086,21 @@ vec3 scn(int k,vec3 d,float t){
  const bm=base.material;bm.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vU2;').replace('#include <begin_vertex>','#include <begin_vertex>\nvU2=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;varying vec2 vU2;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   totalEmissiveRadiance+=vec3(1.,.78,.5)*(.25+uNight*1.1)*step(.25,vU2.y)*step(vU2.y,.85)*step(.12,fract(vU2.x*96.));`)};bm.customProgramCacheKey=()=>'sphbase';
  const pz=new T.Mesh(new T.CircleGeometry(rb+34,72).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#bdb8ae'),roughness:.85}));pz.position.set(SPH.x,SPH.y+.12,SPH.z);pz.receiveShadow=true;g.add(pz);
+ /* 広場の石畳: 本物の広場と同じく、60×30cmの石を互い違いに敷き、石ごとの色むらと目地。円に沿って濃い石の帯 */
+ {const pm=pz.material;pm.customProgramCacheKey=()=>'sphpz';pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vZW;').replace('#include <project_vertex>','#include <project_vertex>\nvZW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vZW;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {vec2 q=vZW.xz/vec2(.6,.3);q.x+=.5*mod(floor(q.y),2.);vec2 id=floor(q),f=abs(fract(q)-.5);float w=max(fwidth(q.x),fwidth(q.y));
+   float jt=mix(smoothstep(.44,.49,max(f.x*.5,f.y)*1.),.15,clamp(w*1.5-.3,0.,1.));float h=fract(sin(dot(id,vec2(12.99,78.23)))*43758.55);
+   float r=length(vZW.xz-vec2(${SPH.x.toFixed(1)},${SPH.z.toFixed(1)}));float bd=step(.82,fract(r/12.));
+   vec3 c=mix(vec3(.74,.72,.68),vec3(.42,.42,.43),bd)*(.9+.16*h);diffuseColor.rgb=mix(c,c*.7,jt);roughnessFactor=mix(.8,.95,jt);}`)}}
+ /* 広場の外側の植え込み: コンクリートの植えますと木(約12m間隔)。足もとに車止め */
+ {const NT=Math.round((rb+26)*PI*2/12),pt=[],Ob2=new T.Object3D();for(let i=0;i<NT;i++){const a=i/NT*PI*2;if(Math.abs(Math.sin(a*4))<.18)continue;pt.push(a)}
+  const tg=mergeC([[new T.BoxGeometry(3,.55,3).translate(0,.27,0),'#b9b5ad'],[new T.BoxGeometry(2.6,.06,2.6).translate(0,.53,0),'#4d3b2c'],[new T.CylinderGeometry(.14,.2,3.2,6).translate(0,2.1,0),'#6b5642'],
+   [new T.IcosahedronGeometry(2.2,1).scale(1,.85,1).translate(0,4.6,0),'#4d7a3a'],[new T.IcosahedronGeometry(1.6,1).translate(.9,4.,.5),'#5b8742'],[new T.IcosahedronGeometry(1.5,1).translate(-.8,4.2,-.6),'#45703a']]);
+  const im=new T.InstancedMesh(tg,new T.MeshStandardMaterial({vertexColors:true,roughness:.85,flatShading:true}),pt.length);
+  pt.forEach((a,i)=>{Ob2.position.set(SPH.x+Math.cos(a)*(rb+26),SPH.y+.12,SPH.z+Math.sin(a)*(rb+26));Ob2.rotation.set(0,a*3.7,0);Ob2.updateMatrix();im.setMatrixAt(i,Ob2.matrix)});im.castShadow=true;g.add(im);
+  const NBo=Math.round((rb+33)*PI*2/2.5),bo=new T.InstancedMesh(new T.CylinderGeometry(.1,.1,.85,8).translate(0,.42,0),new T.MeshStandardMaterial({color:C('#8b9094'),roughness:.4,metalness:.7}),NBo);
+  for(let i=0;i<NBo;i++){const a=i/NBo*PI*2;Ob2.position.set(SPH.x+Math.cos(a)*(rb+33),SPH.y+.12,SPH.z+Math.sin(a)*(rb+33));Ob2.rotation.set(0,0,0);Ob2.updateMatrix();bo.setMatrixAt(i,Ob2.matrix)}g.add(bo)}
  // 夜に周りの地面と海へ落ちる光(画面の色に合わせて変わる)
  const gm=new T.ShaderMaterial({uniforms:{uC:{value:sphCol},uN:U.night,uR:{value:rb}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
   vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1134,7 +1149,7 @@ function crowd(g,n,pick){
   const k=p.u;o.position.set(ax+(bx-ax)*k,y+Math.abs(Math.sin((t*p.s+i)*6))*.05,az+(bz-az)*k);o.rotation.y=Math.atan2(bx-ax,bz-az);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.instanceMatrix.needsUpdate=true}}
 // 劇場の広場: 外の輪から入口(球の足もと)へ歩く。少しは帰る人
 (()=>{const rb=Math.sqrt(SPH.r*SPH.r-Math.pow(5.5-33.5,2));
- const tk=crowd(sphere.g,220,p=>{const a=rnd()*PI*2,a2=a+(rnd()-.5)*.5,r0=rb+10+rnd()*22,r1=rb+2.5;const out=rnd()<.25;
+ const tk=crowd(sphere.g,220,p=>{const a=rnd()*PI*2,a2=a+(rnd()-.5)*.5,r0=rb+10+rnd()*14,r1=rb+2.5;const out=rnd()<.25;
   const A=[SPH.x+Math.cos(a)*r0,SPH.z+Math.sin(a)*r0],B=[SPH.x+Math.cos(a2)*r1,SPH.z+Math.sin(a2)*r1];return out?[B[0],B[1],A[0],A[1],SPH.y+.15]:[A[0],A[1],B[0],B[1],SPH.y+.15]});
  const st0=sphere.tick;sphere.tick=t=>{st0(t);tk(t)}})();
 // 超高層の足もと: ガラスの吹き抜けのロビー(高さ約9m)と、張り出した庇。夜はロビーが暖かく灯る(実在の超高層の低層部の造りにならう)
