@@ -424,8 +424,8 @@ function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(t
    vec3 wc=mix(vec3(1.,.80,.56),vec3(.92,.95,1.),step(.82,rr));
    totalEmissiveRadiance+=uNight*mix(lit*(.35+rr*.8),.22,aa)*wc*(1.-smoothstep(.9,.97,vT.z));
    totalEmissiveRadiance+=(1.-uNight)*lit*(1.-aa)*vec3(.9,.95,1.)*.018;
-   totalEmissiveRadiance+=uNight*fin*(1.-aa*.5)*vec3(.55,.85,1.)*.55*(.6+.4*sin(vT.y*.02-uTime*.8));
-   totalEmissiveRadiance+=uNight*smoothstep(.9,1.,vT.z)*vec3(.75,.92,1.)*.7;
+   totalEmissiveRadiance+=uNight*fin*(1.-aa*.5)*vec3(.82,.9,1.)*.28;
+   totalEmissiveRadiance+=uNight*smoothstep(.9,1.,vT.z)*vec3(.9,.94,1.)*.45;
    totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.12;}`)};return m}
 const towerSites=[328,1180,1171,900].map(siteOf).filter(Boolean);
 const sft=item({p:2,y:2065,name:'しなやかな超高層',fact:'青海ふ頭の倉庫や有明の低い建物のあった場所に建つ超高層(想像)。断面は丸・角の丸い四角・三つ葉で、上へゆるくねじれながら細くなる。外装はガラスと細い方立て、1棟は7階ごとに木を植えたテラス',lab:V(towerSites[0].x,560,towerSites[0].z),view:vw(1200,200,200,-1500,700,1600),sites:towerSites.map(s=>s.b)});
