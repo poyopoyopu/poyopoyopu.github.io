@@ -136,7 +136,15 @@ const crafts=[];
  const ci=new T.Mesh(new T.RingGeometry(5.6,6.1,48).rotateX(-PI/2),new T.MeshStandardMaterial({color:0xf2f2ee,roughness:.6}));ci.position.set(vp.x,vp.y+.56,vp.z);g.add(ci);
  const cl=new T.Mesh(new T.RingGeometry(1.2,1.6,24).rotateX(-PI/2),new T.MeshStandardMaterial({color:0x2fb890,roughness:.6}));cl.position.set(vp.x,vp.y+.57,vp.z);g.add(cl);
  const pl=[];for(const[x,z]of[[10.5,10.5],[-10.5,10.5],[10.5,-10.5],[-10.5,-10.5],[0,10.5],[0,-10.5],[10.5,0],[-10.5,0]])pl.push(vp.x+x,vp.y+.8,vp.z+z);{const lp=lights(pl,0x55ff9a,3);g.add(lp);NIGHT.push([lp,1])}
- const tr=new T.Group();box(12,2.8,7,wm,0,1.7,0,0,tr);box(12.2,.25,7.2,M.steel,0,3.2,0,0,tr);box(10,1,.1,M.glass,0,2,3.52,0,tr);box(.1,1,5,M.glass,6.02,2,0,0,tr);
+ const tr=new T.Group();{/* 待合所: 工事現場などで見るユニットハウスを4つつないだ形。角波の鋼板の壁、アルミの窓、ドアと踏み台、エアコンの室外機 */
+  const B=(w,h,d,x,y,z,c)=>[new T.BoxGeometry(w,h,d).translate(x,y,z),c],pp=[B(12,2.8,7,0,1.75,0,'#e8e5dc'),B(12.06,.28,7.06,0,.36,0,'#4b4f53'),B(12.2,.18,7.2,0,3.24,0,'#d6d3ca'),B(.06,2.8,7.08,0,1.75,0,'#cfccc3'),B(12.08,2.8,.06,0,1.75,0,'#cfccc3')];
+  for(let x=-5.88;x<6;x+=.24)for(const z of[3.515,-3.515])pp.push(B(.05,2.7,.03,x,1.75,z,'#f1eee6'));
+  for(let z=-3.38;z<3.5;z+=.24)for(const x of[6.015,-6.015])pp.push(B(.03,2.7,.05,x,1.75,z,'#f1eee6'));
+  for(const x of[-4.4,-1.6,1.4])pp.push(B(1.8,1.2,.06,x,2.05,3.53,'#b8bbbe'),B(1.66,1.06,.06,x,2.05,3.55,'#2a3640'),B(.04,1.06,.04,x,2.05,3.58,'#b8bbbe'));
+  pp.push(B(.06,1.2,1.8,6.04,2.05,-1.2,'#b8bbbe'),B(.06,1.06,1.66,6.06,2.05,-1.2,'#2a3640'));
+  pp.push(B(.96,2.06,.06,4,1.53,3.53,'#a9adb0'),B(.06,.06,.04,3.65,1.5,3.58,'#3a3d40'),B(1.3,.12,.5,4,3.02,3.78,'#d6d3ca'),B(1.2,.18,.7,4,.31,3.9,'#8a8d90'),B(1.2,.18,.4,4,.13,4.42,'#8a8d90'));
+  pp.push(B(.82,.62,.3,-3,.55,-3.75,'#e4e4e0'),B(.5,.5,.02,-3.08,.55,-3.91,'#6f7275'),B(.05,1.4,.05,-2.4,1.2,-3.6,'#d0d0cc'));
+  const um=new T.Mesh(mergeC(pp),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.2}));um.castShadow=um.receiveShadow=true;tr.add(um)}
  tr.position.set(vp.x+21,vp.y,vp.z+2);g.add(tr);
  const pole=new T.Mesh(new T.CylinderGeometry(.08,.1,6,6),M.steel);pole.position.set(vp.x-14,vp.y+3,vp.z-12);g.add(pole);
  const sock=new T.Mesh(new T.ConeGeometry(.45,2.4,10,1,true).rotateZ(PI/2),new T.MeshStandardMaterial({color:C('#ff7a1a'),side:T.DoubleSide}));sock.position.set(vp.x-12.8,vp.y+5.6,vp.z-12);g.add(sock);
