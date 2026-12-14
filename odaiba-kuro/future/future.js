@@ -1374,7 +1374,8 @@ function crowd(g,n,pick){
   const lb=new T.Mesh(new T.CylinderGeometry(R,R,9,48,1,true),lm);lb.position.set(ms.position.x,ms.position.y+4.5,ms.position.z);it.g.add(lb);
   const cp=new T.Mesh(new T.CylinderGeometry(R+5,R+5,.6,48),M.steel);cp.position.set(ms.position.x,ms.position.y+9.3,ms.position.z);it.g.add(cp)}})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
-// D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色]
+// D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
+// 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
 const RN=D.rn||[];
 const renew=item({p:2,y:2030,name:'古いビルの建て替え',fact:'今の街の建物のうち、建った年が古いものから順に、新しいビルに建て替わる(想像)。芝浦の古い倉庫やビルから始まり、2060〜70年代には台場・青海・有明の1990年代の建物も建て替わる。形はガラスの超高層、低い店の階と屋上の庭、段々に緑のある中低層。屋上にはソーラーか庭。年・高さ・形は想像で、ビッグサイトなど大きな名所は残す',lab:V(-1950,200,-200),view:vw(-1900,40,-150,900,520,950)});
 renew.noScale=true;
@@ -1462,8 +1463,28 @@ renew.noScale=true;
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvHy=position.y;if(uRY<aY-.5||uRY>aY+1.85)transformed=vec3(0.);');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHy;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ndiffuseColor.rgb*=1.-.12*step(.93,vHy)-.08*step(vHy,.04);')};
   const hb=new T.InstancedMesh(hg,hm,n),Oh=new T.Object3D();
-  RN.forEach(([b,x,z,w,d,ang,base,H,yr],i)=>{Oh.position.set(x,base,z);Oh.rotation.set(0,-ang,0);Oh.scale.set(w+6,3,d+6);Oh.updateMatrix();hb.setMatrixAt(i,Oh.matrix);ay[i]=yr});
+  RN.forEach(([b,x,z,w,d,ang,base,H,yr,ci,e],i)=>{const m=Math.max(1,Math.min(3,(e||0)));Oh.position.set(x,base,z);Oh.rotation.set(0,-ang,0);Oh.scale.set(w+2*m,3,d+2*m);Oh.updateMatrix();hb.setMatrixAt(i,Oh.matrix);ay[i]=yr});
   hg.setAttribute('aY',new T.InstancedBufferAttribute(ay,1));hb.frustumCulled=false;renew.g.add(hb)}
+
+ /* 敷地: 建物のまわりの、道路の手前までの石張りの広場と、縁の植え込みの木。建ち上がってから現れる(本物の公開空地と同じく、歩道側に木を並べる) */
+ {const n=RN.length,pg=new T.BoxGeometry(1,.4,1).translate(0,-.12,0),ay=new Float32Array(n);
+  const pm=new T.MeshStandardMaterial({color:C('#c4beb2'),roughness:.88});pm.customProgramCacheKey=()=>'lotpave';
+  pm.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aY;uniform float uRY;varying vec3 vWq;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nif(uRY<aY+1.7)transformed=vec3(0.);').replace('#include <project_vertex>','#include <project_vertex>\nvWq=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nvec2 tq=fract(vWq.xz/1.2);float jt=step(.94,max(tq.x,tq.y));diffuseColor.rgb*=(.93+.1*fract(sin(dot(floor(vWq.xz/1.2),vec2(12.9,78.2)))*437.5))*(1.-.18*jt);')};
+  const pv=new T.InstancedMesh(pg,pm,n),Op=new T.Object3D(),TL=[];seed=777;
+  RN.forEach(([b,x,z,w,d,ang,base,H,yr,ci,e],i)=>{e=e||0;Op.position.set(x,base,z);Op.rotation.set(0,-ang,0);Op.scale.set(w+2*e,1,d+2*e);Op.updateMatrix();pv.setMatrixAt(i,Op.matrix);ay[i]=yr;
+   if(e<3)return;const c=Math.cos(-ang),s=Math.sin(-ang),hw=w/2+e*.55,hd=d/2+e*.55,step=8.5;
+   for(const[ax,L,u0,v0,du,dv]of[[0,2*hw,-hw,-hd,1,0],[0,2*hw,-hw,hd,1,0],[1,2*hd,-hw,-hd,0,1],[1,2*hd,hw,-hd,0,1]]){const k=Math.max(1,Math.floor(L/step));
+    for(let j=0;j<=k;j++){if(TL.length>=1400)break;const t=j/k*L,u=u0+du*t,v=v0+dv*t;if(rnd()<.18)continue;TL.push([x+u*c+v*s,base,z-u*s+v*c,rr(2.4,3.4),yr])}}});
+  pg.setAttribute('aY',new T.InstancedBufferAttribute(ay,1));pv.frustumCulled=false;pv.receiveShadow=true;renew.g.add(pv);
+  if(TL.length){const tg=mergeC([[new T.CylinderGeometry(.13,.18,2.2,6).translate(0,1.1,0),'#5b4a3a'],[new T.IcosahedronGeometry(1,1).scale(1,1.15,1).translate(0,3.1,0),'#ffffff']]);
+   const tm=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});tm.customProgramCacheKey=()=>'lottree';const ty=new Float32Array(TL.length);
+   tm.onBeforeCompile=sh=>{sh.uniforms.uRY=U.ry;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aY;uniform float uRY;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed*=smoothstep(aY+1.7,aY+3.,uRY);')};
+   const tmesh=new T.InstancedMesh(tg,tm,TL.length),tc=new T.Color();
+   TL.forEach(([x,y,z,r,yr],i)=>{Op.position.set(x,y,z);Op.rotation.set(0,rnd()*6.28,0);Op.scale.set(r*.5,r*.42,r*.5);Op.updateMatrix();tmesh.setMatrixAt(i,Op.matrix);tc.setHSL(rr(.24,.32),rr(.32,.48),rr(.24,.34));tmesh.setColorAt(i,tc);ty[i]=yr});
+   tg.setAttribute('aY',new T.InstancedBufferAttribute(ty,1));tmesh.frustumCulled=false;tmesh.castShadow=true;renew.g.add(tmesh)}}
  const O=new T.Object3D();
  for(const[key,geo]of[['s',gStep],['p',gPlain],['t',gTer],['r',gRound],['q',gTaper]]){const L=lists[key];if(!L.length)continue;
   const g=geo.clone(),aR=new Float32Array(L.length*4);const m=new T.InstancedMesh(g,mat,L.length);
