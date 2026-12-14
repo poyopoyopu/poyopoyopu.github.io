@@ -493,6 +493,16 @@ let pods=null;
  // 車線の光の線: 床の中ほどと両端。光の粒が流れる
  const lf=flowMat(0x62d8ff,.35,900);for(const x of[0,6])g.add(new T.Mesh(ext([[x+.12,.05],[x-.12,.05]],false,1),lf));
  g.add(new T.Mesh(ext([[-5.88,.05],[-6.12,.05]],false,1),lf));
+ /* 照明柱: 本物の高架道路と同じく、ふちに高さ約10mの細い柱と道の上へ伸びる腕、LEDの灯具。両側に互い違い、片側約70mごと(全体で35mおき)。夜だけ灯り、路面に丸い明るみ */
+ {const NL=Math.round(LEN/35),lg=mergeC([[new T.CylinderGeometry(.09,.13,10,6).translate(0,5,0),'#d9dde0'],[new T.BoxGeometry(2.4,.1,.1).translate(-1.2,9.95,0),'#d9dde0'],[new T.BoxGeometry(.9,.12,.32).translate(-2.3,9.9,0),'#8d949a']]);
+  const lp=new T.InstancedMesh(lg,new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.5}),NL),lh=new T.InstancedMesh(new T.BoxGeometry(.8,.04,.26),glow(0xfff1d8,1),NL),
+   pl=new T.InstancedMesh(new T.PlaneGeometry(14,14).rotateX(-PI/2),glow(0xffe6c0,.3),NL),o=new T.Object3D(),P=V(0,0,0),Tg=V(0,0,0),Sd=V(0,0,0);
+  pl.material.map=dotTex;
+  for(let i=0;i<NL;i++){const u=(i+.5)/NL,sd=i&1?1:-1;c.getPointAt(u,P);c.getTangentAt(u,Tg);Sd.crossVectors(Tg,up).normalize();const ry=Math.atan2(-Sd.z,Sd.x);
+   o.position.set(P.x+Sd.x*7*sd,P.y+.05,P.z+Sd.z*7*sd);o.rotation.set(0,sd>0?ry:ry+PI,0);o.updateMatrix();lp.setMatrixAt(i,o.matrix);
+   o.position.y=P.y+9.82;o.translateX(-2.3);o.updateMatrix();lh.setMatrixAt(i,o.matrix);
+   o.position.set(P.x+Sd.x*4.6*sd,P.y+.07,P.z+Sd.z*4.6*sd);o.updateMatrix();pl.setMatrixAt(i,o.matrix)}
+  lp.castShadow=true;g.add(lp,lh,pl);NIGHT.push([lh,.75],[pl,.3*.75])}
  // 支柱: 下が太く上が細い白い柱と、桁を受ける腕(約140mごと)
  const cg=new T.CylinderGeometry(2.2,3.6,1,20),bg=new T.BoxGeometry(10,2.4,5);
  for(let i=0;i<24;i++){const [p,s]=FR[Math.round(i/24*NS)],gy=groundY(p.x,p.z),h=p.y-3.4-gy;if(h<20)continue;
