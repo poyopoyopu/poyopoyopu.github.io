@@ -211,6 +211,18 @@ const metro=item({p:1,y:2040,name:'臨海地下鉄',fact:'東京〜有明・東�
 const H2={x:3050,z:3650};H2.y=4.5;
 const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央防波堤の外側の埋立地で、太陽光の電気で水から水素をつくる施設(メガワット級)を計画し、2025年6月に東京電力ホールディングスを事業者に選んだ。動き出す時期はまだ発表されていない。海の森公園とは別の場所。2035年には臨海部へ水素をパイプラインで送る目標。施設の形・細かい位置・パイプの道すじは想定',lab:V(H2.x,H2.y+70,H2.z),view:vw(H2.x,0,H2.z,-550,420,-650)});
 (()=>{const g=h2.g,pm=new T.MeshStandardMaterial({color:C('#1b2a52'),roughness:.25,metalness:.4});
+ /* 太陽光パネルの面: 本物の野立てと同じく、1枚ずつのアルミ枠とセルの線、枚ごとのわずかな色むら */
+ pm.customProgramCacheKey=()=>'h2pv';pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPW;').replace('#include <project_vertex>','#include <project_vertex>\nvPW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPW;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {vec2 q=vec2(vPW.x/1.13,vPW.z/1.8);vec2 f=abs(fract(q)-.5);float w=max(fwidth(q.x),fwidth(q.y));float fr=mix(smoothstep(.44,.49,max(f.x,f.y)),.2,clamp(w*2.-.3,0.,1.));
+   vec2 id=floor(q);float h=fract(sin(dot(id,vec2(12.99,78.23)))*43758.55);float cl=mix(smoothstep(.45,.5,abs(fract(q.y*6.)-.5)),0.,clamp(w*12.-.5,0.,1.));
+   diffuseColor.rgb=mix(diffuseColor.rgb*(.9+.18*h)*(1.-cl*.3),vec3(.74,.76,.78),fr);metalnessFactor=mix(metalnessFactor,.8,fr);roughnessFactor=mix(roughnessFactor,.4,fr);}`)};
+ /* 敷地の外周のフェンス(高さ約2.4m、3mごとの支柱と金網)。危険物を扱う工場なので敷地を囲む(配置は想像) */
+ {const X0=H2.x-212,X1=H2.x+102,Z0=H2.z-72,Z1=H2.z+46,PT=[];for(const[ax,az,bx,bz]of[[X0,Z0,X1,Z0],[X1,Z0,X1,Z1],[X1,Z1,X0,Z1],[X0,Z1,X0,Z0]]){const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/3);for(let i=0;i<n;i++)PT.push([ax+(bx-ax)*i/n,az+(bz-az)*i/n])}
+  const pst=new T.InstancedMesh(new T.CylinderGeometry(.04,.04,2.4,5).translate(0,1.2,0),new T.MeshStandardMaterial({color:C('#8d9296'),roughness:.5,metalness:.6}),PT.length),Mf=new T.Matrix4();
+  PT.forEach(([x,z],i)=>pst.setMatrixAt(i,Mf.makeTranslation(x,H2.y,z)));g.add(pst);
+  const nm=new T.MeshStandardMaterial({color:C('#a4a9ad'),roughness:.6,metalness:.5,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false});
+  for(const[cx,cz,w,r]of[[(X0+X1)/2,Z0,X1-X0,0],[(X0+X1)/2,Z1,X1-X0,0],[X0,(Z0+Z1)/2,Z1-Z0,PI/2],[X1,(Z0+Z1)/2,Z1-Z0,PI/2]]){const p=new T.Mesh(new T.PlaneGeometry(w,2.2),nm);p.position.set(cx,H2.y+1.2,cz);p.rotation.y=r;g.add(p)}}
  const pg=new T.InstancedMesh(BX,pm,12),Mx=new T.Matrix4(),qq=new T.Quaternion().setFromAxisAngle(V(1,0,0),-.32);let k=0;
  for(let a=0;a<2;a++)for(let i=0;i<6;i++)pg.setMatrixAt(k++,Mx.compose(V(H2.x-150+a*115,H2.y+1.6,H2.z-60+i*14),qq,V(105,.4,8)));
  pg.castShadow=true;g.add(pg);
