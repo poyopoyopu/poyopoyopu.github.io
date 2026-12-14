@@ -208,7 +208,7 @@ const metro=item({p:1,y:2040,name:'臨海地下鉄',fact:'東京〜有明・東�
  const tube=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),n,4,6,false),glow(0x3fe0b0,.55));g.add(tube);
  const dash=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),n,1.6,6,false),glow(0xffffff,.5));g.add(dash);
  // 駅の出入口: 東京の地下鉄でよく見る形(ガラスの上屋の下に下り階段、横にエレベーターの塔、駅名の看板の柱)。寸法は都営・東京メトロの出入口の目安、デザインと色は未発表なので想定
- const SFONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif',mfM=new T.MeshStandardMaterial({vertexColors:true,metalness:.6,roughness:.4}),lmM=new T.MeshBasicMaterial({color:C('#fff1d6')}),mtk=[];
+ const mrs=[],SFONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif',mfM=new T.MeshStandardMaterial({vertexColors:true,metalness:.6,roughness:.4}),lmM=new T.MeshBasicMaterial({color:C('#fff1d6')}),mtk=[];
  for(const[nm,x,z]of ST){const y=groundY(x,z);let bi=0,bd=1e9;MR.forEach(([mx,mz],i)=>{const d=Math.hypot(mx-x,mz-z);if(d<bd){bd=d;bi=i}});const q0=MR[Math.max(0,bi-1)],q1=MR[Math.min(MR.length-1,bi+1)];const ry=Math.atan2(q1[0]-q0[0],q1[1]-q0[1]);
   const e=new T.Group();box(12,.25,6.5,M.conc,0,.12,0,0,e);box(7.6,.06,2.4,M.dark,-.6,.27,.4,0,e);// 床と、下り階段の口
   for(const sx of[-4.45,3.25])box(.08,.9,2.4,M.steel,sx,.75,.4,0,e);// 手すり
@@ -227,13 +227,13 @@ const metro=item({p:1,y:2040,name:'臨海地下鉄',fact:'東京〜有明・東�
    const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const fm=new T.MeshStandardMaterial({map:tx,emissiveMap:tx,emissive:C('#ffffff'),emissiveIntensity:.55,roughness:.4});
    const sg=new T.Mesh(new T.BoxGeometry(.9,2.25,.3),[M.steel,M.steel,M.steel,M.steel,fm,fm]);sg.position.set(-6,4.3,2.6);e.add(sg)}
   e.position.set(x,y,z);e.rotation.y=ry;g.add(e);
-  const r=new T.Mesh(new T.TorusGeometry(22,.7,6,48),glow(0x3fe0b0,.45));r.rotation.x=PI/2;r.position.set(x,y+.6,z);g.add(r);
+  const r=new T.Mesh(new T.TorusGeometry(22,.7,6,48),glow(0x3fe0b0,.45));r.rotation.x=PI/2;r.position.set(x,y+.6,z);g.add(r);mrs.push(r);
   // 乗り降りの人: 出入口の前と、周りの歩道(陸の上だけ)を行き来する
   const fx=Math.sin(ry),fz=Math.cos(ry),ex=x+fx*5-Math.cos(ry)*.6,ez=z+fz*5+Math.sin(ry)*.6,land=(px,pz)=>{const d=FUT.demH(px/10,pz/10);return d!=null&&isFinite(d)};
   if(land(ex,ez))mtk.push(crowd(g,26,p=>{let px=ex,pz=ez;for(let k=0;k<6;k++){const a=rnd()*PI*2,d=12+rnd()*30;const qx=ex+Math.cos(a)*d,qz=ez+Math.sin(a)*d;if(land(qx,qz)){px=qx;pz=qz;break}}
    const yy=Math.max(y,groundY(px,pz))+.27;return rnd()<.5?[ex,ez,px,pz,yy]:[px,pz,ex,ez,yy]}))}
  metro.extra=[...ST.map(([nm,x,z])=>[nm+'駅(推定)',V(x,groundY(x,z)+30,z)]),['勝どき・新築地・新銀座・東京へ',V(40,60,-2990)]];
- metro.tick=t=>{dash.material.opacity=.3+.25*Math.sin(t*3);for(const f of mtk)f(t)}})();
+ metro.tick=t=>{const nk=U.night.value;/* 昼は地図の線として控えめに、夜はくっきり */tube.material.opacity=.75*(.22+.33*nk);for(const r of mrs)r.material.opacity=.75*(.2+.25*nk);dash.material.opacity=(.3+.25*Math.sin(t*3))*(.5+.5*nk);for(const f of mtk)f(t)}})();
 const H2={x:3050,z:3650};H2.y=4.5;
 const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央防波堤の外側の埋立地で、太陽光の電気で水から水素をつくる施設(メガワット級)を計画し、2025年6月に東京電力ホールディングスを事業者に選んだ。動き出す時期はまだ発表されていない。海の森公園とは別の場所。2035年には臨海部へ水素をパイプラインで送る目標。施設の形・細かい位置・パイプの道すじは想定',lab:V(H2.x,H2.y+70,H2.z),view:vw(H2.x,0,H2.z,-550,420,-650)});
 (()=>{const g=h2.g,pm=new T.MeshStandardMaterial({color:C('#1b2a52'),roughness:.25,metalness:.4});
@@ -1111,7 +1111,7 @@ void main(){float r=length(vP)/uR;if(r>1.)discard;float d=length(vP-uHit);
   for(let i=0;i<NP;i++){const a=rnd()*PI*2,r=R+(rnd()-.3)*7,z=(rnd()-.5)*5,w=(rnd()<.5?1:-1)*(.03+rnd()*.06),cc=rnd()<.7?[.6,.92,1]:[1,.7,.92];pa.push([a,r,z,w]);pc.set(cc,i*3)}
   pp.set([0,R+1.8,0],NP*3);pc.set([1,.12,.08],NP*3);
   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));pg.setAttribute('color',new T.BufferAttribute(pc,3));
-  const pts=new T.Points(pg,new T.PointsMaterial({size:.9,map:dotTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;gg.add(pts);
+  const pts=new T.Points(pg,new T.PointsMaterial({size:.9,map:dotTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;gg.add(pts);NIGHT.push([pts,.9]);
   G.push({k,u,R,gg,rot,un,pa,pp,pc,pg,NP,sp:SPD(k),ids:lane.map((l,i)=>l[0]===k?i:-1).filter(i=>i>=0)});
   if(!first)first={P,S}});
  // 3つ連なる門の手前から、門のトンネルをのぞく視点
