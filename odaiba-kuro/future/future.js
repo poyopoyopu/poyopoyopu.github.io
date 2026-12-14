@@ -1049,7 +1049,7 @@ const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'お台場�
 })();
 // 空に浮かぶ島: 白い逆円錐の底と、上に庭と小さな塔。ゆっくり上下する
 const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに浮かぶ、庭のある島(想像)。底から淡い光を落とし、ゆっくり上下する',lab:V(250,520,-350),view:vw(300,380,-300,-700,120,700)});
-(()=>{const g=isle.g,IS=[];const hI=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},vnI=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=hI(i,j),b=hI(i+1,j),c=hI(i,j+1),d=hI(i+1,j+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.25,metalness:.35});
+(()=>{const g=isle.g,IS=[];let IGL=null;const hI=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},vnI=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let fx=x-i,fy=y-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=hI(i,j),b=hI(i+1,j),c=hI(i,j+1),d=hI(i+1,j+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.25,metalness:.35});
  /* 白い外装の雨だれ汚れ: 本物の白い建物と同じく、縦の筋と下ほど少しくすむ */
  wm.customProgramCacheKey=()=>'isleW';wm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <project_vertex>','#include <project_vertex>\nvWq=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;float hq(float x){return fract(sin(x*78.233)*43758.5453);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -1080,6 +1080,10 @@ const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに�
   const fh=r*.9,fw=new T.Mesh(new T.PlaneGeometry(3.2,fh,1,1),wfM);fw.position.set(Math.cos(ED)*(r+.9),-fh/2,Math.sin(ED)*(r+.9));fw.rotation.y=-ED+PI/2;e.add(fw);
   const cn=new T.Mesh(new T.ConeGeometry(r*.97,r*1.7,64,1,true).rotateX(PI),towerMat('#9bb6c6'));cn.position.y=-5-r*.85;e.add(cn);
   const cg=cn.geometry,pa=cg.attributes.position,at=[];for(let i=0;i<pa.count;i++){const x2=pa.getX(i),y2=pa.getY(i),z2=pa.getZ(i);at.push(Math.atan2(z2,x2)*r/3.6,y2+r*.85,(y2+r*.85)/(r*1.7))}cg.setAttribute('aT',new T.Float32BufferAttribute(at,3));
+  /* 縁の柵: 本物の屋上庭園・展望台と同じく、地面のきわに高さ1.2mのガラスの柵と金属の笠木、約2mごとの支柱 */
+  {const ey=hgt(r*.985,0);const gl=new T.Mesh(new T.CylinderGeometry(r*.985,r*.985,1.2,96,1,true),IGL||(IGL=new T.MeshStandardMaterial({color:C('#cfefff'),roughness:.05,metalness:.3,transparent:true,opacity:.25,depthWrite:false,side:T.DoubleSide})));gl.position.y=ey+.6;e.add(gl);
+   const hr=new T.Mesh(new T.TorusGeometry(r*.985,.07,4,96),M.steel);hr.rotation.x=PI/2;hr.position.y=ey+1.22;e.add(hr);
+   const NP=Math.round(PI*2*r/2),po=new T.InstancedMesh(new T.BoxGeometry(.06,1.2,.06),M.steel,NP),o3=new T.Object3D();for(let k=0;k<NP;k++){const a=k/NP*PI*2;o3.position.set(Math.cos(a)*r*.985,ey+.6,Math.sin(a)*r*.985);o3.rotation.y=-a;o3.updateMatrix();po.setMatrixAt(k,o3.matrix)}e.add(po)}
   const rim=new T.Mesh(new T.TorusGeometry(r+.6,.9,6,96),flowMat(0x9fe8ff,.2,50.));rim.rotation.x=PI/2;rim.position.y=-3;e.add(rim);
   const beam=new T.Mesh(new T.ConeGeometry(r*.5,y*.9,32,1,true),glow(0x9fe8ff,.06));beam.position.y=-5-r*1.7-y*.45+r*.85;e.add(beam);NIGHT.push([beam,.06*.75]);
   for(let k=0;k<3;k++){const a=k*2.1+r,d=r*.45;const tw=new T.Mesh(towerGeo({h:28+k*14,r:5+k,tw:PI*.4,taper:.4,crown:.25,seg:24,rows:20}),towerMat('#7d9db0',0,1));tw.position.set(Math.cos(a)*d,0,Math.sin(a)*d);e.add(tw)}
