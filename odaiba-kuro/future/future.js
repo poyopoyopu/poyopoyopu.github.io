@@ -1935,14 +1935,15 @@ const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場�
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(R0,3));
  S.forEach((a,k)=>geo.setAttribute('aS'+k,new T.Float32BufferAttribute(a,3)));K.forEach((a,k)=>geo.setAttribute('aK'+k,new T.Float32BufferAttribute(a,3)));
  geo.setAttribute('aW',new T.Float32BufferAttribute(W,1));geo.setAttribute('aD',new T.Float32BufferAttribute(SD,1));geo.setAttribute('aFC',new T.Float32BufferAttribute(FC,3));
- const uA={value:0},uB={value:0},uF={value:0},uX={value:1},uL={value:0},uFd={value:1},uBn={value:0},uPx2={value:800};
- const mat=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uA,uB,uF,uX,uL,uFd,uBn,uPx:uPx2},transparent:true,depthWrite:false,
-  vertexShader:`uniform float uT,uA,uB,uF,uX,uL,uFd,uBn,uPx,uN;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3,aFC;attribute float aW,aD;varying vec3 vC;varying float vL;
+// v108→v109: ページの霧あわせ(3秒ごと)が「uF」という名前の値を書きかえるため、一瞬まえの絵が出ていた。名前を uMx に変えて直した
+ const uA={value:0},uB={value:0},uMx={value:0},uX={value:1},uL={value:0},uFd={value:1},uBn={value:0},uPx2={value:800};
+ const mat=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uA,uB,uMx,uX,uL,uFd,uBn,uPx:uPx2},transparent:true,depthWrite:false,
+  vertexShader:`uniform float uT,uA,uB,uMx,uX,uL,uFd,uBn,uPx,uN;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3,aFC;attribute float aW,aD;varying vec3 vC;varying float vL;
    vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*3.,100.+(aD-.5)*12.,position.z*3.);if(i<2.5)return aS0;if(i<3.5)return aS1;
     if(i<4.5){vec3 p=aS2;float f=sin(uT*1.9);p.y+=f*${(28*SC).toFixed(1)}*pow(abs(aW),1.2);p.x*=1.-.07*abs(f)*abs(aW);return p;}
     vec3 p=aFC+(aS3-aFC)*uX;p.y-=${(14*SC).toFixed(1)}*uX*uX*uX;return p;}
    vec3 K(float i){if(i<1.5)return vec3(.5,.52,.55);if(i<2.5)return aK0;if(i<3.5)return aK1;if(i<4.5)return aK2;return mix(aK3,aK3.yzx*1.05,uBn);}
-   void main(){float f=smoothstep(0.,1.,clamp(uF*1.4-aD*.4,0.,1.));vec3 a=P(uA),b=P(uB),p=mix(a,b,f);float air=step(.5,max(uA,uB));
+   void main(){float f=smoothstep(0.,1.,clamp(uMx*1.4-aD*.4,0.,1.));vec3 a=P(uA),b=P(uB),p=mix(a,b,f);float air=step(.5,max(uA,uB));
     p.y+=sin(f*3.1416)*min(distance(a,b)*.12,40.)*air;
     p+=vec3(sin(uT*.45+aD*40.),sin(uT*.6+aD*23.),0.)*.6*air;
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
@@ -1955,16 +1956,16 @@ const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場�
  // 時間割(150秒): 離陸→富士山→大波→ユリカモメ→花火(2回)→集まる→着陸→甲板で休む
  const TL=[[0,0,1,12],[12,1,2,8],[40,2,3,8],[66,3,4,8],[94,4,5,6],[124,5,1,8],[132,1,0,12],[144,0,0,1]];
  drone.tick=t=>{uPx2.value=FUT.R.domElement.height||800;const nt=U.night.value;
-  if(nt<.5){uA.value=0;uB.value=0;uF.value=0;uL.value=0;return}
+  if(nt<.5){uA.value=0;uB.value=0;uMx.value=0;uL.value=0;return}
   const q=t%150;let s=TL[0];for(const e of TL)if(q>=e[0])s=e;
-  uA.value=s[1];uB.value=s[2];uF.value=Math.min(1,(q-s[0])/s[3]);
+  uA.value=s[1];uB.value=s[2];uMx.value=Math.min(1,(q-s[0])/s[3]);
   // 花火: まん中に集まってから2回ひらく(ひらいて垂れながら暗くなり、また集まる。2回目は色が変わる)
   uX.value=1;uFd.value=1;
   if(s[2]===5){const b=q-94;if(b<6){uX.value=.04;uBn.value=0}else{const c=((b-6)%12)/12;uBn.value=b>=18?1:0;
     uX.value=c<.85?.04+.96*(1-Math.pow(1-Math.min(1,c/.28),3)):.04+.96*(1-sm((c-.85)/.15));uFd.value=c<.5?1:c<.85?1-.82*sm((c-.5)/.35):.18+.82*sm((c-.85)/.15)}}
   else if(s[1]===5)uX.value=.04;
   // 甲板で休んでいるときは灯りを弱く、離陸はゆっくり明るく
-  const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uF.value*2):1)*.95:.25);
+  const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uMx.value*2):1)*.95:.25);
  };
 })();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
