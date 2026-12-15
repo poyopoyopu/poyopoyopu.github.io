@@ -2500,7 +2500,7 @@ window.FUTF=(dtIn,tIn)=>{
  for(const[p,o,bl]of NIGHT){const a=o*sm((n-.25)/.4);p.material.opacity=bl?a*(Math.sin(t*3.1)>0?1:.15):a}
  // 名札
  const w=innerWidth,h=innerHeight,used=[];
- for(const L of LABS){camM.copy(cam.position).multiplyScalar(10);let on=L.show()&&camM.distanceTo(L.p)<L.near;let x=0,y=0;
+ for(const L of LABS){camM.copy(cam.position).multiplyScalar(10);let on=!FUT.labOff&&L.show()&&camM.distanceTo(L.p)<L.near;let x=0,y=0;
   if(on){tmp.copy(L.p).multiplyScalar(.1).project(cam);x=(tmp.x*.5+.5)*w;y=(-tmp.y*.5+.5)*h;on=tmp.z<1&&x>-40&&x<w+40&&y>0&&y<h+30;}
   if(on){const r=[x-L.w/2,y-26,x+L.w/2,y];for(const u of used)if(r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]){on=false;break}if(on)used.push(r)}
   if(!on){if(L.el.style.display!=='none')L.el.style.display='none';continue}
@@ -2508,6 +2508,8 @@ window.FUTF=(dtIn,tIn)=>{
 };
 
 /* ---------- はじめ: 地図モードにして、今の街から ---------- */
+// v109: 「名前を消す」で未来の名札も消す(はじめは出しておき、ボタンで消す/出すに合わせる)
+{const lb=$('#maplab');if(lb)lb.addEventListener('click',()=>{FUT.labOff=!MAP.lab})}
 {const b=$('#mapbtn');if(b&&!MAP.on)b.click();FUT.S.override=2026.9;render();
  const v=viewTo(MODES[0].view);cam.position.copy(v[0]);ctl.target.copy(v[1]);ctl.update()}
 
