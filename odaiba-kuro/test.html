@@ -690,7 +690,7 @@ async function loadCity(){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('bid',new THREE.BufferAttribute(B,1));g.setIndex(new THREE.BufferAttribute(I,1));
  const H=Math.ceil(nb/1024),tex=new Float32Array(1024*H*4);tex.set(BI);
  // 船の科学館 本館(PLATEAU、建物番号116)と船首側の付属棟(138)、南側の丸い低い建物(140、屋外展示の施設とみられる):2024年2月から解体、2025年夏には更地(日経・Wikipedia)。データには終わりの年が無いので、ここで2025年に消す(v56)
- tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;tex[140*4+1]=2025.0;tex[134*4+1]=2025.0;tex[136*4]=1e5;tex[120*4]=1e5;tex[137*4]=1e5;tex[143*4]=1e5;const tex0=tex.slice();
+ tex[116*4+1]=2025.0;tex[138*4+1]=2025.0;tex[140*4+1]=2025.0;tex[134*4+1]=2025.0;tex[136*4]=1e5;tex[120*4]=1e5;tex[137*4]=1e5;tex[143*4]=1e5;/* v139:有明コロシアムの屋根2枚(建物1222・1322)は、開け閉めできる屋根がついた1991年から(都の報告書)。データの年(1996・2002年)を直す */tex[1222*4]=1991;tex[1322*4]=1991;const tex0=tex.slice();
  if(!Q.has('nolod2'))await loadLod2(tex,tex0,H).catch(e=>console.error('lod2',e));const dt=new THREE.DataTexture(tex,1024,H,THREE.RGBAFormat,THREE.FloatType);dt.needsUpdate=true;if(!Q.has('nolod2')&&tMat)loadLod2b(tex,dt).catch(e=>console.error('lod2b',e));
  bMat=new THREE.ShaderMaterial({defines:OFF('nowin')?{NOWIN:1}:{},uniforms:Object.assign({},AERU,{uUBG:{value:0},uDay:DAY,uB:{value:dt},uY:{value:S.shown},uT:{value:0},uF:{value:FOG},uFog:{value:BG}}),vertexShader:bVS,fragmentShader:bFS});
  const mesh=new THREE.Mesh(g,bMat);mesh.frustumCulled=false;city.add(mesh);
@@ -767,7 +767,7 @@ async function loadLod2(tex,tex0,H){
  const dt0=new THREE.DataTexture(tex0,1024,H,THREE.RGBAFormat,THREE.FloatType);dt0.needsUpdate=true;
  tMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uWh:{value:Q.has('oldwhite')?0:1},uNP:{value:Q.has('nophoto')?1:0},map:{value:null},uSY:{value:-1e4},uNW:{value:0},uP0:{value:0},uBK:{value:0},uW:{value:0},uGlow:{value:0},uRd:{value:0},uYB:{value:0},uAT:{value:0},uTr:{value:0},uB:{value:dt0},uY:{value:S.shown},uF:{value:FOG},uFog:{value:BG},uDay:DAY},
   vertexShader:`precision highp float;precision highp sampler2D;uniform sampler2D uB;uniform float uY,uSY;attribute float _bid;varying vec2 vUv;varying vec3 vW;varying float vG,vB;
-void main(){vUv=uv;vB=_bid;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{float sy=_bid<-2.5?1989.6:(_bid<-1.5?2002.8:uSY);g=smoothstep(sy-.25,sy+.85,uY);}
+void main(){vUv=uv;vB=_bid;vec3 w=(modelMatrix*vec4(position,1.)).xyz;float g=1.,z0=0.;if(_bid>-.5){int i=int(_bid+.5);vec4 d=texelFetch(uB,ivec2(i%1024,i/1024),0);g=smoothstep(d.x-.25,d.x+.85,uY)*(1.-smoothstep(d.y,d.y+.25,uY));z0=d.z;}else{float sy=_bid<-3.5?1987.:_bid<-2.5?1989.6:(_bid<-1.5?2002.8:uSY);g=smoothstep(sy-.25,sy+.85,uY);}
 w.y=z0+(w.y-z0)*g;vW=w;vG=g;if(g<.03){gl_Position=vec4(0.,0.,2.,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader:`precision highp float;`+AERGL+`uniform sampler2D map;uniform float uNP,uF,uP0,uBK,uW,uGlow,uNW,uRd,uAT,uTr,uYB,uWh;uniform vec3 uFog;varying vec2 vUv;varying vec3 vW;varying float vG,vB;
 uniform float uSN;uniform vec4 uSA[16],uSB[16],uSC[16],uSD[16];bool stCut(vec3 p,float X,float Y0){for(int i=0;i<16;i++){if(float(i)>=uSN)break;vec4 a=uSA[i];vec2 d=p.xz-a.xy;if(dot(d,d)>49.)continue;vec4 b=uSB[i],c=uSC[i];float s=dot(d,a.zw);if(s<b.x-X||s>b.y+X)continue;float o=dot(d,vec2(-a.w,a.z))-(c.w+b.z*s+b.w*s*s);vec4 e=uSD[i];if(o<e.x||o>e.y)continue;float dy=p.y-(c.x+c.y*s+c.z*s*s);if(dy>Y0&&dy<e.z)return true;}return false;}
@@ -831,9 +831,11 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*mix(.9,.65,uWh)));gl
  /* v125:お台場海浜公園の浜の前の海に浮かんでいた白い箱2つ(建物543番・555番、高さ約6mの無地の箱)を消して、都の航空写真(2023年春)に写っている本当の位置と形で作り直す(船着場の浮き桟橋と、その西の台船2隻) */if(!Q.has('no125')){let n=0;gl.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||!o.geometry.attributes._bid)return;const Bd=o.geometry.attributes._bid,I=o.geometry.index.array,K=[];for(let t=0;t<I.length;t+=3){const b=Math.round(Bd.getX(I[t]));if(b===543||b===555){n++;continue}K.push(I[t],I[t+1],I[t+2])}if(K.length<I.length)o.geometry.setIndex(K)});window.BH125CUT=n}
 }
 // 周辺9メッシュ(台場・青海・有明の周り、PLATEAU 2025年度LOD2テクスチャ)。中心の後に裏で読む(2026-12-09)
+/* v139:有明コロシアム本体(番号のない面、中心から約90m以内)は年の決まりがなく、1987年より前でも出ていた。完成した1987年から出す(_bid -4) */
+function colYr(sc){sc.updateMatrixWorld(true);const v=new THREE.Vector3();sc.traverse(o=>{if(!o.isMesh)return;const b=o.geometry.attributes._bid,P=o.geometry.attributes.position;if(!b)return;let n=0;for(let i=0;i<b.count;i++){if(Math.round(b.getX(i))!==-1)continue;v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(Math.hypot(v.x-118.2,v.z+55.7)<9){b.setX(i,-4);n++}}if(n)b.needsUpdate=true})}
 async function loadLod2b(tex,dt){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();fixBid(gl.scene,BIDFIX.lod2b);
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2b.glb?v=34');const seen=new Set();fixBid(gl.scene,BIDFIX.lod2b);colYr(gl.scene);
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uBK={value:1};m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(b.getX(i))});
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;city.add(gl.scene);window.LOD2B=gl.scene;
@@ -848,7 +850,7 @@ async function loadLod2b(tex,dt){
 // 読めたら、lod2bのうち同じ建物(同じ番号、番号のない面はメッシュの範囲)の面を消して入れ替える。明るさのカーブはlod2-brightと同じ
 async function loadLod2f(tex,dt,gb){
  const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
- const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2f.glb?v=66n');const seen=new Set();
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);qL(ld);const gl=await ld.loadAsync('lod2f.glb?v=66n');colYr(gl.scene);const seen=new Set();
  let pg0=true;gl.scene.traverse(o=>{if(!o.isMesh)return;const m=tMat.clone();m.uniforms.uBK={value:1};m.uniforms.uP0={value:pg0?1:0};pg0=false;m.uniforms.map.value=o.material.map;m.uniforms.uB=tMat.uniforms.uB;m.uniforms.uY=tMat.uniforms.uY;m.uniforms.uDay=DAY;{const mp=o.material.map;mp.onUpdate=()=>{if(mp.image&&mp.image.close)mp.image.close();mp.onUpdate=null}}o.material.map.colorSpace=THREE.SRGBColorSpace;o.material.map.anisotropy=4;o.material.dispose();o.material=m;o.frustumCulled=true;
   const b=o.geometry.attributes._bid;if(b)for(let i=0;i<b.count;i++)seen.add(Math.round(b.getX(i)))});
  seen.forEach(i=>{if(i>=0)tex[i*4+1]=-1e4});dt.needsUpdate=true;
