@@ -1576,47 +1576,77 @@ function crowd(g,n,pick){
  for(const it of[sft,spire])for(const ms of[...it.g.children])if(ms.isMesh&&ms.geometry.userData.tw){const o=ms.geometry.userData.tw;const R=o.r*(1+(o.la||0))*Math.max(1,o.asp||1)*((o.sq||2)>2.5?1.25:1.08)+3;
   const lb=new T.Mesh(new T.CylinderGeometry(R,R,9,48,1,true),lm);lb.position.set(ms.position.x,ms.position.y+4.5,ms.position.z);it.g.add(lb);
   const cp=new T.Mesh(new T.CylinderGeometry(R+5,R+5,.6,48),M.steel);cp.position.set(ms.position.x,ms.position.y+9.3,ms.position.z);it.g.add(cp)}})();
-/* v97: 空いたクルーズターミナルに未来の大型客船(想像)。岸壁の位置は都の航空写真(2023年春)の桟橋の西の面(約430m、先のドルフィンまで)。
-   大きさは今いちばん大きい客船(全長約365m)より少し大きい全長約400m・幅約56m。煙突はなく、屋根の太陽光パネルと、たためる3枚の硬い帆(表面も太陽光パネル)を持つ形は、
-   ノルウェーの船会社が2023年に発表した2030年ごろの帆と太陽光の客船の構想を参考にした(想像)。ふだんは着岸、ときどき帆を上げて南へ出港し、また戻って向きを変えて着く(約16分で一回り) */
-const cship=item({p:2,y:2050,noScale:true,name:'未来の大型客船',fact:'クルーズターミナルの岸壁に着く、未来の大型客船(想像)。全長約400m・幅約56mで、今いちばん大きい客船(全長約365m)より少し大きい。煙突はなく、水素と電池で静かに走る。屋根の上に太陽光パネル、背中にたためる3枚の硬い帆(表面も太陽光パネル)。形はノルウェーの船会社が2030年ごろの実現を目指して発表した、帆と太陽光の客船の構想を参考にした。ふだんは岸壁に着いていて、ときどき帆を上げて南へ出港し、しばらくすると戻ってくる。夜は客室の窓明かりと航海灯(左が赤・右が緑・マストと船尾が白)',lab:V(-430,95,1470),view:vw(-430,30,1470,-620,170,240)});
+/* v97→v104: 空いたクルーズターミナルに未来の大型客船(想像)。岸壁の位置は都の航空写真(2023年春)の桟橋の西の面(約430m、先のドルフィンまで)。
+   v104で今の客船の延長(箱の甲板・窓の帯)をやめ、三胴船(真ん中の船体+左右の細い船体)に。上はひとつながりのガラスの殻で、白い斜めの骨、屋根は太陽光、背に3枚の翼の帆。
+   全長約400m・幅約81m(想像)。実在の大きな三胴船は全長約127m(Benchijigua Express、2005年)。ふだんは着岸、ときどき帆を上げて南へ出港し、また戻って向きを変えて着く(約16分で一回り) */
+const cship=item({p:2,y:2050,noScale:true,name:'未来の大型客船',fact:'クルーズターミナルの岸壁に着く、未来の大型客船(想像)。真ん中の細長い船体の左右に、もう1本ずつ細い船体を翼のような梁でつないだ三胴船(トリマラン)。上はひとつながりのガラスの殻で包み、白い斜めの骨が走る。全長約400m・幅約81m。実在の大きな三胴船は全長約127mのフェリー(2005年就航)なので、その3倍ほどの想像の船。煙突はなく、水素と電池で静かに走る。殻の屋根は太陽光パネル、背中に翼の形の帆が3枚。ふだんは岸壁に着いていて、ときどき帆を上げて南へ出港し、しばらくすると戻ってくる。夜はガラスの中の明かり、喫水線の水色の光、航海灯(左が赤・右が緑・マストと船尾が白)',lab:V(-430,95,1470),view:vw(-430,30,1470,-620,170,240)});
 (()=>{const g=cship.g,s=new T.Group();g.add(s);let sd=97;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
  const qA=[-552.8,1294.9],qB=[-350.9,1599.7],QL=Math.hypot(qB[0]-qA[0],qB[1]-qA[1]),Ux=(qB[0]-qA[0])/QL,Uz=(qB[1]-qA[1])/QL,Nx=-Uz,Nz=Ux,MX=(qA[0]+qB[0])/2+Ux*20,MZ=(qA[1]+qB[1])/2+Uz*20;
- const HL=200,HB=28;
- const sh=(hb,xs,xt,xb)=>{const S=new T.Shape();S.moveTo(xs+4,-hb);S.quadraticCurveTo(xs-1,-hb,xs-1,-hb*.55);S.lineTo(xs-1,hb*.55);S.quadraticCurveTo(xs-1,hb,xs+4,hb);S.lineTo(xt,hb);S.quadraticCurveTo(xt+(xb-xt)*.72,hb*.9,xb,0);S.quadraticCurveTo(xt+(xb-xt)*.72,-hb*.9,xt,-hb);S.closePath();return S};
- const ex=(S,y0,y1)=>{const e=new T.ExtrudeGeometry(S,{depth:y1-y0,bevelEnabled:false,curveSegments:10});e.rotateX(-PI/2);e.translate(0,y0,0);return e};
- // 船体: 白、水ぎわは紺、上の縁に淡い青の線
- const hull=new T.Mesh(mergeC([[ex(sh(HB,-HL,95,HL),-7,1.5),'#1b2b44'],[ex(sh(HB+.05,-HL,95,HL),1.5,16.4),'#f3f5f6'],[ex(sh(HB+.15,-HL+.3,95,HL+.2),16.4,17),'#8fb3cc']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.15}));hull.castShadow=true;s.add(hull);
- // 客室の胴(上から見ると後ろが四角、前が丸いガラスの展望室)
- const cs=new T.Shape();cs.moveTo(-190,-26);cs.lineTo(92,-26);cs.absellipse(92,0,30,26,-PI/2,PI/2,false);cs.lineTo(-190,26);cs.closePath();
- const wht=new T.MeshStandardMaterial({color:C('#eef1f3'),roughness:.4,metalness:.1}),dk=new T.MeshStandardMaterial({color:C('#1d2833'),roughness:.12,metalness:.6});
- const core=new T.Mesh(ex(cs,17,62),wht);core.castShadow=true;s.add(core);
- const ns=new T.Shape();ns.moveTo(92,-26.3);ns.absellipse(92,0,30.3,26.3,-PI/2,PI/2,false);ns.closePath();
- const nose=new T.MeshStandardMaterial({color:C('#22303c'),roughness:.08,metalness:.7,emissive:C('#ffcf8a'),emissiveIntensity:0});s.add(new T.Mesh(ex(ns,20,58),nose));
- {const n2=new T.Shape();n2.moveTo(92,-26.5);n2.absellipse(92,0,30.5,26.5,-PI/2,PI/2,false);n2.closePath();for(let y=23;y<58;y+=6)s.add(new T.Mesh(ex(n2,y,y+.35),wht))}// 展望室のガラスの床の線
- // 側面: バルコニーの並ぶ客室(15層)。昼はガラスと白い手すり、夜は窓が灯る
- const tex=(night)=>{const c=document.createElement('canvas');c.width=2048;c.height=512;const x=c.getContext('2d');x.fillStyle=night?'#000':'#e9edf0';x.fillRect(0,0,2048,512);
-  for(let r=0;r<15;r++){const y0=r*34.13;if(night){for(let i=0;i<70;i++)if(rn()<.55){x.fillStyle=rn()<.7?'#ffd39a':'#fff1d6';x.fillRect(i*29.26+4,y0+9,21,15)}}
-   else{x.fillStyle='#46525e';x.fillRect(0,y0+7,2048,18);x.fillStyle='#9fb4c2';x.fillRect(0,y0+18,2048,9);x.fillStyle='#f4f6f7';for(let i=0;i<=70;i++)x.fillRect(i*29.26-1,y0+5,3,23)}}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
- const sideM=new T.MeshStandardMaterial({map:tex(false),roughness:.35,metalness:.1}),nwM=new T.MeshBasicMaterial({map:tex(true),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});
- const nw=new T.Group();for(const sg of[-1,1]){const a=new T.Mesh(new T.PlaneGeometry(280,44),sideM);a.position.set(-50,39.5,sg*26.06);a.rotation.y=sg>0?0:PI;s.add(a);
-  const b=new T.Mesh(new T.PlaneGeometry(280,44),nwM);b.position.set(-50,39.5,sg*26.15);b.rotation.y=sg>0?0:PI;nw.add(b)}s.add(nw);NIGHT.push([{material:nwM},.9]);
- // 船体の上の方のガラスの散歩道、救命ボートの列(オレンジ)
- box(280,3,HB*2+.3,dk,-55,11.5,0,0,s);
- {const n=17,ib=new T.InstancedMesh(new T.BoxGeometry(10,3,3.2),new T.MeshStandardMaterial({color:C('#f08a24'),roughness:.5}),n*2),o=new T.Object3D();let k=0;for(let i=0;i<n;i++)for(const sg of[-1,1]){o.position.set(-170+i*14,19,sg*26.6);o.updateMatrix();ib.setMatrixAt(k++,o.matrix)}s.add(ib)}
- // 屋上: 一段引っ込んだ上の甲板、黒いガラスの帯、太陽光パネル、前のプール、操舵室とマスト
- box(200,4,40,wht,-40,64,0,0,s);box(200.3,1.6,40.3,dk,-40,64.6,0,0,s);
- box(180,.4,34,new T.MeshStandardMaterial({color:C('#1f3352'),roughness:.25,metalness:.55}),-45,66.2,0,0,s);
- box(42,.2,46,new T.MeshStandardMaterial({color:C('#b89a74'),roughness:.8}),76,62.1,0,0,s);box(24,.3,18,new T.MeshStandardMaterial({color:C('#3fb6c8'),roughness:.1,metalness:.2}),74,62.2,0,0,s);
- box(9,4,60,dk,86,54,0,0,s);box(9.6,.6,60.6,wht,86,56.3,0,0,s);box(1,18,1,M.steel,84,71,0,0,s);
- // たためる硬い帆3枚(着岸中は低く、出港すると高さ約58mまで上がる)
- const sailG=mergeC([[new T.BoxGeometry(20,1,2.4).translate(0,.5,0),'#22364d'],[new T.BoxGeometry(.6,1,2.6).translate(-10,.5,0),'#eef1f3'],[new T.BoxGeometry(.6,1,2.6).translate(10,.5,0),'#eef1f3']]);
- const sailM=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.5}),SL=[];
- for(const x of[-120,-55,10]){const sg=new T.Group();sg.position.set(x,66.4,0);const b=new T.Mesh(sailG,sailM);b.castShadow=true;const cap=new T.Mesh(new T.BoxGeometry(20.6,.6,3),wht);sg.add(b,cap);s.add(sg);SL.push([sg,b,cap])}
- // 航海灯: マストの白、左舷の赤・右舷の緑(操舵室の両端)、船尾の白
- const nav=new T.Mesh(mergeC([[new T.BoxGeometry(1.4,1.4,1.4).translate(84,80.8,0),'#ffffff'],[new T.BoxGeometry(1.2,1.2,1.2).translate(86,55,-30.8),'#ff2a1a'],[new T.BoxGeometry(1.2,1.2,1.2).translate(86,55,30.8),'#22ff6a'],[new T.BoxGeometry(1.4,1.4,1.4).translate(-201,20,0),'#ffffff']]),
+ // v104: 作り直し。今の客船の延長ではなく、三胴船(トリマラン: 細長い本体の両わきに小さな船体)。上は流線形の一枚のガラスの殻、白い骨が斜めに流れる。
+ // 本物の大型の三胴船は全長約127mの高速フェリーまで(オーストラリアの造船所が2005年に建造)。この全長約400mは想像
+ const HL=200,Q0=44;
+ const ss=(t,n)=>Math.sign(t)*Math.pow(Math.abs(t),2/n);
+ // 断面を並べて船の形を作る(sec(x)→[半幅,下のy,上のy,上の丸さ,下の丸さ])
+ const loft=(x0,x1,ns,na,sec,zc)=>{const P=[],I=[];for(let i=0;i<=ns;i++){const x=x0+(x1-x0)*(.5-.5*Math.cos(PI*i/ns)),[w,y0,y1,nt,nb]=sec(x),yc=(y0+y1)/2,hh=(y1-y0)/2;
+   for(let j=0;j<=na;j++){const a=j/na*PI*2,c=Math.cos(a),sn=Math.sin(a);P.push(x,yc+hh*ss(sn,sn>0?nt:nb),(zc||0)+w*ss(c,sn>0?nt:nb))}}
+  for(let i=0;i<ns;i++)for(let j=0;j<na;j++){const q=i*(na+1)+j;I.push(q,q+na+1,q+1,q+1,q+na+1,q+na+2)}
+  for(const[i,sg]of[[0,-1],[ns,1]]){const b=P.length/3,[w,y0,y1]=sec(x0+(x1-x0)*(i?1:0));P.push(i?x1:x0,(y0+y1)/2,zc||0);
+   for(let j=0;j<=na;j++){const k=(i*(na+1)+j)*3;P.push(P[k],P[k+1],P[k+2])}
+   for(let j=0;j<na;j++)sg>0?I.push(b,b+2+j,b+1+j):I.push(b,b+1+j,b+2+j)}
+  const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setIndex(I);e.computeVertexNormals();return e};
+ const sm2=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+ // 本体の船体: 細く、船首は波を切る鋭い形(先が少し下がる)
+ const hullW=x=>x<-185?14+3*sm2(-200,-185,x):x<50?17:17*Math.pow(Math.max(0,1-Math.pow((x-50)/150,2.2)),.62)+.3;
+ const deckY=x=>16+3.5*sm2(60,190,x)-2.5*sm2(185,200,x);
+ const hullG=loft(-200,200,72,28,x=>[hullW(x),-7+4*sm2(120,200,x),deckY(x),5,2.6]);
+ // 両わきの小さな船体と、本体をつなぐ翼の形の橋
+ const amaW=x=>4.6*Math.pow(Math.max(0,1-Math.pow(Math.abs(x+55)/105,2.4)),.55)+.2;
+ const amaG=[-1,1].map(sg=>loft(-160,50,40,16,x=>[amaW(x),-5,8+2*sm2(0,50,x),4,2.4],sg*36));
+ const wingS=new T.Shape();wingS.moveTo(-22,0);wingS.bezierCurveTo(-18,3.2,8,3.6,20,.8);wingS.lineTo(20,-.6);wingS.bezierCurveTo(8,-2.2,-18,-2,-22,0);
+ const wingG=[-120,-35,25].map(x=>{const e=new T.ExtrudeGeometry(wingS,{depth:72,bevelEnabled:false,curveSegments:8});e.translate(x,9,-36);return e});
+ // 船の材料: 白い船体、水ぎわの下は紺。水ぎわと甲板の縁に細い光の線(夜に灯る)
+ const hullM=new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.32,metalness:.2});hullM.extensions={derivatives:true};hullM.customProgramCacheKey=()=>'shipH';
+ hullM.onBeforeCompile=sh=>{sh.uniforms.uNight=U.night;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;uniform float uNight;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   {float y=vL.y;float bt=1.-smoothstep(.9,1.3,y);diffuseColor.rgb=mix(vec3(.93,.95,.96),vec3(.07,.13,.22),bt);
+    float wl=smoothstep(1.7,2.,y)*(1.-smoothstep(2.4,2.7,y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.62,.68),wl);metalnessFactor=mix(metalnessFactor,.8,wl);roughnessFactor=mix(roughnessFactor,.15,wl);
+    totalEmissiveRadiance+=uNight*wl*vec3(.35,.8,1.)*.75;}`)};
+ // 上のガラスの殻: 後ろから前へ背の高さが流れるように変わる一枚の形(高さは水面から最大約72m)
+ const topY=x=>{const u=(x+192)/350;return 22+36*sm2(0,.3,u)-38*Math.pow(sm2(.36,1,u),1.15)};
+ const shW=x=>{const u=(x+192)/350;return 19+5*sm2(0,.15,u)-5*Math.pow(sm2(.6,1,u),1.4)-13*Math.pow(sm2(.85,1,u),2)};
+ const shellG=loft(-192,158,80,40,x=>[shW(x),13,topY(x),2.3,9]);
+ const skinM=new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.1,metalness:.75,envMapIntensity:1.2});skinM.extensions={derivatives:true};skinM.customProgramCacheKey=()=>'shipS';
+ skinM.onBeforeCompile=sh=>{sh.uniforms.uNight=U.night;sh.uniforms.uT=U.time;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL,vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;vNo=normal;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL,vNo;uniform float uNight,uT;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   {vec3 L=vL;float up=smoothstep(.62,.8,normalize(vNo).y);
+    /* 白い骨: 後ろへ流れる斜めの線(船首のまわりは骨を消して操舵室の黒いガラス) */
+    float f=(L.x+L.y*1.25-abs(L.z)*.35)/17.,d=abs(fract(f-.5)-.5),fw=fwidth(f);float rib=(1.-smoothstep(.045,.045+fw*1.5,d))*(1.-smoothstep(105.,125.,L.x));
+    float fl=L.y/3.4,fy=fract(fl),slab=smoothstep(.0,.08,fy)*(1.-smoothstep(.16,.24,fy))*(1.-clamp(fwidth(fl)*2.-.5,0.,1.));
+    vec3 glass=vec3(.13,.21,.29)*(1.+slab*.35);
+    /* 屋根の太陽光パネル */
+    vec2 sc=vec2(L.x/2.2,L.z/1.6);vec2 sg=abs(fract(sc)-.5);float grid=1.-smoothstep(.44,.48,max(sg.x,sg.y));vec3 sol=mix(vec3(.5,.55,.6),vec3(.06,.1,.2),grid);
+    vec3 col=mix(mix(glass,sol,up),vec3(.94,.96,.97),rib);diffuseColor.rgb=col;
+    metalnessFactor=mix(mix(.75,.5,up),.2,rib);roughnessFactor=mix(mix(.08,.22,up),.35,rib);
+    vec2 cell=floor(vec2(L.x/2.8,fl));float rr=hs(cell),lit=step(.5,rr)*(1.-rib)*(1.-up)*(1.-slab)*(1.-smoothstep(100.,120.,L.x));
+    totalEmissiveRadiance+=uNight*(lit*mix(vec3(1.,.8,.56),vec3(.9,.95,1.),step(.85,rr))*(.12+rr*.18)+rib*vec3(.4,.85,1.)*.2*(1.-up)+up*grid*vec3(.2,.4,.8)*.04);
+    totalEmissiveRadiance+=(1.-uNight)*lit*.015;}`)};
+ const hull=new T.Mesh(mergeGeometries([hullG,...amaG,...wingG.map(e=>{e.deleteAttribute('uv');return e.toNonIndexed()}).map(e=>e)].map(e=>e.index?e.toNonIndexed():e)),hullM);hull.castShadow=true;s.add(hull);
+ const shell=new T.Mesh(shellG,skinM);shell.castShadow=true;s.add(shell);
+ // 船尾の木の甲板(殻の後ろの低い所)
+ const wood=new T.MeshStandardMaterial({color:C('#b08a62'),roughness:.8}),grn=new T.MeshStandardMaterial({color:C('#4f7a46'),roughness:.9}),wht=new T.MeshStandardMaterial({color:C('#eef1f3'),roughness:.35,metalness:.15});
+ box(9,.4,26,wood,-196,16.2,0,0,s);box(.4,1.1,27,wht,-200.2,16.9,0,0,s);for(const z of[-9,9])box(3,2.2,3,grn,-195,17.4,z,0,s);
+ // たためる硬い帆3枚: 翼の形の断面、上へ細く後ろへ流れる。表面は太陽光パネル、前の縁は白(着岸中は低く、出港すると高さ約58mまで上がる)
+ const foil=new T.Shape();foil.moveTo(-9,0);foil.bezierCurveTo(-9,2.6,-3,3,13,0);foil.bezierCurveTo(-3,-3,-9,-2.6,-9,0);
+ const fe=new T.ExtrudeGeometry(foil,{depth:1,bevelEnabled:false,curveSegments:10});fe.rotateX(-PI/2);
+ {const p=fe.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=1-.45*y;p.setX(i,-4+(p.getX(i)+4)*k-7*y);p.setZ(i,p.getZ(i)*k)}fe.deleteAttribute('uv');fe.computeVertexNormals()}
+ const le=new T.CylinderGeometry(.9,.9,1,8).translate(0,.5,0);{const p=le.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=1-.45*y;p.setX(i,-4+(-8.6+4)*k-7*y+p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}le.deleteAttribute('uv');le.computeVertexNormals()}
+ const sailG=mergeC([[fe,'#1f3655'],[le,'#f2f4f5']]),sailM=new T.MeshStandardMaterial({vertexColors:true,roughness:.2,metalness:.55}),SL=[];
+ for(const x of[-120,-55,10]){const sg=new T.Group();sg.position.set(x,topY(x)-1.5,0);const b=new T.Mesh(sailG,sailM);b.castShadow=true;const cap=new T.Mesh(new T.SphereGeometry(1.2,10,6),wht);sg.add(b,cap);s.add(sg);SL.push([sg,b,cap])}
+ // 航海灯: マストの白(船首の上)、左舷の赤・右舷の緑、船尾の白
+ const nx=135,ny=topY(nx),nav=new T.Mesh(mergeC([[new T.BoxGeometry(1.4,1.4,1.4).translate(nx,ny+9,0),'#ffffff'],[new T.BoxGeometry(1.2,1.2,1.2).translate(nx-8,ny-4,-shW(nx-8)-.6),'#ff2a1a'],[new T.BoxGeometry(1.2,1.2,1.2).translate(nx-8,ny-4,shW(nx-8)+.6),'#22ff6a'],[new T.BoxGeometry(1.4,1.4,1.4).translate(-201,19,0),'#ffffff']]),
   new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));s.add(nav);NIGHT.push([nav,1]);
+ box(.8,9,.8,M.steel,nx,ny+4.5,0,0,s);
  // 走るときの白い航跡
  const wkT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d'),im=x.createImageData(64,256);
   for(let j=0;j<256;j++){const d=j/255,fd=Math.pow(1-d,1.4);for(let i=0;i<64;i++){const u=(i-31.5)/31.5,eL=.25+.7*d,n=Math.sin(i*1.7+j*.9)*Math.sin(j*.37+i*.5);
@@ -1625,7 +1655,7 @@ const cship=item({p:2,y:2050,noScale:true,name:'未来の大型客船',fact:'ク
  const wkM=new T.MeshBasicMaterial({map:wkT,transparent:true,depthWrite:false,color:0xf4f8fa,opacity:0});
  const wk=new T.Mesh(new T.PlaneGeometry(130,620).rotateX(-PI/2).rotateY(PI/2).translate(-HL-300,.12,0),wkM);wk.frustumCulled=false;s.add(wk);
  // 動き(秒): 0〜240 着岸、240〜300 岸を離れる、300〜540 南へ出港、540〜580 見えない、580〜820 南から戻る、820〜880 向きを変える、880〜940 岸に寄せる
- const CY=960,Q0=HB+4,Q1=230,V0=7.5,ez=x=>x*x*(3-2*x),pOut=s=>s<40?V0*s*s/80:V0*20+V0*(s-40);
+ const CY=960,Q1=230,V0=7.5,ez=x=>x*x*(3-2*x),pOut=s=>s<40?V0*s*s/80:V0*20+V0*(s-40);
  const place=(p,q,a)=>{s.position.set(MX+Ux*p+Nx*q,0,MZ+Uz*p+Nz*q);s.rotation.y=-Math.atan2(Uz,Ux)+a};
  let lt=null,lpp=0,spd=0;// 向きを変える時に船尾が桟橋にかからないよう、岸から約230m離れた所で回る
  cship.tick=t=>{const c=((t%CY)+CY)%CY;let p=0,q=Q0,a=0,sl=0;
@@ -1636,7 +1666,7 @@ const cship=item({p:2,y:2050,noScale:true,name:'未来の大型客船',fact:'ク
   s.visible=p<1640;place(Math.min(p,1640),q,a);
   const P=s.position,pc=Math.min(p,1640);if(lt!==null){const dt=t-lt;if(dt>0)spd+=(Math.min(Math.abs(pc-lpp)/dt,V0)-spd)*Math.min(1,dt*2)}lt=t;lpp=pc;wkM.opacity=.8*Math.min(1,spd/V0);
   const h=20+38*sl;for(const[sg,b,cap]of SL){b.scale.y=h;cap.position.y=h+.3;sg.rotation.y=.25*sl}
-  nose.emissiveIntensity=.55*U.night.value;cship.lab.set(P.x,95,P.z)}
+  cship.lab.set(P.x,95,P.z)}
 })();
 // v103: 光の桜(②・想像)。東京アクアシンフォニー(お台場海浜公園の沖約170mの海上噴水、2026年3月28日から)のうしろの海に映す、ホログラムの桜の大木。
 // 噴水の真ん中の「桜噴水」と同じ、都の花ソメイヨシノがモチーフ。幹が低い所で太い枝に分かれ、横に大きく広がる傘の形。
@@ -1684,17 +1714,17 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
   fragmentShader:`uniform float uT,uN,uW;varying vec3 vN,vV;varying float vD,vY;
    void main(){float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.5);vec3 c=mix(vec3(.55,.28,.86),vec3(1.,.42,.7),smoothstep(.1,.9,vD));
     float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.)),sc=.85+.15*sin(vY*1.6-uT*3.);
-    float a=clamp((.3+fr*.6)*sc+fw*.3+wf*.45,0.,1.)*mix(.58,.78,uN);
-    gl_FragColor=vec4(c*(.8+.5*fr)*(1.+uN*.3)+vec3(1.,.86,.95)*(fw*.35+wf*.55),a);}`});
+    float a=clamp((.3+fr*.6)*sc+fw*.3+wf*.45,0.,1.)*mix(.58,.62,uN);
+    gl_FragColor=vec4((c*(.8+.5*fr)+vec3(1.,.86,.95)*(fw*.35+wf*.5))*(1.-uN*.45),a);}`});
  const bgm=new T.ShaderMaterial({uniforms:UNI,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:BVS,
   fragmentShader:`uniform float uT,uN,uW;varying vec3 vN,vV;varying float vD,vY;void main(){float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);
-   vec3 c=mix(vec3(.6,.35,1.),vec3(1.,.45,.75),vD);float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.));gl_FragColor=vec4(c*(fr*.8+fw*.35+wf*.5)*uN,1.);}`});
+   vec3 c=mix(vec3(.6,.35,1.),vec3(1.,.45,.75),vD);float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.));gl_FragColor=vec4(c*(fr*.22+fw*.1+wf*.16)*uN,1.);}`});
  const m1=new T.Mesh(bg,bm),m2=new T.Mesh(bg,bgm);m1.renderOrder=6;m2.renderOrder=7;g.add(m1,m2);
  // 花: 枝先のまわりに5枚花びらの点を房にして置く
- const NB=MOB?4200:7600,BP=[],BR=[],BD=[],BC=[];const pool=[];for(const s of SEG)if(s.d>=3)pool.push([s,(s.d-2)*s.len]);
+ const NB=MOB?4200:7600,BP=[],BR=[],BD=[],BC=[];const pool=[];for(const s of SEG)if(s.d>=3)pool.push([s,(s.d-2)*(s.d-2)*s.len]);
  let tw=0;for(const q of pool)tw+=q[1];
  while(BP.length<NB*3){let r=rn()*tw,s=pool[0][0];for(const q of pool){r-=q[1];if(r<=0){s=q[0];break}}
-  const t=Math.pow(rn(),.6),k=Math.min(s.pts.length-1,Math.floor(t*(s.pts.length-1))),b=s.pts[k],rr=(s.d===5?11:s.d===4?9:6.5)*(.35+.65*Math.cbrt(rn()));
+  const t=Math.pow(rn(),.6),k=Math.min(s.pts.length-1,Math.floor(t*(s.pts.length-1))),b=s.pts[k],rr=(s.d===5?8:s.d===4?6.5:5)*(.25+.75*Math.cbrt(rn()));
   const u=rn()*2-1,a=rn()*PI*2,sq=Math.sqrt(1-u*u),x=b.x+Math.cos(a)*sq*rr,y=b.y+u*rr*.7+2.5,z=b.z+Math.sin(a)*sq*rr;if(y<34)continue;
   BP.push(x,y,z);BR.push(rn());BD.push((s.dist+s.len*t)/maxD);BC.push(Math.pow(rn(),.8))}
  const fb=new T.BufferGeometry();fb.setAttribute('position',new T.Float32BufferAttribute(BP,3));fb.setAttribute('aR',new T.Float32BufferAttribute(BR,1));fb.setAttribute('aD',new T.Float32BufferAttribute(BD,1));fb.setAttribute('aC',new T.Float32BufferAttribute(BC,1));
@@ -1702,11 +1732,11 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
  const fm=new T.ShaderMaterial({uniforms:UNI,transparent:true,depthWrite:false,
   vertexShader:`uniform float uT,uW,uPx,uN;attribute float aR,aD,aC;varying vec3 vC;varying float vA,vR;void main(){vec3 p=position;${SW}p.y+=sin(uT*.8+aR*6.)*.5;
    float wf=exp(-pow((aD-uW)*7.,2.));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
-   gl_PointSize=clamp((5.8+3.6*aR)*(1.+.3*wf)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,22.);
-   vC=aC<.12?vec3(1.,.94,.97):mix(vec3(1.,.74,.86),vec3(1.,.36,.64),aC);vC=mix(vC,vec3(1.,.92,.97),wf*.6)*(1.+uN*.25+wf*.35);
-   vA=(.8+.2*sin(uT*2.+aR*40.))*(1.+wf*.3);vR=aR*6.2832;}`,
+   gl_PointSize=clamp((3.6+2.4*aR)*(1.+.25*wf)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,18.);
+   vC=aC<.12?vec3(1.,.93,.96):mix(vec3(1.,.76,.87),vec3(.98,.42,.66),aC);float sp=step(.975,aR)*(.5+.5*sin(uT*3.+aR*90.));vC=mix(vC,vec3(1.,.92,.97),wf*.5)*(mix(1.,.5,uN)+wf*mix(.25,.12,uN)+sp*uN*.9);
+   vA=(.75+.25*sin(uT*2.+aR*40.))*(1.+wf*.25);vR=aR*6.2832;}`,
   fragmentShader:`uniform float uN;varying vec3 vC;varying float vA,vR;${FL}void main(){vec2 c=gl_PointCoord-.5;float s=sh(c,vR);if(s<.02)discard;float r=length(c)*2.;
-   gl_FragColor=vec4(vC*mix(.82,1.,smoothstep(0.,.35,r)),clamp(s*vA*mix(.62,.85,uN),0.,1.));}`});
+   gl_FragColor=vec4(vC*mix(.78,1.,smoothstep(0.,.35,r)),clamp(s*vA*mix(.6,.55,uN),0.,1.));}`});
  const fp=new T.Points(fb,fm);fp.renderOrder=8;g.add(fp);
  // 夜: 花の房のまわりの淡い光
  {const GP=[];for(const s of SEG)if(s.d===5){const b=s.pts[s.pts.length-1];GP.push(b.x,b.y+3,b.z)}
@@ -1714,7 +1744,7 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
   const gp=new T.Points(gb,new T.ShaderMaterial({uniforms:{...UNI,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
    vertexShader:`uniform float uPx;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(4.*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),2.,90.);}`,
    fragmentShader:'uniform sampler2D uS;uniform float uN,uB;void main(){float a=texture2D(uS,gl_PointCoord).a*uN*(.22+.25*uB);gl_FragColor=vec4(vec3(1.,.45,.72)*a,1.);}'}));
-  gp.renderOrder=5;g.add(gp)}
+  gp.renderOrder=5}
  // 舞う花びら: 花の位置から浜のほうへ流れて落ちる(くるくる回り、裏返る)
  const PET=`varying vec3 vC;varying float vA,vR,vF;void main(){vec2 c=gl_PointCoord-.5;float cs=cos(vR),sn=sin(vR);c=vec2(c.x*cs-c.y*sn,c.x*sn+c.y*cs);c.x/=max(vF,.25);
    float e=dot(c/vec2(.2,.42),c/vec2(.2,.42));if(e>1.||(c.y>.3&&abs(c.x)<.05))discard;gl_FragColor=vec4(vC*mix(1.,.85,c.y+.5),vA*(1.-e*e*.5));}`;
@@ -1724,7 +1754,7 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
    vertexShader:`uniform float uT,uPx,uN,uB;uniform vec2 uWd;attribute float aK,aR;varying vec3 vC;varying float vA,vR,vF;void main(){float L=17.+7.*aR,lf=fract(uT/L+aK);vec3 p=position;
     float y=p.y-(p.y-1.)*(lf*.62+lf*lf*.38);vec2 d=uWd*lf*(80.+60.*aR)+vec2(sin(uT*1.3+aR*20.),cos(uT*1.1+aR*13.))*5.*lf;p.xz+=d;p.y=y+sin(uT*2.+aR*30.)*1.2*(1.-lf);
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(3.4*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,18.);
-    vA=smoothstep(0.,.05,lf)*(1.-smoothstep(.88,1.,lf))*(.5+.5*uB)*mix(.75,.95,uN);vR=uT*(1.2+2.*aR)+aR*20.;vF=abs(cos(uT*(.9+aR)+aR*7.));vC=mix(vec3(1.,.55,.76),vec3(1.,.84,.92),aR)*(1.+uN*.3);}`,
+    vA=smoothstep(0.,.05,lf)*(1.-smoothstep(.88,1.,lf))*(.45+.45*uB)*mix(.75,.7,uN);vR=uT*(1.2+2.*aR)+aR*20.;vF=abs(cos(uT*(.9+aR)+aR*7.));vC=mix(vec3(1.,.55,.76),vec3(1.,.84,.92),aR)*(1.-uN*.42);}`,
    fragmentShader:PET});
   const pp=new T.Points(pb,pm);pp.frustumCulled=false;pp.renderOrder=9;g.add(pp)}
  // 花いかだ: 水面に落ちた花びらが浜のほうへゆっくり流れ、薄れて消える
@@ -1734,15 +1764,15 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
    vertexShader:`uniform float uT,uPx,uN;uniform vec2 uWd;attribute float aK,aR;varying vec3 vC;varying float vA,vR,vF;void main(){float lf=fract(uT/90.+aK);vec3 p=position;
     p.xz+=uWd*(40.+lf*140.)+vec2(-uWd.y,uWd.x)*sin(lf*6.+aR*9.)*8.;p.y+=sin(uT*1.4+aR*20.)*.25;
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(2.8*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,14.);
-    vA=smoothstep(0.,.1,lf)*(1.-smoothstep(.6,1.,lf))*mix(.55,.8,uN);vR=aR*30.+uT*.1;vF=.35+.65*aR;vC=mix(vec3(1.,.6,.8),vec3(1.,.88,.94),aR)*(1.+uN*.25);}`,
+    vA=smoothstep(0.,.1,lf)*(1.-smoothstep(.6,1.,lf))*mix(.55,.8,uN);vR=aR*30.+uT*.1;vF=.35+.65*aR;vC=mix(vec3(1.,.6,.8),vec3(1.,.88,.94),aR)*(1.-uN*.45);}`,
    fragmentShader:PET});
   const rp=new T.Points(rb2,rm);rp.frustumCulled=false;rp.renderOrder=4;g.add(rp)}
  // 映写の台: 海に浮かぶ丸い台と、根元の光の輪、水面に広がる光の波紋
  g.add(new T.Mesh(mergeC([[new T.CylinderGeometry(15,16,2.4,40).translate(0,.4,0),'#e8ecef'],[new T.CylinderGeometry(12.5,12.5,.4,40).translate(0,1.75,0),'#3a3f46']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.35})));
- g.add(new T.Mesh(new T.RingGeometry(10.5,12,48).rotateX(-PI/2).translate(0,2,0),glow(0xff8cc0,.85)));
+ g.add(new T.Mesh(new T.RingGeometry(10.5,12,48).rotateX(-PI/2).translate(0,2,0),glow(0xff8cc0,.35)));
  {const rm=new T.ShaderMaterial({uniforms:UNI,transparent:true,depthWrite:false,
    vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'uniform float uT,uN;varying vec2 vP;void main(){float r=length(vP);float w=pow(.5+.5*sin(r*.16-uT*1.2),14.);float a=w*smoothstep(130.,25.,r)*smoothstep(14.,22.,r)*mix(.16,.42,uN);gl_FragColor=vec4(mix(vec3(1.,.45,.72),vec3(.8,.55,1.),smoothstep(20.,120.,r)),a);}'});
+   fragmentShader:'uniform float uT,uN;varying vec2 vP;void main(){float r=length(vP);float w=pow(.5+.5*sin(r*.16-uT*1.2),14.);float a=w*smoothstep(130.,25.,r)*smoothstep(14.,22.,r)*mix(.14,.18,uN);gl_FragColor=vec4(mix(vec3(1.,.45,.72),vec3(.8,.55,1.),smoothstep(20.,120.,r))*(1.-uN*.4),a);}'});
   const rd=new T.Mesh(new T.CircleGeometry(130,64).rotateX(-PI/2).translate(0,.45,0),rm);rd.renderOrder=3;g.add(rd)}
  sakura.tick=t=>{uPx.value=FUT.R.domElement.height||800;const ph=(t%40)/40;uW.value=ph*1.5-.15;uB.value=Math.exp(-Math.pow((ph-.78)*4,2))};
 
