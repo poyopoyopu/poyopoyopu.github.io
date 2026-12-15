@@ -1,25 +1,27 @@
 {
- "updated_at": "2026-12-15T20:28:22+09:00",
- "updated_label": "12/15 20:28",
- "date": "2026-12-15",
- "date_label": "12/15（火）",
+ "updated_at": "2026-12-16T06:28:24+09:00",
+ "updated_label": "12/16 06:28",
+ "date": "2026-12-16",
+ "date_label": "12/16（水）",
  "shift": {
   "today": {
    "kind": "off"
   },
   "tomorrow": {
-   "kind": "off"
+   "kind": "work",
+   "start": "11:00",
+   "no": "8"
   },
   "next_off": {
-   "date": "2026-12-15",
-   "label": "12/15（火）",
+   "date": "2026-12-16",
+   "label": "12/16（水）",
    "in_days": 0
   }
  },
  "route": {
   "kind": "run",
-  "code": "T02",
-  "name": "出会い橋〜有明",
+  "code": "T04",
+  "name": "出会い橋〜テレポート",
   "time": "12:00–18:00",
   "shuttle": false,
   "note": "アトラス特別便は運休"
@@ -28,32 +30,41 @@
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": []
+    "events": [
+     "東京サンロッカーズ vs 佐賀バルーナーズ"
+    ]
    },
    {
     "short": "Zepp",
     "events": [
-     "A Perfect Circle Special Guest: Puscifer"
+     "真山りか生誕ソロライブ「まやまにあ-Level.11-」"
     ]
    },
    {
     "short": "SGC",
-    "events": []
+    "events": [
+     "CANDY TUNE 福山梨乃 生誕祭 2026"
+    ]
    }
   ]
  },
  "weather": {
-  "text": "くもり",
+  "text": "くもり所により昼前まで雨",
   "tmax": 9,
-  "tmin": 6,
-  "pop": 10,
-  "advice": "厚手のコート"
+  "tmin": 5,
+  "pop": 20,
+  "advice": "厚手のコート（傘を忘れずに）（風が強い）"
  },
- "plans": [],
+ "plans": [
+  {
+   "time": "",
+   "title": "1130 八千代台　羽鳥さん"
+  }
+ ],
  "look": "off",
  "tomorrow": {
-  "date": "2026-12-16",
-  "date_label": "12/16（水）",
+  "date": "2026-12-17",
+  "date_label": "12/17（木）",
   "route": {
    "kind": "run",
    "code": "T04",
@@ -67,39 +78,39 @@
     {
      "short": "トヨタアリーナ",
      "events": [
-      "東京サンロッカーズ vs 佐賀バルーナーズ"
+      "チンチロ"
      ]
     },
     {
      "short": "Zepp",
      "events": [
-      "真山りか生誕ソロライブ「まやまにあ-Level.11-」"
+      "PassCode UNLIMITED X -THE FINALE-"
      ]
     },
     {
      "short": "SGC",
      "events": [
-      "CANDY TUNE 福山梨乃 生誕祭 2026"
+      "FRUITS ZIPPER 早瀬ノエル 生誕祭 2026"
      ]
     }
    ]
   },
   "weather": {
-   "text": "くもり",
-   "tmax": 10,
+   "text": "くもり朝から昼過ぎ雨",
+   "tmax": 7,
    "tmin": 5,
-   "pop": 20,
-   "advice": "厚手のコート"
+   "pop": 80,
+   "advice": "厚手のコート（傘を忘れずに）"
   },
-  "plans": [
-   {
-    "time": "",
-    "title": "1130 八千代台　羽鳥さん"
-   }
-  ],
-  "look": "off"
+  "plans": [],
+  "look": "rain"
  },
- "event": null,
+ "event": {
+  "type": "mission",
+  "title": "今日のミッション",
+  "body": "今日のベストショットを1枚、ちゃんと撮る",
+  "short": "今日のベストショットを1枚、ちゃんと撮る"
+ },
  "room": {
   "away": false,
   "status": "おうちにいるよ",
