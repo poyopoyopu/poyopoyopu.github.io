@@ -349,7 +349,7 @@ const lroad=item({p:2,y:2055,name:'光の道',fact:'夜、ゆりかもめの高�
   const c=new T.CatmullRomCurve3(P),l1=new T.Mesh(new T.TubeGeometry(c,n,.14,4,false),glow(0x8fe0ff,.85)),l2=new T.Mesh(new T.TubeGeometry(c,n,.7,4,false),glow(0x62d8ff,.12));lroad.g.add(l1,l2);NIGHT.push([l1,.85*.75],[l2,.12*.75])}})();
 // v96: 輪の都市と合体させて、有明の南東、防波堤の内側の角へ(中防北水路・北の水路のブイの列・中央防波堤の岸壁の前をよけた位置、航空写真と東京都港湾局の東側水域の資料で確かめた。位置は推定)
 const FD={x:3400,z:770};
-const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'有明の南東の海に浮かぶ、直径約410mの小さな街(想像)。まわりを輪の都市がぐるりと囲み、1つの海上都市になる。細い骨組みのガラスのドームの中に、緑の丘・水路・段々の低い家・木がつながる。縁は砂浜で海へ下り、有明とはガラスのチューブの橋で結ぶ。夜はドームの中が暖かく灯る',lab:V(FD.x,150,FD.z),view:vw(FD.x,20,FD.z,-480,240,480)});
+const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に浮かぶ、2つで1つの街(想像。船の通り道とふ頭の前をよけた位置で、場所は推定)。まん中は直径約410mの浮かぶ街で、細い骨組みのガラスのドームの中は遊園地(観覧車・ジェットコースター・メリーゴーラウンドなど)。上空をホログラムのくじらが泳ぐ。そのまわりを直径約780mの輪の街がぐるりと囲み、外側は段々の庭のテラス、内側の壁はひと続きの画面で映像作品が動く。輪の南が切れて船の出入口になり、有明とはガラスのチューブの橋で結ぶ。夜はドームの中と輪の段が暖かく灯る',lab:V(FD.x,205,FD.z),view:vw(FD.x,40,FD.z,-420,300,780)});
 (()=>{const g=fdome.g,X=FD.x,Z=FD.z,RL=178,WL=3.6,AC=.6;
  const cd=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);return Math.min(Math.abs(r-122),Math.abs(r*Math.sin(a-AC)))};// 水路までの距離(丸い水路と、まっすぐ横切る水路)
  const hgt=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);let h=4.4+15*Math.exp(-Math.pow(r/90,2))+3.2*Math.sin(a*3+r*.035)*Math.min(1,r/60)*(1-ss2(140,175,r));
@@ -369,26 +369,117 @@ const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'有明の南東の海に�
  // 縁: 砂浜が海へ下りる。その下に白い浮き(輪の形)
  const bch=new T.Mesh(new T.CylinderGeometry(RL+1,RL+30,WL+1.6,120,1,true),new T.MeshStandardMaterial({color:C('#ddd0ae'),roughness:.95,side:T.DoubleSide}));bch.position.set(X,(WL+1.6)/2-1.4,Z);g.add(bch);
  const flo=new T.Mesh(new T.TorusGeometry(RL+30,3.2,10,120).rotateX(PI/2),new T.MeshStandardMaterial({color:C('#eef1f2'),roughness:.4}));flo.scale.y=.6;flo.position.set(X,-.6,Z);g.add(flo);
- // 段々の低い家(白い壁と横長の窓、屋上は緑)。水路ぞいに集まる
- const NH=150,hw=new T.InstancedMesh(new T.BoxGeometry(1,1,1),null,NH),hr=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:C('#7da25c'),roughness:.9}),NH);
- const hm=new T.MeshStandardMaterial({color:C('#f2f0ea'),roughness:.55});hm.customProgramCacheKey=()=>'fdhouse';
- hm.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix*instanceMatrix)*normal);\n#else\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normal;\n#endif');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform float uNight;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-  {float side=1.-step(.5,abs(vWN.y));float fy=fract(vWP.y/3.6),hz=dot(vWP.xz,abs(vWN.zx));float win=side*step(.3,fy)*step(fy,.82)*step(.12,fract(hz/2.2));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.32,.36),win*.85);float on=step(.35,fract(sin(dot(floor(vec2(hz/2.2,vWP.y/3.6)),vec2(12.9,78.2)))*43758.5));
-   totalEmissiveRadiance+=vec3(1.,.8,.55)*win*on*uNight*1.2;}`)};hw.material=hm;
- const Mx=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=V(0,0,0),S=V(1,1,1);let nh=0,tries=0;const spots=[];
- while(nh<NH-3&&tries++<4000){const a=rnd()*PI*2,r=20+rnd()*140,x=Math.cos(a)*r,z=Math.sin(a)*r,d=cd(x,z);if(d<12||d>40)continue;if(spots.some(([sx,sz])=>Math.hypot(sx-x,sz-z)<17))continue;spots.push([x,z]);
-  const h0=hgt(x,z)-.5,ry=Math.atan2(z,x)+(rnd()-.5)*.4,lv=1+Math.floor(rnd()*3),w=rr(10,15),dp=rr(8,12);Q.setFromEuler(E.set(0,ry,0));let y=h0,ww=w;
-  for(let k=0;k<lv&&nh<NH;k++){const hh=k?3.6:rr(3.6,7.2);P.set(X+x,y+hh/2,Z+z);S.set(ww,hh,dp);Mx.compose(P,Q,S);hw.setMatrixAt(nh,Mx);P.y=y+hh+.3;S.set(ww+.4,.6,dp+.4);Mx.compose(P,Q,S);hr.setMatrixAt(nh,Mx);nh++;y+=hh;ww*=.62}}
- hw.count=hr.count=nh;hw.castShadow=hr.castShadow=true;hw.receiveShadow=true;g.add(hw,hr);
+ /* v101: 家のかわりに遊園地(想像)。水路でわけた4つの島に、観覧車・ジェットコースター・メリーゴーラウンド・落ちる塔・空中ブランコ。水路ぞいの道に屋台と電球の飾り。夜は乗り物が灯る */
+ const lr=(s=>()=>(s=s*16807%2147483647)/2147483647)(20601),lrr=(a,b)=>a+(b-a)*lr();
+ const DX=Math.cos(AC),DZ=Math.sin(AC),NX=-DZ,NZ=DX,at=(u,v)=>[u*DX+v*NX,u*DZ+v*NZ];// u=まっすぐな水路ぞい、v=水路から横へ
+ const Mx=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=V(0,0,0),S=V(1,1,1),spots=[],RD=[],PK=[];
+ const pw=new T.MeshStandardMaterial({color:C('#f3f4f1'),roughness:.38,metalness:.35}),pv=new T.MeshStandardMaterial({color:C('#d6cfbf'),roughness:.92});
+ const cMat=()=>{const m=new T.MeshStandardMaterial({roughness:.6,metalness:.1,vertexColors:true});m.customProgramCacheKey=()=>'crowd';
+  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};return m};
+ const PAL=['#e2574c','#f0b445','#36a39c','#4a78c2','#e98aa8','#8cbf62','#f08a3c'].map(c=>C(c));
+ const beam=(p,q,r,s)=>{const d=q.clone().sub(p),L=d.length(),c=new T.CylinderGeometry(r,r,L,s||5,1);c.translate(0,L/2,0);c.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.multiplyScalar(1/L)));return c.translate(p.x,p.y,p.z)};
+ const bulbs=(pts,col,size,o)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+  const p=new T.Points(bg,new T.PointsMaterial({color:col,size,map:dotTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true,fog:false}));NIGHT.push([p,o||.9]);return p};
+ // 乗り物の足もとの石の広場(丘の上でも平らに)
+ const plaza=(u,v,r)=>{const[x,z]=at(u,v),h=hgt(x,z)+.3;const m=new T.Mesh(new T.CylinderGeometry(r,r+.8,7,40),pv);m.position.set(X+x,h-3.5,Z+z);m.receiveShadow=true;g.add(m);spots.push([x,z,r+5]);RD.push([x,z,r]);return[X+x,h,Z+z]};
+ /* 観覧車: 直径約52m、32台のゴンドラ(実在の大観覧車にならい、1周はゆっくり約5分)。夜はふちと骨が色を変えて灯る */
+ {const[x0,y0,z0]=plaza(0,56,19),WR=26,HB=y0+WR+4.6,th=Math.atan2(NX,NZ),wg=new T.Group();wg.position.set(x0,HB,z0);wg.rotation.y=th;g.add(wg);
+  const W=[],SP=[],RP=[];
+  for(const zz of[-1.8,1.8]){W.push(new T.TorusGeometry(WR+.8,.42,6,128).translate(0,0,zz),new T.TorusGeometry(WR-1.5,.26,5,128).translate(0,0,zz));
+   for(let i=0;i<32;i++){const a=i/32*PI*2,c=new T.CylinderGeometry(.13,.13,WR,4).translate(0,WR/2+.8,0).rotateZ(a-PI/2);W.push(c.clone().translate(0,0,zz*1.6));
+    for(let k=2;k<=10;k++){const rr2=WR*k/10;SP.push(Math.cos(a)*rr2,Math.sin(a)*rr2,zz*1.6*(1-k/10)+zz*k/10)}}
+   for(let i=0;i<128;i++){const a=i/128*PI*2;RP.push(Math.cos(a)*(WR+.8),Math.sin(a)*(WR+.8),zz)}}
+  for(let i=0;i<64;i++){const a=i/64*PI*2;W.push(new T.CylinderGeometry(.12,.12,3.6,4).rotateX(PI/2).translate(Math.cos(a)*(WR+.8),Math.sin(a)*(WR+.8),0))}
+  W.push(new T.CylinderGeometry(1.5,1.5,7,16).rotateX(PI/2));
+  const wh=new T.Mesh(mergeGeometries(W),pw);wh.castShadow=true;wg.add(wh);
+  const rl=bulbs(RP,0xffffff,.32,1),sl=bulbs(SP,0xffffff,.24,.8);wh.add(rl,sl);
+  const LG=[];for(const sx of[-1,1])for(const sz of[-1,1])LG.push(beam(V(sx*15,y0-HB,sz*6),V(sx*.6,0,sz*3.3),.55,6));
+  LG.push(new T.BoxGeometry(34,.8,.8).translate(0,y0-HB+10,6.4),new T.BoxGeometry(34,.8,.8).translate(0,y0-HB+10,-6.4),new T.BoxGeometry(12,1,9).translate(0,y0-HB+.5,0),new T.BoxGeometry(12,.4,9.4).translate(0,y0-HB+4.2,0));
+  const lgm=new T.Mesh(mergeGeometries(LG),pw);lgm.castShadow=true;wg.add(lgm);
+  const gG=mergeC([[new RoundedBoxGeometry(2.1,2.2,2.1,2,.4).translate(0,-2.5,0),'#ffffff'],[new T.BoxGeometry(2.16,.8,2.16).translate(0,-2.2,0),'#34444e'],
+   [new T.CylinderGeometry(.08,.08,1.5,4).translate(0,-.75,0),'#cfd3d6'],[new T.CylinderGeometry(.95,1.12,.32,12).translate(0,-1.32,0),'#e8e8e6']]);
+  const NG=32,gm=new T.InstancedMesh(gG,cMat(),NG);for(let i=0;i<NG;i++)gm.setColorAt(i,PAL[i%PAL.length]);gm.castShadow=true;wg.add(gm);
+  const gn=new T.InstancedMesh(new T.BoxGeometry(2.2,.75,2.2),glow(0xffd9a0,.0),NG);wg.add(gn);NIGHT.push([gn,.5]);
+  const O=new T.Object3D();
+  PK.push(t=>{const r0=-t*PI*2/300;wh.rotation.z=r0;for(let i=0;i<NG;i++){const a=r0+i/NG*PI*2;O.position.set(Math.cos(a)*(WR-.2),Math.sin(a)*(WR-.2),0);O.updateMatrix();gm.setMatrixAt(i,O.matrix);O.position.y-=2.2;O.updateMatrix();gn.setMatrixAt(i,O.matrix)}
+   gm.instanceMatrix.needsUpdate=gn.instanceMatrix.needsUpdate=true;if(U.night.value>.05){rl.material.color.setHSL((t*.04)%1,.75,.62);sl.material.color.setHSL((t*.04+.5)%1,.8,.6)}})}
+ /* ジェットコースター: 1周約330m、高さ約35mまで巻き上げて落ち、小さな丘を3つ越える(想像)。白い柱、青緑の背骨、銀のレール。5両の車がほんとうの速さで走る */
+ {const[cx,cy,cz]=plaza(0,-60,6),HK=[[0,5],[.22,35],[.27,35.5],[.35,4.5],[.45,21],[.53,6],[.61,15],[.69,5],[.77,11],[.87,5.5],[1,5]];
+  const hp=s=>{for(let i=1;i<HK.length;i++)if(s<=HK[i][0]){const[a,ha]=HK[i-1],[b,hb]=HK[i],k=(s-a)/(b-a);return ha+(hb-ha)*k*k*(3-2*k)}return 5};
+  const CP=[];for(let i=0;i<72;i++){const s=i/72,a=s*PI*2,u=44*Math.cos(a),v=-60+22*Math.sin(a)+6*Math.sin(3*a),[x,z]=at(u,v);CP.push(V(X+x,hgt(x,z)+hp(s),Z+z))}
+  const cv=new T.CatmullRomCurve3(CP,true,'catmullrom',.5),M=360,PT=cv.getSpacedPoints(M),up=V(0,1,0),R1=[],R2=[],SPn=[],SG=[],TN=[];
+  for(let i=0;i<M;i++){const p=PT[i],tn=PT[(i+1)%M].clone().sub(PT[(i+M-1)%M]).normalize(),sd=tn.clone().cross(up).normalize();TN.push(tn);
+   R1.push(p.clone().addScaledVector(sd,.62));R2.push(p.clone().addScaledVector(sd,-.62));SPn.push(p.clone().add(V(0,-.75,0)));
+   if(i%6===0){const gx=p.x-X,gz=p.z-Z,gy=hgt(gx,gz)-.5;if(p.y-1.3>gy+1)SG.push(beam(V(p.x,gy,p.z),V(p.x,p.y-1.1,p.z),.32,6));
+    if(p.y-gy>18)for(const k of[-1,1])SG.push(beam(V(p.x+sd.x*k*5,gy,p.z+sd.z*k*5),V(p.x,p.y-8,p.z),.2,5))}
+   if(i%2===0)SG.push(new T.BoxGeometry(1.7,.16,.3).lookAt(tn).translate(p.x,p.y-.2,p.z))}
+  const rc=pts=>new T.CatmullRomCurve3(pts,true);
+  const rm=new T.MeshStandardMaterial({color:C('#dfe4e7'),roughness:.25,metalness:.8});
+  g.add(new T.Mesh(mergeGeometries([new T.TubeGeometry(rc(R1),M,.17,4,true),new T.TubeGeometry(rc(R2),M,.17,4,true)]),rm));
+  const sp=new T.Mesh(new T.TubeGeometry(rc(SPn),M,.48,6,true),new T.MeshStandardMaterial({color:C('#2b8f8a'),roughness:.4,metalness:.3}));sp.castShadow=true;g.add(sp);
+  const sgm=new T.Mesh(mergeGeometries(SG.map(q=>q.index?q.toNonIndexed():q).map(q=>{q.deleteAttribute('uv');return q})),pw);sgm.castShadow=true;g.add(sgm);
+  g.add(new T.Mesh(new T.TubeGeometry(rc(SPn.map(p=>p.clone().add(V(0,-.5,0)))),M,.12,3,true),flowMat(0x7fe8ff,.5,18)));
+  const L=[0];for(let i=1;i<=M;i++)L.push(L[i-1]+PT[i%M].distanceTo(PT[i-1]));const LT=L[M],YM=Math.max(...PT.map(p=>p.y));
+  const smp=(d,o)=>{d=((d%LT)+LT)%LT;let lo=0,hi=M;while(hi-lo>1){const m=(lo+hi)>>1;if(L[m]<=d)lo=m;else hi=m}const k=(d-L[lo])/(L[lo+1]-L[lo]);o.position.lerpVectors(PT[lo],PT[(lo+1)%M],k);return lo};
+  const cG=mergeC([[new RoundedBoxGeometry(1.7,.9,2.5,2,.3).translate(0,.75,0),'#ffffff'],[new T.BoxGeometry(1.3,.5,.5).translate(0,1.25,-.5),'#2a2d33'],[new T.BoxGeometry(1.3,.5,.5).translate(0,1.25,.6),'#2a2d33'],
+   [new T.CylinderGeometry(.18,.18,1.5,6).rotateZ(PI/2).translate(0,.25,.8),'#3a3f45'],[new T.CylinderGeometry(.18,.18,1.5,6).rotateZ(PI/2).translate(0,.25,-.8),'#3a3f45']]);
+  const NC=5,cm=new T.InstancedMesh(cG,cMat(),NC);for(let i=0;i<NC;i++)cm.setColorAt(i,C(i?'#e2574c':'#f0b445'));cm.castShadow=true;cm.frustumCulled=false;g.add(cm);
+  const O=new T.Object3D(),tq=V(0,0,0);let hd=0,lt=null;
+  PK.push(t=>{const dt=lt==null?0:Math.min(.1,t-lt);lt=t;const i0=smp(hd,O),y=O.position.y,s=hd/LT%1;const v=s<.22?4.5:Math.max(5,Math.sqrt(Math.max(0,2*9.8*(YM+1.5-y)))*.92);hd=(hd+v*dt)%LT;
+   for(let i=0;i<NC;i++){const j=smp(hd-i*2.8,O);tq.copy(O.position).add(TN[j]);O.lookAt(tq);O.updateMatrix();cm.setMatrixAt(i,O.matrix)}cm.instanceMatrix.needsUpdate=true});
+  for(let i=0;i<M;i+=12)spots.push([PT[i].x-X,PT[i].z-Z,7])}
+ /* メリーゴーラウンド: 直径約17m、2段の屋根と白い馬24頭。ゆっくり回り、馬が上下する。夜は屋根のふちの電球が灯る */
+ {const[x0,y0,z0]=plaza(70,25,12),mg=new T.Group();mg.position.set(x0,y0,z0);g.add(mg);const rot=new T.Group();mg.add(rot);
+  const cn=new T.ConeGeometry(9.6,3.6,24,1,true).toNonIndexed(),cc2=[],ca=cn.attributes.position;for(let i=0;i<ca.count;i++){const f=Math.floor(i/6)%2;const c=f?C('#f6efe0'):C('#d9534f');cc2.push(c.r,c.g,c.b)}
+  cn.setAttribute('color',new T.Float32BufferAttribute(cc2,3));cn.translate(0,6.9,0);
+  rot.add(new T.Mesh(cn,new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide})));
+  rot.add(new T.Mesh(mergeC([[new T.CylinderGeometry(8.6,8.8,.7,40).translate(0,.35,0),'#efe6d2'],[new T.CylinderGeometry(9.7,9.7,1,40,1,true).translate(0,4.6,0),'#d4a94a'],[new T.CylinderGeometry(1.5,1.5,5.2,16).translate(0,3.2,0),'#f3e7c9'],
+   [new T.SphereGeometry(.6,10,8).translate(0,9.1,0),'#d4a94a'],[new T.CylinderGeometry(.05,.05,1.2,4).translate(0,9.8,0),'#d4a94a']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.25,side:T.DoubleSide})));
+  const hG=mergeC([[new T.CapsuleGeometry(.36,1.1,3,8).rotateX(PI/2).translate(0,1.5,0),'#f7f5ef'],[new T.CapsuleGeometry(.17,.5,2,6).rotateX(-.6).translate(0,2.05,.62),'#f7f5ef'],[new T.CapsuleGeometry(.15,.35,2,6).rotateX(PI/2).translate(0,2.35,.9),'#f7f5ef'],
+   ...[[.2,.5],[-.2,.5],[.2,-.5],[-.2,-.5]].map(([x,z])=>[new T.CylinderGeometry(.07,.05,.8,4).translate(x,.9,z),'#f7f5ef']),[new T.BoxGeometry(.5,.12,.6).translate(0,1.92,-.05),'#ffffff'],[new T.CylinderGeometry(.05,.05,4.4,5).translate(0,2.4,0),'#d4a94a']]);
+  const NHs=24,hm2=new T.InstancedMesh(hG,cMat(),NHs);for(let i=0;i<NHs;i++)hm2.setColorAt(i,PAL[i%PAL.length]);rot.add(hm2);
+  const BP=[];for(let i=0;i<64;i++){const a=i/64*PI*2;BP.push(Math.cos(a)*9.75,4.15,Math.sin(a)*9.75)}for(let i=0;i<24;i++){const a=i/24*PI*2;for(let k=1;k<=5;k++)BP.push(Math.cos(a)*9.6*k/6,8.7-3.6*k/6,Math.sin(a)*9.6*k/6)}
+  rot.add(bulbs(BP,0xffd590,.16,1));const O=new T.Object3D();
+  PK.push(t=>{rot.rotation.y=t*.45;for(let i=0;i<NHs;i++){const a=i/NHs*PI*2,r=i&1?4.2:6.6;O.position.set(Math.cos(a)*r,Math.sin(t*1.6+i*1.3)*.35,Math.sin(a)*r);O.rotation.y=-a;O.updateMatrix();hm2.setMatrixAt(i,O.matrix)}hm2.instanceMatrix.needsUpdate=true})}
+ /* 落ちる塔(フリーフォール): 高さ約55m。座席の輪がゆっくり上がり、てっぺんで止まって一気に落ちる。夜は柱の光が下から上へ流れる */
+ {const[x0,y0,z0]=plaza(-70,-25,9),H=52;
+  g.add(new T.Mesh(mergeC([[new T.CylinderGeometry(1.7,2.1,H,12).translate(0,H/2,0),'#f3f4f1'],[new T.CylinderGeometry(2.6,2.6,3,16).translate(0,H+1.5,0),'#e2574c'],[new T.ConeGeometry(1.2,5,10).translate(0,H+5.5,0),'#f3f4f1'],
+   [new T.CylinderGeometry(4.5,5.5,2.2,20).translate(0,1.1,0),'#cfd3d6']]).translate(x0,y0,z0),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.35})));
+  const fl=new T.Mesh(new T.CylinderGeometry(1.76,1.76,H-6,12,1,true).translate(x0,y0+3+(H-6)/2,z0),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform float uT,uN;varying vec2 vU;void main(){float s=step(.8,fract(vU.x*12.));float f=fract(vU.y*3.-uT*.5);float a=s*(.25+.9*smoothstep(.75,1.,f));gl_FragColor=vec4(vec3(.55,.85,1.)*a*uN,1.);}'}));g.add(fl);
+  const sr=new T.Mesh(mergeC([[new T.CylinderGeometry(4.2,4.2,1.8,24,1,true),'#e2574c'],[new T.CylinderGeometry(4.2,2.4,.4,24).translate(0,-.9,0),'#3a3f45'],[new T.TorusGeometry(4.3,.2,4,32).rotateX(PI/2).translate(0,.9,0),'#f0b445']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3,side:T.DoubleSide}));
+  sr.position.set(x0,y0+3,z0);g.add(sr);
+  PK.push(t=>{const c=t%42;let h;if(c<24)h=3+(H-10-3)*(c/24);else if(c<27)h=H-10;else if(c<30.2){const k=c-27;h=Math.max(6,H-10-4.9*k*k)}else if(c<33)h=6-3*(c-30.2)/2.8;else h=3;sr.position.y=y0+Math.max(3,h)})}
+ /* 空中ブランコ: まん中の柱(高さ約14m)のかさが回り、24の座席が外へふくらむ。かさは少し傾いて波のように揺れる */
+ {const[x0,y0,z0]=plaza(-60,30,11),sw=new T.Group();sw.position.set(x0,y0,z0);g.add(sw);
+  sw.add(new T.Mesh(mergeC([[new T.CylinderGeometry(.9,1.3,14,12).translate(0,7,0),'#f3f4f1'],[new T.CylinderGeometry(3.4,3.8,1.2,20).translate(0,.6,0),'#cfd3d6']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3})));
+  const tl=new T.Group();tl.position.y=14;sw.add(tl);const sp2=new T.Group();tl.add(sp2);
+  const ag=Math.PI*.22,CL=7,SG2=[[new T.ConeGeometry(6.6,2.4,24).translate(0,1.2,0),'#36a39c'],[new T.CylinderGeometry(6.6,6.6,.6,24,1,true).translate(0,-.3,0),'#f6efe0']],BP=[];
+  for(let i=0;i<24;i++){const a=i/24*PI*2,ca=Math.cos(a),sa=Math.sin(a),p0=V(ca*6.2,-.5,sa*6.2),p1=V(ca*(6.2+CL*Math.sin(ag)),-.5-CL*Math.cos(ag),sa*(6.2+CL*Math.sin(ag)));
+   SG2.push([beam(p0,p1,.04,3),'#c9ccce'],[new T.BoxGeometry(.7,.12,.6).translate(p1.x,p1.y,p1.z),i%3?'#f0b445':'#e2574c']);BP.push(ca*6.6,-.55,sa*6.6)}
+  sp2.add(new T.Mesh(mergeC(SG2),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.2,side:T.DoubleSide})));sp2.add(bulbs(BP,0xfff0c8,.18,1));
+  PK.push(t=>{sp2.rotation.y=-t*.9;tl.rotation.set(Math.sin(t*.35)*.12,0,Math.cos(t*.35)*.12)})}
+ /* 水路ぞいの道: 屋台(しま模様の日よけ)と、街灯のあいだに張った電球の飾り。歩く人 */
+ {const SL=[],FS=[],LP=[];
+  for(const v of[-17,17])for(let u=-98;u<=98;u+=4){const[x,z]=at(u,v),r=Math.hypot(x,z);if(r>106||Math.abs(r-122)<16)continue;if(spots.some(([sx,sz,sr])=>Math.hypot(sx-x,sz-z)<sr-2))continue;
+   if(((u%12)+12)%12===2&&lr()<.8)SL.push([x,z,Math.atan2(NX*Math.sign(v),NZ*Math.sign(v))]);if(((u%8)+8)%8===6)LP.push([x,hgt(x,z),z])}
+  for(let a=0;a<PI*2;a+=PI*2/60){const r=106,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(Math.sin(a-AC))*r<16||spots.some(([sx,sz,sr])=>Math.hypot(sx-x,sz-z)<sr))continue;LP.push([x,hgt(x,z),z]);if(lr()<.35)SL.push([x,z,-a+PI/2])}
+  const kG=mergeC([[new T.BoxGeometry(3.2,2.4,2.4).translate(0,1.2,0),'#f1ede4'],[new T.BoxGeometry(3.3,.18,1.1).translate(0,1.05,1.4),'#c79a62'],...[0,1,2,3,4,5].map(k=>[new T.BoxGeometry(.6,.1,1.5).rotateX(.35).translate(-1.5+k*.6,2.55,1.55),k%2?'#f6f3ea':'#ffffff']),
+   [new T.BoxGeometry(3.4,.25,2.6).translate(0,2.55,0),'#e7e2d6']]);
+  const km=new T.InstancedMesh(kG,cMat(),SL.length);SL.forEach(([x,z,ry],i)=>{Mx.compose(P.set(X+x,hgt(x,z)-.05,Z+z),Q.setFromEuler(E.set(0,ry,0)),S.set(1,1,1));km.setMatrixAt(i,Mx);km.setColorAt(i,PAL[(lr()*PAL.length)|0]);FS.push(X+x+Math.sin(ry)*1.8,hgt(x,z)+2,Z+z+Math.cos(ry)*1.8)});km.castShadow=true;g.add(km);SL.forEach(([x,z])=>spots.push([x,z,5]));
+  const lp=new T.InstancedMesh(new T.CylinderGeometry(.09,.12,5,5).translate(0,2.5,0),pw,LP.length),LB=[];LP.forEach(([x,y,z],i)=>{Mx.makeTranslation(X+x,y,Z+z);lp.setMatrixAt(i,Mx)});g.add(lp);
+  for(let i=0;i+1<LP.length;i++){const[a,b]=[LP[i],LP[i+1]],d=Math.hypot(b[0]-a[0],b[2]-a[2]);if(d>14)continue;const n=Math.ceil(d/1.1);for(let k=0;k<=n;k++){const f=k/n;LB.push(X+a[0]+(b[0]-a[0])*f,a[1]+4.8+(b[1]-a[1])*f-1.3*4*f*(1-f),Z+a[2]+(b[2]-a[2])*f)}}
+  g.add(bulbs(LB,0xffd9a0,.13,.95),bulbs(FS,0xffe6b8,.5,.8));
+  const ptk=crowd(g,MOB?70:150,()=>{for(let k=0;k<8&&lr()<.6;k++){const v=(lr()<.5?-1:1)*lrr(13,21),u0=lrr(-90,90),u1=u0+lrr(-30,30);const[ax,az]=at(u0,v),[bx,bz]=at(u1,v);if(Math.hypot(ax,az)>104||Math.hypot(bx,bz)>104)continue;return[X+ax,Z+az,X+bx,Z+bz,Math.max(hgt(ax,az),hgt(bx,bz))+.05]}
+   const s=RD[(lr()*RD.length)|0],a=lr()*PI*2,r0=Math.max(2,s[2]-3),r1=s[2]-.6;const ax=s[0]+Math.cos(a)*r1,az=s[1]+Math.sin(a)*r1,bx=s[0]+Math.cos(a+.4)*r0,bz=s[1]+Math.sin(a+.4)*r0;return[X+ax,Z+az,X+bx,Z+bz,hgt(s[0],s[1])+.35]});PK.push(ptk)}
  // 木
  /* 木: 幹と、3つ重ねた丸い葉のかたまり(丸い球だけの木はやめる)。葉の色は木ごとに変える */
  const tG=mergeC([[new T.CylinderGeometry(.16,.24,2.2,6).translate(0,-.2,0),'#6b5642'],[new T.IcosahedronGeometry(1,1).translate(0,1.55,0),'#ffffff'],[new T.IcosahedronGeometry(.72,1).translate(.55,1.15,.3),'#ffffff'],[new T.IcosahedronGeometry(.68,1).translate(-.45,1.3,-.4),'#ffffff']]);
  const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
  tM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
- const NT=300,tr=new T.InstancedMesh(tG,tM,NT),TC=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#86a356'].map(c=>C(c));let nt=0;tries=0;
- while(nt<NT&&tries++<5000){const a=rnd()*PI*2,r=rnd()*168,x=Math.cos(a)*r,z=Math.sin(a)*r;if(cd(x,z)<7||spots.some(([sx,sz])=>Math.hypot(sx-x,sz-z)<9))continue;const s=rr(2,4.2),h=hgt(x,z);if(h<WL+.5)continue;
+ const NT=300,tr=new T.InstancedMesh(tG,tM,NT),TC=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#86a356'].map(c=>C(c));let nt=0,tries=0;
+ while(nt<NT&&tries++<5000){const a=rnd()*PI*2,r=rnd()*168,x=Math.cos(a)*r,z=Math.sin(a)*r;{const dd=cd(x,z);if(dd<7||(dd>11&&dd<23&&Math.hypot(x,z)<108))continue}if(spots.some(([sx,sz,sr])=>Math.hypot(sx-x,sz-z)<sr))continue;const s=rr(2,4.2),h=hgt(x,z);if(h<WL+.5)continue;
   const k=s*rr(.7,1);P.set(X+x,h+1.3*k-.15,Z+z);S.set(k,k*rr(.9,1.3),k);Mx.compose(P,Q.setFromEuler(E.set(0,rnd()*PI*2,0)),S);tr.setMatrixAt(nt,Mx);tr.setColorAt(nt,TC[(rnd()*5)|0]);nt++}Q.identity();
  tr.count=nt;tr.castShadow=true;g.add(tr);
  // 水路にかかる小さな白い橋
@@ -429,6 +520,51 @@ const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'有明の南東の海に�
  g.add(rb);
  const st=new T.Mesh(new T.SphereGeometry(13,24,12,0,PI*2,0,PI/2),dm.material);st.scale.y=.7;st.position.set(X-DR-2,WL,Z);g.add(st);
  const stf=new T.Mesh(new T.SphereGeometry(13.1,24,12,0,PI*2,0,PI/2),fr.material);stf.scale.y=.7;stf.position.copy(st.position);g.add(stf);
+ /* ホログラムのくじら(想像): 遊園地の真ん中、ドームのてっぺんの映写の輪から、全長約100mの青く透けたザトウクジラの像を空に映す。
+    ドームの上空(高さ約150m)をゆっくり回って泳ぎ(1周約1分半)、尾びれを上下に振る。走査線・細い格子・ときどきのちらつきで、光で描いた像とわかるように。夜がいちばん明るい */
+ {const WLn=100,NS=64,NA=28,pos=[],idx=[];
+  const rad=u=>u<.3?11.2*Math.pow(Math.sin(u/.3*PI/2),.62):u<.9?1.3+9.9*(.5+.5*Math.cos(PI*(u-.3)/.6)):1.3-(u-.9)*6;
+  for(let i=0;i<=NS;i++){const u=i/NS,r=rad(u),xx=WLn/2-u*WLn,yc=-1.2*Math.sin(PI*Math.min(1,u/.5))+(u<.12?1.2*(1-u/.12):0);
+   for(let j=0;j<=NA;j++){const a=j/NA*PI*2,sa=Math.sin(a);pos.push(xx,yc+r*sa*(sa>0?.78:.92),r*Math.cos(a))}}
+  for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const q=i*(NA+1)+j;idx.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
+  const bd=new T.BufferGeometry();bd.setAttribute('position',new T.Float32BufferAttribute(pos,3));bd.setIndex(idx);bd.computeVertexNormals();
+  const blade=(pts,y)=>{const sh=new T.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)sh.lineTo(pts[k][0],pts[k][1]);const ge=new T.ShapeGeometry(sh,6).rotateX(PI/2);ge.translate(0,y||0,0);ge.deleteAttribute('uv');return ge};
+  // 尾びれ(はば約30m)、長い胸びれ(長さ約28m、ザトウクジラの特徴)、小さな背びれ
+  const fk=blade([[-46,0],[-50,4],[-56,11],[-62,15.5],[-58.5,9],[-57,3],[-55,0],[-57,-3],[-58.5,-9],[-62,-15.5],[-56,-11],[-50,-4]],-.3);
+  const pf=(s)=>{const ge=blade([[0,0],[-3,1.5*s],[-9,9*s],[-17,20*s],[-21,27*s],[-19,28*s],[-11,20*s],[-4,10*s],[3,1.6*s]]);ge.rotateX(-.45*s).translate(18,-5.5,0);return ge};
+  const df=new T.BufferGeometry().setFromPoints([V(-20,6.8,0),V(-26,10.2,0),V(-27.5,6,0),V(-20,6.8,0),V(-27.5,6,0),V(-24,5.6,0)]);df.computeVertexNormals();
+  const FN=[bd,fk,pf(1),pf(-1)].map(q=>{q.deleteAttribute('normal');return q.toNonIndexed()});df.deleteAttribute('normal');
+  const wg2=mergeGeometries([...FN,df]);wg2.computeVertexNormals();
+  const hm=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+   vertexShader:`uniform float uT;varying vec3 vN,vV,vP;void main(){vec3 p=position;float xn=clamp((50.-p.x)/100.,0.,1.);
+    p.y+=3.6*pow(xn,2.2)*sin(uT*1.05-xn*3.2)-1.2*xn*sin(uT*1.05);p.z+=.6*pow(xn,2.)*sin(uT*.5-xn*2.);vP=position;
+    vec4 mv=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*normal);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform float uT,uN;varying vec3 vN,vV,vP;
+    float ln(float f){float w=fwidth(f);return 1.-min(abs(fract(f-.5)-.5)/max(w*1.2,1e-4),1.);}
+    void main(){float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.);
+     float gr=max(ln(vP.x/3.4),ln(atan(vP.y,vP.z)/6.2832*26.))*.5;
+     float sc=.62+.38*smoothstep(-.2,.6,sin(vP.y*2.2-uT*4.5));
+     float gk=step(.93,fract(sin(floor(uT*2.3)*91.7)*4375.85));float bd=gk*smoothstep(2.2,0.,abs(vP.y-(fract(uT*1.7)*26.-13.)));
+     float fl=.9+.1*sin(uT*37.)*sin(uT*7.3);
+     vec3 c=mix(vec3(.18,.55,1.),vec3(.65,.95,1.),fr);
+     float a=((.05+fr*.8+gr*.32)*sc*fl+bd*.45)*(.32+.68*uN);gl_FragColor=vec4(c*a,1.);}`});
+  const wh=new T.Mesh(wg2,hm),wg=new T.Group();wh.renderOrder=6;wg.add(wh);wg.rotation.order='YXZ';g.add(wg);
+  // 中をただよう光の粒
+  const SPp=[];for(let i=0;i<420;i++){const u=lrr(.02,.92),r=rad(u)*Math.sqrt(lr())*.9,a=lr()*PI*2;SPp.push(WLn/2-u*WLn,Math.sin(a)*r*.8,Math.cos(a)*r)}
+  const sb=new T.BufferGeometry();sb.setAttribute('position',new T.Float32BufferAttribute(SPp,3));
+  const spk=new T.Points(sb,new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:`uniform float uT;varying float vA;void main(){vec3 p=position;float xn=clamp((50.-p.x)/100.,0.,1.);p.y+=3.6*pow(xn,2.2)*sin(uT*1.05-xn*3.2)-1.2*xn*sin(uT*1.05)+sin(uT*.7+p.x)*.6;
+    vec4 mv=modelViewMatrix*vec4(p,1.);vA=.5+.5*sin(uT*2.3+p.x*1.7+p.z*3.1);gl_PointSize=clamp(900./-mv.z,1.,6.);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:'uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+.75*uN);gl_FragColor=vec4(vec3(.6,.9,1.)*a,1.);}'}));wg.add(spk);
+  // ドームのてっぺんの映写の輪と、上へ広がる淡い光の筒
+  const TY=WL-.5+DR*DY;
+  g.add(new T.Mesh(mergeC([[new T.CylinderGeometry(5.5,6.5,1.6,32).translate(0,.8,0),'#eef1f2'],[new T.CylinderGeometry(3.2,3.2,.6,24).translate(0,1.8,0),'#2a3138']]).translate(X,TY-.4,Z),new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.5})));
+  const lens=new T.Mesh(new T.CircleGeometry(3,24).rotateX(-PI/2).translate(X,TY+2.15,Z),glow(0x8fdcff,.9));g.add(lens);
+  const cb=new T.Mesh(new T.CylinderGeometry(70,3,140-TY,48,1,true).translate(X,(140+TY)/2,Z),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform float uT,uN;varying vec2 vU;void main(){float s=.6+.4*sin(vU.y*60.-uT*3.);float a=(1.-vU.y)*vU.y*4.*.045*s*(.3+.7*uN)*(.7+.3*step(.5,fract(vU.x*36.)));gl_FragColor=vec4(vec3(.3,.7,1.)*a,1.);}'}));g.add(cb);
+  PK.push(t=>{const a=t*.068,R=58,dx=-Math.sin(a),dz=Math.cos(a);wg.position.set(X+Math.cos(a)*R,150+5*Math.sin(t*.21),Z+Math.sin(a)*R);wg.rotation.set(-.13,Math.atan2(-dz,dx),.05*Math.cos(t*.21))})}
+ {const t0=fdome.tick;fdome.tick=t=>{t0(t);for(const f of PK)f(t)}}
  if(window.REFL_HIDE)REFL_HIDE.push(fr,gl)})();
 // 美しい超高層: 断面(丸・角の丸い四角・三つ葉)、上へ細くなる形、ゆるいねじれ、細く尖る頂部。縦の方立て(3.6m)と階(4.2m)を描き、夜は窓が灯る
 function towerGeo(o){const h=o.h,r=o.r,sq=o.sq||2,lo=o.lobes||0,la=o.la||0,asp=o.asp||1,tw=o.tw||0,tp=o.taper||.3,cr=o.crown||.1,seg=o.seg||64,rows=o.rows||90;
@@ -568,7 +704,7 @@ let pods=null;
  lanes.tick=t=>{for(let i=0;i<n;i++){const d=i&1?1:-1,u=((d>0?t*.008:-t*.008)+i/n+1e3)%1;c.getPointAt(u,P);c.getPointAt((u+d*.002+1)%1,Q);
   S.set(Q.x-P.x,0,Q.z-P.z).normalize();const off=-3.2;o.position.set(P.x-S.z*off,P.y+.05,P.z+S.x*off);o.lookAt(Q.x-S.z*off,Q.y+.05,Q.z+S.x*off);o.updateMatrix();pods.setMatrixAt(i,o.matrix);plt.setMatrixAt(i,o.matrix)}pods.instanceMatrix.needsUpdate=true;plt.instanceMatrix.needsUpdate=true}})();
 const SP=siteOf(363)||{x:1623,z:911,y:3,b:-1};
-const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の端に建つ、高さ1000mの塔(想像)。三つ葉の断面が上へ細くなり、ゆるくねじれる。展望台は3段',lab:V(SP.x,1060,SP.z),view:vw(SP.x,450,SP.z,-1700,250,1700),sites:[SP.b]});
+const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の端に建つ、高さ1000mの塔(想像)。三つ葉の断面が上へ細くなり、ゆるくねじれる。展望台は3段(屋上は板張りの屋外デッキ)。外壁はねじれに沿う白い縦の骨、展望台の間に設備階',lab:V(SP.x,1060,SP.z),view:vw(SP.x,450,SP.z,-1700,250,1700),sites:[SP.b]});
 (()=>{const g=spire.g,H=1000;const m=new T.Mesh(towerGeo({h:H,r:74,lobes:3,la:.3,sq:2,tw:PI*.35,taper:.86,tpe:1.15,crown:.16,seg:96,rows:160}),towerMat('#7d9db0'));m.position.set(SP.x,SP.y,SP.z);m.castShadow=true;g.add(m);
  const sh=(y)=>{const t=y/H;return 74*(1-.86*Math.pow(t,1.15))*(1+.035*Math.sin(PI*t))};
  /* 展望台のガラス: 本物の展望台と同じく、約3mごとの縦の方立てと、2つの階の床の帯。夜は中が暖かく灯る */
@@ -582,6 +718,54 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
  for(const y of[350,620,880]){const r=sh(y)*1.45+6;const d=new T.Mesh(new T.CylinderGeometry(r,r*.86,12,64),deckMat(r));d.position.set(SP.x,SP.y+y,SP.z);g.add(d);
   const lip=new T.Mesh(new T.CylinderGeometry(r+1.2,r+1.2,1.2,64),M.white);lip.position.set(SP.x,SP.y+y+6.4,SP.z);g.add(lip);
   const e=new T.Mesh(new T.TorusGeometry(r+1.4,.6,6,96),glow(0x9fe3ff,.9));e.rotation.x=PI/2;e.position.set(SP.x,SP.y+y-6,SP.z);g.add(e);NIGHT.push([e,.9*.75])}
+ /* v101: 塔の作り込み(実在の超高層・展望台の作りを手本に。形と寸法は想像)
+    ・外壁: 三つ葉の山と谷に沿って、ねじれながら上がる縦の骨(白い金属の縦リブ、幅約1.8m)を12本。夜は6本に細い光の線
+    ・設備階: 展望台の間に3か所、ガラスの代わりに横のルーバー(換気のよろい戸)の帯(高さ約12m)
+    ・展望台: 屋上を板張りの屋外デッキにして、縁にガラスの手すり(高さ1.2m)と手すりの支柱、植え込み。下は白い軒天と、塔から斜めに支える骨(24本)、軒天の下向きの灯り
+    ・航空障害灯: 展望台の縁と設備階に赤い灯(ほかの超高層と同じ点滅) */
+ {const AV2=[],ga=m.geometry.attributes.position,SG=97,RW=160,DH=H/RW;
+  const PT=(row,i,off)=>{const k=row*SG+(i%96);const x=ga.getX(k),y=ga.getY(k),z=ga.getZ(k),l=Math.hypot(x,z)||1;return V(SP.x+x+x/l*off,SP.y+y,SP.z+z+z/l*off)};
+  // 縦の骨
+  const FB=new T.MeshStandardMaterial({color:C('#e4e8ea'),roughness:.35,metalness:.55});
+  const fins=[],lit=[];for(let f=0;f<12;f++){const i=Math.round(f*8),P=[];for(let row=0;row<=134;row+=2)P.push(PT(row,i,.9));const c=new T.CatmullRomCurve3(P);
+   fins.push(new T.TubeGeometry(c,90,1.1,4,false));if(f%2===0)lit.push(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(p=>{const d=V(p.x-SP.x,0,p.z-SP.z).normalize();return p.clone().addScaledVector(d,1.2)})),120,.3,3,false))}
+  const fm=new T.Mesh(mergeGeometries(fins),FB);fm.castShadow=true;g.add(fm);
+  const fl=new T.Mesh(mergeGeometries(lit),glow(0xc8ecff,.75));g.add(fl);NIGHT.push([fl,.75*.75]);
+  // 設備階のルーバー
+  const lc=document.createElement('canvas');lc.width=4;lc.height=64;{const x=lc.getContext('2d');for(let k=0;k<64;k++){const f=k%8;x.fillStyle=f<2?'#5b6166':f<3?'#d7dbde':'#9aa1a6';x.fillRect(0,k,4,1)}}
+  const lt=new T.CanvasTexture(lc);lt.wrapS=lt.wrapT=T.RepeatWrapping;lt.repeat.set(1,3);lt.colorSpace=T.SRGBColorSpace;
+  const LM=new T.MeshStandardMaterial({map:lt,roughness:.6,metalness:.4});
+  for(const y of[180,490,760]){const r0=Math.round(y/DH),pos=[],uv=[],idx=[];
+   for(let i=0;i<=96;i++)for(const[j,v]of[[r0,0],[r0+2,1]]){const p=PT(j,i,.45);pos.push(p.x-SP.x,p.y-SP.y,p.z-SP.z);uv.push(i/96*60,v)}
+   for(let i=0;i<96;i++){const a=i*2;idx.push(a,a+1,a+2,a+2,a+1,a+3)}
+   const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pos,3));bg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));bg.setIndex(idx);bg.computeVertexNormals();
+   const b=new T.Mesh(bg,LM);b.position.set(SP.x,SP.y,SP.z);g.add(b);
+   for(let k=0;k<6;k++){const p=PT(r0+2,k*16+8,1.5);AV2.push(p.x,p.y+.5,p.z)}}
+  // 展望台の屋上デッキ・手すり・下の骨
+  const wc=document.createElement('canvas');wc.width=64;wc.height=64;{const x=wc.getContext('2d');for(let k=0;k<8;k++){const v=150+((k*37)%40);x.fillStyle=`rgb(${v},${v*.78|0},${v*.58|0})`;x.fillRect(0,k*8,64,7);x.fillStyle='rgba(60,45,30,.6)';x.fillRect(0,k*8+7,64,1);x.fillRect((k*23)%64,k*8,1,7)}}
+  const wt=new T.CanvasTexture(wc);wt.wrapS=wt.wrapT=T.RepeatWrapping;wt.colorSpace=T.SRGBColorSpace;
+  const GL=new T.MeshStandardMaterial({color:C('#cfe6f0'),roughness:.05,metalness:.3,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide});
+  const NPo=3*200,po=new T.InstancedMesh(new T.CylinderGeometry(.06,.06,1.2,5),M.steel,NPo),NBr=3*24,br=new T.InstancedMesh(new T.BoxGeometry(1,1,1),FB,NBr),
+   NDl=3*48,dl=new T.InstancedMesh(new T.CircleGeometry(.5,8).rotateX(PI/2),glow(0xfff0d8,1),NDl),NPl=3*36,pl=new T.InstancedMesh(mergeC([[new T.BoxGeometry(3.2,.8,1.4).translate(0,.4,0),'#8a8f92'],[new T.IcosahedronGeometry(.9,0).scale(1.6,.6,.7).translate(0,1.05,0),'#5d8a45']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.8,flatShading:true}),NPl);
+  const o=new T.Object3D();let npo=0,nbr=0,ndl=0,npl=0;
+  for(const y of[350,620,880]){const r=sh(y)*1.45+6,top=SP.y+y+7.0;
+   const wd=new T.Mesh(new T.RingGeometry(sh(y)*.6,r-.4,96,1).rotateX(-PI/2),new T.MeshStandardMaterial({map:wt.clone(),roughness:.8}));wd.material.map.repeat.set(r/3,r/3);wd.material.map.needsUpdate=true;wd.position.set(SP.x,top+.04,SP.z);wd.receiveShadow=true;g.add(wd);
+   const gr=new T.Mesh(new T.CylinderGeometry(r+.6,r+.6,1.15,96,1,true),GL);gr.position.set(SP.x,top+.6,SP.z);gr.renderOrder=2;g.add(gr);
+   const hr=new T.Mesh(new T.TorusGeometry(r+.6,.07,4,120).rotateX(PI/2),M.steel);hr.position.set(SP.x,top+1.2,SP.z);g.add(hr);
+   const np=Math.min(200,Math.round(PI*2*r/2.2));for(let k=0;k<np;k++){const a=k/np*PI*2;o.position.set(SP.x+Math.cos(a)*(r+.6),top+.6,SP.z+Math.sin(a)*(r+.6));o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();po.setMatrixAt(npo++,o.matrix)}
+   for(let k=0;k<12;k++){const a=(k+.5)/12*PI*2;o.position.set(SP.x+Math.cos(a)*(r-3.5),top,SP.z+Math.sin(a)*(r-3.5));o.rotation.set(0,-a+PI/2,0);o.updateMatrix();pl.setMatrixAt(npl++,o.matrix)}
+   // 軒天(白)と下向きの灯り
+   const so=new T.Mesh(new T.RingGeometry(sh(y)*.6,r-.5,96,1).rotateX(PI/2),M.white);so.position.set(SP.x,SP.y+y-6.05,SP.z);g.add(so);
+   for(let k=0;k<48;k++){const a=k/48*PI*2,rr3=r-3-(k%2)*6;o.position.set(SP.x+Math.cos(a)*rr3,SP.y+y-6.15,SP.z+Math.sin(a)*rr3);o.rotation.set(0,0,0);o.updateMatrix();dl.setMatrixAt(ndl++,o.matrix)}
+   // 塔の壁から軒天の縁へ斜めに支える骨
+   const rb=Math.max(0,Math.round((y-34)/DH));for(let k=0;k<24;k++){const i=Math.round(k*4),a0=PT(rb,i,0),dir=V(a0.x-SP.x,0,a0.z-SP.z).normalize(),b0=V(SP.x+dir.x*(r-1.5),SP.y+y-6.4,SP.z+dir.z*(r-1.5));
+    o.position.copy(a0).lerp(b0,.5);o.lookAt(b0);o.scale.set(1.1,1.6,a0.distanceTo(b0));o.updateMatrix();br.setMatrixAt(nbr++,o.matrix);o.scale.set(1,1,1)}
+   for(let k=0;k<8;k++){const a=k/8*PI*2;AV2.push(SP.x+Math.cos(a)*(r+1),top+1.6,SP.z+Math.sin(a)*(r+1))}}
+  po.count=npo;br.count=nbr;dl.count=ndl;pl.count=npl;br.castShadow=true;g.add(po,br,dl,pl);NIGHT.push([dl,.75])
+  {const ag=new T.BufferGeometry();ag.setAttribute('position',new T.Float32BufferAttribute(AV2,3));
+   const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;g.add(ap)}}
  const ant=new T.Mesh(new T.CylinderGeometry(.5,2.2,90,8),M.steel);ant.position.set(SP.x,SP.y+H+30,SP.z);g.add(ant);
  const tip=new T.Mesh(new T.SphereGeometry(2.2,12,8),glow(0xffffff,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
  const pz=new T.Mesh(new T.CircleGeometry(150,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#cfc9bd'),roughness:.9}));pz.position.set(SP.x,SP.y+.15,SP.z);pz.receiveShadow=true;g.add(pz);
@@ -965,7 +1149,7 @@ const LIVE=(()=>{const FPS=MOB?18:30;
  const use=(i,t)=>{const w=all[i];if(last[i]>=0&&t-last[i]<1/FPS)return w;const dt=last[i]<0?1/FPS:Math.min(.1,t-last[i]);last[i]=t;try{w.step(t,dt)}catch(e){console.error('live art',e);w.step=()=>{}}return w};
  return{W:W2,WIDE:W3,use,now:-1,SEG:24}})();
 
-const ring=item({p:2,y:2072,name:'海に浮かぶ輪の都市',fact:'有明の南東の海で、浮かぶ街をぐるりと囲む直径約780mの輪の形の街(想像。2つで1つの海上都市。船の通り道とふ頭の前をよけた位置で、場所は推定)。外側は海から内へ段々に上がる庭のテラス、内側のガラスの壁の奥はひと続きのLEDの画面で、壁一面に映像作品が1つずつ動いて映る(40秒ごとに次の作品へ)。輪の上端はゆるい波の形で、南が切れて船の出入口になり、中の入り江には浅瀬・桟橋・船、まん中の浮かぶ街へ細い橋が3本かかる。夜は段ごとに暖かい明かり',lab:V(RC.x,135,RC.z-345),view:vw(RC.x,30,RC.z,-420,300,780)});
+const ring=item({p:2,y:2072,sub:1,name:'海に浮かぶ輪の都市',fact:'有明の南東の海で、浮かぶ街をぐるりと囲む直径約780mの輪の形の街(想像。2つで1つの海上都市。船の通り道とふ頭の前をよけた位置で、場所は推定)。外側は海から内へ段々に上がる庭のテラス、内側のガラスの壁の奥はひと続きのLEDの画面で、壁一面に映像作品が1つずつ動いて映る(40秒ごとに次の作品へ)。輪の上端はゆるい波の形で、南が切れて船の出入口になり、中の入り江には浅瀬・桟橋・船、まん中の浮かぶ街へ細い橋が3本かかる。夜は段ごとに暖かい明かり',lab:V(RC.x,135,RC.z-345),view:vw(RC.x,30,RC.z,-420,300,780)});
 (()=>{const g=ring.g,R=RC.R,GAP=.5,AC=1.75,A0=AC+GAP,A1=AC-GAP+PI*2,seg=200;
  const ss=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
  const F=a=>ss(0,.45,a-A0)*ss(0,.45,A1-a);// 切れ目に向かって低く細くなる
@@ -1820,7 +2004,7 @@ document.body.insertAdjacentHTML('beforeend',`<div id="flab"></div><div id="fcap
 const labelsEl=$('#flab');
 const mkL=t=>{const d=document.createElement('div');d.className='flb';d.textContent=t;d.style.display='none';labelsEl.appendChild(d);return d};
 const LABS=[];
-for(const it of ITEMS){it.el=mkL(it.name);LABS.push({el:it.el,p:it.lab,show:()=>it.k>.6,near:1e9,w:it.name.length*13+22});
+for(const it of ITEMS){it.el=mkL(it.name);LABS.push({el:it.el,p:it.lab,show:()=>!it.sub&&it.k>.6,near:1e9,w:it.name.length*13+22});
  if(it.extra)for(const[n,p]of it.extra)LABS.push({el:mkL(n),p,show:()=>it.k>.6,near:4500,w:n.length*13+22})}
 
 /* ---------- 案の切り替えと説明 ---------- */
@@ -1843,7 +2027,7 @@ const link=([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 function itemRow(it){return `<button type="button" class="fit" data-i="${ITEMS.indexOf(it)}"><span class="y">${it.y}${it.p===2?'?':''}</span><b>${it.name}</b><small>${it.fact}</small></button>`}
 const PANELS=MODES.map((m,mi)=>{let h=`<p>${m.txt}</p>`;
  if(mi===3)h+=`<div class="fyr"><b class="yv">2026</b><span class="ys"></span></div><div class="fsl"><button type="button" class="play">再生</button><input class="yrr" type="range" min="2026" max="2080" step="1" value="2026" aria-label="年"></div>`;
- const list=ITEMS.filter(it=>mi===3||it.p===mi);
+ const list=ITEMS.filter(it=>!it.sub&&(mi===3||it.p===mi));
  if(list.length)h+=`<div class="fitems">${list.map(itemRow).join('')}</div>`;
  if(mi===1||mi===3)h+=`<div class="fsrc">計画の出典: ${SRC.map(link).join(' / ')}</div>`;
  if(mi===2||mi===3)h+=`<div class="fsrc">参考: ${SF_SRC.map(link).join(' / ')}</div>`;
@@ -1884,10 +2068,10 @@ const byName=n=>ITEMS.find(i=>i.name===n);
 function tourList(m){
  if(m===0)return S0.map(s=>({...s,v:s.view}));
  if(m===1)return ITEMS.filter(i=>i.p===1).sort((a,b)=>a.y-b.y).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}));
- if(m===2){const order=['光る球の劇場','古いビルの建て替え','ガラスのチューブ','しなやかな超高層','1000mタワー','海に浮かぶ輪の都市','空に浮かぶ島','空飛ぶクルマの群れ','光の看板','光の道','浮かぶ街','空中の道路','光の輪'];
+ if(m===2){const order=['光る球の劇場','古いビルの建て替え','ガラスのチューブ','しなやかな超高層','1000mタワー','海上都市','空に浮かぶ島','空飛ぶクルマの群れ','光の看板','光の道','空中の道路','光の輪'];
   return order.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}))}
- const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','古いビルの建て替え','光の道','光る球の劇場','浮かぶ街','しなやかな超高層','ガラスのチューブ','海に浮かぶ輪の都市','1000mタワー','光の輪'];
- return[{name:'2026年 今の街',fact:'ここから年を進めながら回ります',v:MODES[3].view,yr:2026},...pick.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62),yr:i===renew?2054:Math.min(2080,i.y+1)}))]}
+ const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','古いビルの建て替え','光の道','光る球の劇場','しなやかな超高層','ガラスのチューブ','海上都市','1000mタワー','光の輪'];
+ return[{name:'2026年 今の街',fact:'ここから年を進めながら回ります',v:MODES[3].view,yr:2026},...pick.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62),yr:i===renew?2054:i===fdome?2073:Math.min(2080,i.y+1)}))]}
 let tour=null;
 function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=stopTour}
 function goStop(i){const s=tour.list[i];tour.i=i;const[p1,t1]=viewTo(s.v);
