@@ -406,13 +406,14 @@ const fdome=item({p:2,y:2060,name:'浮かぶ街',fact:'有明の南東の海に�
   fdome.tick=t=>{BA.forEach(([a0,d],i)=>{const a=a0+d*t*.0082,r=122+d*1.6;Ob.position.set(X+Math.cos(a)*r,WL-.2+Math.sin(t*1.3+i)*.04,Z+Math.sin(a)*r);Ob.rotation.set(0,-a+(d>0?0:PI),Math.sin(t*.9+i*2)*.02);Ob.updateMatrix();bt.setMatrixAt(i,Ob.matrix)});bt.instanceMatrix.needsUpdate=true}}
  // 細い骨組みのガラスのドーム(ひし形の細い線)。昼は空を映し、夜は内側が暖かく灯る
  const DR=RL+6,DY=.5;const dg=new T.SphereGeometry(DR,72,28,0,PI*2,0,PI/2);
- const dm=new T.Mesh(dg,new T.MeshStandardMaterial({color:C('#d8efff'),roughness:.03,metalness:.92,envMapIntensity:1.6,transparent:true,opacity:.13,depthWrite:false}));dm.scale.y=DY;dm.position.set(X,WL-.5,Z);dm.renderOrder=2;g.add(dm);
+ /* v99: 中の街が見えにくかったので、ガラスを澄ませる(色と映り込みを弱め、ほぼ透明に。骨組みの線も細く薄く) */
+ const dm=new T.Mesh(dg,new T.MeshStandardMaterial({color:C('#eaf6ff'),roughness:.02,metalness:.5,envMapIntensity:.7,transparent:true,opacity:.045,depthWrite:false}));dm.scale.y=DY;dm.position.set(X,WL-.5,Z);dm.renderOrder=2;g.add(dm);
  const fr=new T.Mesh(dg,new T.ShaderMaterial({uniforms:{uN:U.night},transparent:true,depthWrite:false,
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform float uN;varying vec2 vU;void main(){float rows=12.;vec2 p=vec2(vU.x*84.,(1.-vU.y)*rows*2.);float l=0.;
    for(int i=0;i<2;i++){float f=i==0?p.x+p.y:p.x-p.y;float w=fwidth(f);l=max(l,1.-smoothstep(0.,w*1.3,abs(fract(f)-.5)*2.-1.+w*1.3));}
    float hr=fract(p.y*.5);float wr=fwidth(p.y*.5);l=max(l,(1.-smoothstep(wr*.6,wr*1.6,min(hr,1.-hr)))*.8);l*=1.-smoothstep(.82,.97,vU.y);
-   vec3 c=mix(vec3(.95,.97,1.),vec3(1.,.85,.6),uN);gl_FragColor=vec4(c,l*(.42+uN*.25));}`}));fr.scale.y=DY;fr.position.copy(dm.position);fr.renderOrder=3;g.add(fr);
+   vec3 c=mix(vec3(.95,.97,1.),vec3(1.,.85,.6),uN);gl_FragColor=vec4(c,l*(.2+uN*.18));}`}));fr.scale.y=DY;fr.position.copy(dm.position);fr.renderOrder=3;g.add(fr);
  const gl=new T.Mesh(dg,new T.ShaderMaterial({uniforms:{uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.BackSide,
   vertexShader:'varying float vY;void main(){vY=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform float uN;varying float vY;void main(){gl_FragColor=vec4(vec3(1.,.72,.42)*uN*.16*(1.-vY)*(1.-vY),1.);}'}));gl.scale.set(.985,DY*.985,.985);gl.position.copy(dm.position);g.add(gl);
@@ -1176,7 +1177,8 @@ void main(){vec4 tx=texture2D(map,vU);
  holoS.tick=t=>{const dt=lf==null?0:Math.min(.1,t-lf);lf=t;uK.value=holoS.k;for(const s of S)if(s.uA.value<1)s.uA.value=Math.min(1,s.uA.value+dt/1.2);if(t-lt<.5)return;lt=t;run(t)};run(0)})();
 // 空飛ぶクルマの群れ: 高さの違う光の道を、たくさんの機体が流れる
 const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120〜320mの見えない空の道を、たくさんの空飛ぶクルマが流れる(想像)',lab:V(600,300,1100),view:vw(700,200,600,-800,150,900)});
-(()=>{const g=swarm.g;const L=[[[-900,160,-1200],[200,140,-700],[1300,170,-900],[2300,190,-400],[1900,160,600],[700,130,900],[-500,150,300]],
+/* v99: 北の海の道を80m上げる(光の輪3つも高さ約220mに。乗れる空飛ぶクルマがビルの上の高めの道で輪をくぐれるように) */
+(()=>{const g=swarm.g;const L=[[[-900,240,-1200],[200,220,-700],[1300,250,-900],[2300,270,-400],[1900,240,600],[700,210,900],[-500,230,300]],
   [[-200,260,1800],[800,240,1200],[1700,280,500],[1500,300,-1500],[300,260,-1900],[-1000,250,-300]],
   [[RC.x,140,RC.z],[2300,170,1900],[1200,220,1500],[300,180,1200],[900,200,500],[2400,170,300]],
   [[1623,330,911],[2400,320,0],[2000,300,-1500],[800,320,-600],[-400,300,600],[600,330,1600]]].map(p=>new T.CatmullRomCurve3(p.map(a=>V(...a)),true,'catmullrom',.4));
@@ -1976,13 +1978,22 @@ window.FUTF=(dtIn,tIn)=>{
  const v=viewTo(MODES[0].view);cam.position.copy(v[0]);ctl.target.copy(v[1]);ctl.update()}
 
 /* ---------- v98: ②SF都市だけ「空飛ぶクルマに乗る」(①③と今の街はゆりかもめのまま) ----------
-   1機に乗って、浮かぶ街の上の島の下・超高層の間・空中の道路の下をくぐり、1000mタワーの横を高さ約850mまで回り上がって、
-   海上都市の上を回り、客船の岸壁の前を通って戻る(1周約13km、巡航は時速約100kmで約8分、想像) */
+   1機に乗って、光の輪5つをくぐり、1000mタワーのまわりを高さ約850mまで回り上がって、海上都市の上を回って戻る(1周約15km、巡航は時速約100kmで約9分、想像) */
 {const ybtn=$('#mapyuri'),sbtn=$('#mapspd');
- const FP=[[-450,90,700],[-300,160,250],[60,230,-180],[250,225,-350],[480,210,-520],[735,160,-610],[1100,165,-430],[1300,230,100],[1140,420,420],[1340,520,840],
-  [1600,640,1150],[1880,760,980],[1860,850,650],[2300,650,350],[3000,380,260],[3650,260,620],[3450,200,1200],[2600,190,1350],[1600,170,1450],[600,150,1250],[-250,130,1700],[-700,130,1350],[-760,160,900],[-650,110,760]];
+ /* v99: 光の輪5つ(北の海3つ・台場の上・青海の南)の真ん中をくぐり、超高層・浮かぶ島・空中の道路・チューブから35m以上離れる高めの道に作り直す(高さ約220〜850m、1周約15km) */
+ const FP=[[-760,290,-1180],[-560,258,-1050],[-300,226,-937],[-123,223,-836],[-4,221,-779],[115,220,-722],[245,221,-713],[375,222,-705],[510,235,-724],[610,255,-640],[570,280,-480],[420,300,-300],[310,305,-200],[198,307,-101],[86,309,-1],[-26,315,99],[-150,345,240],[-250,385,450],[-260,410,750],[-120,400,1080],[0,340,1450],[230,290,1640],[412,262,1537],[524,250,1436],[635,241,1336],[746,250,1236],[950,300,1130],[1200,370,1110],[1440,430,1130],[1500,460,1091],[1643,499,1130],[1779,538,1069],[1845,577,936],[1811,616,791],[1692,655,701],[1544,694,707],[1433,733,806],[1410,772,953],[1486,811,1081],[1626,850,1131],[1900,790,1131],[2400,610,1060],[2900,420,920],[3150,340,1000],[3420,300,1060],[3690,290,790],[3420,290,510],[3150,320,560],[2600,440,-150],[2200,460,-420],[1400,470,-1050],[400,430,-1260],[-200,380,-1360],[-650,330,-1340]];
  const curve=new T.CatmullRomCurve3(FP.map(a=>V(...a)),true,'centripetal');const LEN=curve.getLength();
- const NAMES=[[0,'球の劇場'],[.06,'空に浮かぶ島'],[.13,'超高層と空中の道路'],[.23,'空に浮かぶ島'],[.28,'1000mタワー'],[.44,'海上都市'],[.68,'有明の南の海'],[.78,'大型客船の岸壁'],[.93,'お台場']];
+ // 今どこを飛んでいるか: 目印にいちばん近い所を道の上で探しておく
+ const LM=[[-700,-1150,'北の海'],[-123,-836,'光の輪(北の海)'],[600,-600,'超高層のそば'],[86,-1,'光の輪(台場の上)'],[-250,450,'台場の上'],[635,1336,'光の輪(青海の南)'],[1626,911,'1000mタワー'],[3400,770,'海上都市'],[1400,-1050,'有明の北の上空']];
+ const NAMES=LM.map(([x,z,n])=>{let b=1e9,bu=0;for(let i=0;i<600;i++){const p=curve.getPointAt(i/600);const d=Math.hypot(p.x-x,p.z-z);if(d<b){b=d;bu=i/600}}return[Math.max(0,bu-.012),n]}).sort((a,b)=>a[0]-b[0]);
+ // 飛ぶ道(乗っている間だけ見える): 機体の少し下を通る細い光の線。進む向きに光の粒が流れる
+ const rail=new T.Mesh(new T.TubeGeometry(curve,Math.round(LEN/6),1.6,5,true),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uU:{value:0},uL:{value:LEN}},transparent:true,depthWrite:false,
+  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform float uT,uN,uU,uL;varying vec2 vU;void main(){float d=fract(vU.x-uU)*uL;// 機体から先の道のり(m)
+   float f=fract(vU.x*uL/40.-uT*.9);float p=smoothstep(.0,.1,f)*(1.-smoothstep(.15,.6,f));
+   float a=(.32+p*.68)*mix(1.,.55,smoothstep(1500.,6000.,d))*smoothstep(6.,30.,d)*(1.-smoothstep(uL-30.,uL-6.,d));
+   vec3 c=mix(vec3(.25,.85,1.),vec3(.75,.98,1.),p);gl_FragColor=vec4(c,a*(.75+uN*.25));}`}));
+ rail.position.y=-4.5;rail.visible=false;rail.frustumCulled=false;rail.renderOrder=5;scene.add(rail);
  // 乗る機体: 白い卵形の胴、黒いガラスの窓、4つのダクト(輪の中にプロペラ)、夜は航法灯(左が赤・右が緑・後ろが白)
  const fc=new T.Group();fc.visible=false;scene.add(fc);
  {const wm=new T.MeshStandardMaterial({color:C('#f2f4f6'),roughness:.3,metalness:.3}),gm=new T.MeshStandardMaterial({color:C('#1b2530'),roughness:.08,metalness:.7}),dm=new T.MeshStandardMaterial({color:C('#59636d'),roughness:.4,metalness:.6});
@@ -1997,17 +2008,17 @@ window.FUTF=(dtIn,tIn)=>{
  const FLY={on:false,u:0,ha:0},P=V(0,0,0),Q=V(0,0,0),tgt=V(0,0,0),prev=V(0,0,0),tmp=V(0,0,0),UP=V(0,1,0);let lt=0,spd=0,roll=0,hd0=null;
  const where=()=>{let n=NAMES[0][1];for(const[u,s]of NAMES)if(FLY.u>=u)n=s;return n};
  function on(){const R=window.RIDE;if(!R)return;window.ODB_PSTOP&&ODB_PSTOP();FLY.on=true;FLY.u=0;FLY.t=0;spd=0;roll=0;hd0=null;
-  FLY.rs=R.step;FLY.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.fast=false;window.RCU&&(RCU.value.w=0);fc.visible=true;
+  FLY.rs=R.step;FLY.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.fast=false;window.RCU&&(RCU.value.w=0);fc.visible=true;rail.visible=true;
   curve.getPointAt(0,P);curve.getPointAt(.002,Q);tgt.copy(P).multiplyScalar(.1);prev.copy(tgt);tmp.subVectors(Q,P).setY(0).normalize();FLY.ha=Math.atan2(tmp.x,tmp.z);
   cam.position.copy(tgt).addScaledVector(tmp,-2.2).addScaledVector(UP,.7);ctl.target.copy(tgt);ctl.minDistance=.6;ctl.maxDistance=30;ctl.enablePan=false;cam.near=.2;cam.updateProjectionMatrix();ctl.update();
   ybtn.classList.add('on');ybtn.textContent='降りる';document.body.classList.add('ridemode');if(sbtn)sbtn.textContent='早送り';lt=performance.now();requestAnimationFrame(step)}
- function off(){if(!FLY.on)return;FLY.on=false;const R=window.RIDE;R.on=false;R.step=FLY.rs;R.re=FLY.rr;fc.visible=false;
+ function off(){if(!FLY.on)return;FLY.on=false;const R=window.RIDE;R.on=false;R.step=FLY.rs;R.re=FLY.rr;fc.visible=false;rail.visible=false;
   ybtn.classList.remove('on');ybtn.textContent='空飛ぶクルマに乗る';document.body.classList.remove('ridemode');ctl.minDistance=6;ctl.maxDistance=900;ctl.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
   tmp.subVectors(cam.position,ctl.target).setLength(40);cam.position.copy(ctl.target).add(tmp);ctl.update()}
- function step(now){if(!FLY.on)return;const R=window.RIDE;if(!R.on){FLY.on=false;fc.visible=false;R.step=FLY.rs;R.re=FLY.rr;return}// 地図を閉じたときなど、もとの仕組みが降ろした
+ function step(now){if(!FLY.on)return;const R=window.RIDE;if(!R.on){FLY.on=false;fc.visible=false;rail.visible=false;R.step=FLY.rs;R.re=FLY.rr;return}// 地図を閉じたときなど、もとの仕組みが降ろした
   requestAnimationFrame(step);const dt=Math.min(.05,(now-lt)/1000);lt=now;
   // 出発はゆっくり、あとは時速約100km(早送りは4倍)
-  FLY.t+=dt;const v=28*(R.fast?4:1)*Math.min(1,.25+FLY.t/6);spd+=(v-spd)*Math.min(1,dt*1.5);FLY.u=(FLY.u+spd*dt/LEN)%1;
+  FLY.t+=dt;const v=28*(R.fast?4:1)*Math.min(1,.25+FLY.t/6);spd+=(v-spd)*Math.min(1,dt*1.5);FLY.u=(FLY.u+spd*dt/LEN)%1;rail.material.uniforms.uU.value=FLY.u;
   curve.getPointAt(FLY.u,P);curve.getPointAt((FLY.u+.003)%1,Q);fc.position.copy(P);
   tmp.subVectors(Q,P);const ang=Math.atan2(tmp.x,tmp.z),pitch=Math.atan2(tmp.y,Math.hypot(tmp.x,tmp.z));
   if(hd0==null)hd0=ang;let dh=Math.atan2(Math.sin(ang-hd0),Math.cos(ang-hd0));hd0=ang;roll+=(Math.max(-.45,Math.min(.45,-dh/Math.max(dt,.001)*.6))-roll)*Math.min(1,dt*2);
