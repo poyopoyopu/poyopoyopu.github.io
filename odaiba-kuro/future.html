@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>お台場、未来の街</title>
+<title>未来のお台場・有明</title>
 <meta name="claude:search" content="お台場の歴史を、スクロールに合わせて年が進む3Dの夜景でたどる読み物サイト。江戸の台場から埋立、レインボーブリッジ、パレットタウンの誕生と閉館、これからの開業と未来の計画までを、WebGLの湾岸シーンと年表チャートで見せる。">
-<meta name="description" content="今のお台場の3Dの街から、本物の計画・SFの街・時間で変わる街へ。">
+<meta name="description" content="今のお台場・有明の3Dの街から、本物の計画・SFの街・時間で変わる街へ。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="お台場、未来の街">
-<meta property="og:description" content="今のお台場の3Dの街から、本物の計画・SFの街・時間で変わる街へ。">
+<meta property="og:title" content="未来のお台場・有明">
+<meta property="og:description" content="今のお台場・有明の3Dの街から、本物の計画・SFの街・時間で変わる街へ。">
 <meta property="og:url" content="https://poyopoyopu.github.io/odaiba-kuro/future.html">
 <meta property="og:image" content="https://poyopoyopu.github.io/odaiba-kuro/future/ogp-future.jpg">
-<meta property="og:image:alt" content="夜の海から見た、未来のお台場の街並み(想像)">
+<meta property="og:image:alt" content="夜の海から見た、未来のお台場・有明の街並み(想像)">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="お台場、未来の街">
-<meta name="twitter:description" content="今のお台場の3Dの街から、本物の計画・SFの街・時間で変わる街へ。">
+<meta name="twitter:title" content="未来のお台場・有明">
+<meta name="twitter:description" content="今のお台場・有明の3Dの街から、本物の計画・SFの街・時間で変わる街へ。">
 <meta name="twitter:image" content="https://poyopoyopu.github.io/odaiba-kuro/future/ogp-future.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
@@ -36,12 +36,9 @@ p{margin:.55em 0}a{color:var(--aqua)}
 .note{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 main,nav.top,.hud,.rail,#mapbtn,.zone,#lskip{display:none!important}
-/* 読み込み画面: 元のお台場ページと見分けがつくよう、未来の色(水色と紫)と年(2026→2080)にする */
-#loader{background:radial-gradient(120% 90% at 50% 35%,#24124a,#0a1430 55%,#03060f)!important}
-#loader .ly{color:#7fe8ff!important;text-shadow:0 0 34px rgba(127,232,255,.6),0 0 80px rgba(160,110,255,.45)!important}
-#loader .ls{color:#c9b6ff!important;letter-spacing:.08em}
-#loader .lbar i{background:linear-gradient(90deg,#a06eff,#7fe8ff)!important;box-shadow:0 0 14px #7fe8ff!important}
-#lmap{display:block;width:min(290px,64vw,34vh);aspect-ratio:376/384;margin:0 auto 10px;border-radius:14px;border:1px solid rgba(160,140,255,.28);box-shadow:0 0 40px rgba(120,110,255,.14);background:#06122a}
+/* 読み込み画面: 見た目(背景・ピンクの年号・水色の帯・地図の色と地名)は元のお台場ページとそろえ、中身(2026→2080年、計画=緑・想像=青)だけ未来にする */
+#loader .lt{font-size:clamp(28px,8.6vw,48px);white-space:nowrap}
+#lmap{display:block;width:min(290px,64vw,34vh);aspect-ratio:376/384;margin:0 auto 10px;border-radius:14px;border:1px solid rgba(95,225,255,.25);box-shadow:0 0 40px rgba(95,225,255,.12);background:#081a2e}
 #lmap[hidden]{display:none}
 #lmap:not([hidden])~.ly{font-size:clamp(48px,13vw,84px)}
 .lev{font-size:14px;color:var(--ink);min-height:1.5em;margin-top:6px;font-weight:700}
@@ -118,7 +115,7 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 .lmsg{font-size:13px;color:var(--mute);min-height:1.4em}
 #lskip{margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 </style>
-<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">未来のお台場</div><div class="ls">今の街から、未来の街へ</div><canvas id="lmap" width="376" height="384" hidden aria-hidden="true"></canvas><div class="ly num" id="lyr">2026</div><div class="lev" id="lev"></div><div class="lnote" id="lnote" hidden>光った所がその年にできたもの。緑は都の計画、青は想像</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
+<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">未来のお台場・有明</div><div class="ls">今の街から、未来の街へ</div><canvas id="lmap" width="376" height="384" hidden aria-hidden="true"></canvas><div class="ly num" id="lyr">2026</div><div class="lev" id="lev"></div><div class="lnote" id="lnote" hidden>光った所がその年にできたもの。緑は都の計画、青は想像</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
 <nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
@@ -335,7 +332,7 @@ const FD={"rn":[[57.4,226.3,2.45,1.16,-1.52,2029],[94.5,229.1,3.23,3.61,1.03,202
 const LMC=document.getElementById('lmap'),lev=document.getElementById('lev');let LMD=null,LMY=-1;
 const FEV=[[2026,'いまのお台場'],[2030,'古いビルの建て替えが始まる(想像)'],[2035,'自動運転バス・屋根のソーラー(計画)'],[2040,'臨海地下鉄が開業(都の目標)'],[2044,'大江戸温泉の跡に新しい街区(想像)'],[2050,'泳げる海(計画)'],[2055,'ゆりかもめに光の道(想像)'],[2058,'光る球の劇場(想像)'],[2060,'有明の東の海に浮かぶ街(想像)'],[2065,'しなやかな超高層(想像)'],[2070,'空中の道路(想像)'],[2072,'浮かぶ街を輪の都市が囲む(想像)'],[2075,'1000mタワー(想像)'],[2078,'空に浮かぶ島(想像)'],[2080,'未来のお台場']];
 {const im=new Image();im.onload=()=>{try{const w=im.width,h=im.height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data,ctx=LMC.getContext('2d'),out=ctx.createImageData(w,h),q=out.data;
- for(let i=0;i<w*h;i++){const c=d[i*4],j=i*4,l=c>0&&c<=176;q[j]=l?34:6;q[j+1]=l?60:18;q[j+2]=l?88:40;q[j+3]=255}
+ for(let i=0;i<w*h;i++){const c=d[i*4],j=i*4,l=c>0&&c<=176;q[j]=l?78:8;q[j+1]=l?128:30;q[j+2]=l?160:52;q[j+3]=255}
  const base=document.createElement('canvas');base.width=w;base.height=h;base.getContext('2d').putImageData(out,0,0);LMD={ctx,base};LMC.hidden=false;document.getElementById('lnote').hidden=false;LMY=-1}catch(e){LMD=null}};im.src='loadmap.png?v=132'}
 const PINK='255,61,110',TEAL='63,224,176',BLUE='98,216,255';
 const fresh=(Y,y)=>Y<y?-1:Math.min(1,(Y-y)/6);/* 現れてから6年はピンクで光り、そのあと計画は緑・想像は青に落ち着く */
@@ -361,9 +358,13 @@ const lmDraw=Y=>{if(!LMD||Y===LMY)return;LMY=Y;const c=LMD.ctx;c.save();c.global
  // 大江戸温泉の跡(①は更地のまま、②③の街区は2044年ごろ)
  // 浮かぶ街と輪の都市(1つの海上都市)は地図の東の外: 右の端に矢印
  {const f=fresh(Y,2060);if(f>=0){const w=LMC.width,y=Math.min(FD.fl[1],LMC.height-10);c.fillStyle=colAt(f,BLUE);glowOn(`rgb(${BLUE})`,8);c.beginPath();c.moveTo(w-3,y);c.lineTo(w-13,y-7);c.lineTo(w-13,y+7);c.closePath();c.fill();glowOff()}}
- c.font='700 17px "Zen Kaku Gothic New",sans-serif';c.textAlign='center';c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=6;c.fillStyle='rgba(235,245,255,.92)';
- const lab=(yr,t,x,y)=>{if(Y>=yr)c.fillText(t,x,y)};
- lab(2040,'臨海地下鉄',FD.st[1][0]+42,FD.st[1][1]-6);lab(2058,'球の劇場',FD.sph[0]-4,FD.sph[1]-12);if(Y>=2060){c.textAlign='right';c.fillText(Y>=2072?'東に海上都市':'東に浮かぶ街',LMC.width-6,Math.min(FD.fl[1],LMC.height-10)-30);c.textAlign='center'}lab(2075,'1000mタワー',FD.tw[0]-10,FD.tw[1]-16);
+ // 地名は元のお台場ページの読み込み画面と同じ位置・文字・色
+ c.font='700 19px "Zen Kaku Gothic New",sans-serif';c.textAlign='center';c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=6;
+ for(const[t,x,y,col]of[['台場',167,152,'#ffd2df'],['芝浦',80,104],['豊洲',318,86],['お台場',200,236],['有明',305,214]]){c.fillStyle=col||'rgba(235,245,255,.92)';c.fillText(t,x,y)}
+ // 未来のものの名前(地名と重ならない位置)
+ c.font='700 17px "Zen Kaku Gothic New",sans-serif';c.fillStyle='rgba(235,245,255,.92)';
+ const lab=(yr,t,x,y,al)=>{if(Y<yr)return;c.textAlign=al||'center';c.fillText(t,x,y)};
+ lab(2040,'臨海地下鉄',FD.st[0][0]-10,FD.st[0][1]+6,'right');lab(2058,'球の劇場',FD.sph[0]-4,FD.sph[1]-12);lab(2060,Y>=2072?'東に海上都市':'東に浮かぶ街',LMC.width-6,Math.min(FD.fl[1],LMC.height-10)-9,'right');lab(2075,'1000mタワー',FD.tw[0]-14,FD.tw[1]+7,'right');
  c.restore();let e='';for(const[y,t]of FEV)if(Y>=y)e=t;lev.textContent=e};
 let YS=2026,YT=performance.now();/* 年号は読み込みの進み具合を上限に、目で追える速さ(1秒に約4年)で進める */
 (function lt(){shownP+=(lp-shownP)*.08;lbar.style.width=(shownP*100).toFixed(1)+'%';const tg=2026+(2080-2026)*shownP;const nw=performance.now(),dt=Math.min(.25,(nw-YT)/1000);YT=nw;YS=Math.min(tg,YS+dt*(lFin?40:4));const Y=Math.round(YS);lyr.textContent=Y;lmDraw(Y);if(!LD.classList.contains('out'))requestAnimationFrame(lt)})();
@@ -2457,6 +2458,6 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
 window.FUT={scene,cam,R,MAP,S,DAY,labels,demH,things,getT:()=>tMat,getB:()=>bMat};
 frame();cv.classList.add('on');
 </script>
-<script type="module" src="future/future.js?v=99"></script>
+<script type="module" src="future/future.js?v=100"></script>
 </body>
 </html>
