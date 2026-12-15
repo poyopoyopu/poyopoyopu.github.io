@@ -157,10 +157,11 @@ main{position:relative;z-index:2}
 </style>
 <main>
 <header class="hero" data-year="2026.9" data-cam="overview" data-cap="今のお台場" data-focus="">
+ <a class="back" href="https://odaibacrowdforecast.com/" style="display:inline-block;margin:0 0 12px;font-size:13px;color:#cfe9f5;text-decoration:none;opacity:.85">← お台場混雑予報に戻る</a>
  <h1>お台場<span>過去・現在・未来</span></h1>
  <p>砲台の島から、東京の未来実験場へ。下にスクロールすると、背景の街が1853年まで巻き戻り、そこから建物が立ち、消え、また立つ。</p>
  <div class="cue"><i></i>スクロールで時間が進む</div>
- <div class="alt" style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a href="./" style="display:inline-block;padding:10px 16px;border:1px solid #5fe1ff;border-radius:999px;color:#fff;text-decoration:none;background:rgba(6,22,38,.6);font-size:15px;font-weight:700">← 過去・現在・未来(本編)</a><a href="./easy.html" style="display:inline-block;padding:10px 16px;border:1px solid #5fe1ff;border-radius:999px;color:#fff;text-decoration:none;background:rgba(6,22,38,.6);font-size:15px;font-weight:700">かんたん版(3Dなし・軽い)→</a></div>
+ <div class="alt" style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a href="./" style="display:inline-block;padding:10px 16px;border:1px solid #5fe1ff;border-radius:999px;color:#fff;text-decoration:none;background:rgba(6,22,38,.6);font-size:15px;font-weight:700">← 過去・現在・未来(本編)<small style="font-weight:400;opacity:.75;margin-left:.3em">(3D・重め)</small></a><a href="./easy.html" style="display:inline-block;padding:10px 16px;border:1px solid #5fe1ff;border-radius:999px;color:#fff;text-decoration:none;background:rgba(6,22,38,.6);font-size:15px;font-weight:700">かんたん版(3Dなし・軽い)→</a></div>
 </header>
 
 <section class="chap" id="past"><h2><small>01 PAST</small>過去：海の上の砲台から</h2></section>
@@ -243,6 +244,7 @@ main{position:relative;z-index:2}
 </style>
 <div class="panel">
  <h2><small>04 OPENINGS</small>これからの開業：入れ替わる顔ぶれ</h2>
+ <p class="note">これから先の分は、2026年12月16日時点の情報。</p>
  <div class="opens" id="opens"></div>
 </div></div>
 
@@ -278,6 +280,7 @@ main{position:relative;z-index:2}
 </style>
 <div class="panel">
  <h2><small>06 FUTURE</small>未来：決まったこと、まだのこと</h2>
+ <p class="note">それぞれの状態は、2026年12月16日に都・事業者の発表と報道で確かめたもの。</p>
  <p>背景の有明に浮かぶ虹色の箱が、2032年と2033年に貸付が始まる予定のチームラボの新ミュージアム。事業用定期借地で、どちらも10年。<b>生まれる前から満了の年が決まっている</b>建物だ。</p>
  <div class="stage" id="stage"></div>
  <p class="note">台場・臨海副都心だけの公式な将来人口推計は公表されていない(公式推計は区単位のみ。港区は2045年まで増加が続く見通し)。</p>
@@ -411,10 +414,10 @@ lb.innerHTML=`<h3 style="font-size:24px">${LE[0][1]}</h3>${LE[0][2]}`;
 
 // 未来
 const ST=[['策定済み','#5fe1ff',['東京ベイeSGまちづくり戦略2022(2040年代の姿から逆算する5つの戦略)','臨海副都心カーボンニュートラル戦略(2024年)。2030年に排出半減、2050年に実質ゼロ。2019年の排出は28.4万トンで約9割が業務部門','臨海部地域公共交通計画(2026年3月、2030年度まで)']],
-['決定','#ffffff',['チームラボ TOKYO(仮称)の事業予定者(2026年9月)。2032年・2033年から各10年']],
-['調整中','#ffc2d0',['東京BRTの東京駅方面への延伸。2026年度の運行開始に向けて協議・調整中']],
-['優先検討','#ff3d6e',['東京8号線の延伸(豊洲〜住吉)','羽田空港アクセス線']],
-['構想・未定','#56708a',['都心部・臨海地域地下鉄(計画に位置づけのみ)','パレットタウン跡地の本格再開発(森ビルが検討中)','大江戸温泉物語跡地(青海E区画)','イマーシブ・フォート東京跡の次の利用','Sphere Tokyo(仮称)。SBIホールディングスが米Sphere側と協業交渉中(2026年3月発表)。台場が有力候補で約2万人規模、事業費は約3,500億円。用地・着工・開業時期は未定']]];
+['決定・運行開始','#ffffff',['チームラボ TOKYO(仮称)の事業予定者が決まった(2026年9月8日、都の発表)。2032年・2033年から各10年','東京BRTの東京駅ルート。2026年9月16日に運行開始(東京駅八重洲〜晴海、都の発表)']],
+['工事中','#ffc2d0',['東京メトロ有楽町線の延伸(豊洲〜住吉、東京8号線)。2024年11月5日に着工、2030年代半ばの開業をめざす(都の案内)','羽田空港アクセス線。2023年6月から工事中で、臨海部ルート(りんかい線から乗り入れ)と東山手ルートは2031年度の開業をめざす(2026年4月の報道)']],
+['検討中','#ff3d6e',['都心部・臨海地域地下鉄。都が事業計画をくわしく詰めている段階(2026年3月の都の会議の記録)']],
+['構想・未定','#56708a',['パレットタウン跡地の本格再開発(森ビルが検討中。その後の新しい発表は見つからない)','大江戸温泉物語跡地(青海E区画)','イマーシブ・フォート東京跡の次の利用','Sphere Tokyo(仮称)。SBIホールディングスが米Sphere側と協業交渉中(2026年3月発表)。台場が有力候補で約2万人規模、事業費は約3,500億円。用地・着工・開業時期は未定(2026年4月の報道まで。その後の発表は見つからない)']]];
 document.getElementById('stage').innerHTML=ST.map(s=>`<div class="col"><h3><i style="background:${s[1]}"></i>${s[0]}</h3>${s[2].map(x=>`<div>${x}</div>`).join('')}</div>`).join('');
 
 // 寿命チャート
