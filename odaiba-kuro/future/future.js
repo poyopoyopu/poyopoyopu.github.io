@@ -1864,89 +1864,107 @@ const wtaxi=item({p:2,y:2040,name:'水上タクシーの駅',fact:'日の出ふ�
    const wl=v<=0?0:(lift>.5?10+8*lift:12+v*6),ww=v<=0?0:(lift>.5?3:4+v*1.4);o.ws.scale.set(Math.max(wl,.01),1,Math.max(ww,.01));o.ws.position.y=.15-(-.75+1.25*lift);o.ws.visible=v>0}};
 })();
 
-// v107: ドローンショーの台船(②・想像)。台場の島の西の海に浮かぶ台船から、夜に約800機のドローンが空に絵を描く。
-// お台場では東京アクアシンフォニーと組んだドローンショーが800〜1000機ほどで行われている(実在)。それを毎晩の定番にした想像。
-// 昼は台船の上の充電台に並んで止まっている。夜は約2分半ごとに 離陸→富士山と朝日→大波→ユリカモメ→花火→着陸。明るすぎないように色はおさえめ
+// v107→v108: ドローンショーの台船(②・想像)。台場の島の西の海に浮かぶ大きな台船から、夜に約3000機のドローンが空に絵を描く。
+// お台場では東京アクアシンフォニーと組んだドローンショーが800〜1000機ほどで行われている(実在)。世界では数千機の大きなショーもある。それを毎晩の定番にした想像。
+// 昼は台船の上の充電台に並んで止まっている。夜は約2分半ごとに 離陸→富士山と朝日→大波→ユリカモメ→花火→着陸。
+// 絵は幅約500m・高さ約450mまで。明るすぎないように色はおさえめ、チカチカしないよう点は小さくしすぎず、なめらかに移り変わる
 const DRB={x:-1211,z:24};
-const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場の島の西の海に浮かぶ、ドローンショー用の台船(想像)。長さ約60mの甲板に充電台が並び、昼は約800機のドローンが止まって休んでいる。夜は約2分半ごとに飛び立ち、高さ約100〜250mの空に富士山と朝日、大波、羽ばたくユリカモメ、ひらく花火を描いて、また台船に戻る。お台場ではいまも東京アクアシンフォニーと組んだ800〜1000機ほどのドローンショーが行われていて、それを毎晩見られるようにした姿',
- lab:V(DRB.x,40,DRB.z),view:vw(DRB.x,120,DRB.z,520,-20,170)});
+const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場の島の西の海に浮かぶ、ドローンショー用の大きな台船(想像)。長さ約120mの甲板に充電台が並び、昼は約3000機のドローンが止まって休んでいる。夜は約2分半ごとに飛び立ち、幅約500m・高さ約450mの空に、富士山と朝日、北斎のような大波、羽ばたくユリカモメ、2回ひらく花火を描いて、また台船に戻る。お台場ではいまも東京アクアシンフォニーと組んだ800〜1000機ほどのドローンショーが行われていて、それを大きくして毎晩見られるようにした姿',
+ lab:V(DRB.x,40,DRB.z),view:vw(DRB.x,250,DRB.z,1120,-110,280)});
 (()=>{const g=new T.Group();g.position.set(DRB.x,0,DRB.z);drone.g.add(g);
  // 見る人のいる台場(潮風公園のあたり)のほうを向く
  const n=(()=>{const x=-300-DRB.x,z=250-DRB.z,l=Math.hypot(x,z);return{x:x/l,z:z/l}})(),tx=n.z,tz=-n.x; // tは見る人から見て右向き
- g.rotation.y=-Math.atan2(tz,tx); // 台船の長い向きを絵の横向きにそろえる(ローカルxが t)
- // 台船: 紺の船体、灰色の甲板、充電台の格子、端に操作室とアンテナ
- const parts=[[new T.BoxGeometry(60,3.2,24).translate(0,.4,0),'#2a3440'],[new T.BoxGeometry(59.4,.25,23.4).translate(0,2.1,0),'#7d848a'],
-  [new T.BoxGeometry(5,3.6,6).translate(-26,4,0),'#e6e8ea'],[new T.BoxGeometry(4.4,.9,6.1).translate(-26,4.6,0),'#1d2a33'],[new T.CylinderGeometry(.12,.15,9,6).translate(-27,10,1.5),'#c9ced2'],
-  [new T.BoxGeometry(60.2,.5,.3).translate(0,1.6,12.1),'#e3c247'],[new T.BoxGeometry(60.2,.5,.3).translate(0,1.6,-12.1),'#e3c247']];
- for(let i=0;i<12;i++)parts.push([new T.BoxGeometry(.12,.04,22).translate(-21+i*4,2.25,0),'#4c555c']);
- for(let j=0;j<6;j++)parts.push([new T.BoxGeometry(46,.04,.12).translate(2,2.25,-10+j*4),'#4c555c']);
- for(let i=0;i<16;i++)parts.push([new T.CylinderGeometry(.06,.06,1.1,4).translate(-29+i*3.9,2.8,11.8),'#c4c8cb'],[new T.CylinderGeometry(.06,.06,1.1,4).translate(-29+i*3.9,2.8,-11.8),'#c4c8cb']);
- parts.push([new T.BoxGeometry(60,.08,.08).translate(0,3.35,11.8),'#c4c8cb'],[new T.BoxGeometry(60,.08,.08).translate(0,3.35,-11.8),'#c4c8cb']);
+ g.rotation.y=-Math.atan2(tz,tx); // ローカルxが絵の横向き、ローカルzが見る人のほう
+ // 台船(約120m×40m): 紺の船体、灰色の甲板、充電台の格子、端に操作室とアンテナ、手すり
+ const parts=[[new T.BoxGeometry(120,3.6,40).translate(0,.5,0),'#2a3440'],[new T.BoxGeometry(119.4,.25,39.4).translate(0,2.4,0),'#7d848a'],
+  [new T.BoxGeometry(6,4,9).translate(-55,4.5,0),'#e6e8ea'],[new T.BoxGeometry(5.4,1,9.1).translate(-55,5.2,0),'#1d2a33'],[new T.CylinderGeometry(.14,.18,11,6).translate(-56.5,11.5,2.5),'#c9ced2'],
+  [new T.BoxGeometry(120.2,.6,.3).translate(0,1.9,20.1),'#e3c247'],[new T.BoxGeometry(120.2,.6,.3).translate(0,1.9,-20.1),'#e3c247']];
+ for(let i=0;i<27;i++)parts.push([new T.BoxGeometry(.14,.04,37).translate(-50+i*4.2,2.55,0),'#4c555c']);
+ for(let j=0;j<9;j++)parts.push([new T.BoxGeometry(110,.04,.14).translate(3,2.55,-17+j*4.25),'#4c555c']);
+ for(let i=0;i<31;i++)for(const s of[-1,1])parts.push([new T.CylinderGeometry(.06,.06,1.1,4).translate(-59+i*3.93,3.1,s*19.8),'#c4c8cb']);
+ parts.push([new T.BoxGeometry(120,.08,.08).translate(0,3.65,19.8),'#c4c8cb'],[new T.BoxGeometry(120,.08,.08).translate(0,3.65,-19.8),'#c4c8cb']);
  const bg=new T.Mesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.15}));bg.castShadow=true;bg.receiveShadow=true;g.add(bg);
- {const nl=new T.Mesh(mergeC([[new T.SphereGeometry(.35,8,6).translate(-27,14.6,1.5),'#ff3020'],[new T.BoxGeometry(3,.4,.2).translate(-26,5.3,-3.05),'#ffd9a8'],
-   [new T.SphereGeometry(.22,6,4).translate(29.6,1.9,11.6),'#ffe6b0'],[new T.SphereGeometry(.22,6,4).translate(29.6,1.9,-11.6),'#ffe6b0'],[new T.SphereGeometry(.22,6,4).translate(-29.6,1.9,11.6),'#ffe6b0'],[new T.SphereGeometry(.22,6,4).translate(-29.6,1.9,-11.6),'#ffe6b0']]),
-   new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));g.add(nl);NIGHT.push([nl,.6])}
+ {const L=[[new T.SphereGeometry(.4,8,6).translate(-56.5,17.2,2.5),'#ff3020'],[new T.BoxGeometry(4,.5,.2).translate(-55,6,-4.55),'#ffd9a8']];
+  for(const x of[-59.6,0,59.6])for(const s of[-1,1])L.push([new T.SphereGeometry(.25,6,4).translate(x,2.2,s*19.6),'#ffe6b0']);
+  const nl=new T.Mesh(mergeC(L),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));g.add(nl);NIGHT.push([nl,.55])}
  // ドローン: 甲板の上の休む位置と、4つの絵の位置(絵の面のローカル座標: x=横、y=高さ、z=奥行き)
- const N=MOB?480:800,sp=MOB?1.38:1.07,cols=Math.floor(44/sp)+1,rows=Math.ceil(N/cols),R0=[],S=[[],[],[],[]],K=[[],[],[],[]],W=[],SD=[];
- for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);R0.push(-20+c*sp,2.75,-(rows-1)*sp/2+r*sp)}
+ const N=MOB?1500:3000,sp=MOB?1.62:1.15,cols=Math.floor(108/sp)+1,rows=Math.ceil(N/cols),R0=[],S=[[],[],[],[]],K=[[],[],[],[]],W=[],SD=[],FC=[];
+ for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);R0.push(-48+c*sp,3.05,-(rows-1)*sp/2+r*sp)}
  let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
  const pick=(arr)=>{let s=0;for(const a of arr)s+=a[0];let u=rn()*s;for(const a of arr){if((u-=a[0])<=0)return a[1]()}return arr[arr.length-1][1]()};
- const BASE=95;
- // 1) 富士山と朝日
+ const SC=2.5,BASE=110; // 下の絵は幅約210・高さ約150の下書きの単位。SC倍して空に描く
+ // 1) 富士山と朝日、たなびく雲、さざ波
  const fujiH=x=>{const a=Math.abs(x)/105;return a>=1?0:Math.min(92,108*Math.pow(1-a,1.7))};
- const sh1=()=>pick([[62,()=>{for(;;){const x=(rn()*2-1)*105,y=rn()*92;if(y<fujiH(x)){const snow=y>58+6*Math.sin(x*.35);return[x,y,snow?[.5,.52,.56]:[.07,.16+.1*y/60,.34+.12*y/60]]}}}],
-  [10,()=>{const x=(rn()*2-1)*105;return[x,fujiH(x),fujiH(x)>58?[.52,.54,.58]:[.12,.28,.5]]}],
-  [20,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*17;return[58+Math.cos(a)*r,124+Math.sin(a)*r,[.56,.2+.12*(1-r/17),.08]]}],
-  [8,()=>{const a=rn()*PI*2;return[58+Math.cos(a)*(21+rn()*8)*1.0,124+Math.sin(a)*(21+rn()*8),[.42,.2,.1]]}]]);
- // 2) 大波(北斎の波のような巻く波)
+ const snowL=x=>56+6*Math.sin(x*.35)-(Math.sin(x*.95+1)>.55?16*(Math.sin(x*.95+1)-.55)/.45:0);
+ const sh1=()=>pick([[50,()=>{for(;;){const x=(rn()*2-1)*105,y=rn()*92;if(y<fujiH(x)){const sn=y>snowL(x),t=y/92;return[x,y,sn?[.5,.52,.56]:[.06,.14+.12*t,.32+.16*t]]}}}],
+  [9,()=>{const x=(rn()*2-1)*105,y=fujiH(x);return[x,y,y>snowL(x)?[.54,.55,.58]:[.12,.28,.52]]}],
+  [13,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*17;return[58+Math.cos(a)*r,124+Math.sin(a)*r,[.56,.18+.14*(1-r/17),.07]]}],
+  [8,()=>{const k=Math.floor(rn()*18),a=k/18*PI*2+.08,r=21+rn()*(k%2?7:12);return[58+Math.cos(a)*r,124+Math.sin(a)*r,[.5,.26,.1]]}],
+  [12,()=>{const k=rn()<.55?0:1,cx=k?48:-55,cy=k?40:28,w=k?44:50,u=rn()*2-1,th=(1-u*u)*5;return[cx+u*w,cy+(rn()-.5)*th+Math.sin(u*3)*2,[.3,.33,.4]]}],
+  [8,()=>{const x=(rn()*2-1)*105,k=Math.floor(rn()*3);return[x,-3-k*4+Math.sin(x*.12+k)*1.2,[.08,.18,.38]]}]]);
+ // 2) 大波(北斎の波のように巻く波と、遠くの小さな富士山)
  const wH=x=>10+92*Math.pow(Math.min(Math.max((x+100)/145,0),1),1.8);
- const sh2=()=>pick([[44,()=>{for(;;){const x=-100+rn()*145,h=wH(x),y=rn()*h;if(rn()<h/102){const t=y/h;return[x,y,[.05+.04*t,.15+.12*t,.36+.14*t]]}}}],
-  [24,()=>{const u=rn(),a=PI*.62-u*PI*1.3,r=21+rn()*13;return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.08,.24+.06*rn(),.48]]}],
-  [16,()=>{const u=rn(),a=PI*.62-u*PI*1.3,cl=Math.pow(Math.max(0,Math.sin(u*34)),3)*9,r=34+rn()*4+cl*rn();return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.5,.53,.56]]}],
-  [16,()=>{const x=-100+rn()*200,y=4+Math.sin(x*.07)*4+rn()*7;return[x,y,[.07,.19,.42]]}]]);
- // 3) ユリカモメ(東京都の鳥)を正面から。白い体、羽の先は黒っぽく、くちばしと脚は赤。羽は上下に羽ばたく
+ const sh2=()=>pick([[38,()=>{for(;;){const x=-100+rn()*145,h=wH(x),y=rn()*h;if(rn()<h/102){const t=y/h,st=Math.sin(x*.35+y*.2)>.85;return[x,y,st?[.3,.38,.5]:[.05+.04*t,.15+.12*t,.36+.14*t]]}}}],
+  [20,()=>{const u=rn(),a=PI*.62-u*PI*1.25,r=21+rn()*13;return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.08,.24+.06*rn(),.48]]}],
+  [12,()=>{const u=rn(),a=PI*.62-u*PI*1.25,r=34+rn()*3;return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.52,.54,.57]]}],
+  [10,()=>{const k=Math.floor(rn()*16),u=k/16+.02,a=PI*.62-u*PI*1.25,s=rn(),r=37+s*9,b=a-s*.35;return[45+Math.cos(b)*r,78+Math.sin(b)*r,[.5,.53,.56]]}],
+  [5,()=>{const a=PI*.12+rn()*PI*.4,r=42+rn()*16;return[40+Math.cos(a)*r,82+Math.sin(a)*r,[.42,.45,.5]]}],
+  [5,()=>{for(;;){const x=74+rn()*30,h=22*(1-Math.abs(x-89)/15);if(h<=0)continue;const y=rn()*h;return[x,4+y,y>h*.62?[.5,.52,.56]:[.12,.22,.42]]}}],
+  [10,()=>{const x=-100+rn()*200,y=2+Math.sin(x*.07)*3+rn()*6;return[x,y,[.07,.19,.42]]}]]);
+ // 3) ユリカモメ(東京都の鳥)を正面から。白い体、羽の先は黒っぽく、くちばしと脚は赤。羽はゆっくり羽ばたく
  const wy=u=>96+20*Math.sin(Math.min(u/.45,1)*PI*.5)-30*Math.pow(Math.max(0,(u-.45)/.55),1.4);
- const sh3=()=>pick([[14,()=>{const a=rn()*PI*2,r=Math.sqrt(rn());return[Math.cos(a)*r*8,86+Math.sin(a)*r*11,[.54,.55,.57],0]}],
-  [6,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*6;return[Math.cos(a)*r,99+Math.sin(a)*r,[.55,.56,.58],0]}],
+ const sh3=()=>pick([[12,()=>{const a=rn()*PI*2,r=Math.sqrt(rn());return[Math.cos(a)*r*8,86+Math.sin(a)*r*11,r>.8?[.46,.48,.52]:[.55,.56,.58],0]}],
+  [6,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*6;const eye=Math.abs(Math.abs(Math.cos(a)*r)-2.4)<.8&&Math.abs(Math.sin(a)*r-1)<.8;return[Math.cos(a)*r,99+Math.sin(a)*r,eye?[.05,.05,.06]:[.55,.56,.58],0]}],
   [2,()=>[(rn()-.5)*2.4,95.5-rn()*2.5,[.56,.12,.08],0]],
-  [4,()=>[(rn()-.5)*7*(1-rn()*.5),72+rn()*5,[.5,.52,.54],0]],
-  [70,()=>{const side=rn()<.5?-1:1,u=Math.pow(rn(),.85),th=(1-u*.75)*11;const y=wy(u)-rn()*th,tip=u>.82;return[side*(7+u*92),y,tip?[.1,.1,.12]:[.5,.52,.55],u]}],
-  [4,()=>[(rn()<.5?-3:3)+(rn()-.5),76-rn()*4,[.5,.12,.08],0]]]);
- // 4) 花火(2重の輪、金と桜色)
- const sh4=()=>pick([[60,()=>{const a=rn()*PI*2,r=(.9+rn()*.12)*62;return[Math.cos(a)*r,85+Math.sin(a)*r,[.56,.4,.14]]}],
-  [30,()=>{const a=rn()*PI*2,r=(.5+rn()*.1)*62;return[Math.cos(a)*r,85+Math.sin(a)*r,[.55,.2,.36]]}],
-  [10,()=>{const a=rn()*PI*2,r=rn()*.2*62;return[Math.cos(a)*r,85+Math.sin(a)*r,[.56,.5,.4]]}]]);
- const SH=[sh1,sh2,sh3,sh4];
- for(let i=0;i<N;i++){SD.push(rn());SH.forEach((f,k)=>{const q=f();S[k].push(q[0],BASE+q[1],(rn()-.5)*8);K[k].push(...q[2]);if(k===2)W.push(q[3]||0)})}
+  [5,()=>{const u=rn(),s=rn()*2-1;return[s*(3+u*6),80-u*12,[.5,.52,.54],0]}],
+  [56,()=>{const side=rn()<.5?-1:1,u=Math.pow(rn(),.85),th=(1-u*.75)*11;const v=rn(),y=wy(u)-v*th,tip=u>.8;return[side*(7+u*92),y,tip?[.09,.09,.11]:(v<.15?[.56,.57,.59]:[.47,.5,.54]),u]}],
+  [14,()=>{const side=rn()<.5?-1:1,f=Math.floor(rn()*5),s=rn(),u=.78+s*.22;const y=wy(.78)-3-f*2.6-s*(8+f*3.5);return[side*(7+u*92+s*f*1.2),y,[.08,.08,.1],u]}],
+  [3,()=>[(rn()<.5?-3:3)+(rn()-.5),76-rn()*4,[.5,.12,.08],0]]]);
+ // 4) 花火: まん中の大きな菊(金)と牡丹(桜色)、左右に小さな花火。光の筋が外へのびる
+ const FW=[[0,96],[-78,34],[80,46]];
+ const sh4=()=>pick([[48,()=>{const k=Math.floor(rn()*72),a=k/72*PI*2,r=(.32+.68*Math.sqrt(rn()))*64;return[0,96,Math.cos(a)*r,Math.sin(a)*r,r>58?[.56,.48,.24]:[.54,.36,.12]]}],
+  [22,()=>{const k=Math.floor(rn()*40),a=k/40*PI*2+.04,r=(.2+.3*rn())*64;return[0,96,Math.cos(a)*r,Math.sin(a)*r,[.55,.2,.36]]}],
+  [5,()=>{const a=rn()*PI*2,r=rn()*.12*64;return[0,96,Math.cos(a)*r,Math.sin(a)*r,[.56,.52,.44]]}],
+  [12,()=>{const k=Math.floor(rn()*28),a=k/28*PI*2,r=(.3+.7*rn())*24;return[-78,34,Math.cos(a)*r,Math.sin(a)*r,[.16,.44,.54]]}],
+  [13,()=>{const k=Math.floor(rn()*28),a=k/28*PI*2,r=(.3+.7*rn())*26;return[80,46,Math.cos(a)*r,Math.sin(a)*r,[.5,.24,.5]]}]]);
+ for(let i=0;i<N;i++){SD.push(rn());
+  {const q=sh1();S[0].push(q[0]*SC,BASE+q[1]*SC,(rn()-.5)*14);K[0].push(...q[2])}
+  {const q=sh2();S[1].push(q[0]*SC,BASE+q[1]*SC,(rn()-.5)*14);K[1].push(...q[2])}
+  {const q=sh3();S[2].push(q[0]*SC,BASE+q[1]*SC,(rn()-.5)*10);K[2].push(...q[2]);W.push(q[3]||0)}
+  {const q=sh4(),cx=q[0]*SC,cy=BASE+q[1]*SC;S[3].push(cx+q[2]*SC,cy+q[3]*SC,(rn()-.5)*30);K[3].push(...q[4]);FC.push(cx,cy,0)}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(R0,3));
  S.forEach((a,k)=>geo.setAttribute('aS'+k,new T.Float32BufferAttribute(a,3)));K.forEach((a,k)=>geo.setAttribute('aK'+k,new T.Float32BufferAttribute(a,3)));
- geo.setAttribute('aW',new T.Float32BufferAttribute(W,1));geo.setAttribute('aD',new T.Float32BufferAttribute(SD,1));
- const uA={value:0},uB={value:0},uF={value:0},uX={value:1},uL={value:0},uFd={value:1},uPx2={value:800};
- const mat=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uA,uB,uF,uX,uL,uFd,uPx:uPx2,uS:{value:dotTex}},transparent:true,depthWrite:false,
-  vertexShader:`uniform float uT,uA,uB,uF,uX,uL,uFd,uPx,uN;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3;attribute float aW,aD;varying vec3 vC;varying float vL;
-   vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*3.,70.+position.z*3.,0.);if(i<2.5)return aS0;if(i<3.5)return aS1;
-    if(i<4.5){vec3 p=aS2;float f=sin(uT*2.6);p.y+=f*30.*pow(abs(aW),1.2);p.x*=1.-.08*abs(f)*abs(aW);return p;}
-    vec3 c=vec3(0.,180.,0.);vec3 p=c+(aS3-c)*uX;p.y-=12.*uX*uX;return p;}
-   vec3 K(float i){if(i<1.5)return vec3(.5,.52,.55);if(i<2.5)return aK0;if(i<3.5)return aK1;if(i<4.5)return aK2;return aK3;}
-   void main(){float f=smoothstep(0.,1.,clamp(uF*1.35-aD*.35,0.,1.));vec3 p=mix(P(uA),P(uB),f);p+=vec3(sin(uT*.7+aD*40.),sin(uT*.9+aD*23.),0.)*.5*step(.5,max(uA,uB));
-    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float air=step(.5,max(uA,uB));
-    gl_PointSize=clamp(mix(1.,3.4,air)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,mix(3.,9.,air));
-    vC=mix(K(uA),K(uB),f);vL=uL*uFd;}`,
-  fragmentShader:`uniform sampler2D uS;uniform float uN;varying vec3 vC;varying float vL;void main(){float a=texture2D(uS,gl_PointCoord).a;if(a<.03)discard;
-   vec3 day=vec3(.16,.18,.2);gl_FragColor=vec4(mix(day,vC,vL),mix(.9,a,vL));}`});
+ geo.setAttribute('aW',new T.Float32BufferAttribute(W,1));geo.setAttribute('aD',new T.Float32BufferAttribute(SD,1));geo.setAttribute('aFC',new T.Float32BufferAttribute(FC,3));
+ const uA={value:0},uB={value:0},uF={value:0},uX={value:1},uL={value:0},uFd={value:1},uBn={value:0},uPx2={value:800};
+ const mat=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uA,uB,uF,uX,uL,uFd,uBn,uPx:uPx2},transparent:true,depthWrite:false,
+  vertexShader:`uniform float uT,uA,uB,uF,uX,uL,uFd,uBn,uPx,uN;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3,aFC;attribute float aW,aD;varying vec3 vC;varying float vL;
+   vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*3.,100.+(aD-.5)*12.,position.z*3.);if(i<2.5)return aS0;if(i<3.5)return aS1;
+    if(i<4.5){vec3 p=aS2;float f=sin(uT*1.9);p.y+=f*${(28*SC).toFixed(1)}*pow(abs(aW),1.2);p.x*=1.-.07*abs(f)*abs(aW);return p;}
+    vec3 p=aFC+(aS3-aFC)*uX;p.y-=${(14*SC).toFixed(1)}*uX*uX*uX;return p;}
+   vec3 K(float i){if(i<1.5)return vec3(.5,.52,.55);if(i<2.5)return aK0;if(i<3.5)return aK1;if(i<4.5)return aK2;return mix(aK3,aK3.yzx*1.05,uBn);}
+   void main(){float f=smoothstep(0.,1.,clamp(uF*1.4-aD*.4,0.,1.));vec3 a=P(uA),b=P(uB),p=mix(a,b,f);float air=step(.5,max(uA,uB));
+    p.y+=sin(f*3.1416)*min(distance(a,b)*.12,40.)*air;
+    p+=vec3(sin(uT*.45+aD*40.),sin(uT*.6+aD*23.),0.)*.6*air;
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+    float px=mix(1.2,4.2,air)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.);
+    gl_PointSize=clamp(px,2.5,mix(3.,14.,air));
+    vC=mix(K(uA),K(uB),f);vL=uL*uFd*mix(1.,clamp(px/2.5,.35,1.),air);}`,
+  fragmentShader:`varying vec3 vC;varying float vL;void main(){float d=length(gl_PointCoord-.5)*2.,a=1.-smoothstep(.35,1.,d);if(a<.02)discard;
+   vec3 day=vec3(.16,.18,.2);gl_FragColor=vec4(mix(day,vC,step(.001,vL)),a*mix(.85,vL,step(.001,vL)));}`});
  const pts=new T.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=4;g.add(pts);
- // 時間割(約150秒): 離陸→富士山→大波→ユリカモメ→花火→集まる→着陸→甲板で休む
- const TL=[[0,0,1,10],[10,1,2,6],[34,2,3,6],[58,3,4,6],[86,4,5,6],[114,5,1,6],[122,1,0,10],[134,0,0,1]];
+ // 時間割(150秒): 離陸→富士山→大波→ユリカモメ→花火(2回)→集まる→着陸→甲板で休む
+ const TL=[[0,0,1,12],[12,1,2,8],[40,2,3,8],[66,3,4,8],[94,4,5,6],[124,5,1,8],[132,1,0,12],[144,0,0,1]];
  drone.tick=t=>{uPx2.value=FUT.R.domElement.height||800;const nt=U.night.value;
   if(nt<.5){uA.value=0;uB.value=0;uF.value=0;uL.value=0;return}
   const q=t%150;let s=TL[0];for(const e of TL)if(q>=e[0])s=e;
   uA.value=s[1];uB.value=s[2];uF.value=Math.min(1,(q-s[0])/s[3]);
-  // 花火: まん中に集まってから、2回ひらく(ひらいて少し垂れ、暗くなってまた集まる)
+  // 花火: まん中に集まってから2回ひらく(ひらいて垂れながら暗くなり、また集まる。2回目は色が変わる)
   uX.value=1;uFd.value=1;
-  if(s[2]===5){const b=q-86;if(b<6)uX.value=.04;else{const c=((b-6)%11)/11;uX.value=c<.85?.04+.96*(1-Math.pow(1-Math.min(1,c/.3),3)):.04+.96*(1-(c-.85)/.15);uFd.value=c<.55?1:c<.85?1-.8*(c-.55)/.3:.2+.8*(c-.85)/.15}}
+  if(s[2]===5){const b=q-94;if(b<6){uX.value=.04;uBn.value=0}else{const c=((b-6)%12)/12;uBn.value=b>=18?1:0;
+    uX.value=c<.85?.04+.96*(1-Math.pow(1-Math.min(1,c/.28),3)):.04+.96*(1-sm((c-.85)/.15));uFd.value=c<.5?1:c<.85?1-.82*sm((c-.5)/.35):.18+.82*sm((c-.85)/.15)}}
   else if(s[1]===5)uX.value=.04;
-  // 甲板で休んでいるときと離陸の最初は灯りを弱く
-  const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uF.value*3):1)*.95:.25);
+  // 甲板で休んでいるときは灯りを弱く、離陸はゆっくり明るく
+  const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uF.value*2):1)*.95:.25);
  };
 })();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
