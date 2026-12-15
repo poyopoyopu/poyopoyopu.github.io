@@ -349,7 +349,7 @@ const lroad=item({p:2,y:2055,name:'光の道',fact:'夜、ゆりかもめの高�
   const c=new T.CatmullRomCurve3(P),l1=new T.Mesh(new T.TubeGeometry(c,n,.14,4,false),glow(0x8fe0ff,.85)),l2=new T.Mesh(new T.TubeGeometry(c,n,.7,4,false),glow(0x62d8ff,.12));lroad.g.add(l1,l2);NIGHT.push([l1,.85*.75],[l2,.12*.75])}})();
 // v96: 輪の都市と合体させて、有明の南東、防波堤の内側の角へ(中防北水路・北の水路のブイの列・中央防波堤の岸壁の前をよけた位置、航空写真と東京都港湾局の東側水域の資料で確かめた。位置は推定)
 const FD={x:3400,z:770};
-const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に浮かぶ、2つで1つの街(想像。船の通り道とふ頭の前をよけた位置で、場所は推定)。まん中は直径約410mの浮かぶ街で、細い骨組みのガラスのドームの中は遊園地(観覧車・ジェットコースター・メリーゴーラウンドなど)。上空をホログラムのくじらが泳ぐ。そのまわりを直径約780mの輪の街がぐるりと囲み、外側は段々の庭のテラス、内側の壁はひと続きの画面で映像作品が動く。輪の南が切れて船の出入口になり、有明とはガラスのチューブの橋で結ぶ。夜はドームの中と輪の段が暖かく灯る',lab:V(FD.x,205,FD.z),view:vw(FD.x,40,FD.z,-420,300,780)});
+const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に浮かぶ、2つで1つの街(想像。船の通り道とふ頭の前をよけた位置で、場所は推定)。まん中は直径約410mの浮かぶ街で、細い骨組みのガラスのドームの中は遊園地(観覧車・ジェットコースター・メリーゴーラウンドなど)。上空を全長約250mのホログラムのくじらが泳ぐ。そのまわりを直径約780mの輪の街がぐるりと囲み、外側は段々の庭のテラス、内側の壁はひと続きの画面で映像作品が動く。輪の南が切れて船の出入口になり、有明とはガラスのチューブの橋で結ぶ。夜はドームの中と輪の段が暖かく灯る',lab:V(FD.x,205,FD.z),view:vw(FD.x,40,FD.z,-420,300,780)});
 (()=>{const g=fdome.g,X=FD.x,Z=FD.z,RL=178,WL=3.6,AC=.6;
  const cd=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);return Math.min(Math.abs(r-122),Math.abs(r*Math.sin(a-AC)))};// 水路までの距離(丸い水路と、まっすぐ横切る水路)
  const hgt=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);let h=4.4+15*Math.exp(-Math.pow(r/90,2))+3.2*Math.sin(a*3+r*.035)*Math.min(1,r/60)*(1-ss2(140,175,r));
@@ -520,50 +520,70 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
  g.add(rb);
  const st=new T.Mesh(new T.SphereGeometry(13,24,12,0,PI*2,0,PI/2),dm.material);st.scale.y=.7;st.position.set(X-DR-2,WL,Z);g.add(st);
  const stf=new T.Mesh(new T.SphereGeometry(13.1,24,12,0,PI*2,0,PI/2),fr.material);stf.scale.y=.7;stf.position.copy(st.position);g.add(stf);
- /* ホログラムのくじら(想像): 遊園地の真ん中、ドームのてっぺんの映写の輪から、全長約100mの青く透けたザトウクジラの像を空に映す。
-    ドームの上空(高さ約150m)をゆっくり回って泳ぎ(1周約1分半)、尾びれを上下に振る。走査線・細い格子・ときどきのちらつきで、光で描いた像とわかるように。夜がいちばん明るい */
- {const WLn=100,NS=64,NA=28,pos=[],idx=[];
+ /* ホログラムのくじら(想像): ドームのてっぺんの映写の輪から、全長約250mの青く透けたザトウクジラの像を空に映す(v102で約2.5倍に)。
+    海上都市の上(高さ約190m、半径約150mの円)をゆっくり回って泳ぎ(1周約2分20秒)、体と尾びれを上下にうねらせ、回る向きに体を少し曲げる。
+    昼は青く透ける光の像(白くならないよう、色を重ねる描き方)、夜は縁が光り、体の中を光の線が尾へ流れ、後ろに光の粒の尾を引く。色は頭の水色から体の青、尾の紫へ */
+ {const WLn=100,NS=72,NA=32,pos=[],idx=[],WS=2.5,WRc=150,WH=190;
   const rad=u=>u<.3?11.2*Math.pow(Math.sin(u/.3*PI/2),.62):u<.9?1.3+9.9*(.5+.5*Math.cos(PI*(u-.3)/.6)):1.3-(u-.9)*6;
   for(let i=0;i<=NS;i++){const u=i/NS,r=rad(u),xx=WLn/2-u*WLn,yc=-1.2*Math.sin(PI*Math.min(1,u/.5))+(u<.12?1.2*(1-u/.12):0);
    for(let j=0;j<=NA;j++){const a=j/NA*PI*2,sa=Math.sin(a);pos.push(xx,yc+r*sa*(sa>0?.78:.92),r*Math.cos(a))}}
   for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const q=i*(NA+1)+j;idx.push(q,q+NA+1,q+1,q+1,q+NA+1,q+NA+2)}
-  const bd=new T.BufferGeometry();bd.setAttribute('position',new T.Float32BufferAttribute(pos,3));bd.setIndex(idx);bd.computeVertexNormals();
+  const bd=new T.BufferGeometry();bd.setAttribute('position',new T.Float32BufferAttribute(pos,3));bd.setIndex(idx);
   const blade=(pts,y)=>{const sh=new T.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)sh.lineTo(pts[k][0],pts[k][1]);const ge=new T.ShapeGeometry(sh,6).rotateX(PI/2);ge.translate(0,y||0,0);ge.deleteAttribute('uv');return ge};
-  // 尾びれ(はば約30m)、長い胸びれ(長さ約28m、ザトウクジラの特徴)、小さな背びれ
-  const fk=blade([[-46,0],[-50,4],[-56,11],[-62,15.5],[-58.5,9],[-57,3],[-55,0],[-57,-3],[-58.5,-9],[-62,-15.5],[-56,-11],[-50,-4]],-.3);
-  const pf=(s)=>{const ge=blade([[0,0],[-3,1.5*s],[-9,9*s],[-17,20*s],[-21,27*s],[-19,28*s],[-11,20*s],[-4,10*s],[3,1.6*s]]);ge.rotateX(-.45*s).translate(18,-5.5,0);return ge};
-  const df=new T.BufferGeometry().setFromPoints([V(-20,6.8,0),V(-26,10.2,0),V(-27.5,6,0),V(-20,6.8,0),V(-27.5,6,0),V(-24,5.6,0)]);df.computeVertexNormals();
-  const FN=[bd,fk,pf(1),pf(-1)].map(q=>{q.deleteAttribute('normal');return q.toNonIndexed()});df.deleteAttribute('normal');
+  // 尾びれ(はば約75m、後ろの縁はぎざぎざ)、長い胸びれ(長さ約70m、前の縁にこぶ)、小さな背びれ
+  const fk=blade([[-46,0],[-49.5,3.5],[-54,9],[-59,13.5],[-63.5,16],[-62.6,13.2],[-61.2,11.4],[-60.6,9],[-59.2,7.4],[-58.6,5],[-57.4,3.2],[-56.4,0],[-57.4,-3.2],[-58.6,-5],[-59.2,-7.4],[-60.6,-9],[-61.2,-11.4],[-62.6,-13.2],[-63.5,-16],[-59,-13.5],[-54,-9],[-49.5,-3.5]],-.3);
+  const pf=s=>{const ge=blade([[0,0],[-3,1.5*s],[-9,9*s],[-17,20*s],[-21,27*s],[-19.5,28.4*s],[-17.4,26.6*s],[-15.6,24.8*s],[-13.4,21.8*s],[-11.6,19.6*s],[-9.2,15.6*s],[-6.8,12.4*s],[-4,8.4*s],[3,1.6*s]]);ge.rotateX(-.45*s).translate(18,-5.5,0);return ge};
+  const df=new T.BufferGeometry().setFromPoints([V(-20,6.8,0),V(-26,10.2,0),V(-27.5,6,0),V(-20,6.8,0),V(-27.5,6,0),V(-24,5.6,0)]);
+  const FN=[bd,fk,pf(1),pf(-1)].map(q=>{if(q.attributes.normal)q.deleteAttribute('normal');return q.toNonIndexed()});
   const wg2=mergeGeometries([...FN,df]);wg2.computeVertexNormals();
-  const hm=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
-   vertexShader:`uniform float uT;varying vec3 vN,vV,vP;void main(){vec3 p=position;float xn=clamp((50.-p.x)/100.,0.,1.);
-    p.y+=3.6*pow(xn,2.2)*sin(uT*1.05-xn*3.2)-1.2*xn*sin(uT*1.05);p.z+=.6*pow(xn,2.)*sin(uT*.5-xn*2.);vP=position;
-    vec4 mv=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*normal);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
+  const VS=`uniform float uT,uR;varying vec3 vN,vV,vP;void main(){vec3 p=position;float xn=clamp((50.-p.x)/100.,0.,1.);
+    p.y+=3.6*pow(xn,2.2)*sin(uT*.9-xn*3.2)-1.2*xn*sin(uT*.9)+.8*(1.-xn)*sin(uT*.9+1.);p.z+=p.x*p.x/(2.*uR);vP=position;
+    vec4 mv=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*normal);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
+  const UNI={uT:U.time,uN:U.night,uR:{value:WRc/WS}};
+  // 本体: 色を重ねて描く(昼でも青く見える)
+  const hm=new T.ShaderMaterial({uniforms:UNI,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:VS,
    fragmentShader:`uniform float uT,uN;varying vec3 vN,vV,vP;
-    float ln(float f){float w=fwidth(f);return 1.-min(abs(fract(f-.5)-.5)/max(w*1.2,1e-4),1.);}
-    void main(){float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.);
-     float gr=max(ln(vP.x/3.4),ln(atan(vP.y,vP.z)/6.2832*26.))*.5;
-     float sc=.62+.38*smoothstep(-.2,.6,sin(vP.y*2.2-uT*4.5));
-     float gk=step(.93,fract(sin(floor(uT*2.3)*91.7)*4375.85));float bd=gk*smoothstep(2.2,0.,abs(vP.y-(fract(uT*1.7)*26.-13.)));
-     float fl=.9+.1*sin(uT*37.)*sin(uT*7.3);
-     vec3 c=mix(vec3(.18,.55,1.),vec3(.65,.95,1.),fr);
-     float a=((.05+fr*.8+gr*.32)*sc*fl+bd*.45)*(.32+.68*uN);gl_FragColor=vec4(c*a,1.);}`});
-  const wh=new T.Mesh(wg2,hm),wg=new T.Group();wh.renderOrder=6;wg.add(wh);wg.rotation.order='YXZ';g.add(wg);
-  // 中をただよう光の粒
-  const SPp=[];for(let i=0;i<420;i++){const u=lrr(.02,.92),r=rad(u)*Math.sqrt(lr())*.9,a=lr()*PI*2;SPp.push(WLn/2-u*WLn,Math.sin(a)*r*.8,Math.cos(a)*r)}
+    float ln(float f,float k){float w=fwidth(f);return 1.-min(abs(fract(f-.5)-.5)/max(w*k,1e-4),1.);}
+    void main(){float xn=clamp((50.-vP.x)/100.,0.,1.),fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.7);
+     vec3 c=mix(mix(vec3(.38,.95,1.),vec3(.16,.5,1.),smoothstep(.05,.5,xn)),vec3(.58,.38,1.),smoothstep(.5,.98,xn));
+     float gr=max(ln(vP.x/3.4,1.1)*.55,ln(atan(vP.y,vP.z)/6.2832*28.,1.1)*.4);
+     float gv=step(vP.y,-1.5)*ln(vP.z*.85,1.2)*.75*(1.-smoothstep(.12,.46,xn));
+     float fw=pow(.5+.5*sin(vP.x*.32+uT*2.),8.),st=pow(.5+.5*sin(atan(vP.y,vP.z)*7.+vP.x*.08),14.);
+     float sc=.8+.2*sin(vP.y*2.2-uT*4.);
+     float gk=step(.93,fract(sin(floor(uT*2.3)*91.7)*4375.85)),bnd=gk*smoothstep(2.2,0.,abs(vP.y-(fract(uT*1.7)*26.-13.)));
+     float fl=.94+.06*sin(uT*37.)*sin(uT*7.3);
+     float a=clamp(((.2+fr*.7+gr*.35+gv)*sc+fw*.3+st*fw*.4)*fl+bnd*.35,0.,1.)*mix(.62,.8,uN);
+     vec3 col=c*(.75+.5*fr)+vec3(.75,1.,1.)*(gr*.35+gv*.4+fw*.45+bnd*.3);gl_FragColor=vec4(col*(1.+uN*.35),a);}`});
+  // 夜のかがやき: 縁と流れる光だけを足す
+  const hg=new T.ShaderMaterial({uniforms:UNI,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:VS,
+   fragmentShader:`uniform float uT,uN;varying vec3 vN,vV,vP;void main(){float xn=clamp((50.-vP.x)/100.,0.,1.),fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.4);
+     vec3 c=mix(mix(vec3(.4,.95,1.),vec3(.2,.55,1.),smoothstep(.05,.5,xn)),vec3(.62,.4,1.),smoothstep(.5,.98,xn));
+     float fw=pow(.5+.5*sin(vP.x*.32+uT*2.),8.);gl_FragColor=vec4(c*(fr*.9+fw*.25)*uN*(.94+.06*sin(uT*37.)),1.);}`});
+  const wg=new T.Group();wg.scale.setScalar(WS);const wm1=new T.Mesh(wg2,hm),wm2=new T.Mesh(wg2,hg);wm1.renderOrder=6;wm2.renderOrder=7;wg.add(wm1,wm2);wg.rotation.order='YXZ';g.add(wg);
+  // 体の中をただよう光の粒
+  const SPp=[];for(let i=0;i<700;i++){const u=lrr(.02,.92),r=rad(u)*Math.sqrt(lr())*.9,a=lr()*PI*2;SPp.push(WLn/2-u*WLn,Math.sin(a)*r*.8,Math.cos(a)*r)}
   const sb=new T.BufferGeometry();sb.setAttribute('position',new T.Float32BufferAttribute(SPp,3));
-  const spk=new T.Points(sb,new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:`uniform float uT;varying float vA;void main(){vec3 p=position;float xn=clamp((50.-p.x)/100.,0.,1.);p.y+=3.6*pow(xn,2.2)*sin(uT*1.05-xn*3.2)-1.2*xn*sin(uT*1.05)+sin(uT*.7+p.x)*.6;
-    vec4 mv=modelViewMatrix*vec4(p,1.);vA=.5+.5*sin(uT*2.3+p.x*1.7+p.z*3.1);gl_PointSize=clamp(900./-mv.z,1.,6.);gl_Position=projectionMatrix*mv;}`,
-   fragmentShader:'uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+.75*uN);gl_FragColor=vec4(vec3(.6,.9,1.)*a,1.);}'}));wg.add(spk);
-  // ドームのてっぺんの映写の輪と、上へ広がる淡い光の筒
+  wg.add(new T.Points(sb,new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uR:UNI.uR,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:`uniform float uT,uR;varying float vA;void main(){vec3 p=position;float xn=clamp((50.-p.x)/100.,0.,1.);p.y+=3.6*pow(xn,2.2)*sin(uT*.9-xn*3.2)-1.2*xn*sin(uT*.9)+sin(uT*.7+p.x)*.6;p.z+=p.x*p.x/(2.*uR);
+    vec4 mv=modelViewMatrix*vec4(p,1.);vA=.5+.5*sin(uT*2.3+p.x*1.7+p.z*3.1);gl_PointSize=clamp(1800./-mv.z,1.5,8.);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:'uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.35+.65*uN);gl_FragColor=vec4(vec3(.6,.92,1.)*a,1.);}'})));
+  // 後ろに引く光の粒の尾(泳いだ道すじに残り、だんだん薄れて下へ落ちる)
+  {const N=MOB?700:1200,TP=[],TK=[];for(let i=0;i<N;i++){TP.push(lrr(-1,1),lrr(-1,1),lrr(-1,1));TK.push(Math.pow(lr(),1.4))}
+   const tb=new T.BufferGeometry();tb.setAttribute('position',new T.Float32BufferAttribute(TP,3));tb.setAttribute('k',new T.Float32BufferAttribute(TK,1));
+   const tp=new T.Points(tb,new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uS:{value:dotTex},uC:{value:V(X,WH,Z)},uRc:{value:WRc}},transparent:true,depthWrite:false,
+    vertexShader:`uniform float uT,uRc;uniform vec3 uC;attribute float k;varying float vA;varying vec3 vC;void main(){float kk=fract(k+uT*.02);
+     float a=uT*.045-1.-kk*1.5;vec3 p=uC+vec3(cos(a)*uRc,5.*sin((uT-kk*30.)*.21)-kk*kk*45.,sin(a)*uRc)+position*(3.+kk*26.);
+     vec4 mv=modelViewMatrix*vec4(p,1.);vA=(1.-kk)*(.55+.45*sin(uT*3.+position.x*40.));vC=mix(vec3(.55,.4,1.),vec3(.35,.85,1.),kk);gl_PointSize=clamp(2600./-mv.z,1.5,9.);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:'uniform sampler2D uS;uniform float uN;varying float vA;varying vec3 vC;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*mix(.55,1.,uN);gl_FragColor=vec4(vC*(1.+uN*.5),a);}'}));
+   tp.frustumCulled=false;g.add(tp)}
+  // ドームのてっぺんの映写の輪と、くじらの泳ぐ円へ広がる淡い光の筒
   const TY=WL-.5+DR*DY;
   g.add(new T.Mesh(mergeC([[new T.CylinderGeometry(5.5,6.5,1.6,32).translate(0,.8,0),'#eef1f2'],[new T.CylinderGeometry(3.2,3.2,.6,24).translate(0,1.8,0),'#2a3138']]).translate(X,TY-.4,Z),new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.5})));
-  const lens=new T.Mesh(new T.CircleGeometry(3,24).rotateX(-PI/2).translate(X,TY+2.15,Z),glow(0x8fdcff,.9));g.add(lens);
-  const cb=new T.Mesh(new T.CylinderGeometry(70,3,140-TY,48,1,true).translate(X,(140+TY)/2,Z),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+  g.add(new T.Mesh(new T.CircleGeometry(3,24).rotateX(-PI/2).translate(X,TY+2.15,Z),glow(0x8fdcff,.9)));
+  g.add(new T.Mesh(new T.CylinderGeometry(WRc+20,3,WH-TY,64,1,true).translate(X,(WH+TY)/2,Z),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
    vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'uniform float uT,uN;varying vec2 vU;void main(){float s=.6+.4*sin(vU.y*60.-uT*3.);float a=(1.-vU.y)*vU.y*4.*.045*s*(.3+.7*uN)*(.7+.3*step(.5,fract(vU.x*36.)));gl_FragColor=vec4(vec3(.3,.7,1.)*a,1.);}'}));g.add(cb);
-  PK.push(t=>{const a=t*.068,R=58,dx=-Math.sin(a),dz=Math.cos(a);wg.position.set(X+Math.cos(a)*R,150+5*Math.sin(t*.21),Z+Math.sin(a)*R);wg.rotation.set(-.13,Math.atan2(-dz,dx),.05*Math.cos(t*.21))})}
+   fragmentShader:'uniform float uT,uN;varying vec2 vU;void main(){float s=.6+.4*sin(vU.y*60.-uT*3.);float a=(1.-vU.y)*vU.y*4.*.04*s*uN*(.6+.4*step(.5,fract(vU.x*48.)));gl_FragColor=vec4(vec3(.3,.7,1.)*a,1.);}'})));
+  PK.push(t=>{const a=t*.045,dx=-Math.sin(a),dz=Math.cos(a);wg.position.set(X+Math.cos(a)*WRc,WH+5*Math.sin(t*.21),Z+Math.sin(a)*WRc);wg.rotation.set(-.1,Math.atan2(-dz,dx),.04*Math.cos(t*.21))})}
  {const t0=fdome.tick;fdome.tick=t=>{t0(t);for(const f of PK)f(t)}}
  if(window.REFL_HIDE)REFL_HIDE.push(fr,gl)})();
 // 美しい超高層: 断面(丸・角の丸い四角・三つ葉)、上へ細くなる形、ゆるいねじれ、細く尖る頂部。縦の方立て(3.6m)と階(4.2m)を描き、夜は窓が灯る
