@@ -540,7 +540,7 @@ function aerMat(side,th=.7){return new THREE.ShaderMaterial({side:THREE.DoubleSi
  vec3 sd=`+side+`;float lt=.55+.4*max(dot(n*sign(dot(n,cameraPosition-w)+1e-6),normalize(vec3(-.4,.8,.3))),0.);float ao=mix(.62,1.,smoothstep(.45,2.2,w.y));vec3 cs=mix(sd*.12,sd*lt*ao,uDay);
  vec3 c=cs;if(up>`+th.toFixed(2)+`){vec3 a=aer(w);vec3 ct=a.x>=0.?mix(a*.16,a*.8,uDay):mix(sd*.12,sd*1.05,uDay);c=mix(cs,ct,smoothstep(`+th.toFixed(2)+`,`+(th+.15).toFixed(2)+`,up));}
  float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}`})}
-const scene=new THREE.Scene();window.ODBS=scene;// v91:手元の確認用(位置の測定)
+const scene=new THREE.Scene();window.ODBS=scene;function dropArr(){this.array=null}function dropCPU(o){const g=o.geometry;if(!g)return;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();for(const k in g.attributes)g.attributes[k].onUpload(dropArr);if(g.index)g.index.onUpload(dropArr)}// v91:手元の確認用(位置の測定)
 scene.background=BG;scene.fog=new THREE.FogExp2(BG,FOG);
 // v71:昼の空と霧。昼は霧を約4割の濃さにして(前は夜と同じで5km先が6割以上かすんでいた)、空は地平線の霞から真上の青へのグラデーションにする。
 // 霧の濃さ・色は材質ごとに別々に持っているので、昼夜が変わったときと3秒ごと(あとから読み込んだ建物の分)に全部そろえる
@@ -1482,7 +1482,7 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    const strip=(o0,o1,y,c,dash,skip)=>{for(let i=0;i<n;i++){const a=S[i],b=S[i+1];if(dash&&((a[5]+b[5])/2)%(dash[0]+dash[1])>dash[0])continue;if(skip&&skip(a[6]))continue;q(pt(a,o0,y),pt(a,o1,y),pt(b,o0,y),pt(b,o1,y),c)}};
    const side=(o,y0,y1,c,skip)=>{for(let i=0;i<n;i++){const a=S[i],b=S[i+1];if(skip&&skip(a[6]))continue;q(pt(a,o,y0),pt(a,o,y1),pt(b,o,y0),pt(b,o,y1),c)}};
    const wall=(o0,o1,y,h,c,skip)=>{strip(o0,o1,y+h,c,null,skip);side(o0,y,y+h,c,skip);side(o1,y,y+h,c,skip)};
-   const geo=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g};
+   const geo=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));/* v142:作ったら元の数の並びは捨てる(残るとiPhoneのメモリを食っていた) */P.length=0;C.length=0;S.length=0;return g};
    return {strip,side,wall,geo}};
   const ASP=[.15,.16,.17],LN=[.82,.82,.8],CON=[.47,.48,.49],RUN=[.58,.58,.57],WAL=[.62,.63,.64],WK=[.5,.47,.43];
   const track=(k,skip)=>{k.strip(-.45,.45,-.006,CON);[-TW,TW].forEach(c=>{k.strip(c-.11,c-.05,-.002,RUN);k.strip(c+.05,c+.11,-.002,RUN)});k.strip(-.012,.012,-.002,WAL)};
@@ -1618,7 +1618,7 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
     [D1,44,118,163,265,D2].forEach(d=>[[-21,-3],[5,21.5]].forEach(([o0,o1])=>box(d-.75,d+.75,o0,o1,.4,YB-.16,CON)));
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeBoundingSphere();g0.add(new THREE.Mesh(g,dm))};
    things.push({f:y=>{if(!built&&window.DEM){built=true;build()}g0.visible=y>2006.2}})}
-  scene.add(DECK);
+  /* v142:形は画面の側へ送ったら、手元の写しは捨てる(three.jsの公式のやり方。あとで形を変えない物だけ) *//* v142:色は0〜1の値なので、1色3バイトの形に詰める(見た目は同じ、256段階) */DECK.traverse(o=>{const g=o.geometry,c=g&&g.attributes.color;if(!c||!(c.array instanceof Float32Array)||c.itemSize!==3)return;const A=c.array;for(let i=0;i<A.length;i++)if(A[i]<0||A[i]>1)return;const U=new Uint8Array(A.length);for(let i=0;i<A.length;i++)U[i]=Math.round(A[i]*255);g.setAttribute('color',new THREE.BufferAttribute(U,3,true))});DECK.traverse(dropCPU);scene.add(DECK);
   // v84:航空写真に写っている高架(影と傾きで横にずれて写る)が、3Dの線路とずれて二重に見えていた。線路の中心から左右約10mの帯を「高架の下」の型に足して、そこの地面は写真を使わず舗装の色にする(帯そのものは描かない)
   {const P=[],n=Math.ceil(RL/.5),p=new THREE.Vector3(),t=new THREE.Vector3(),W=1.0,pts=[];for(let i=0;i<=n;i++){const u=i/n;rail.getPointAt(u,p);rail.getTangentAt(u,t);const sx=-t.z,sz=t.x,l=Math.hypot(sx,sz)||1;pts.push([p.x+sx/l*W,p.y-.35,p.z+sz/l*W,p.x-sx/l*W,p.y-.35,p.z-sz/l*W])}
    for(let i=0;i<n;i++){const a=pts[i],b=pts[i+1];P.push(a[0],a[1],a[2],a[3],a[4],a[5],b[0],b[1],b[2],a[3],a[4],a[5],b[3],b[4],b[5],b[0],b[1],b[2])}
@@ -1712,8 +1712,8 @@ st.fit=err});
    fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;uniform vec4 uRC;varying vec3 w;void main(){if(uRC.w>.5&&w.y>uRC.y-.25&&length(w.xz-uRC.xz)<5.)discard;vec3 V=normalize(cameraPosition-w);vec3 cr=cross(dFdx(w),dFdy(w));vec3 n=normalize(cr);float fr=.25+.75*pow(1.-abs(dot(V,n)),3.);
    vec3 c=mix(vec3(.16,.22,.27),vec3(.66,.75,.8),uDay);float a=mix(.16,.22,uDay)+.35*fr;float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,a);}`});
   const mk=(m,mat,ro)=>m.forEach((g,yr)=>{const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(g.P,3));if(g.C.length&&mat===sm2){bg.setAttribute('color',new THREE.Float32BufferAttribute(g.C,3));bg.setAttribute('e',new THREE.Float32BufferAttribute(g.E,1))}
-   const me=new THREE.Mesh(bg,mat);if(ro)me.renderOrder=ro;scene.add(me);things.push({f:y=>{me.visible=y>yr}})});
-  mk(grp,sm2);mk(glass,gm2,3);window.STFIT=YST.map(s=>s[0]+' '+s.fit.toFixed(3))}
+   const me=new THREE.Mesh(bg,mat);dropCPU(me);if(ro)me.renderOrder=ro;scene.add(me);things.push({f:y=>{me.visible=y>yr}})});
+  mk(grp,sm2);mk(glass,gm2,3);/* v142:作ったら元の数の並びは捨てる */grp.clear();glass.clear();window.STFIT=YST.map(s=>s[0]+' '+s.fit.toFixed(3))}
  const uAri=YST[11].u,P=new THREE.Vector3(),T=new THREE.Vector3(),T2=new THREE.Vector3(),Lf=new THREE.Vector3();
  // 線路の上の位置(0〜1)と、進む向き(+1=新橋→豊洲、-1=豊洲→新橋)から、その向きの線路(左側)の点と進行方向を出す
  const at=(u,d,p,tg)=>{u=Math.min(1,Math.max(0,u));rail.getPointAt(u,p);rail.getTangentAt(u,tg);Lf.set(tg.z,0,-tg.x).normalize();p.addScaledVector(Lf,TW*d);if(d<0)tg.negate();return p};
