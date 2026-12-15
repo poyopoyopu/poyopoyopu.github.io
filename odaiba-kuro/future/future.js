@@ -2522,13 +2522,14 @@ window.FUTF=(dtIn,tIn)=>{
  // 今どこを飛んでいるか: 目印にいちばん近い所を道の上で探しておく
  const LM=[[-700,-1150,'北の海'],[-123,-836,'光の輪(北の海)'],[600,-600,'超高層のそば'],[86,-1,'光の輪(台場の上)'],[-250,450,'台場の上'],[635,1336,'光の輪(青海の南)'],[1626,911,'1000mタワー'],[3400,770,'海上都市'],[1400,-1050,'有明の北の上空']];
  const NAMES=LM.map(([x,z,n])=>{let b=1e9,bu=0;for(let i=0;i<600;i++){const p=curve.getPointAt(i/600);const d=Math.hypot(p.x-x,p.z-z);if(d<b){b=d;bu=i/600}}return[Math.max(0,bu-.012),n]}).sort((a,b)=>a[0]-b[0]);
+ // v112: 白く光りすぎてくじらと重なったので、線を細く(太さ約3m→約1m)・淡い水色に
  // 飛ぶ道(乗っている間だけ見える): 機体の少し下を通る細い光の線。進む向きに光の粒が流れる
- const rail=new T.Mesh(new T.TubeGeometry(curve,Math.round(LEN/6),1.6,5,true),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uU:{value:0},uL:{value:LEN}},transparent:true,depthWrite:false,
+ const rail=new T.Mesh(new T.TubeGeometry(curve,Math.round(LEN/6),.6,5,true),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uU:{value:0},uL:{value:LEN}},transparent:true,depthWrite:false,
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform float uT,uN,uU,uL;varying vec2 vU;void main(){float d=fract(vU.x-uU)*uL;// 機体から先の道のり(m)
    float f=fract(vU.x*uL/40.-uT*.9);float p=smoothstep(.0,.1,f)*(1.-smoothstep(.15,.6,f));
-   float a=(.32+p*.68)*mix(1.,.55,smoothstep(1500.,6000.,d))*smoothstep(6.,30.,d)*(1.-smoothstep(uL-30.,uL-6.,d));
-   vec3 c=mix(vec3(.25,.85,1.),vec3(.75,.98,1.),p);gl_FragColor=vec4(c,a*(.75+uN*.25));}`}));
+   float a=(.16+p*.3)*mix(1.,.55,smoothstep(1500.,6000.,d))*smoothstep(6.,30.,d)*(1.-smoothstep(uL-30.,uL-6.,d));
+   vec3 c=mix(vec3(.18,.55,.8),vec3(.35,.75,.95),p);gl_FragColor=vec4(c,a*(.75+uN*.25));}`}));
  rail.position.y=-4.5;rail.visible=false;rail.frustumCulled=false;rail.renderOrder=5;scene.add(rail);
  // 乗る機体: 白い卵形の胴、黒いガラスの窓、4つのダクト(輪の中にプロペラ)、夜は航法灯(左が赤・右が緑・後ろが白)
  const fc=new T.Group();fc.visible=false;scene.add(fc);
