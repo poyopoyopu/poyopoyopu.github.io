@@ -1668,20 +1668,19 @@ const cship=item({p:2,y:2050,noScale:true,name:'未来の大型客船',fact:'ク
   const h=20+38*sl;for(const[sg,b,cap]of SL){b.scale.y=h;cap.position.y=h+.3;sg.rotation.y=.25*sl}
   cship.lab.set(P.x,95,P.z)}
 })();
-// v103: 光の桜(②・想像)。東京アクアシンフォニー(お台場海浜公園の沖約170mの海上噴水、2026年3月28日から)のうしろの海に映す、ホログラムの桜の大木。
-// 噴水の真ん中の「桜噴水」と同じ、都の花ソメイヨシノがモチーフ。幹が低い所で太い枝に分かれ、横に大きく広がる傘の形。
-// 昼はうす紅に透けて見えるよう色を重ねる描き方、夜は枝の縁と花のまわりに光を足す。約40秒ごとに根元から枝先へ光がのぼり、花がいっせいに明るくなる。
-// 花びらは浜(噴水の手前)のほうへ舞って海に落ち、水面に花いかだになって流れる
-const AQ={x:-513,z:119,a:.562};// kuroの街の噴水(シーンの-51.3,11.9、向き0.562)をメートルに
-const SKW={x:Math.sin(AQ.a),z:Math.cos(AQ.a)};// 噴水から浜へ向かう向き
-const SKB={x:AQ.x-SKW.x*160,z:AQ.z-SKW.z*160};// 木の根元: 噴水のうしろ約160mの海の上(推定)
-const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖の噴水ショー「東京アクアシンフォニー」のうしろの海に映す、ホログラムの桜の大木(想像)。噴水の真ん中の「桜噴水」と同じ、都の花ソメイヨシノがモチーフで、高さ約150m・枝の広がり約240m。昼はうす紅に透け、約40秒ごとに根元から枝先へ光がのぼって花がいっせいに明るくなる。花びらは噴水と浜のほうへ舞って海に落ち、水面を花いかだになって流れる。夜は枝が光の線になり、花のまわりがぼうっと灯る',
- lab:V(SKB.x,182,SKB.z),view:vw(SKB.x,75,SKB.z,SKW.x*520,100,SKW.z*520)});
+// v103→v105: 光の桜(②・想像)。ホログラムの桜の大木。v105でレインボーブリッジの内側、芝浦・日の出・竹芝の沖の開けた海の真ん中へ移した(位置は推定)。
+// お台場の噴水ショー「東京アクアシンフォニー」(2026年3月から)の真ん中の「桜噴水」と同じ、都の花ソメイヨシノがモチーフ。幹が低い所で太い枝に分かれ、横に大きく広がる傘の形。
+// 昼はうす紅に透けて見えるよう色を重ねる描き方、夜は明るさを抑えて枝と花房の形を見せる。約40秒ごとに根元から枝先へ光がのぼる。
+// 花びらは風下へ舞って海に落ち、引き潮の向き(南、橋のほう)へ帯になって流れる花いかだに。水面には木の映り込み(波でゆれる)
+const SKW=(()=>{const x=.3,z=1,l=Math.hypot(x,z);return{x:x/l,z:z/l}})();// 花びらと花いかだが流れる向き(南やや東、推定)
+const SKB={x:-1110,z:-1440};// 木の根元: 芝浦ふ頭と竹芝の間の海の上(推定、北緯35.643度・東経139.764度あたり)
+const sakura=item({p:2,y:2064,name:'光の桜',fact:'レインボーブリッジの内側、芝浦・日の出・竹芝の沖の開けた海に浮かべる、ホログラムの桜の大木(想像)。お台場の噴水ショー「東京アクアシンフォニー」の真ん中の「桜噴水」と同じ、都の花ソメイヨシノがモチーフで、高さ約170m・枝の広がり約260m。昼はうす紅に透け、約40秒ごとに根元から枝先へ光がのぼる。花びらは風に舞って海に落ち、引き潮に乗って帯のような花いかだになって橋のほうへ流れる。水面には木が映ってゆらめく',
+ lab:V(SKB.x,196,SKB.z),view:vw(SKB.x,70,SKB.z,170,95,520)});
 (()=>{const g=new T.Group();g.position.set(SKB.x,0,SKB.z);g.scale.setScalar(1.2);sakura.g.add(g);
  let sd=20640;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,rb=(a,b)=>a+(b-a)*rn();
  const uPx={value:800},uW={value:-1},uB={value:0},UNI={uT:U.time,uN:U.night,uW,uB,uPx};
  // 枝の骨組み(ソメイヨシノ: 幹は低く分かれ、太い枝が斜め上へ、先は横へ広がって少し垂れる)
- const LEN=[38,46,33,24,17,11],EL=[PI/2,.98,.7,.45,.2,.02],RAD=[7,4.4,2.8,1.8,1.1,.7,.35],NCH=[4,3,3,2,2,0],SPR=[0,.7,.6,.55,.5];
+ const LEN=[27,48,36,26,18,12,7],EL=[PI/2,.8,.68,.45,.22,.04,-.12],RAD=[7,4.4,2.8,1.8,1.1,.7,.4,.18],NCH=[4,3,3,2,2,2,0],SPR=[0,.7,.6,.55,.5,.7];
  const P=[],NN=[],DA=[],IX=[],SEG=[];let vc=0,maxD=0;
  const tube=(pts,rs,ds,nr)=>{const n=pts.length;let pn=null;
   for(let i=0;i<n;i++){const tg=(i<n-1?pts[i+1].clone().sub(pts[i]):pts[i].clone().sub(pts[i-1])).normalize();
@@ -1691,14 +1690,15 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
   for(let i=0;i<n-1;i++)for(let j=0;j<nr;j++){const q=vc+i*(nr+1)+j;IX.push(q,q+nr+1,q+1,q+1,q+nr+1,q+nr+2)}vc+=n*(nr+1)};
  const br=(p,az,el,d,dist)=>{const len=LEN[d]*rb(.84,1.12),ce=Math.cos(el),dir=V(ce*Math.cos(az),Math.sin(el),ce*Math.sin(az));
   const p1=p.clone().addScaledVector(dir,len);if(d>=3)p1.y-=len*rb(.03,.12);
-  const sdv=V(-Math.sin(az),0,Math.cos(az)),c=p.clone().lerp(p1,.5).addScaledVector(sdv,len*rb(-.12,.12)).add(V(0,d?len*rb(.03,.1):0,0));
+  const sdv=V(-Math.sin(az),0,Math.cos(az)),c=p.clone().lerp(p1,.5).addScaledVector(sdv,len*rb(-.2,.2)).add(V(0,d?len*rb(.02,.13):0,0));
   const ns=d<2?6:4,pts=[],rs=[],ds=[];
   for(let i=0;i<=ns;i++){const t=i/ns,u=1-t;pts.push(V(u*u*p.x+2*u*t*c.x+t*t*p1.x,u*u*p.y+2*u*t*c.y+t*t*p1.y,u*u*p.z+2*u*t*c.z+t*t*p1.z));
    rs.push(RAD[d]+(RAD[d+1]-RAD[d])*t+(d===0?3.5*Math.pow(1-t,6):0));ds.push(dist+len*t)}
-  tube(pts,rs,ds,d<2?8:d<4?5:4);SEG.push({pts,d,dist,len});maxD=Math.max(maxD,dist+len);
+  tube(pts,rs,ds,d<2?8:d<4?5:d<6?4:3);SEG.push({pts,d,dist,len});maxD=Math.max(maxD,dist+len);
   const n=NCH[d];if(!n)return;
   for(let i=0;i<n;i++){const na=d===0?az+i/n*PI*2+rb(-.25,.25):az+(i-(n-1)/2)*SPR[d]+rb(-.2,.2);
-   const ne=EL[d+1]+rb(-.14,.14)+(d<=2&&i===(n>>1)?.3:0);br(p1.clone().addScaledVector(dir,-RAD[d+1]*.6),na,ne,d+1,dist+len)}};
+   const ne=EL[d+1]+rb(-.14,.14)+(d<=2&&i===(n>>1)?.3:0)+(d>=2?.7*Math.max(0,1-Math.hypot(p1.x,p1.z)/110):0);br(p1.clone().addScaledVector(dir,-RAD[d+1]*.6),na,ne,d+1,dist+len)}
+  if(d===0)for(let i=0;i<3;i++)br(p1.clone(),az+i*2.09+rb(-.3,.3),1.18+rb(-.08,.08),2,dist+len)};// 樹冠のまん中を埋める、上へ伸びる枝
  br(V(0,0,0),rb(0,PI*2),PI/2-.03,0,0);
  // 根: 水面の上を横に這う短い根(光の筋)
  for(let i=0;i<7;i++){const az=i/7*PI*2+rb(-.2,.2),L=rb(14,22),p0=V(Math.cos(az)*5,2.2,Math.sin(az)*5),p1=V(Math.cos(az)*(5+L),1.2,Math.sin(az)*(5+L)),pts=[],rs=[],ds=[];
@@ -1721,11 +1721,11 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
    vec3 c=mix(vec3(.6,.35,1.),vec3(1.,.45,.75),vD);float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.));gl_FragColor=vec4(c*(fr*.22+fw*.1+wf*.16)*uN,1.);}`});
  const m1=new T.Mesh(bg,bm),m2=new T.Mesh(bg,bgm);m1.renderOrder=6;m2.renderOrder=7;g.add(m1,m2);
  // 花: 枝先のまわりに5枚花びらの点を房にして置く
- const NB=MOB?4200:7600,BP=[],BR=[],BD=[],BC=[];const pool=[];for(const s of SEG)if(s.d>=3)pool.push([s,(s.d-2)*(s.d-2)*s.len]);
+ const NB=MOB?4200:7600,BP=[],BR=[],BD=[],BC=[];const pool=[];for(const s of SEG)if(s.d>=2)pool.push([s,(s.d===2?1.5:Math.min(s.d-2,3)*Math.min(s.d-2,3))*s.len]);
  let tw=0;for(const q of pool)tw+=q[1];
  while(BP.length<NB*3){let r=rn()*tw,s=pool[0][0];for(const q of pool){r-=q[1];if(r<=0){s=q[0];break}}
-  const t=Math.pow(rn(),.6),k=Math.min(s.pts.length-1,Math.floor(t*(s.pts.length-1))),b=s.pts[k],rr=(s.d===5?8:s.d===4?6.5:5)*(.25+.75*Math.cbrt(rn()));
-  const u=rn()*2-1,a=rn()*PI*2,sq=Math.sqrt(1-u*u),x=b.x+Math.cos(a)*sq*rr,y=b.y+u*rr*.7+2.5,z=b.z+Math.sin(a)*sq*rr;if(y<34)continue;
+  const t=Math.pow(rn(),.6),k=Math.min(s.pts.length-1,Math.floor(t*(s.pts.length-1))),b=s.pts[k],rr=(s.d>=5?7:s.d===4?6.5:s.d===3?6:11)*(.25+.75*Math.cbrt(rn()));
+  const u=rn()*2-1,a=rn()*PI*2,sq=Math.sqrt(1-u*u),x=b.x+Math.cos(a)*sq*rr,y=b.y+u*rr*1.05+2.5,z=b.z+Math.sin(a)*sq*rr;if(y<34)continue;
   BP.push(x,y,z);BR.push(rn());BD.push((s.dist+s.len*t)/maxD);BC.push(Math.pow(rn(),.8))}
  const fb=new T.BufferGeometry();fb.setAttribute('position',new T.Float32BufferAttribute(BP,3));fb.setAttribute('aR',new T.Float32BufferAttribute(BR,1));fb.setAttribute('aD',new T.Float32BufferAttribute(BD,1));fb.setAttribute('aC',new T.Float32BufferAttribute(BC,1));
  const FL=`float sh(vec2 c,float rot){float r=length(c)*2.,an=atan(c.y,c.x)+rot,pe=.6+.4*pow(abs(cos(an*2.5)),.6);return smoothstep(pe,pe-.16,r);}`;
@@ -1758,15 +1758,31 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
    fragmentShader:PET});
   const pp=new T.Points(pb,pm);pp.frustumCulled=false;pp.renderOrder=9;g.add(pp)}
  // 花いかだ: 水面に落ちた花びらが浜のほうへゆっくり流れ、薄れて消える
- {const N=MOB?380:700,SP=[],K=[],R=[];for(let i=0;i<N;i++){const a=rn()*PI*2,r=Math.sqrt(rn())*60;SP.push(Math.cos(a)*r,.6,Math.sin(a)*r*.6);K.push(rn());R.push(rn())}
+ {const N=MOB?450:900,SP=[],K=[],R=[];for(let i=0;i<N;i++){const ln=Math.floor(rn()*6),off=(ln-2.5)*22+rb(-5,5)*(1+rn()),al=rb(-20,20);SP.push(SKW.x*al-SKW.z*off,.6,SKW.z*al+SKW.x*off);K.push(rn());R.push(rn())}
   const rb2=new T.BufferGeometry();rb2.setAttribute('position',new T.Float32BufferAttribute(SP,3));rb2.setAttribute('aK',new T.Float32BufferAttribute(K,1));rb2.setAttribute('aR',new T.Float32BufferAttribute(R,1));
   const rm=new T.ShaderMaterial({uniforms:{...UNI,uWd:{value:new T.Vector2(SKW.x,SKW.z)}},transparent:true,depthWrite:false,
-   vertexShader:`uniform float uT,uPx,uN;uniform vec2 uWd;attribute float aK,aR;varying vec3 vC;varying float vA,vR,vF;void main(){float lf=fract(uT/90.+aK);vec3 p=position;
-    p.xz+=uWd*(40.+lf*140.)+vec2(-uWd.y,uWd.x)*sin(lf*6.+aR*9.)*8.;p.y+=sin(uT*1.4+aR*20.)*.25;
+   vertexShader:`uniform float uT,uPx,uN;uniform vec2 uWd;attribute float aK,aR;varying vec3 vC;varying float vA,vR,vF;void main(){float lf=fract(uT/150.+aK);vec3 p=position;
+    p.xz+=uWd*(25.+lf*230.)+vec2(-uWd.y,uWd.x)*(sin(lf*5.+aK*3.)*6.+(aR-.5)*lf*14.);p.y+=sin(uT*1.4+aR*20.)*.25;
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(2.8*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,14.);
-    vA=smoothstep(0.,.1,lf)*(1.-smoothstep(.6,1.,lf))*mix(.55,.8,uN);vR=aR*30.+uT*.1;vF=.35+.65*aR;vC=mix(vec3(1.,.6,.8),vec3(1.,.88,.94),aR)*(1.-uN*.45);}`,
+    vA=smoothstep(0.,.08,lf)*(1.-smoothstep(.7,1.,lf))*mix(.55,.8,uN);vR=aR*30.+uT*.1;vF=.35+.65*aR;vC=mix(vec3(1.,.6,.8),vec3(1.,.88,.94),aR)*(1.-uN*.45);}`,
    fragmentShader:PET});
   const rp=new T.Points(rb2,rm);rp.frustumCulled=false;rp.renderOrder=4;g.add(rp)}
+ // 水面の映り込み: 水面の点から見た反射の向きに、花の房のかたまり(だ円体)と幹があるかを調べて色をのせる。波で向きをゆらし、筋に切れる
+ const RF={uC:{value:V()},uE:{value:V()},uR:{value:V()},uTr:{value:40}};
+ {let mn=V(1e9,1e9,1e9),mx=V(-1e9,-1e9,-1e9);for(let i=0;i<BP.length;i+=3){mn.min(V(BP[i],BP[i+1],BP[i+2]));mx.max(V(BP[i],BP[i+1],BP[i+2]))}
+  RF.uE.value.copy(mn).add(mx).multiplyScalar(.5);RF.uR.value.copy(mx).sub(mn).multiplyScalar(.45);RF.uTr.value=mn.y+6}
+ {const fm2=new T.ShaderMaterial({uniforms:{...UNI,...RF},transparent:true,depthWrite:false,
+   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`uniform float uT,uN,uTr;uniform vec3 uC,uE,uR;varying vec3 vP;void main(){vec3 P=vP,d=normalize(P-uC);d.y=-d.y;
+    float w1=sin(P.x*.09+uT*1.3)+sin(P.z*.13-uT*1.1)+sin((P.x+P.z)*.21+uT*1.7)*.5;d.xz+=vec2(w1*.02,cos(P.z*.08+uT*.9)*.02);d=normalize(d);
+    vec3 o=(P-uE)/uR,v=d/uR;float A=dot(v,v),B=dot(o,v),C=dot(o,o)-1.,D=B*B-A*C,can=0.;vec3 H=P;
+    if(D>0.){float sq=sqrt(D),t0=(-B-sq)/A,t1=(-B+sq)/A;if(t1>0.){t0=max(t0,0.);can=smoothstep(0.,1.3,(t1-t0)*sqrt(A));H=P+d*(t0+t1)*.5;}}
+    float n=.55+.45*sin(H.x*.13+sin(H.y*.11)*2.)*sin(H.z*.12+H.y*.07);
+    vec2 dv=d.xz;float tq=-dot(P.xz,dv)/max(dot(dv,dv),1e-5),ds=length(P.xz+dv*tq),yh=P.y+d.y*tq,tr=(tq>0.&&yh<uTr)?smoothstep(7.,2.5,ds):0.;
+    float br=.6+.4*sin(P.z*.35+w1*2.+uT*.6)*sin(P.x*.31-uT*.5),fd=smoothstep(235.,110.,length(P.xz));
+    vec3 col=vec3(1.,.58,.78)*can*n+vec3(.7,.42,.88)*tr;float a=clamp((can*n*.55+tr*.35)*br*fd,0.,1.)*mix(.3,.36,uN);
+    gl_FragColor=vec4(col*(1.-uN*.45),a);}`});
+  const rf=new T.Mesh(new T.CircleGeometry(235,72).rotateX(-PI/2).translate(0,.42,0),fm2);rf.renderOrder=2;g.add(rf)}
  // 映写の台: 海に浮かぶ丸い台と、根元の光の輪、水面に広がる光の波紋
  g.add(new T.Mesh(mergeC([[new T.CylinderGeometry(15,16,2.4,40).translate(0,.4,0),'#e8ecef'],[new T.CylinderGeometry(12.5,12.5,.4,40).translate(0,1.75,0),'#3a3f46']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.35})));
  g.add(new T.Mesh(new T.RingGeometry(10.5,12,48).rotateX(-PI/2).translate(0,2,0),glow(0xff8cc0,.35)));
@@ -1774,7 +1790,7 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'お台場海浜公園の沖
    vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'uniform float uT,uN;varying vec2 vP;void main(){float r=length(vP);float w=pow(.5+.5*sin(r*.16-uT*1.2),14.);float a=w*smoothstep(130.,25.,r)*smoothstep(14.,22.,r)*mix(.14,.18,uN);gl_FragColor=vec4(mix(vec3(1.,.45,.72),vec3(.8,.55,1.),smoothstep(20.,120.,r))*(1.-uN*.4),a);}'});
   const rd=new T.Mesh(new T.CircleGeometry(130,64).rotateX(-PI/2).translate(0,.45,0),rm);rd.renderOrder=3;g.add(rd)}
- sakura.tick=t=>{uPx.value=FUT.R.domElement.height||800;const ph=(t%40)/40;uW.value=ph*1.5-.15;uB.value=Math.exp(-Math.pow((ph-.78)*4,2))};
+ sakura.tick=t=>{uPx.value=FUT.R.domElement.height||800;RF.uC.value.copy(cam.position);g.worldToLocal(RF.uC.value);const ph=(t%40)/40;uW.value=ph*1.5-.15;uB.value=Math.exp(-Math.pow((ph-.78)*4,2))};
 
 })();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
