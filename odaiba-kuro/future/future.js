@@ -1793,6 +1793,162 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'レインボーブリッジ
  sakura.tick=t=>{uPx.value=FUT.R.domElement.height||800;RF.uC.value.copy(cam.position);g.worldToLocal(RF.uC.value);const ph=(t%40)/40;uW.value=ph*1.5-.15;uB.value=Math.exp(-Math.pow((ph-.78)*4,2))};
 
 })();
+
+// v107: 水上タクシーの駅(②・想像)。日の出ふ頭と竹芝ふ頭の沖の海に浮かぶ丸い桟橋と、電動の水中翼船の水上タクシー。
+// 船はスウェーデンで2023年から走る電動の水中翼船(全長約12m・30人乗り・約25ノット)を参考にした大きさと動き。
+// 桟橋のそばはゆっくり船体を水につけて走り、沖では翼で船体を水面から持ち上げて静かに速く走る(引き波が小さい)。
+// 行き先は日の出・竹芝・晴海・お台場(レインボーブリッジの下をくぐる)。道すじは上から見た地図で水の上だけを通るように引いた(推定)
+const WTS={x:-1140,z:-2215};
+const wtaxi=item({p:2,y:2040,name:'水上タクシーの駅',fact:'日の出ふ頭と竹芝ふ頭の沖に浮かぶ、水上タクシーの丸い駅(想像)。屋根は太陽光パネルで、船は止まっている間に充電する。船は電動の水中翼船で、全長約12m・30人乗り(スウェーデンで2023年から走る船を参考)。桟橋のそばは船体を水につけてゆっくり、沖に出ると水の中の翼で船体を持ち上げ、時速約45kmで静かに走る。浮いて走るので引き波が小さく、揺れも少ない。行き先は日の出・竹芝・晴海と、レインボーブリッジの下をくぐってお台場まで',
+ lab:V(WTS.x,40,WTS.z),view:vw(WTS.x,4,WTS.z-60,260,95,330)});
+(()=>{const g=new T.Group();wtaxi.g.add(g);
+ const R=[[[-1140,-2215],[-1428,-2051],[-1500,-2010]],[[-1140,-2215],[-1246,-2398],[-1290,-2478]],[[-1140,-2215],[-866,-2274],[-690,-2293]],
+  [[-1140,-2215],[-848,-1826],[-438,-1258],[-275,-870],[-209,-613],[-150,-440]]];
+ // 駅: 浮かぶ丸い台、木の床、ガラスの待合室、太陽光の屋根、細い柱、船が着く指
+ const st=new T.Group();st.position.set(WTS.x,0,WTS.z);g.add(st);
+ const dir=R.map(r=>Math.atan2(r[1][1]-r[0][1],r[1][0]-r[0][0]));
+ const parts=[[new T.CylinderGeometry(32,33,2.2,56).translate(0,-.2,0),'#d9dde0'],[new T.CylinderGeometry(31.4,31.4,.3,56,1,false).translate(0,1.05,0),'#9a7a58'],
+  [new T.CylinderGeometry(12.5,12.5,.35,40).translate(0,1.1,0),'#c9ced2'],[new T.CylinderGeometry(26.5,27.5,.7,56).translate(0,8.2,0),'#22384a'],
+  [new T.TorusGeometry(27.2,.45,6,64).rotateX(PI/2).translate(0,8.2,0),'#f2f4f5'],[new T.CylinderGeometry(4,4,1.2,24).translate(0,8.9,0),'#f2f4f5']];
+ for(let i=0;i<10;i++){const a=i/10*PI*2+.3;parts.push([new T.CylinderGeometry(.32,.38,7.1,8).translate(Math.cos(a)*22,4.7,Math.sin(a)*22),'#eef0f1'])}
+ dir.forEach((a,i)=>{const fg=new T.BoxGeometry(16,1.3,3.4).translate(39,.15,0).rotateY(-a);parts.push([fg,'#d3d7da']);
+  const dk=new T.BoxGeometry(15.6,.2,3).translate(39,.88,0).rotateY(-a);parts.push([dk,'#977756']);
+  for(const s of[-1,1]){const cp=new T.CylinderGeometry(.35,.35,1.4,8).translate(44,1.6,s*1.3).rotateY(-a);parts.push([cp,'#3c4650'])}});
+ // 屋根の太陽光パネルの継ぎ目(上から見たときの細い線)
+ for(let i=0;i<24;i++){const a=i/24*PI*2;parts.push([new T.BoxGeometry(14,.08,.18).translate(19.5,8.58,0).rotateY(a),'#5d7387'])}
+ const sm=new T.Mesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.2}));sm.castShadow=true;sm.receiveShadow=true;st.add(sm);
+ const hall=new T.Mesh(new T.CylinderGeometry(11,11,4.6,40,1,true).translate(0,3.6,0),new T.MeshStandardMaterial({color:C('#2c4a58'),roughness:.08,metalness:.6,transparent:true,opacity:.82,side:T.DoubleSide}));st.add(hall);
+ // 夜: 待合室の暖かい明かり、屋根の縁の細い光、床の足もと灯
+ {const hl=new T.Mesh(new T.CylinderGeometry(10.8,10.8,4,40,1,true).translate(0,3.5,0),glow(0xffcf9a,0));hl.material.side=T.DoubleSide;st.add(hl);NIGHT.push([hl,.3]);
+  const rl=new T.Mesh(new T.TorusGeometry(27.2,.55,6,64).rotateX(PI/2).translate(0,7.75,0),glow(0x9fe6ff,0));st.add(rl);NIGHT.push([rl,.35]);
+  const fl=new T.Mesh(new T.TorusGeometry(31.6,.25,4,64).rotateX(PI/2).translate(0,1.3,0),glow(0xffe2b8,0));st.add(fl);NIGHT.push([fl,.4])}
+ // 水上タクシー(電動の水中翼船): 白い船体、黒いガラスの客室、水色の帯、船尾の翼の支柱
+ const hullG=(()=>{const b=new T.BoxGeometry(12,1.7,3.6,24,4,6),p=b.attributes.position;
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const u=(x+6)/12,yy=(y+.85)/1.7;
+   let w=u>.6?Math.sqrt(Math.max(1-(u-.6)/.4,0)):1;w=Math.max(w,.04);w*=.55+.45*Math.min(yy*1.6,1);
+   const lift=u>.7?(u-.7)*2.2*(1-yy):0;p.setXYZ(i,x,y+.85+lift,z*w)}b.computeVertexNormals();return b})();
+ const cabG=(()=>{const b=new T.BoxGeometry(6.4,1.5,3,12,3,4),p=b.attributes.position;
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const top=y>0,u=(x+3.2)/6.4;if(top){z*=.82;x-=u*1.1-.2}z*=u>.75?1-(u-.75)*1.3:1;p.setXYZ(i,x,y,z)}b.computeVertexNormals();return b.translate(.4,2.45,0)})();
+ const boatG=mergeC([[hullG,'#f4f6f7'],[new T.BoxGeometry(9.5,.22,3.66).translate(-.6,1.15,0),'#3bb8d8'],[cabG,'#16242e'],
+  [new T.BoxGeometry(.3,2.2,.3).translate(-4.6,-.9,0),'#2b333a'],[new T.BoxGeometry(.25,2,.25).translate(2.6,-.8,-1.2),'#2b333a'],[new T.BoxGeometry(.25,2,.25).translate(2.6,-.8,1.2),'#2b333a']]);
+ const bm=new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.25});
+ // 引き波: 船の後ろのV字(ゆっくりの時は広く白く、浮いて走る時は細く短い)
+ const wkM=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,
+  vertexShader:'attribute float aS;varying vec2 vU;varying float vS;void main(){vU=uv;vS=aS;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform float uT,uN;varying vec2 vU;varying float vS;void main(){float x=vU.x,y=abs(vU.y-.5)*2.;float v=abs(y-x*.9);
+   float arm=smoothstep(.12,0.,v)*(1.-x),core=smoothstep(.25,0.,y)*smoothstep(.5,0.,x),n=.6+.4*sin(x*40.-uT*6.+y*9.);
+   float a=(arm*.55+core*.6)*n*smoothstep(0.,.04,x)*vS;gl_FragColor=vec4(vec3(.93,.96,.97)*(1.-uN*.55),a*.75);}`});
+ const BT=[];
+ const mk=(ri,ph)=>{const pts=R[ri].map(([x,z])=>V(x,0,z)),a0=dir[ri];pts[0]=V(WTS.x+Math.cos(a0)*47,0,WTS.z+Math.sin(a0)*47);
+  const cv=new T.CatmullRomCurve3(pts,false,'centripetal'),L=cv.getLength();
+  const b=new T.Group(),hm=new T.Mesh(boatG,bm);hm.castShadow=true;b.add(hm);
+  const wg=new T.PlaneGeometry(1,1).rotateX(-PI/2).translate(.5,0,0),as=new Float32Array(4).fill(1);wg.setAttribute('aS',new T.BufferAttribute(as,1));
+  const wk=new T.Mesh(wg,wkM);wk.renderOrder=3;
+  const ws=new T.Group();ws.rotation.y=PI;ws.position.set(-5.5,.15,0);ws.add(wk);b.add(ws);
+  // 夜: 航海灯(左赤・右緑・後ろ白)と客室の明かり
+  const nl=new T.Mesh(mergeC([[new T.BoxGeometry(.3,.3,.3).translate(2.2,1.9,-1.75),'#ff3a2a'],[new T.BoxGeometry(.3,.3,.3).translate(2.2,1.9,1.75),'#2aff70'],[new T.BoxGeometry(.3,.3,.3).translate(-5.8,1.6,0),'#ffffff'],
+   [new T.BoxGeometry(5.6,.7,3.06).translate(.3,2.5,0),'#ffd9a8']]),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));b.add(nl);NIGHT.push([nl,.55]);
+  g.add(b);BT.push({cv,L,b,hm,wk,ws,ph,ri})};
+ mk(0,0);mk(1,.3);mk(2,.62);mk(3,.12);mk(3,.6);
+ // 速さ: 両はし80mはゆっくり(約3m/秒)、その間は約12.5m/秒(約45km/時)。駅と行き先で25秒ずつ止まる
+ const VS=3,VF=12.5,SL=80,DW=25;
+ const run=(L,tt)=>{const a=Math.min(SL,L/2),tS=a/VS,tF=(L-2*a)/VF,T1=2*tS+tF;if(tt<tS)return[tt*VS,VS];if(tt<tS+tF)return[a+(tt-tS)*VF,VF];if(tt<T1)return[L-a+(tt-tS-tF)*VS,VS];return[L,0]};
+ const mtime=L=>{const a=Math.min(SL,L/2);return 2*a/VS+(L-2*a)/VF};
+ const tg=V(),ps=V();
+ wtaxi.tick=t=>{for(const o of BT){const M=mtime(o.L),CY=2*(M+DW);let q=(t+o.ph*CY)%CY,s,v,back=false;
+   if(q<DW){s=0;v=0}else if(q<DW+M){[s,v]=run(o.L,q-DW)}else if(q<2*DW+M){s=o.L;v=0;back=true}else{[s,v]=run(o.L,q-2*DW-M);s=o.L-s;back=true}
+   const u=Math.min(Math.max(s/o.L,0),1);o.cv.getPointAt(u,ps);o.cv.getTangentAt(u,tg);if(back&&v>0)tg.negate();else if(v===0&&q>=DW+M)tg.negate();
+   const lift=Math.min(Math.max((v-6)/5,0),1);o.b.position.set(ps.x,-.75+1.25*lift+Math.sin(t*1.3+o.ph*9)*.06*(1-lift),ps.z);
+   o.b.rotation.set(0,-Math.atan2(tg.z,tg.x),(1-lift)*Math.sin(t*1.1+o.ph*5)*.012);
+   o.hm.rotation.z=(v>0?.02*(1-lift):0);
+   const wl=v<=0?0:(lift>.5?10+8*lift:12+v*6),ww=v<=0?0:(lift>.5?3:4+v*1.4);o.ws.scale.set(Math.max(wl,.01),1,Math.max(ww,.01));o.ws.position.y=.15-(-.75+1.25*lift);o.ws.visible=v>0}};
+})();
+
+// v107: ドローンショーの台船(②・想像)。台場の島の西の海に浮かぶ台船から、夜に約800機のドローンが空に絵を描く。
+// お台場では東京アクアシンフォニーと組んだドローンショーが800〜1000機ほどで行われている(実在)。それを毎晩の定番にした想像。
+// 昼は台船の上の充電台に並んで止まっている。夜は約2分半ごとに 離陸→富士山と朝日→大波→ユリカモメ→花火→着陸。明るすぎないように色はおさえめ
+const DRB={x:-1211,z:24};
+const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場の島の西の海に浮かぶ、ドローンショー用の台船(想像)。長さ約60mの甲板に充電台が並び、昼は約800機のドローンが止まって休んでいる。夜は約2分半ごとに飛び立ち、高さ約100〜250mの空に富士山と朝日、大波、羽ばたくユリカモメ、ひらく花火を描いて、また台船に戻る。お台場ではいまも東京アクアシンフォニーと組んだ800〜1000機ほどのドローンショーが行われていて、それを毎晩見られるようにした姿',
+ lab:V(DRB.x,40,DRB.z),view:vw(DRB.x,120,DRB.z,520,-20,170)});
+(()=>{const g=new T.Group();g.position.set(DRB.x,0,DRB.z);drone.g.add(g);
+ // 見る人のいる台場(潮風公園のあたり)のほうを向く
+ const n=(()=>{const x=-300-DRB.x,z=250-DRB.z,l=Math.hypot(x,z);return{x:x/l,z:z/l}})(),tx=n.z,tz=-n.x; // tは見る人から見て右向き
+ g.rotation.y=-Math.atan2(tz,tx); // 台船の長い向きを絵の横向きにそろえる(ローカルxが t)
+ // 台船: 紺の船体、灰色の甲板、充電台の格子、端に操作室とアンテナ
+ const parts=[[new T.BoxGeometry(60,3.2,24).translate(0,.4,0),'#2a3440'],[new T.BoxGeometry(59.4,.25,23.4).translate(0,2.1,0),'#7d848a'],
+  [new T.BoxGeometry(5,3.6,6).translate(-26,4,0),'#e6e8ea'],[new T.BoxGeometry(4.4,.9,6.1).translate(-26,4.6,0),'#1d2a33'],[new T.CylinderGeometry(.12,.15,9,6).translate(-27,10,1.5),'#c9ced2'],
+  [new T.BoxGeometry(60.2,.5,.3).translate(0,1.6,12.1),'#e3c247'],[new T.BoxGeometry(60.2,.5,.3).translate(0,1.6,-12.1),'#e3c247']];
+ for(let i=0;i<12;i++)parts.push([new T.BoxGeometry(.12,.04,22).translate(-21+i*4,2.25,0),'#4c555c']);
+ for(let j=0;j<6;j++)parts.push([new T.BoxGeometry(46,.04,.12).translate(2,2.25,-10+j*4),'#4c555c']);
+ for(let i=0;i<16;i++)parts.push([new T.CylinderGeometry(.06,.06,1.1,4).translate(-29+i*3.9,2.8,11.8),'#c4c8cb'],[new T.CylinderGeometry(.06,.06,1.1,4).translate(-29+i*3.9,2.8,-11.8),'#c4c8cb']);
+ parts.push([new T.BoxGeometry(60,.08,.08).translate(0,3.35,11.8),'#c4c8cb'],[new T.BoxGeometry(60,.08,.08).translate(0,3.35,-11.8),'#c4c8cb']);
+ const bg=new T.Mesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.15}));bg.castShadow=true;bg.receiveShadow=true;g.add(bg);
+ {const nl=new T.Mesh(mergeC([[new T.SphereGeometry(.35,8,6).translate(-27,14.6,1.5),'#ff3020'],[new T.BoxGeometry(3,.4,.2).translate(-26,5.3,-3.05),'#ffd9a8'],
+   [new T.SphereGeometry(.22,6,4).translate(29.6,1.9,11.6),'#ffe6b0'],[new T.SphereGeometry(.22,6,4).translate(29.6,1.9,-11.6),'#ffe6b0'],[new T.SphereGeometry(.22,6,4).translate(-29.6,1.9,11.6),'#ffe6b0'],[new T.SphereGeometry(.22,6,4).translate(-29.6,1.9,-11.6),'#ffe6b0']]),
+   new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));g.add(nl);NIGHT.push([nl,.6])}
+ // ドローン: 甲板の上の休む位置と、4つの絵の位置(絵の面のローカル座標: x=横、y=高さ、z=奥行き)
+ const N=MOB?480:800,sp=MOB?1.38:1.07,cols=Math.floor(44/sp)+1,rows=Math.ceil(N/cols),R0=[],S=[[],[],[],[]],K=[[],[],[],[]],W=[],SD=[];
+ for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);R0.push(-20+c*sp,2.75,-(rows-1)*sp/2+r*sp)}
+ let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+ const pick=(arr)=>{let s=0;for(const a of arr)s+=a[0];let u=rn()*s;for(const a of arr){if((u-=a[0])<=0)return a[1]()}return arr[arr.length-1][1]()};
+ const BASE=95;
+ // 1) 富士山と朝日
+ const fujiH=x=>{const a=Math.abs(x)/105;return a>=1?0:Math.min(92,108*Math.pow(1-a,1.7))};
+ const sh1=()=>pick([[62,()=>{for(;;){const x=(rn()*2-1)*105,y=rn()*92;if(y<fujiH(x)){const snow=y>58+6*Math.sin(x*.35);return[x,y,snow?[.5,.52,.56]:[.07,.16+.1*y/60,.34+.12*y/60]]}}}],
+  [10,()=>{const x=(rn()*2-1)*105;return[x,fujiH(x),fujiH(x)>58?[.52,.54,.58]:[.12,.28,.5]]}],
+  [20,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*17;return[58+Math.cos(a)*r,124+Math.sin(a)*r,[.56,.2+.12*(1-r/17),.08]]}],
+  [8,()=>{const a=rn()*PI*2;return[58+Math.cos(a)*(21+rn()*8)*1.0,124+Math.sin(a)*(21+rn()*8),[.42,.2,.1]]}]]);
+ // 2) 大波(北斎の波のような巻く波)
+ const wH=x=>10+92*Math.pow(Math.min(Math.max((x+100)/145,0),1),1.8);
+ const sh2=()=>pick([[44,()=>{for(;;){const x=-100+rn()*145,h=wH(x),y=rn()*h;if(rn()<h/102){const t=y/h;return[x,y,[.05+.04*t,.15+.12*t,.36+.14*t]]}}}],
+  [24,()=>{const u=rn(),a=PI*.62-u*PI*1.3,r=21+rn()*13;return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.08,.24+.06*rn(),.48]]}],
+  [16,()=>{const u=rn(),a=PI*.62-u*PI*1.3,cl=Math.pow(Math.max(0,Math.sin(u*34)),3)*9,r=34+rn()*4+cl*rn();return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.5,.53,.56]]}],
+  [16,()=>{const x=-100+rn()*200,y=4+Math.sin(x*.07)*4+rn()*7;return[x,y,[.07,.19,.42]]}]]);
+ // 3) ユリカモメ(東京都の鳥)を正面から。白い体、羽の先は黒っぽく、くちばしと脚は赤。羽は上下に羽ばたく
+ const wy=u=>96+20*Math.sin(Math.min(u/.45,1)*PI*.5)-30*Math.pow(Math.max(0,(u-.45)/.55),1.4);
+ const sh3=()=>pick([[14,()=>{const a=rn()*PI*2,r=Math.sqrt(rn());return[Math.cos(a)*r*8,86+Math.sin(a)*r*11,[.54,.55,.57],0]}],
+  [6,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*6;return[Math.cos(a)*r,99+Math.sin(a)*r,[.55,.56,.58],0]}],
+  [2,()=>[(rn()-.5)*2.4,95.5-rn()*2.5,[.56,.12,.08],0]],
+  [4,()=>[(rn()-.5)*7*(1-rn()*.5),72+rn()*5,[.5,.52,.54],0]],
+  [70,()=>{const side=rn()<.5?-1:1,u=Math.pow(rn(),.85),th=(1-u*.75)*11;const y=wy(u)-rn()*th,tip=u>.82;return[side*(7+u*92),y,tip?[.1,.1,.12]:[.5,.52,.55],u]}],
+  [4,()=>[(rn()<.5?-3:3)+(rn()-.5),76-rn()*4,[.5,.12,.08],0]]]);
+ // 4) 花火(2重の輪、金と桜色)
+ const sh4=()=>pick([[60,()=>{const a=rn()*PI*2,r=(.9+rn()*.12)*62;return[Math.cos(a)*r,85+Math.sin(a)*r,[.56,.4,.14]]}],
+  [30,()=>{const a=rn()*PI*2,r=(.5+rn()*.1)*62;return[Math.cos(a)*r,85+Math.sin(a)*r,[.55,.2,.36]]}],
+  [10,()=>{const a=rn()*PI*2,r=rn()*.2*62;return[Math.cos(a)*r,85+Math.sin(a)*r,[.56,.5,.4]]}]]);
+ const SH=[sh1,sh2,sh3,sh4];
+ for(let i=0;i<N;i++){SD.push(rn());SH.forEach((f,k)=>{const q=f();S[k].push(q[0],BASE+q[1],(rn()-.5)*8);K[k].push(...q[2]);if(k===2)W.push(q[3]||0)})}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(R0,3));
+ S.forEach((a,k)=>geo.setAttribute('aS'+k,new T.Float32BufferAttribute(a,3)));K.forEach((a,k)=>geo.setAttribute('aK'+k,new T.Float32BufferAttribute(a,3)));
+ geo.setAttribute('aW',new T.Float32BufferAttribute(W,1));geo.setAttribute('aD',new T.Float32BufferAttribute(SD,1));
+ const uA={value:0},uB={value:0},uF={value:0},uX={value:1},uL={value:0},uFd={value:1},uPx2={value:800};
+ const mat=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uA,uB,uF,uX,uL,uFd,uPx:uPx2,uS:{value:dotTex}},transparent:true,depthWrite:false,
+  vertexShader:`uniform float uT,uA,uB,uF,uX,uL,uFd,uPx,uN;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3;attribute float aW,aD;varying vec3 vC;varying float vL;
+   vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*3.,70.+position.z*3.,0.);if(i<2.5)return aS0;if(i<3.5)return aS1;
+    if(i<4.5){vec3 p=aS2;float f=sin(uT*2.6);p.y+=f*30.*pow(abs(aW),1.2);p.x*=1.-.08*abs(f)*abs(aW);return p;}
+    vec3 c=vec3(0.,180.,0.);vec3 p=c+(aS3-c)*uX;p.y-=12.*uX*uX;return p;}
+   vec3 K(float i){if(i<1.5)return vec3(.5,.52,.55);if(i<2.5)return aK0;if(i<3.5)return aK1;if(i<4.5)return aK2;return aK3;}
+   void main(){float f=smoothstep(0.,1.,clamp(uF*1.35-aD*.35,0.,1.));vec3 p=mix(P(uA),P(uB),f);p+=vec3(sin(uT*.7+aD*40.),sin(uT*.9+aD*23.),0.)*.5*step(.5,max(uA,uB));
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float air=step(.5,max(uA,uB));
+    gl_PointSize=clamp(mix(1.,3.4,air)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,mix(3.,9.,air));
+    vC=mix(K(uA),K(uB),f);vL=uL*uFd;}`,
+  fragmentShader:`uniform sampler2D uS;uniform float uN;varying vec3 vC;varying float vL;void main(){float a=texture2D(uS,gl_PointCoord).a;if(a<.03)discard;
+   vec3 day=vec3(.16,.18,.2);gl_FragColor=vec4(mix(day,vC,vL),mix(.9,a,vL));}`});
+ const pts=new T.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=4;g.add(pts);
+ // 時間割(約150秒): 離陸→富士山→大波→ユリカモメ→花火→集まる→着陸→甲板で休む
+ const TL=[[0,0,1,10],[10,1,2,6],[34,2,3,6],[58,3,4,6],[86,4,5,6],[114,5,1,6],[122,1,0,10],[134,0,0,1]];
+ drone.tick=t=>{uPx2.value=FUT.R.domElement.height||800;const nt=U.night.value;
+  if(nt<.5){uA.value=0;uB.value=0;uF.value=0;uL.value=0;return}
+  const q=t%150;let s=TL[0];for(const e of TL)if(q>=e[0])s=e;
+  uA.value=s[1];uB.value=s[2];uF.value=Math.min(1,(q-s[0])/s[3]);
+  // 花火: まん中に集まってから、2回ひらく(ひらいて少し垂れ、暗くなってまた集まる)
+  uX.value=1;uFd.value=1;
+  if(s[2]===5){const b=q-86;if(b<6)uX.value=.04;else{const c=((b-6)%11)/11;uX.value=c<.85?.04+.96*(1-Math.pow(1-Math.min(1,c/.3),3)):.04+.96*(1-(c-.85)/.15);uFd.value=c<.55?1:c<.85?1-.8*(c-.55)/.3:.2+.8*(c-.85)/.15}}
+  else if(s[1]===5)uX.value=.04;
+  // 甲板で休んでいるときと離陸の最初は灯りを弱く
+  const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uF.value*3):1)*.95:.25);
+ };
+})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
@@ -2243,9 +2399,9 @@ const byName=n=>ITEMS.find(i=>i.name===n);
 function tourList(m){
  if(m===0)return S0.map(s=>({...s,v:s.view}));
  if(m===1)return ITEMS.filter(i=>i.p===1).sort((a,b)=>a.y-b.y).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}));
- if(m===2){const order=['光る球の劇場','光の桜','古いビルの建て替え','ガラスのチューブ','しなやかな超高層','1000mタワー','海上都市','空に浮かぶ島','空飛ぶクルマの群れ','光の看板','光の道','空中の道路','光の輪'];
+ if(m===2){const order=['光る球の劇場','光の桜','水上タクシーの駅','ドローンショーの台船','古いビルの建て替え','ガラスのチューブ','しなやかな超高層','1000mタワー','海上都市','空に浮かぶ島','空飛ぶクルマの群れ','光の看板','光の道','空中の道路','光の輪'];
   return order.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}))}
- const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','古いビルの建て替え','光の道','光る球の劇場','光の桜','しなやかな超高層','ガラスのチューブ','海上都市','1000mタワー','光の輪'];
+ const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','古いビルの建て替え','光の道','光る球の劇場','光の桜','水上タクシーの駅','ドローンショーの台船','しなやかな超高層','ガラスのチューブ','海上都市','1000mタワー','光の輪'];
  return[{name:'2026年 今の街',fact:'ここから年を進めながら回ります',v:MODES[3].view,yr:2026},...pick.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62),yr:i===renew?2054:i===fdome?2073:Math.min(2080,i.y+1)}))]}
 let tour=null;
 function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=stopTour}
