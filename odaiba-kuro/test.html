@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>お台場 ― 過去・現在・未来</title>
+<title>お台場・有明 ― 過去・現在・未来</title>
 <meta name="claude:search" content="お台場の歴史を、スクロールに合わせて年が進む3Dの夜景でたどる読み物サイト。江戸の台場から埋立、レインボーブリッジ、パレットタウンの誕生と閉館、これからの開業と未来の計画までを、WebGLの湾岸シーンと年表チャートで見せる。">
 <meta name="description" content="砲台の島だった1853年から、現在、未来へ。移り変わるお台場を3Dの街でたどる。消えた施設と、これから建つ施設も。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="お台場 ― 過去・現在・未来">
+<meta property="og:title" content="お台場・有明 ― 過去・現在・未来">
 <meta property="og:description" content="砲台の島だった1853年から、現在、未来へ。移り変わるお台場を3Dの街でたどる。消えた施設と、これから建つ施設も。">
 <meta property="og:url" content="https://poyopoyopu.github.io/odaiba-kuro/">
-<meta property="og:image" content="https://poyopoyopu.github.io/odaiba-kuro/ogp.jpg">
+<meta property="og:image" content="https://poyopoyopu.github.io/odaiba-kuro/ogp2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -108,10 +108,10 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 .lmsg{font-size:13px;color:var(--mute);min-height:1.4em}
 #lskip{margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 </style>
-<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">お台場</div><div class="ls">過去・現在・未来</div><canvas id="lmap" width="376" height="384" hidden aria-hidden="true"></canvas><div class="ly num" id="lyr">1853</div><div class="lev" id="lev"></div><div class="lnote" id="lnote" hidden>ピンクはその年に陸になった所(航空写真からの推定)</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
+<div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">お台場・有明</div><div class="ls">過去・現在・未来</div><canvas id="lmap" width="376" height="384" hidden aria-hidden="true"></canvas><div class="ly num" id="lyr">1853</div><div class="lev" id="lev"></div><div class="lnote" id="lnote" hidden>ピンクはその年に陸になった所(航空写真からの推定)</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
-<nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
+<nav class="top" id="nav"><b>お台場・有明</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
 <div class="hud" aria-live="polite"><div class="yr num" id="yr">2026</div><div class="cap" id="cap">今のお台場</div></div>
 <div class="ld" id="ld" aria-live="polite"></div>
 <button class="mapbtn" id="mapbtn" type="button">地図を見る</button>
@@ -150,7 +150,7 @@ main{position:relative;z-index:2}
 </style>
 <main>
 <header class="hero" data-year="2026.9" data-cam="overview" data-cap="今のお台場" data-focus="">
- <h1>お台場<span>過去・現在・未来</span></h1>
+ <h1>お台場・有明<span>過去・現在・未来</span></h1>
  <p>砲台の島から、東京の未来実験場へ。下にスクロールすると、背景の街が1853年まで巻き戻り、そこから建物が立ち、消え、また立つ。</p>
  <div class="cue"><i></i>スクロールで時間が進む</div>
 </header>
