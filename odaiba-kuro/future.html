@@ -118,6 +118,14 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">未来のお台場・有明</div><div class="ls">今の街から、未来の街へ</div><canvas id="lmap" width="376" height="384" hidden aria-hidden="true"></canvas><div class="ly num" id="lyr">2026</div><div class="lev" id="lev"></div><div class="lnote" id="lnote" hidden>光った所がその年にできたもの。緑は都の計画、青は想像</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
+<style>/* v147b: 未来版は開くとすぐ3D画面(future.js)で本文が隠れるので、戻る・ほかの版のリンクを左上に常に出す(依頼「未来編に戻るがないね」2026-12-16) */
+#kback{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100vw - 190px)}
+#kback a{display:inline-block;padding:7px 12px;border-radius:999px;background:rgba(4,12,22,.85);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font:700 13px/1.3 "Zen Kaku Gothic New",-apple-system,"Hiragino Sans",sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+#kback a.k1{background:rgba(95,225,255,.95);color:#04121c;border-color:#5fe1ff}
+#kback .k2{display:flex;gap:6px;flex-wrap:wrap}#kback .k2 a{font-size:12px;padding:6px 10px;font-weight:500}
+body.futour #kback{display:none}
+</style>
+<nav id="kback" aria-label="ほかのページへ"><a class="k1" href="https://odaibacrowdforecast.com/" target="_top">← お台場混雑予報に戻る</a><div class="k2"><a href="./" target="_top">本編(3D)</a><a href="./easy.html" target="_top">かんたん版</a></div></nav>
 <nav class="top" id="nav"><b>お台場</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
 <div class="hud" aria-live="polite"><div class="yr num" id="yr">2026</div><div class="cap" id="cap">今のお台場</div></div>
 <div class="ld" id="ld" aria-live="polite"></div>
