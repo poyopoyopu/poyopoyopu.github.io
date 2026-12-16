@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1797395384,
+ "updated_at_epoch": 1797456529,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.88,
-  "load5": 1.15,
-  "load15": 0.53,
+  "load1": 0.16,
+  "load5": 0.25,
+  "load15": 0.24,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 6726,
-   "available_mb": 1272,
-   "used_pct": 84
+   "used_mb": 7569,
+   "available_mb": 429,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 57.1,
-   "free_gb": 103.5,
-   "used_pct": 35
+   "used_gb": 58.6,
+   "free_gb": 102.0,
+   "used_pct": 36
   },
-  "boot_epoch": 1797395169,
-  "uptime_hours": 0.1
+  "boot_epoch": 1797455758,
+  "uptime_hours": 0.2
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-16T06:28:20+09:00"
+  "ai_usage_updated_at": "2026-12-16T13:28:19+09:00"
  },
  "jobs": {
   "jobs": [
@@ -46,8 +46,8 @@
     "title": "AI使用量の定期収集（1日2回）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1797370043,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797456412,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-collect-pm",
@@ -62,8 +62,40 @@
     "title": "ウィジェット鮮度見張り（13時間超で再実行）",
     "schedule": "毎日 19:52",
     "group": "基盤",
-    "last_run_epoch": 1797331946,
+    "last_run_epoch": 1797418346,
     "last_status": "succeeded"
+   },
+   {
+    "id": "amazon-manga-challenge-day2-20261217",
+    "title": "Amazonマンガ毎日チャレンジ 2日目リマインド",
+    "schedule": "2026-12-17 09:58（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "amazon-manga-challenge-day3-20261218",
+    "title": "Amazonマンガ毎日チャレンジ 3日目リマインド",
+    "schedule": "2026-12-18 09:58（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "amazon-manga-challenge-day4-20261219",
+    "title": "Amazonマンガ毎日チャレンジ 4日目リマインド",
+    "schedule": "2026-12-19 10:17（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "amazon-manga-challenge-day5-20261220",
+    "title": "Amazonマンガ毎日チャレンジ 5日目リマインド",
+    "schedule": "2026-12-20 09:58（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -76,7 +108,7 @@
    {
     "id": "arakoi-dubbing17-preorder-reminder",
     "title": "あら恋 Dubbing17 プレオーダー開始リマインド",
-    "schedule": "2026-12-18 11:56（1回）",
+    "schedule": "2026-12-19 10:17（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
@@ -110,7 +142,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1797345942,
+    "last_run_epoch": 1797432276,
     "last_status": "succeeded"
    },
    {
@@ -222,7 +254,7 @@
     "title": "氷河期おじさん 実数ポスト（IG/Threads・20時）",
     "schedule": "毎日 20:00",
     "group": "note",
-    "last_run_epoch": 1797332205,
+    "last_run_epoch": 1797418605,
     "last_status": "succeeded"
    },
    {
@@ -238,7 +270,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1797331946,
+    "last_run_epoch": 1797418346,
     "last_status": "succeeded"
    },
    {
@@ -262,6 +294,14 @@
     "title": "Kindleまとめ買い第2週の候補確認",
     "schedule": "2026-12-18 09:58（1回）",
     "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "kumamoto-post-link-20261217",
+    "title": "熊本ポストにnoteリンク追加",
+    "schedule": "2026-12-17 11:30（1回）",
+    "group": "note",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -302,15 +342,15 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1797351830,
-    "last_status": "failed"
+    "last_run_epoch": 1797438183,
+    "last_status": "succeeded"
    },
    {
     "id": "memory-backup-nightly",
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1797342846,
+    "last_run_epoch": 1797429209,
     "last_status": "succeeded"
    },
    {
@@ -354,12 +394,28 @@
     "last_status": "succeeded"
    },
    {
+    "id": "no-buses-ticket-issue-20261226",
+    "title": "No Buses 発券開始の声かけ（12/26）",
+    "schedule": "2026-12-26 10:05（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "note-draft-daily",
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
     "last_run_epoch": 1797385460,
     "last_status": "succeeded"
+   },
+   {
+    "id": "note-odyssey-judgement-20261219",
+    "title": "ODYSSEY記事の継続判定（12/19）",
+    "schedule": "2026-12-19 11:00（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "note-pipeline-weekly",
@@ -379,8 +435,8 @@
    },
    {
     "id": "odaiba-ariake-signage-check-20261222",
-    "title": "お台場サイト 有明の看板 判断声かけ（12/22）",
-    "schedule": "2026-12-22 11:07（1回）",
+    "title": "お台場サイト 有明の看板 判断声かけ（1/12月次後）",
+    "schedule": "2027-01-13 11:07（1回）",
     "group": "お台場",
     "last_run_epoch": null,
     "last_status": null
@@ -406,15 +462,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1797368377,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797455810,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1797331492,
+    "last_run_epoch": 1797417844,
     "last_status": "succeeded"
    },
    {
@@ -482,6 +538,14 @@
     "last_status": "succeeded"
    },
    {
+    "id": "old-funnel-check-20261224",
+    "title": "旧導線 月1回確認（12/24）",
+    "schedule": "2026-12-24 11:00（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "otsu4-progress-watch",
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
@@ -494,6 +558,14 @@
     "title": "放送大学2027年度第1学期 締切前の再確認（2/21）",
     "schedule": "2027-02-21 09:52（1回）",
     "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "poim-mirupo-checkin-20261219",
+    "title": "ポイム・ミルポ実数チェック",
+    "schedule": "2026-12-19 10:44（1回）",
+    "group": "暮らし",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -534,7 +606,7 @@
     "title": "サイドチャット日次整理",
     "schedule": "毎日 22:02",
     "group": "基盤",
-    "last_run_epoch": 1797339735,
+    "last_run_epoch": 1797426135,
     "last_status": "succeeded"
    },
    {
@@ -618,7 +690,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 73,
-  "snapshot_epoch": 1797395378
+  "count": 82,
+  "snapshot_epoch": 1797456512
  }
 }
