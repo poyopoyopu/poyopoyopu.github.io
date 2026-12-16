@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1797370203,
+ "updated_at_epoch": 1797395384,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.61,
-  "load5": 1.04,
-  "load15": 0.5,
+  "load1": 0.88,
+  "load5": 1.15,
+  "load15": 0.53,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 1969,
-   "available_mb": 6029,
-   "used_pct": 25
+   "used_mb": 6726,
+   "available_mb": 1272,
+   "used_pct": 84
   },
   "disk_home": {
    "total_gb": 161.0,
    "used_gb": 57.1,
-   "free_gb": 103.6,
+   "free_gb": 103.5,
    "used_pct": 35
   },
-  "boot_epoch": 1797368676,
-  "uptime_hours": 0.4
+  "boot_epoch": 1797395169,
+  "uptime_hours": 0.1
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-15T13:27:02+09:00"
+  "ai_usage_updated_at": "2026-12-16T06:28:20+09:00"
  },
  "jobs": {
   "jobs": [
@@ -47,15 +47,15 @@
     "schedule": "毎日 06:26",
     "group": "基盤",
     "last_run_epoch": 1797370043,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "ai-usage-collect-pm",
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1797308804,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797395249,
+    "last_status": "running"
    },
    {
     "id": "ai-usage-stale-watch",
@@ -91,8 +91,8 @@
    },
    {
     "id": "art-sns-daily-post",
-    "title": "ART PLAYGROUND SNS毎日投稿（Threads＋Instagram・夜）",
-    "schedule": "毎日 20:44",
+    "title": "ART PLAYGROUND SNS週1投稿（Threads＋Instagram・日曜夜）",
+    "schedule": "毎週日曜 20:44",
     "group": "ART",
     "last_run_epoch": 1797335072,
     "last_status": "succeeded"
@@ -134,7 +134,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1797287894,
+    "last_run_epoch": 1797374323,
     "last_status": "succeeded"
    },
    {
@@ -173,6 +173,14 @@
     "id": "fridge-trash-remind-20261220",
     "title": "小型冷蔵庫とゴミ箱を明日出すリマインド",
     "schedule": "2026-12-20 20:44（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "google-addendum-review-20270115",
+    "title": "Google新規約の見直し",
+    "schedule": "2027-01-15 10:44（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
@@ -238,7 +246,7 @@
     "title": "行きたいマップ 新着候補の通知",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797292226,
+    "last_run_epoch": 1797378626,
     "last_status": "succeeded"
    },
    {
@@ -266,11 +274,19 @@
     "last_status": null
    },
    {
+    "id": "lottery-remind-eb06-preban-20261220",
+    "title": "抽選締切前日リマインド EB-06",
+    "schedule": "2026-12-20 20:00（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "lottery-watch-daily",
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797288277,
+    "last_run_epoch": 1797374677,
     "last_status": "succeeded"
    },
    {
@@ -326,7 +342,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797288628,
+    "last_run_epoch": 1797375029,
     "last_status": "succeeded"
    },
    {
@@ -334,7 +350,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1797291886,
+    "last_run_epoch": 1797378286,
     "last_status": "succeeded"
    },
    {
@@ -342,7 +358,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797299060,
+    "last_run_epoch": 1797385460,
     "last_status": "succeeded"
    },
    {
@@ -438,7 +454,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797288277,
+    "last_run_epoch": 1797374677,
     "last_status": "succeeded"
    },
    {
@@ -446,15 +462,15 @@
     "title": "お台場サイト PRマージ前チェック（水曜10:44）",
     "schedule": "毎週水曜 10:44",
     "group": "お台場",
-    "last_run_epoch": 1796781164,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797385440,
+    "last_status": "failed"
    },
    {
     "id": "odaiba-pr-premerge-check-1144",
     "title": "お台場サイト PRマージ前チェック（水曜11:44・拾い直し）",
     "schedule": "毎週水曜 11:44",
     "group": "お台場",
-    "last_run_epoch": 1796784302,
+    "last_run_epoch": 1797389078,
     "last_status": "succeeded"
    },
    {
@@ -462,15 +478,15 @@
     "title": "お台場サイト 週次更新PR作成（水曜9:44）",
     "schedule": "毎週水曜 09:44",
     "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
+    "last_run_epoch": 1797381894,
+    "last_status": "succeeded"
    },
    {
     "id": "otsu4-progress-watch",
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1797209099,
+    "last_run_epoch": 1797381894,
     "last_status": "succeeded"
    },
    {
@@ -486,7 +502,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797296298,
+    "last_run_epoch": 1797382698,
     "last_status": "succeeded"
    },
    {
@@ -502,7 +518,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1797300439,
+    "last_run_epoch": 1797386839,
     "last_status": "succeeded"
    },
    {
@@ -520,6 +536,14 @@
     "group": "基盤",
     "last_run_epoch": 1797339735,
     "last_status": "succeeded"
+   },
+   {
+    "id": "timeslice-agy-retry",
+    "title": "TIME SLICE夕日 アンチくんで再挑戦",
+    "schedule": "2026-12-20 10:44（1回）",
+    "group": "ART",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "trooper-resale-remind-20270220",
@@ -574,7 +598,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797285408,
+    "last_run_epoch": 1797371847,
     "last_status": "succeeded"
    },
    {
@@ -590,11 +614,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1797289801,
+    "last_run_epoch": 1797376201,
     "last_status": "succeeded"
    }
   ],
-  "count": 70,
-  "snapshot_epoch": 1797370185
+  "count": 73,
+  "snapshot_epoch": 1797395378
  }
 }
