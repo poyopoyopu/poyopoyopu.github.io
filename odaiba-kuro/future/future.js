@@ -1494,7 +1494,7 @@ void main(){vec4 tx=texture2D(map,vU);
  holoS.noScale=true;let lt=-9,lf=null;const run=t=>{const d=new Date();for(const s of S){if(!s.x||!s.draw)continue;try{if(s.draw(s.x,d,t,s)){s.tex.needsUpdate=true;s.uA.value=0;FUT.R.initTexture(s.tex)}}catch(e){s.draw=null}}};
  holoS.tick=t=>{const dt=lf==null?0:Math.min(.1,t-lf);lf=t;uK.value=holoS.k;for(const s of S)if(s.uA.value<1)s.uA.value=Math.min(1,s.uA.value+dt/1.2);if(t-lt<.5)return;lt=t;run(t)};run(0)})();
 // 空飛ぶクルマの群れ: 高さの違う光の道を、たくさんの機体が流れる
-const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120〜320mの見えない空の道を、たくさんの空飛ぶクルマが流れる(想像)',lab:V(600,300,1100),view:vw(700,200,600,-800,150,900)});
+const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120〜320mの見えない空の道を、たくさんの空飛ぶクルマが流れる(想像)。機体は今の空飛ぶクルマ(SkyDrive SD-05 は全幅約11m・最高時速100km、EHang EH216-S は巡航時速100km)と同じくらいの大きさで、時速約100〜130kmで飛ぶ。塗り分けは運航会社ごと',lab:V(600,300,1100),view:vw(700,200,600,-800,150,900)});
 /* v99: 北の海の道を80m上げる(光の輪3つも高さ約220mに。乗れる空飛ぶクルマがビルの上の高めの道で輪をくぐれるように) */
 (()=>{const g=swarm.g;const L=[[[-900,240,-1200],[200,220,-700],[1300,250,-900],[2300,270,-400],[1900,240,600],[700,210,900],[-500,230,300]],
   [[-200,260,1800],[800,240,1200],[1700,280,500],[1500,300,-1500],[300,260,-1900],[-1000,250,-300]],
@@ -1513,23 +1513,30 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
   [Bx(7.4,.16,.34).translate(0,.62,1.9),'#c9d0d6'],[Bx(7.4,.16,.34).translate(0,.62,-1.6),'#c9d0d6']];
  for(const sx of[-1,1])for(const sz of[1.9,-1.6]){pLo.push([new T.TorusGeometry(1.45,.13,3,12).rotateX(PI/2).translate(sx*3.6,.66,sz),'#e4e9ed']);pLo.push([new T.CylinderGeometry(.18,.18,.3,5).translate(sx*3.6,.66,sz),'#2a3036'])}
  for(const sx of[-.95,.95]){pLo.push([Bx(.12,.1,3.6).translate(sx,-1.25,.1),'#8d969e']);for(const sz of[1.1,-.9])pLo.push([Bx(.08,.7,.08).translate(sx*.9,-.9,sz),'#8d969e'])}
- const bodyLo=new T.InstancedMesh(mergeC(pLo),bM,n);bodyLo.frustumCulled=body.frustumCulled=false;bodyLo.count=0;g.add(bodyLo);
+ const bodyLo=new T.InstancedMesh(mergeC(pLo),bM,n);bodyLo.frustumCulled=body.frustumCulled=false;bodyLo.count=0;g.add(bodyLo);{const w=C('#ffffff');for(let i=0;i<n;i++){body.setColorAt(i,w);bodyLo.setColorAt(i,w)}}
  /* 回っているファンは本物と同じく羽根が見えず、うっすら透けた円に見える */
  const FO=[[-1,1.9],[-1,-1.6],[1,1.9],[1,-1.6]].map(([sx,sz])=>new T.Matrix4().makeTranslation(sx*3.6,.64,sz)),fans=new T.InstancedMesh(new T.CircleGeometry(1.32,20).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x2a3238,transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide}),n*4),Mf=new T.Matrix4();g.add(fans);
  // 灯りは飛行機と同じ決まり: 左に赤、右に緑、後ろに白、上に赤い衝突防止灯(点滅)
  const lp=new Float32Array(n*12),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));const lc=new Float32Array(n*12);for(let i=0;i<n;i++){lc.set([1,.15,.12],i*12);lc.set([.15,1,.35],i*12+3);lc.set([1,1,.95],i*12+6)}lg.setAttribute('color',new T.BufferAttribute(lc,3));
  const pts=new T.Points(lg,new T.PointsMaterial({size:.5,map:dotTex,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false}));pts.frustumCulled=false;g.add(pts);
- const lane=[];per.forEach((c,k)=>{for(let i=0;i<c;i++)lane.push([k,i/c+rnd()*.01,(rnd()-.5)*18,(rnd()-.5)*10])});
+ /* v146: 本物の空飛ぶクルマに合わせる。
+    大きさ: 機体は SD-05(ローターこみで全長約11.5m・全幅約11.3m)と同じくらいに約1.45倍(前は約7.5m で小さすぎた)。
+    速さ: SD-05 は最高で時速100km、EHang EH216-S は巡航 時速100km・最高130km(前は時速110〜190kmで速すぎた)。道ごとに時速約100〜130km。
+    並び: 前はベルトコンベアのように等間隔で、作り物っぽかった。本物の交通のように間隔をばらばらに。
+    色: 全部同じ白だったのを、運航会社ごとの塗り分け(白が多め、銀、紺、青緑、赤)に */
+ const SPV=[34,36,30,28],SPD=k=>SPV[k]/L[k].getLength();swarm.SPD=SPD;
+ const lane=[];per.forEach((c,k)=>{for(let i=0;i<c;i++)lane.push([k,(i+(rnd()-.5)*.75)/c,(rnd()-.5)*18,(rnd()-.5)*10])});
+ const LIV=lane.map(()=>{const r=rnd();return C(r<.55?'#ffffff':r<.75?'#d9dde2':r<.86?'#46526a':r<.94?'#7fb3b6':'#d0584c')});
  const o=new T.Object3D(),P=V(0,0,0),Q=V(0,0,0),S=V(0,0,0),R2=V(0,0,0),S2=V(0,0,0),LV=V(0,0,0),LEN=L.map(c=>c.getLength());
  /* v129: 本物の飛行機と同じく、曲がるときは内側へ傾く(傾きは速さと曲がり方から計算、乗り心地のため25°まで) */
- const LO=[[3.8,.6,0],[-3.8,.6,0],[0,0,-3.9],[0,.9,0]];
- swarm.noScale=true;swarm.tick=t=>{const nv=Math.round(n*swarm.k);let nN=0,nF=0;const cx=cam.position.x*10,cy=cam.position.y*10,cz=cam.position.z*10;fans.count=nv*4;lg.setDrawRange(0,nv*4);lane.forEach(([k,u0,ox,oy],i)=>{if(i>=nv)return;const c=L[k];const u=(t*(.006-k*.0008)+u0)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
+ const LO=[[3.8,.6,0],[-3.8,.6,0],[0,0,-3.9],[0,.9,0]];o.scale.setScalar(1.45);
+ swarm.noScale=true;swarm.tick=t=>{const nv=Math.round(n*swarm.k);let nN=0,nF=0;const cx=cam.position.x*10,cy=cam.position.y*10,cz=cam.position.z*10;fans.count=nv*4;lg.setDrawRange(0,nv*4);lane.forEach(([k,u0,ox,oy],i)=>{if(i>=nv)return;const c=L[k];const u=(t*SPD(k)+u0+1)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
   o.position.set(P.x-S.z*ox,P.y+oy,P.z+S.x*ox);o.lookAt(o.position.x+S.x,o.position.y+S.y,o.position.z+S.z);
-  {c.getPointAt((u+.004)%1,R2);S2.subVectors(R2,Q).normalize();const sp=(.006-k*.0008)*LEN[k],ds=.002*LEN[k],dt=S.x*S2.z-S.z*S2.x;o.rotateZ(Math.max(-.44,Math.min(.44,Math.atan(sp*sp*dt/(9.8*ds)))))}o.updateMatrix();if(Math.hypot(o.position.x-cx,o.position.y-cy,o.position.z-cz)>400)bodyLo.setMatrixAt(nF++,o.matrix);else body.setMatrixAt(nN++,o.matrix);for(let f=0;f<4;f++){Mf.multiplyMatrices(o.matrix,FO[f]);fans.setMatrixAt(i*4+f,Mf)}
+  {c.getPointAt((u+.004)%1,R2);S2.subVectors(R2,Q).normalize();const sp=SPV[k],ds=.002*LEN[k],dt=S.x*S2.z-S.z*S2.x;o.rotateZ(Math.max(-.44,Math.min(.44,Math.atan(sp*sp*dt/(9.8*ds)))))}o.updateMatrix();if(Math.hypot(o.position.x-cx,o.position.y-cy,o.position.z-cz)>400){bodyLo.setColorAt(nF,LIV[i]);bodyLo.setMatrixAt(nF++,o.matrix)}else{body.setColorAt(nN,LIV[i]);body.setMatrixAt(nN++,o.matrix)}for(let f=0;f<4;f++){Mf.multiplyMatrices(o.matrix,FO[f]);fans.setMatrixAt(i*4+f,Mf)}
   const j=i*12;for(let q=0;q<4;q++){LV.fromArray(LO[q]).applyMatrix4(o.matrix);lp[j+q*3]=LV.x;lp[j+q*3+1]=LV.y;lp[j+q*3+2]=LV.z}const f=(t*.9+i*.137)%1,st=f<.05||(f>.12&&f<.17)?1:0;lc[j+9]=st;lc[j+10]=lc[j+11]=st*.12});
-  body.count=nN;bodyLo.count=nF;body.instanceMatrix.needsUpdate=true;bodyLo.instanceMatrix.needsUpdate=true;fans.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true};swarm.L=L;swarm.lane=lane;swarm.bG=body.geometry;swarm.bM=bM;swarm.fG=fans.geometry;swarm.fM=fans.material})();
+  body.count=nN;bodyLo.count=nF;body.instanceMatrix.needsUpdate=true;bodyLo.instanceMatrix.needsUpdate=true;if(body.instanceColor)body.instanceColor.needsUpdate=true;if(bodyLo.instanceColor)bodyLo.instanceColor.needsUpdate=true;fans.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true};swarm.L=L;swarm.lane=lane;swarm.bG=body.geometry;swarm.bM=bM;swarm.fG=fans.geometry;swarm.fM=fans.material})();
 // 光の輪: 空飛ぶクルマの空の道に浮かぶ細い輪のゲート。機体が通り抜けると輪の中に光の波紋。北の海の上に3つ連なり、台場と有明の上空に1つずつ
-(()=>{const L=swarm.L,lane=swarm.lane,SPD=k=>.006-k*.0008;
+(()=>{const L=swarm.L,lane=swarm.lane,SPD=swarm.SPD;
  const GS=[[0,.10,40],[0,.13,40],[0,.16,40],[3,.60,64],[1,.10,46]];
  const wm=new T.MeshStandardMaterial({color:C('#eef3f6'),roughness:.18,metalness:.75}),sm2=new T.MeshStandardMaterial({color:C('#c9d3da'),roughness:.3,metalness:.8});
  const disc=`uniform float uT,uN,uAge,uK,uR;uniform vec2 uHit;uniform vec3 uC;varying vec2 vP;
@@ -2330,7 +2337,7 @@ const vport=item({p:2,y:2099,sub:1,name:'屋上の発着場',fact:'想像'});vpo
  const dm=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:.05,side:T.DoubleSide});dm.customProgramCacheKey=()=>'vportD';
  const deck=new T.Mesh(mergeGeometries(pg),dm);deck.castShadow=deck.receiveShadow=true;deck.frustumCulled=false;vport.g.add(deck);
  // 機体2機(群れと同じ形)と、回っているときだけ見えるファンの円
- const NC=2,body=new T.InstancedMesh(swarm.bG,swarm.bM,NC),fans=new T.InstancedMesh(swarm.fG,swarm.fM,NC*4);body.frustumCulled=fans.frustumCulled=false;body.castShadow=true;vport.g.add(body);vport.g.add(fans);
+ const NC=2,body=new T.InstancedMesh(swarm.bG,swarm.bM,NC),fans=new T.InstancedMesh(swarm.fG,swarm.fM,NC*4);{const w=C('#ffffff');for(let i=0;i<NC;i++)body.setColorAt(i,w)}body.frustumCulled=fans.frustumCulled=false;body.castShadow=true;vport.g.add(body);vport.g.add(fans);
  const FO=[[-1,1.9],[-1,-1.6],[1,1.9],[1,-1.6]].map(([sx,sz])=>new T.Matrix4().makeTranslation(sx*3.6,.64,sz)),Mf=new T.Matrix4(),Z=new T.Matrix4().makeScale(0,0,0);
  // 灯り: 甲板の白(FATO)と緑(TLOF)は消えない灯、機体は左赤・右緑・後ろ白・上の赤い点滅と、降りるときの下向きの着陸灯
  const SL=[];PD.forEach(p=>{const c=Math.cos(p.a),s=Math.sin(p.a),w=(u,v)=>[p.x+u*c+v*s,p.y+.15,p.z-u*s+v*c];
