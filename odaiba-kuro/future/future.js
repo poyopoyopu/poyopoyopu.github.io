@@ -2035,9 +2035,11 @@ const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場�
   const nl=new T.Mesh(mergeC(L),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));g.add(nl);NIGHT.push([nl,.55])}
  // ドローン: 甲板の上の休む位置と、4つの絵の位置(絵の面のローカル座標: x=横、y=高さ、z=奥行き)
  const N=MOB?1500:3000,sp=MOB?1.62:1.15,cols=Math.floor(108/sp)+1,rows=Math.ceil(N/cols),R0=[],S=[[],[],[],[]],K=[[],[],[],[]],W=[],SD=[],FC=[];
- for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);R0.push(-48+c*sp,3.05,-(rows-1)*sp/2+r*sp)}
+ /* v144: 並び順をそろえる: 甲板・どの絵も「左から帯ごとに、帯の中は下から」の順に番号をふる。同じ番号のドローンが近い所どうしを動くので、絵から絵へ群れのまま形を変える(前はばらばらに交差して雲のようにばらけていた) */
+ const CN=Math.ceil(Math.sqrt(N)),order=A=>{A.sort((a,b)=>a[0]-b[0]);const O=[];for(let i=0;i<A.length;i+=CN)O.push(...A.slice(i,i+CN).sort((a,b)=>a[1]-b[1]));return O};
+ {const D=[];for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);D.push([-48+c*sp,-(rows-1)*sp/2+r*sp])}for(const[x,z]of order(D))R0.push(x,3.05,z)}
  let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
- const pick=(arr)=>{let s=0;for(const a of arr)s+=a[0];let u=rn()*s;for(const a of arr){if((u-=a[0])<=0)return a[1]()}return arr[arr.length-1][1]()};
+ let pkL=0;const pick=(arr)=>{let s=0;for(const a of arr)s+=a[0];let u=rn()*s;for(let i=0;i<arr.length;i++){if((u-=arr[i][0])<=0){pkL=i;return arr[i][1]()}}pkL=arr.length-1;return arr[pkL][1]()};
  const SC=2.5,BASE=110; // 下の絵は幅約210・高さ約150の下書きの単位。SC倍して空に描く
  // 1) 富士山と朝日、たなびく雲、さざ波
  const fujiH=x=>{const a=Math.abs(x)/105;return a>=1?0:Math.min(92,108*Math.pow(1-a,1.7))};
@@ -2073,29 +2075,40 @@ const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場�
   [5,()=>{const a=rn()*PI*2,r=rn()*.12*64;return[0,96,Math.cos(a)*r,Math.sin(a)*r,[.56,.52,.44]]}],
   [12,()=>{const k=Math.floor(rn()*28),a=k/28*PI*2,r=(.3+.7*rn())*24;return[-78,34,Math.cos(a)*r,Math.sin(a)*r,[.16,.44,.54]]}],
   [13,()=>{const k=Math.floor(rn()*28),a=k/28*PI*2,r=(.3+.7*rn())*26;return[80,46,Math.cos(a)*r,Math.sin(a)*r,[.5,.24,.5]]}]]);
+ /* v144: 本物のドローンショーのように、絵の中の等間隔の格子に1機ずつ置く(前は絵の中に乱数でばらまいていて、点が重なったりすき間ができたりしてノイズの雲に見えた)。
+    下書きをたくさん打ってから格子にまとめ、1マスに輪郭・光の筋など細部の色を優先して残す。格子の間隔は機数がちょうど収まる大きさを探す */
+ const lat=(sh,xy)=>{const M=N*6,X=new Float32Array(M),Y=new Float32Array(M),G=new Uint8Array(M),Q=new Array(M);for(let i=0;i<M;i++){const q=sh(),p=xy(q);X[i]=p[0];Y[i]=p[1];G[i]=pkL;Q[i]=q}
+  const cnt=h=>{const st=new Set();for(let i=0;i<M;i++)st.add(Math.round(X[i]/h)*8192+Math.round(Y[i]/h));return st.size};
+  let h=Math.sqrt(cnt(2)*4/N);for(let it=0;it<2;it++)h*=Math.sqrt(cnt(h)/N);
+  let lo=h*.93,hi=h*1.07;for(let it=0;it<5;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}h=lo;
+  const m=new Map();for(let i=0;i<M;i++){const k=Math.round(X[i]/h)*8192+Math.round(Y[i]/h),o=m.get(k);if(o===undefined||G[i]>=G[o])m.set(k,i)}
+  const A=[];for(const i of m.values())A.push([Math.round(X[i]/h)*h,Math.round(Y[i]/h)*h,Q[i]]);
+  for(let e=A.length-N;e>0;e--){const j=Math.floor(rn()*A.length);A[j]=A[A.length-1];A.pop()}return order(A)};
+ const L1=lat(sh1,q=>[q[0],q[1]]),L2=lat(sh2,q=>[q[0],q[1]]),L3=lat(sh3,q=>[q[0],q[1]]),L4=lat(sh4,q=>[q[0]+q[2],q[1]+q[3]]);
  for(let i=0;i<N;i++){SD.push(rn());
-  {const q=sh1();S[0].push(q[0]*SC,BASE+q[1]*SC,(rn()-.5)*14);K[0].push(...q[2])}
-  {const q=sh2();S[1].push(q[0]*SC,BASE+q[1]*SC,(rn()-.5)*14);K[1].push(...q[2])}
-  {const q=sh3();S[2].push(q[0]*SC,BASE+q[1]*SC,(rn()-.5)*10);K[2].push(...q[2]);W.push(q[3]||0)}
-  {const q=sh4(),cx=q[0]*SC,cy=BASE+q[1]*SC;S[3].push(cx+q[2]*SC,cy+q[3]*SC,(rn()-.5)*30);K[3].push(...q[4]);FC.push(cx,cy,0)}}
+  S[0].push(L1[i][0]*SC,BASE+L1[i][1]*SC,0);K[0].push(...L1[i][2][2]);
+  S[1].push(L2[i][0]*SC,BASE+L2[i][1]*SC,0);K[1].push(...L2[i][2][2]);
+  S[2].push(L3[i][0]*SC,BASE+L3[i][1]*SC,0);K[2].push(...L3[i][2][2]);W.push(L3[i][2][3]||0);
+  {const q=L4[i][2];S[3].push(L4[i][0]*SC,BASE+L4[i][1]*SC,(rn()-.5)*8);K[3].push(...q[4]);FC.push(q[0]*SC,BASE+q[1]*SC,0)}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(R0,3));
  S.forEach((a,k)=>geo.setAttribute('aS'+k,new T.Float32BufferAttribute(a,3)));K.forEach((a,k)=>geo.setAttribute('aK'+k,new T.Float32BufferAttribute(a,3)));
  geo.setAttribute('aW',new T.Float32BufferAttribute(W,1));geo.setAttribute('aD',new T.Float32BufferAttribute(SD,1));geo.setAttribute('aFC',new T.Float32BufferAttribute(FC,3));
 // v108→v109: ページの霧あわせ(3秒ごと)が「uF」という名前の値を書きかえるため、一瞬まえの絵が出ていた。名前を uMx に変えて直した
  const uA={value:0},uB={value:0},uMx={value:0},uX={value:1},uL={value:0},uFd={value:1},uBn={value:0},uPx2={value:800};
+ /* v144: 絵から絵へは全機ほぼ一斉に、まっすぐなめらかに移る(持ち上がりと揺れを小さく、移る間は少し暗く)。前はばらばらの時刻に弧を描いて飛び、街や海の上にこぼれて見えた */
  const mat=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uA,uB,uMx,uX,uL,uFd,uBn,uPx:uPx2},transparent:true,depthWrite:false,
   vertexShader:`uniform float uT,uA,uB,uMx,uX,uL,uFd,uBn,uPx,uN;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3,aFC;attribute float aW,aD;varying vec3 vC;varying float vL;
-   vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*3.,100.+(aD-.5)*12.,position.z*3.);if(i<2.5)return aS0;if(i<3.5)return aS1;
+   vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*3.,100.,position.z*3.);if(i<2.5)return aS0;if(i<3.5)return aS1;
     if(i<4.5){vec3 p=aS2;float f=sin(uT*1.9);p.y+=f*${(28*SC).toFixed(1)}*pow(abs(aW),1.2);p.x*=1.-.07*abs(f)*abs(aW);return p;}
     vec3 p=aFC+(aS3-aFC)*uX;p.y-=${(14*SC).toFixed(1)}*uX*uX*uX;return p;}
    vec3 K(float i){if(i<1.5)return vec3(.5,.52,.55);if(i<2.5)return aK0;if(i<3.5)return aK1;if(i<4.5)return aK2;return mix(aK3,aK3.yzx*1.05,uBn);}
-   void main(){float f=smoothstep(0.,1.,clamp(uMx*1.4-aD*.4,0.,1.));vec3 a=P(uA),b=P(uB),p=mix(a,b,f);float air=step(.5,max(uA,uB));
-    p.y+=sin(f*3.1416)*min(distance(a,b)*.12,40.)*air;
-    p+=vec3(sin(uT*.45+aD*40.),sin(uT*.6+aD*23.),0.)*.6*air;
+   void main(){float f=smoothstep(0.,1.,clamp(uMx*1.1-aD*.1,0.,1.));vec3 a=P(uA),b=P(uB),p=mix(a,b,f);float air=step(.5,max(uA,uB));
+    p.y+=sin(f*3.1416)*min(distance(a,b)*.05,16.)*air;
+    p+=vec3(sin(uT*.45+aD*40.),sin(uT*.6+aD*23.),0.)*.25*air;
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
     float px=mix(1.2,4.2,air)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.);
     gl_PointSize=clamp(px,2.5,mix(3.,14.,air));
-    vC=mix(K(uA),K(uB),f);vL=uL*uFd*mix(1.,clamp(px/2.5,.35,1.),air);}`,
+    vC=mix(K(uA),K(uB),f);vL=uL*uFd*mix(1.,clamp(px/2.5,.35,1.),air)*(1.-.3*sin(f*3.1416)*step(.5,min(uA,uB)));}`,
   fragmentShader:`varying vec3 vC;varying float vL;void main(){float d=length(gl_PointCoord-.5)*2.,a=1.-smoothstep(.35,1.,d);if(a<.02)discard;
    vec3 day=vec3(.16,.18,.2);gl_FragColor=vec4(mix(day,vC,step(.001,vL)),a*mix(.85,vL,step(.001,vL)));}`});
  const pts=new T.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=4;g.add(pts);
