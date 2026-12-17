@@ -1339,10 +1339,11 @@ const ring=item({p:2,y:2072,sub:1,name:'海に浮かぶ輪の都市',fact:'有�
  for(let k=0;k<3;k++){const a=AC+PI+(k-1)*2.0;const p0=V(RC.x+Math.cos(a)*212,3.4,RC.z+Math.sin(a)*212),p1=V(RC.x+Math.cos(a)*(R0-2),2,RC.z+Math.sin(a)*(R0-2)),m=p0.clone().lerp(p1,.5);m.y=14;
   const c=new T.QuadraticBezierCurve3(p0,m,p1);g.add(new T.Mesh(new T.TubeGeometry(c,32,1.3,6),wm));g.add(new T.Mesh(new T.TubeGeometry(c,32,.25,3).translate(0,1.3,0),lm))}
  // 桟橋と、入り江を行き来する白い船
- {const PI2=[],Mp=new T.Matrix4(),Qp=new T.Quaternion();for(let k=0;k<5;k++){const a=A0+.5+k*(A1-A0-1)/4;const r1=R0-34;const mx=RC.x+Math.cos(a)*(R0+r1)/2,mz=RC.z+Math.sin(a)*(R0+r1)/2;box(3,.6,34,wm,mx,1.1,mz,-a+PI/2,g);
+ {const PI2=[],Mp=new T.Matrix4(),Qp=new T.Quaternion(),PD=[],PR=[],bg=(w,h,d,x,y,z,ry)=>new T.BoxGeometry(w,h,d).rotateY(ry).translate(x,y,z);for(let k=0;k<5;k++){const a=A0+.5+k*(A1-A0-1)/4;const r1=R0-34;const mx=RC.x+Math.cos(a)*(R0+r1)/2,mz=RC.z+Math.sin(a)*(R0+r1)/2;PD.push(bg(3,.6,34,mx,1.1,mz,-a+PI/2));
   /* 本物の桟橋と同じく、下に杭(約4mごと、左右2本)と、両側に細い手すり */
   const ux=Math.cos(a),uz=Math.sin(a),vx=-uz,vz=ux;for(let j=-4;j<=4;j++)for(const sd of[-1.2,1.2])PI2.push([mx+ux*j*4+vx*sd,mz+uz*j*4+vz*sd]);
-  for(const sd of[-1.45,1.45])box(.06,.9,34,M.steel,mx+vx*sd,1.85,mz+vz*sd,-a+PI/2,g)}
+  for(const sd of[-1.45,1.45])PR.push(bg(.06,.9,34,mx+vx*sd,1.85,mz+vz*sd,-a+PI/2))}
+ /* v131: 桟橋5本の床と手すりを1つずつにまとめて描く */g.add(new T.Mesh(mergeGeometries(PD),wm),new T.Mesh(mergeGeometries(PR),M.steel));
  const pil=new T.InstancedMesh(new T.CylinderGeometry(.22,.22,4,8).translate(0,-.9,0),new T.MeshStandardMaterial({color:C('#6f6a60'),roughness:.9}),PI2.length);PI2.forEach(([x,z],i)=>pil.setMatrixAt(i,Mp.makeTranslation(x,0,z)));g.add(pil)}
  /* 船: 本物の小さな旅客船の形(先の尖った船体、紺の帯、白い甲板、窓の黒い船室) */
  const hull=new T.BoxGeometry(4.4,1.6,15,1,1,6);{const p=hull.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),y=p.getY(i),t=Math.max(0,(z-2)/5.5);p.setX(i,p.getX(i)*(1-.92*t*t)*(y<0?.82:1));if(y<0)p.setY(i,y+.25*t)}hull.computeVertexNormals();hull.translate(0,.8,0)}
@@ -1666,9 +1667,11 @@ function crowd(g,n,pick){
 // 超高層の足もと: ガラスの吹き抜けのロビー(高さ約9m)と、張り出した庇。夜はロビーが暖かく灯る(実在の超高層の低層部の造りにならう)
 (()=>{const lm=new T.MeshStandardMaterial({color:C('#5d7080'),roughness:.08,metalness:.6,emissive:C('#ffd29a'),emissiveIntensity:1});lm.customProgramCacheKey=()=>'lobby';
  lm.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=.04+uNight*.9;')};
- for(const it of[sft,spire])for(const ms of[...it.g.children])if(ms.isMesh&&ms.geometry.userData.tw){const o=ms.geometry.userData.tw;const R=o.r*(1+(o.la||0))*Math.max(1,o.asp||1)*((o.sq||2)>2.5?1.25:1.08)+3;
-  const lb=new T.Mesh(new T.CylinderGeometry(R,R,9,48,1,true),lm);lb.position.set(ms.position.x,ms.position.y+4.5,ms.position.z);it.g.add(lb);
-  const cp=new T.Mesh(new T.CylinderGeometry(R+5,R+5,.6,48),M.steel);cp.position.set(ms.position.x,ms.position.y+9.3,ms.position.z);it.g.add(cp)}})();
+ /* v131: 軽くする: ロビーと庇を、塔ごとではなく1つにまとめて描く(見た目は同じ) */
+ for(const it of[sft,spire]){const LB=[],CP=[];for(const ms of[...it.g.children])if(ms.isMesh&&ms.geometry.userData.tw){const o=ms.geometry.userData.tw;const R=o.r*(1+(o.la||0))*Math.max(1,o.asp||1)*((o.sq||2)>2.5?1.25:1.08)+3;
+  LB.push(new T.CylinderGeometry(R,R,9,48,1,true).translate(ms.position.x,ms.position.y+4.5,ms.position.z));
+  CP.push(new T.CylinderGeometry(R+5,R+5,.6,48).translate(ms.position.x,ms.position.y+9.3,ms.position.z))}
+  if(LB.length){it.g.add(new T.Mesh(mergeGeometries(LB),lm));it.g.add(new T.Mesh(mergeGeometries(CP),M.steel))}}})();
 /* v97→v104: 空いたクルーズターミナルに未来の大型客船(想像)。岸壁の位置は都の航空写真(2023年春)の桟橋の西の面(約430m、先のドルフィンまで)。
    v104で今の客船の延長(箱の甲板・窓の帯)をやめ、三胴船(真ん中の船体+左右の細い船体)に。上はひとつながりのガラスの殻で、白い斜めの骨、屋根は太陽光、背に3枚の翼の帆。
    全長約400m・幅約81m(想像)。実在の大きな三胴船は全長約127m(Benchijigua Express、2005年)。ふだんは着岸、ときどき帆を上げて南へ出港し、また戻って向きを変えて着く(約16分で一回り) */
