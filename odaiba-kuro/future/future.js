@@ -2066,7 +2066,11 @@ renew.noScale=true;
   float g=smoothstep(aR.x-.3,aR.x+1.7,uRY);vG=g;transformed.y=min(transformed.y,g);if(g<.004)transformed=vec3(0.);
   float per=2.*(isc.x+isc.z)*aP.z*.92;float colw=3.+fract(aR.y*7.13)*1.6;vT=vec3(aP.x*per/colw,transformed.y*isc.y,transformed.y);vR=aR;vTop=g*isc.y;vRoof=aP.y;vRT=aP.y*step(.999,position.y);vRL=vec4(position.xz*isc.xz,isc.xz*aP.z*.5);`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight,uTime,uSol;varying vec3 vT;varying vec4 vR;varying float vG,vTop,vRoof,vRT;varying vec4 vRL;float bx(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return step(max(d.x,d.y),0.);}float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
-  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+  /* v122: 超高層と同じく、壁の下の方は向かいの建物や道が映るので映り込みを少し暗く(屋根はそのまま空が映る) */
+  #ifdef RE_IndirectSpecular
+  radiance*=mix(mix(vec3(.6,.62,.63),vec3(1.),smoothstep(4.,90.,vT.y)),vec3(1.),step(.5,vRoof));
+  #endif`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float kind=vR.w;float sd=vR.y;
    if(vRoof>.5){vec2 q=vWP.xz;float gr=vR.z;
     vec2 sq=q/vec2(2.2,1.3);vec2 f=abs(fract(sq)-.5);float fr=smoothstep(.42,.48,max(f.x,f.y));
