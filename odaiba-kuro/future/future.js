@@ -99,6 +99,13 @@ const ePal=(()=>{const n=12,W=2.08,Lh=2.475,RB=(w,h,d,r)=>new RoundedBoxGeometry
   [new T.PlaneGeometry(1.1,.14).translate(0,2.3,Lh+.03),'#7fdcff']]);
  const lt=new T.InstancedMesh(lG,new T.MeshBasicMaterial({vertexColors:true}),n);
  for(const m of[body,gl,lt]){m.frustumCulled=false;m.count=0;scene.add(m)}body.castShadow=true;return{n,parts:[body,gl,lt],glM:gl.material}})();
+/* v121: 色の明るさで材質を分ける共通の材質。白い部分は艶のある塗装(金属ではない)、とても濃い部分は映り込みの強いガラス、中間の灰色は金属。空飛ぶクルマの機体、超高層の入口に使う */
+function pmat(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45});m.customProgramCacheKey=()=>'evtol';
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  {float lu=dot(vColor.rgb,vec3(.3,.59,.11));float pt=smoothstep(.5,.7,lu),gl=1.-smoothstep(.04,.1,lu);
+   roughnessFactor=mix(mix(.35,.28,pt),.04,gl);}`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+  {float lu=dot(vColor.rgb,vec3(.3,.59,.11));float pt=smoothstep(.5,.7,lu),gl=1.-smoothstep(.04,.1,lu);
+   metalnessFactor=mix(mix(.6,.04,pt),.55,gl);}`)};return m}
 
 /* ---------- 未来の項目 ---------- */
 const ITEMS=[];
@@ -721,7 +728,7 @@ let pods=null;
     if(i<NS){const j=base+i*2;I.push(j,j+2,j+1,j+1,j+2,j+3)}}}
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('uv',new T.Float32BufferAttribute(UV,2));ge.setIndex(I);ge.computeVertexNormals();return ge};
  // 道の床(幅14m・厚さ1.4m)と、下の箱桁(幅8m)。上は明るいグレーの舗装、横と下は白い鋼
- const dm=new T.MeshStandardMaterial({color:C('#e6ecef'),roughness:.35,metalness:.45});
+ const dm=new T.MeshStandardMaterial({color:C('#e6ecef'),roughness:.5,metalness:.28});/* v121: 白い塗装の鋼らしく艶をおさえる */
  g.add(new T.Mesh(ext([[-7,0],[7,0],[7,-1.4],[4,-1.4],[4,-3.4],[-4,-3.4],[-4,-1.4],[-7,-1.4]],true),dm));
  /* 舗装: 本物の道路と同じく、白いペンキの外側線(実線)と中央の線(5m塗って5m空ける破線)、アスファルトの細かいむら。柱の上ごとに幅約45cmの鋼の伸縮継手(高架道路のつなぎ目) */
  const tpM=new T.MeshStandardMaterial({color:C('#5b6168'),roughness:.85});tpM.customProgramCacheKey=()=>'skyrd';const LEN=c.getLength();
@@ -853,7 +860,7 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
   const L=[[new T.BoxGeometry(18,6.5,.3).translate(0,3.25,.4),'#1d2b33'],[new T.BoxGeometry(22,.7,11).translate(0,7.6,5),'#e9ecee'],[new T.BoxGeometry(21,.08,10).translate(0,7.21,5),'#cfd6da'],
    [new T.CylinderGeometry(.35,.35,7.3,10).translate(-9.5,3.65,9.8),'#d9dde0'],[new T.CylinderGeometry(.35,.35,7.3,10).translate(9.5,3.65,9.8),'#d9dde0'],[new T.BoxGeometry(6,4,6).translate(0,2,3.6),'#24343e']];
   for(let i=0;i<=9;i++)L.push([new T.BoxGeometry(.14,6.5,.36).translate(-9+i*2,3.25,.42),'#b9c0c5']);L.push([new T.BoxGeometry(18,.25,.36).translate(0,6.4,.42),'#b9c0c5']);
-  const eg=mergeC(L),em=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45});
+  const eg=mergeC(L),em=pmat();
   for(const[r0,k]of vs.slice(0,3)){const a=(k+.5)/NA*PI*2,e=new T.Mesh(eg,em);e.position.set(SP.x+Math.cos(a)*(r0-.6),SP.y+.15,SP.z+Math.sin(a)*(r0-.6));e.rotation.y=PI/2-a;e.castShadow=true;g.add(e);SPD.push([a,r0])}}
  /* 足もとの広場を歩く人: 広場の外の縁から3つの入口へ、入口から外へ。行き先はばらばら */
  const sck=crowd(g,MOB?50:100,()=>{const[a,r0]=SPD[(rnd()*SPD.length)|0],ao=a+rr(-.3,.3),ro=rr(110,145),w=rr(-4,4),A=[SP.x+Math.cos(ao)*ro,SP.z+Math.sin(ao)*ro],B=[SP.x+Math.cos(a)*(r0+3)-Math.sin(a)*w,SP.z+Math.sin(a)*(r0+3)+Math.cos(a)*w];return rnd()<.55?[...A,...B,SP.y+.2]:[...B,...A,SP.y+.2]});
@@ -896,7 +903,7 @@ function towerEntr(m,cnt,sc){
   for(const[,v]of best)if(v){v.applyMatrix4(m.matrix);(AVL=AVL||[]).push(v.x,v.y,v.z)}}if(!ENG){const L=[[new T.BoxGeometry(18,6.5,.3).translate(0,3.25,.4),'#1d2b33'],[new T.BoxGeometry(22,.7,11).translate(0,7.6,5),'#e9ecee'],[new T.BoxGeometry(21,.08,10).translate(0,7.21,5),'#cfd6da'],
    [new T.CylinderGeometry(.35,.35,7.3,10).translate(-9.5,3.65,9.8),'#d9dde0'],[new T.CylinderGeometry(.35,.35,7.3,10).translate(9.5,3.65,9.8),'#d9dde0'],[new T.BoxGeometry(6,4,6).translate(0,2,3.6),'#24343e']];
   for(let i=0;i<=9;i++)L.push([new T.BoxGeometry(.14,6.5,.36).translate(-9+i*2,3.25,.42),'#b9c0c5']);L.push([new T.BoxGeometry(18,.25,.36).translate(0,6.4,.42),'#b9c0c5']);
-  ENG=mergeC(L);ENM=new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45})}
+  ENG=mergeC(L);ENM=pmat()}
  const pa=m.geometry.attributes.position,mp=new Map();for(let i=0;i<pa.count;i++){if(pa.getY(i)>1)continue;const x=pa.getX(i),z=pa.getZ(i),r=Math.hypot(x,z);if(r<1)continue;const a=Math.round(((Math.atan2(z,x)/(PI*2)+1)%1)*3600);mp.set(a,Math.max(mp.get(a)||0,r))}
  const ar=[...mp].sort((p,q)=>p[0]-q[0]),NA=ar.length;if(!NA)return;let vs=[],rmn=1e9,rmx=0;for(const[,r]of ar){rmn=Math.min(rmn,r);rmx=Math.max(rmx,r)}
  if(rmx-rmn>1){const cand=[];for(let k=0;k<NA;k++){const a=ar[(k+NA-1)%NA][1],b=ar[k][1],c2=ar[(k+1)%NA][1];if(b<=a&&b<c2)cand.push([b,ar[k][0]/3600*PI*2])}cand.sort((p,q)=>p[0]-q[0]);
@@ -1456,7 +1463,7 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
   [Bx(7.4,.16,.34).translate(0,.62,1.9),'#c9d0d6'],[Bx(7.4,.16,.34).translate(0,.62,-1.6),'#c9d0d6']];
  for(const sx of[-1,1])for(const sz of[1.9,-1.6]){parts.push([new T.TorusGeometry(1.45,.13,6,22).rotateX(PI/2).translate(sx*3.6,.66,sz),'#e4e9ed']);parts.push([new T.CylinderGeometry(.18,.18,.3,8).translate(sx*3.6,.66,sz),'#2a3036'])}
  for(const sx of[-.95,.95]){parts.push([Bx(.12,.1,3.6).translate(sx,-1.25,.1),'#8d969e']);for(const sz of[1.1,-.9])parts.push([Bx(.08,.7,.08).translate(sx*.9,-.9,sz),'#8d969e'])}
- const body=new T.InstancedMesh(mergeC(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.45}),n);g.add(body);
+ const bM=pmat();const body=new T.InstancedMesh(mergeC(parts),bM,n);g.add(body);
  /* 回っているファンは本物と同じく羽根が見えず、うっすら透けた円に見える */
  const FO=[[-1,1.9],[-1,-1.6],[1,1.9],[1,-1.6]].map(([sx,sz])=>new T.Matrix4().makeTranslation(sx*3.6,.64,sz)),fans=new T.InstancedMesh(new T.CircleGeometry(1.32,20).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x2a3238,transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide}),n*4),Mf=new T.Matrix4();g.add(fans);
  // 灯りは飛行機と同じ決まり: 左に赤、右に緑、後ろに白、上に赤い衝突防止灯(点滅)
