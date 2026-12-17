@@ -635,7 +635,11 @@ function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(t
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aT;varying vec3 vT;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;uniform float uNight,uTime;float th1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec2 c2=floor(vec2(vT.x,vT.y/4.2));normal=normalize(normal+vec3(th1(c2)-.5,th1(c2+7.)-.5,0.)*.05);}')
-  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+  /* v120: 本物のガラスの超高層は、上の階には空が映り、下の階には向かいの街や地面が映って暗く見える。下から約150mまでの映り込みを少し暗く・灰色寄りに */
+  #ifdef RE_IndirectSpecular
+  radiance*=mix(vec3(.5,.52,.54),vec3(1.),smoothstep(8.,150.,vT.y));
+  #endif`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float fl=vT.y/4.2;float fx=fract(vT.x),fy=fract(fl);
    float aa=clamp(max(fwidth(vT.x),fwidth(fl))*3.-.4,0.,1.);
    float mul=smoothstep(.86,.95,abs(fx-.5)*2.);float fin=step(.5,1.-abs(mod(floor(vT.x)+.5,6.)-.5)/.5)*mul;
