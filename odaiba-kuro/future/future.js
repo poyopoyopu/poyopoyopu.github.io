@@ -2115,6 +2115,30 @@ const rtaxi=item({p:2,y:2099,sub:1,name:'自動運転の車',fact:'想像'});
  const U0=[];let cu=0;for(const g of gp){U0.push(cu/acc);cu+=g}
  const ob=new T.Object3D();
  rtaxi.tick=t=>{const s=9*t+20*Math.sin(t*.05);for(let i=0;i<N;i++){const u=((s/r.len+U0[i])%1+1)%1;placeAlong(r.c,r.len,u,0,ob);for(const m of[body,gl,lt])m.setMatrixAt(i,ob.matrix)}for(const m of[body,gl,lt])m.instanceMatrix.needsUpdate=true}})();
+/* v138: お台場海浜公園の入り江に錨を下ろす屋形船(今の東京湾の夜の名物が、未来も続く想像)。全長約20m(ウィキペディア「屋形船」: 全長20m前後・定員15〜100名)、幅約4.8mは推定。
+   白い船体に紺の帯、木の枠の長い窓の部屋、平らな屋根に手すりのある屋上デッキ(乗合屋形船の「全船スカイデッキ付」の案内)、軒に赤い提灯の列(東京の観光公式サイト: 夜には提灯が灯る)。
+   場所は航空写真で水面を確かめた入り江の中(位置は推定)。錨泊の船は風に向かってそろうので、向きはほぼ同じでゆっくり振れる。波でわずかに揺れる。3回の描きにまとめる */
+const yakata=item({p:2,y:2099,sub:1,name:'屋形船',fact:'想像'});
+(()=>{const P=[[-450,-150],[-380,-90],[-470,-40],[-400,20],[-320,-30],[-480,70]],N=P.length,HW=2.4;
+ const sh=new T.Shape();/* 船首が+z(押し出しを上へ回すとyが-zになるので、形は船首を-yに描く) */sh.moveTo(-HW,10);sh.lineTo(HW,10);sh.lineTo(HW,-5);sh.quadraticCurveTo(HW,-9,0,-10.2);sh.quadraticCurveTo(-HW,-9,-HW,-5);sh.lineTo(-HW,10);
+ const hull=(h,y,s)=>new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:6}).rotateX(-PI/2).scale(s,1,s).translate(0,y,0);
+ const parts=[[hull(1.25,-.35,1),'#eef0ee'],[hull(.16,.12,1.012),'#203a5c'],[hull(.08,.9,1.006),'#c9cfd4'],
+  [new T.BoxGeometry(4.3,.32,15.6).translate(0,1.06,-1.2),'#4a3426'],[new T.BoxGeometry(4.3,.38,15.6).translate(0,3.05,-1.2),'#4a3426'],
+  [new T.BoxGeometry(4.7,.14,16.4).translate(0,3.3,-1.2),'#e9e6df'],[new T.BoxGeometry(4.36,.5,.3).translate(0,3.0,6.7),'#4a3426']];
+ for(let z=-8.9;z<=6.6;z+=1.12)for(const s of[1,-1])parts.push([new T.BoxGeometry(.06,1.6,.09).translate(s*2.17,2.03,z-.1),'#3b2a1f']);
+ for(const s of[1,-1]){parts.push([new T.BoxGeometry(.05,.05,15.8).translate(s*2.25,4.2,-1.2),'#c9ccd0']);for(let z=-9;z<=6.6;z+=1.6)parts.push([new T.BoxGeometry(.05,.9,.05).translate(s*2.25,3.8,z),'#c9ccd0'])}
+ parts.push([new T.BoxGeometry(4.5,.05,.05).translate(0,4.2,-9.1),'#c9ccd0'],[new T.BoxGeometry(4.5,.05,.05).translate(0,4.2,6.7),'#c9ccd0']);
+ const body=new T.InstancedMesh(mergeC(parts.map(([g,c])=>[g.index?g.toNonIndexed():g,c])),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}),N);
+ // 窓: 昼は濃いガラス、夜は障子ごしの暖かい明かり
+ const win=new T.InstancedMesh(new T.BoxGeometry(4.28,1.6,15.4).translate(0,2.03,-1.2),new T.MeshStandardMaterial({color:C('#2a2e31'),roughness:.15,metalness:.3,emissive:C('#ffcf8f'),emissiveIntensity:0}),N);
+ win.material.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=emissive*.85*uNight;')};win.material.customProgramCacheKey=()=>'yakw';
+ // 提灯: 軒の下に約1.1mごと。昼は赤い紙、夜は内から灯る
+ const LG=[];for(let z=-9.2;z<=6.4;z+=1.12)for(const s of[1,-1])LG.push(new T.SphereGeometry(.2,10,8).scale(1,1.3,1).translate(s*2.42,2.62,z-.1));
+ const lan=new T.InstancedMesh(mergeGeometries(LG),new T.MeshStandardMaterial({color:C('#c8281e'),roughness:.7,emissive:C('#ff5a28'),emissiveIntensity:0}),N);
+ lan.material.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=emissive*(.15+1.6*uNight);')};lan.material.customProgramCacheKey=()=>'yakl';
+ for(const m of[body,win,lan]){m.frustumCulled=false;yakata.g.add(m)}body.castShadow=true;
+ const o=new T.Object3D(),H0=P.map((_,i)=>.35+(i*.37%1-.5)*.25);
+ yakata.tick=t=>{const wd=.35+.12*Math.sin(t*.011);for(let i=0;i<N;i++){const[x,z]=P[i];o.position.set(x,.02+Math.sin(t*.9+i*1.7)*.05,z);o.rotation.set(Math.sin(t*.7+i*2.3)*.012,wd+H0[i]+Math.sin(t*.03+i)*.05,Math.sin(t*.83+i)*.018);o.updateMatrix();for(const m of[body,win,lan])m.setMatrixAt(i,o.matrix)}for(const m of[body,win,lan])m.instanceMatrix.needsUpdate=true}})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
