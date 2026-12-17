@@ -552,15 +552,15 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
      float gv=step(vP.y,-1.5)*ln(vP.z*.85,1.2)*.75*(1.-smoothstep(.12,.46,xn));
      float fw=pow(.5+.5*sin(vP.x*.32+uT*2.),8.),st=pow(.5+.5*sin(atan(vP.y,vP.z)*7.+vP.x*.08),14.);
      float sc=.8+.2*sin(vP.y*2.2-uT*4.);
-     float gk=step(.93,fract(sin(floor(uT*2.3)*91.7)*4375.85)),bnd=gk*smoothstep(2.2,0.,abs(vP.y-(fract(uT*1.7)*26.-13.)));
-     float fl=.94+.06*sin(uT*37.)*sin(uT*7.3);
+     float bnd=0.;
+     float fl=1.;/* v114: 1秒に約6回のちらつきと、ときどき走る乱れの帯をやめた(チカチカして見えるので) */
      float a=clamp(((.2+fr*.7+gr*.35+gv)*sc+fw*.3+st*fw*.4)*fl+bnd*.35,0.,1.)*mix(.62,.8,uN);
      vec3 col=c*(.75+.5*fr)+vec3(.75,1.,1.)*(gr*.35+gv*.4+fw*.45+bnd*.3);gl_FragColor=vec4(col*(1.+uN*.35),a);}`});
   // 夜のかがやき: 縁と流れる光だけを足す
   const hg=new T.ShaderMaterial({uniforms:UNI,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:VS,
    fragmentShader:`uniform float uT,uN;varying vec3 vN,vV,vP;void main(){float xn=clamp((50.-vP.x)/100.,0.,1.),fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.4);
      vec3 c=mix(mix(vec3(.4,.95,1.),vec3(.2,.55,1.),smoothstep(.05,.5,xn)),vec3(.62,.4,1.),smoothstep(.5,.98,xn));
-     float fw=pow(.5+.5*sin(vP.x*.32+uT*2.),8.);gl_FragColor=vec4(c*(fr*.9+fw*.25)*uN*(.94+.06*sin(uT*37.)),1.);}`});
+     float fw=pow(.5+.5*sin(vP.x*.32+uT*2.),8.);gl_FragColor=vec4(c*(fr*.9+fw*.25)*uN,1.);}`});
   const wg=new T.Group();wg.scale.setScalar(WS);const wm1=new T.Mesh(wg2,hm),wm2=new T.Mesh(wg2,hg);wm1.renderOrder=6;wm2.renderOrder=7;wg.add(wm1,wm2);wg.rotation.order='YXZ';g.add(wg);
   // 体の中をただよう光の粒
   const SPp=[];for(let i=0;i<700;i++){const u=lrr(.02,.92),r=rad(u)*Math.sqrt(lr())*.9,a=lr()*PI*2;SPp.push(WLn/2-u*WLn,Math.sin(a)*r*.8,Math.cos(a)*r)}
