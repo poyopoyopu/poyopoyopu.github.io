@@ -45,6 +45,9 @@ const ENVN=(()=>{const W=1024,H=512,cv=document.createElement('canvas');cv.width
  const gr=g.createLinearGradient(0,H/2,0,H);gr.addColorStop(0,'#1a1820');gr.addColorStop(.12,'#0c0d12');gr.addColorStop(1,'#050607');g.fillStyle=gr;g.fillRect(0,H/2,W,H/2);
  let s=777;const r=()=>(s=s*16807%2147483647)/2147483647;const col=['#ffd9a0','#ffe8c4','#e8f0ff','#fff4dc','#ffb070'];
  for(let i=0;i<2600;i++){const y=H/2+2+Math.pow(r(),2.2)*H*.36,x=r()*W;g.fillStyle=col[(r()*col.length)|0];g.globalAlpha=.35+.65*r()*(1-(y-H/2)/(H*.45));g.fillRect(x,y,1+(r()<.15),1)}
+ /* v124: 夜のガラスには、まわりのビルの影と灯った窓も映る。地平線の上に、暗いビルの並び(2列、遠い列は霞んで明るめ)と、ところどころ灯る窓 */
+ g.globalAlpha=1;for(const[hm,c0,wa]of[[.075,'#1a1a24',.35],[.045,'#0a0b11',.75]]){let x=0;while(x<W){const w=6+r()*26,h=H*hm*(.25+r()*r()*1.1);g.fillStyle=c0;g.fillRect(x,H/2-h,w,h+1);
+  for(let yy=H/2-h+2;yy<H/2-1;yy+=2)for(let xx=x+1;xx<x+w-1;xx+=2)if(r()<.16){g.fillStyle=col[(r()*col.length)|0];g.globalAlpha=wa*(.4+.6*r());g.fillRect(xx,yy,1,1)}g.globalAlpha=1;x+=w+r()*5}}
  g.globalAlpha=1;const tx=new T.CanvasTexture(cv);tx.mapping=T.EquirectangularReflectionMapping;tx.colorSpace=T.SRGBColorSpace;
  const pm=new T.PMREMGenerator(FUT.R);const rt=pm.fromEquirectangular(tx);pm.dispose();tx.dispose();return rt.texture})();
 /* ---------- 共通の材料 ---------- */
