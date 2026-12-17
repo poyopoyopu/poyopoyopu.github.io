@@ -893,13 +893,9 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
 /* v118: 空中の道路が超高層・1000mタワーに入るところに出入口。これまでは道がガラスの壁にそのまま刺さって見えた。
    本物の高架道路のトンネルの坑口のように、白い金属の枠(柱と梁、厚さ約2.4m)と外へ張り出すひさし、枠の内側の上に灯り(夜)。
    位置は道の線と建物の面が交わる点を計算で出す。部品は枠とひさしで1つ、灯りで1つの、2回の描画だけ */
-(()=>{const c=lanes.curve;if(!c)return;const TW=[];for(const gg of[sft.g,spire.g])gg.traverse(o=>{if(o.isMesh&&o.geometry.userData.tw)TW.push(o)});
- const NS=640,A=V(0,0,0),B=V(0,0,0),Dd=V(0,0,0),rc=new T.Raycaster(),hits=[];
- for(const m of TW){m.updateMatrix();const keep=m.matrixWorld.clone();m.matrixWorld.copy(m.matrix);
-  for(let i=0;i<NS;i++){c.getPointAt(i/NS,A);if(Math.hypot(A.x-m.position.x,A.z-m.position.z)>130)continue;c.getPointAt((i+1)/NS,B);
-   for(const rev of[0,1]){const P0=rev?B:A,P1=rev?A:B;Dd.subVectors(P1,P0);const L=Dd.length();Dd.normalize();rc.set(V(P0.x,P0.y+4,P0.z),Dd);rc.far=L;const r=[];m.raycast(rc,r);
-    if(r.length){const h=r[0].point;if(!hits.some(q=>q[0].distanceTo(h)<12))hits.push([h.clone(),Dd.clone()])}}}
-  m.matrixWorld.copy(keep)}
+(()=>{const c=lanes.curve;if(!c)return;
+ /* v143: 軽くする: 出入口の位置(道の線と建物の面が交わる点)は、前は開くたびに計算していた(読み込みで約0.3秒)。同じ答えになるので、計算済みの値を使う */
+ const hits=[[1070.8991,204.4725,735.3821,-0.8908,-0.0166,-0.454],[1021.6202,203.6518,711.4175,0.9063,0.0137,0.4224],[768.7819,208.7803,-798.687,-0.9872,0.0248,-0.1577],[720.098,210.267,-794.9212,0.91,-0.0368,-0.413],[696.2832,214.1747,-424.0601,-0.2435,-0.0068,0.9699],[684.2875,213.8321,-385.9148,0.3523,0.0107,-0.9358],[1560.901,218.0261,958.0416,0.9996,0.0236,-0.0147],[1657.8682,218.731,878.5429,-0.3033,0.0135,0.9528]].map(a=>[V(a[0],a[1],a[2]),V(a[3],a[4],a[5])]);
  if(!hits.length)return;
  const fg=mergeC([[new T.BoxGeometry(1.4,14.2,2.6).translate(8.4,2.9,0),'#e8ecee'],[new T.BoxGeometry(1.4,14.2,2.6).translate(-8.4,2.9,0),'#e8ecee'],
   [new T.BoxGeometry(18.2,2.2,2.6).translate(0,10.9,0),'#e8ecee'],[new T.BoxGeometry(18.2,1.4,2.6).translate(0,-4.5,0),'#e8ecee'],
@@ -957,13 +953,22 @@ const tubes=item({p:2,y:2068,name:'ガラスのチューブ',fact:'超高層ど�
  /* v127: 軽くする: 8本のチューブのガラス・光の芯・背骨を、材料ごとに1つの形にまとめて3回で描く(見た目は同じ) */
  [gm,fm,rm].forEach((mt,k)=>g.add(new T.Mesh(mergeGeometries(TG[k]),mt)));
  /* ガラスを支える細い骨(約9mごと)と、60mごとの太い輪。1つの束で描いて軽く */
+ let ribLod=()=>{};
  {const RB=[];for(const c of cvs){const Lc=c.getLength(),nr=Math.max(2,Math.floor(Lc/9));for(let k=0;k<=nr;k++)RB.push([c,k/nr,k%7===0||k===nr])}
   const P1=V(0,0,0),P2=V(0,0,0),Oo=new T.Object3D();
   for(const[thick,geo]of[[0,new T.TorusGeometry(5.08,.09,4,22)],[1,new T.TorusGeometry(5.3,.35,5,18)]]){const L2=RB.filter(r=>r[2]==thick),im=new T.InstancedMesh(geo,rm,L2.length);
-   L2.forEach(([c,u],i)=>{c.getPointAt(u,P1);c.getPointAt(Math.min(1,u+.002),P2);if(u>=.998)c.getPointAt(.996,P2).sub(P1).negate().add(P1);Oo.position.copy(P1);Oo.lookAt(P2);Oo.updateMatrix();im.setMatrixAt(i,Oo.matrix)});g.add(im)}}
+   L2.forEach(([c,u],i)=>{c.getPointAt(u,P1);c.getPointAt(Math.min(1,u+.002),P2);if(u>=.998)c.getPointAt(.996,P2).sub(P1).negate().add(P1);Oo.position.copy(P1);Oo.lookAt(P2);Oo.updateMatrix();im.setMatrixAt(i,Oo.matrix)});g.add(im)}
+  /* v143: 細い骨は、約400mより遠いチューブの分だけ面の少ない同じ輪にする(太さ18cmの輪はその距離では見分けがつかない) */
+  {const im=g.children[g.children.length-2],lo=new T.InstancedMesh(new T.TorusGeometry(5.08,.09,3,16),rm,im.count);lo.count=0;im.computeBoundingSphere();lo.boundingSphere=im.boundingSphere.clone();g.add(lo);
+   const L2=RB.filter(r=>r[2]==0),MT=cvs.map(()=>[]),SPt=cvs.map(c=>c.getSpacedPoints(12)),far=cvs.map(()=>-1),M=new T.Matrix4();
+   L2.forEach(([c],i)=>{im.getMatrixAt(i,M);MT[cvs.indexOf(c)].push(M.clone())});
+   ribLod=()=>{const cx=cam.position.x*10,cy=cam.position.y*10,cz=cam.position.z*10;let ch=false;
+    for(let k=0;k<cvs.length;k++){let d=1e9;for(const p of SPt[k])d=Math.min(d,Math.hypot(p.x-cx,p.y-cy,p.z-cz));const f=d>400?1:0;if(f!==far[k]){far[k]=f;ch=true}}
+    if(!ch)return;let a=0,b=0;for(let k=0;k<cvs.length;k++)for(const m of MT[k])far[k]?lo.setMatrixAt(b++,m):im.setMatrixAt(a++,m);
+    im.count=a;lo.count=b;im.instanceMatrix.needsUpdate=lo.instanceMatrix.needsUpdate=true}}}
  const n=cvs.length*2,cap=new T.InstancedMesh(new T.SphereGeometry(1,12,8).scale(1.9,1.9,6.5),new T.MeshStandardMaterial({color:C('#ffffff'),roughness:.15,metalness:.5,emissive:0x9fe8ff,emissiveIntensity:.35}),n);g.add(cap);
  const o=new T.Object3D(),P=V(0,0,0),Q=V(0,0,0);
- tubes.tick=t=>{cap.material.emissiveIntensity=.04+.4*U.night.value;for(let i=0;i<n;i++){const c=cvs[i>>1];let u=(t*.05/Math.max(.3,c.getLength()/1000)+i*.37)%2;if(u>1)u=2-u;u=Math.min(.999,Math.max(.001,u));c.getPointAt(u,P);c.getPointAt(Math.min(1,u+.002),Q);o.position.copy(P);o.lookAt(Q);o.updateMatrix();cap.setMatrixAt(i,o.matrix)}cap.instanceMatrix.needsUpdate=true}})();
+ tubes.tick=t=>{ribLod();cap.material.emissiveIntensity=.04+.4*U.night.value;for(let i=0;i<n;i++){const c=cvs[i>>1];let u=(t*.05/Math.max(.3,c.getLength()/1000)+i*.37)%2;if(u>1)u=2-u;u=Math.min(.999,Math.max(.001,u));c.getPointAt(u,P);c.getPointAt(Math.min(1,u+.002),Q);o.position.copy(P);o.lookAt(Q);o.updateMatrix();cap.setMatrixAt(i,o.matrix)}cap.instanceMatrix.needsUpdate=true}})();
 // 海に浮かぶ輪の都市: 東京港の外の沖に、高さが波のように変わる輪。外側は段々の緑のテラス、内側はガラスの壁
 // 湖のオーロラの映像の色の計算
 const AUR_FS=`
@@ -1432,7 +1437,9 @@ void main(){vec4 tx=texture2D(map,vU);
  #include <colorspace_fragment>
 }`;
  const S=[];
- const mk=(site,hy,acc,draw)=>{const W=1024,H=576,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+ /* v143: 6枚の看板は同じ1枚の下書き用キャンバスに順に描き、描いたらすぐGPUへ送る(手元のキャンバス6枚分 約12MBを1枚分に)。見た目は同じ */
+ const SCV=document.createElement('canvas');SCV.width=1024;SCV.height=576;const SCX=SCV.getContext('2d');
+ const mk=(site,hy,acc,draw)=>{const cv=SCV,x=SCX;const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   const uA={value:0};const m=new T.ShaderMaterial({uniforms:{map:{value:tex},uN:U.night,uT:U.time,uA,uK,uC:{value:C(acc)}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false});
   const n=V(CAMP.x-site.x,0,CAMP.z-site.z).normalize(),phi=Math.atan2(n.x,n.z),R=site.b===1171?84:62,L=64/R;
   const geo=new T.CylinderGeometry(R,R,36,32,1,true,phi-L/2,L);const scr=new T.Mesh(geo,m);scr.position.set(site.x,site.y+hy,site.z);scr.renderOrder=5;g.add(scr);
@@ -1477,7 +1484,7 @@ void main(){vec4 tx=texture2D(map,vU);
   txt(x,'リフトで約2分',58,512,370,'#d6ffe4','center',GN,'500');txt(x,'夜は星空の展望デッキ',50,512,450,'#b8f5cf','center',GN,'500');return true});
  if(S[0]){const P=S[0].mid,n=S[0].n;holoS.view=[[P.x+n.x*120,P.y+6,P.z+n.z*120],[P.x,P.y,P.z]];holoS.lab=V(P.x,P.y+40,P.z)}
  // 中身が変わったら組み上げ直す(約1.2秒)。②を開いたとき・③で現れるときも、同じ動きで現れる
- holoS.noScale=true;let lt=-9,lf=null;const run=t=>{const d=new Date();for(const s of S){if(!s.x||!s.draw)continue;try{if(s.draw(s.x,d,t,s)){s.tex.needsUpdate=true;s.uA.value=0}}catch(e){s.draw=null}}};
+ holoS.noScale=true;let lt=-9,lf=null;const run=t=>{const d=new Date();for(const s of S){if(!s.x||!s.draw)continue;try{if(s.draw(s.x,d,t,s)){s.tex.needsUpdate=true;s.uA.value=0;FUT.R.initTexture(s.tex)}}catch(e){s.draw=null}}};
  holoS.tick=t=>{const dt=lf==null?0:Math.min(.1,t-lf);lf=t;uK.value=holoS.k;for(const s of S)if(s.uA.value<1)s.uA.value=Math.min(1,s.uA.value+dt/1.2);if(t-lt<.5)return;lt=t;run(t)};run(0)})();
 // 空飛ぶクルマの群れ: 高さの違う光の道を、たくさんの機体が流れる
 const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120〜320mの見えない空の道を、たくさんの空飛ぶクルマが流れる(想像)',lab:V(600,300,1100),view:vw(700,200,600,-800,150,900)});
@@ -1494,6 +1501,12 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
  for(const sx of[-1,1])for(const sz of[1.9,-1.6]){parts.push([new T.TorusGeometry(1.45,.13,6,22).rotateX(PI/2).translate(sx*3.6,.66,sz),'#e4e9ed']);parts.push([new T.CylinderGeometry(.18,.18,.3,8).translate(sx*3.6,.66,sz),'#2a3036'])}
  for(const sx of[-.95,.95]){parts.push([Bx(.12,.1,3.6).translate(sx,-1.25,.1),'#8d969e']);for(const sz of[1.1,-.9])parts.push([Bx(.08,.7,.08).translate(sx*.9,-.9,sz),'#8d969e'])}
  const bM=pmat();const body=new T.InstancedMesh(mergeC(parts),bM,n);g.add(body);
+ /* v143: 軽くする: カメラから400m以上の機体は、同じ形・同じ色で面の数を減らした機体で描く(その距離では機体は約40画素で、違いは見えない) */
+ const pLo=[[SG(10,6,[1.35,1.05,3]),'#f2f5f7'],[SG(8,5,[1.12,.72,1.45]).translate(0,.42,1.25),'#1b2a38'],[SG(6,4,[.5,.5,1.4]).translate(0,.15,-2.7),'#f2f5f7'],
+  [Bx(7.4,.16,.34).translate(0,.62,1.9),'#c9d0d6'],[Bx(7.4,.16,.34).translate(0,.62,-1.6),'#c9d0d6']];
+ for(const sx of[-1,1])for(const sz of[1.9,-1.6]){pLo.push([new T.TorusGeometry(1.45,.13,3,12).rotateX(PI/2).translate(sx*3.6,.66,sz),'#e4e9ed']);pLo.push([new T.CylinderGeometry(.18,.18,.3,5).translate(sx*3.6,.66,sz),'#2a3036'])}
+ for(const sx of[-.95,.95]){pLo.push([Bx(.12,.1,3.6).translate(sx,-1.25,.1),'#8d969e']);for(const sz of[1.1,-.9])pLo.push([Bx(.08,.7,.08).translate(sx*.9,-.9,sz),'#8d969e'])}
+ const bodyLo=new T.InstancedMesh(mergeC(pLo),bM,n);bodyLo.frustumCulled=body.frustumCulled=false;bodyLo.count=0;g.add(bodyLo);
  /* 回っているファンは本物と同じく羽根が見えず、うっすら透けた円に見える */
  const FO=[[-1,1.9],[-1,-1.6],[1,1.9],[1,-1.6]].map(([sx,sz])=>new T.Matrix4().makeTranslation(sx*3.6,.64,sz)),fans=new T.InstancedMesh(new T.CircleGeometry(1.32,20).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x2a3238,transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide}),n*4),Mf=new T.Matrix4();g.add(fans);
  // 灯りは飛行機と同じ決まり: 左に赤、右に緑、後ろに白、上に赤い衝突防止灯(点滅)
@@ -1503,11 +1516,11 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
  const o=new T.Object3D(),P=V(0,0,0),Q=V(0,0,0),S=V(0,0,0),R2=V(0,0,0),S2=V(0,0,0),LV=V(0,0,0),LEN=L.map(c=>c.getLength());
  /* v129: 本物の飛行機と同じく、曲がるときは内側へ傾く(傾きは速さと曲がり方から計算、乗り心地のため25°まで) */
  const LO=[[3.8,.6,0],[-3.8,.6,0],[0,0,-3.9],[0,.9,0]];
- swarm.noScale=true;swarm.tick=t=>{const nv=Math.round(n*swarm.k);body.count=nv;fans.count=nv*4;lg.setDrawRange(0,nv*4);lane.forEach(([k,u0,ox,oy],i)=>{const c=L[k];const u=(t*(.006-k*.0008)+u0)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
+ swarm.noScale=true;swarm.tick=t=>{const nv=Math.round(n*swarm.k);let nN=0,nF=0;const cx=cam.position.x*10,cy=cam.position.y*10,cz=cam.position.z*10;fans.count=nv*4;lg.setDrawRange(0,nv*4);lane.forEach(([k,u0,ox,oy],i)=>{if(i>=nv)return;const c=L[k];const u=(t*(.006-k*.0008)+u0)%1;c.getPointAt(u,P);c.getPointAt((u+.002)%1,Q);S.subVectors(Q,P).normalize();
   o.position.set(P.x-S.z*ox,P.y+oy,P.z+S.x*ox);o.lookAt(o.position.x+S.x,o.position.y+S.y,o.position.z+S.z);
-  {c.getPointAt((u+.004)%1,R2);S2.subVectors(R2,Q).normalize();const sp=(.006-k*.0008)*LEN[k],ds=.002*LEN[k],dt=S.x*S2.z-S.z*S2.x;o.rotateZ(Math.max(-.44,Math.min(.44,Math.atan(sp*sp*dt/(9.8*ds)))))}o.updateMatrix();body.setMatrixAt(i,o.matrix);for(let f=0;f<4;f++){Mf.multiplyMatrices(o.matrix,FO[f]);fans.setMatrixAt(i*4+f,Mf)}
+  {c.getPointAt((u+.004)%1,R2);S2.subVectors(R2,Q).normalize();const sp=(.006-k*.0008)*LEN[k],ds=.002*LEN[k],dt=S.x*S2.z-S.z*S2.x;o.rotateZ(Math.max(-.44,Math.min(.44,Math.atan(sp*sp*dt/(9.8*ds)))))}o.updateMatrix();if(Math.hypot(o.position.x-cx,o.position.y-cy,o.position.z-cz)>400)bodyLo.setMatrixAt(nF++,o.matrix);else body.setMatrixAt(nN++,o.matrix);for(let f=0;f<4;f++){Mf.multiplyMatrices(o.matrix,FO[f]);fans.setMatrixAt(i*4+f,Mf)}
   const j=i*12;for(let q=0;q<4;q++){LV.fromArray(LO[q]).applyMatrix4(o.matrix);lp[j+q*3]=LV.x;lp[j+q*3+1]=LV.y;lp[j+q*3+2]=LV.z}const f=(t*.9+i*.137)%1,st=f<.05||(f>.12&&f<.17)?1:0;lc[j+9]=st;lc[j+10]=lc[j+11]=st*.12});
-  body.instanceMatrix.needsUpdate=true;fans.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true};swarm.L=L;swarm.lane=lane;swarm.bG=body.geometry;swarm.bM=bM;swarm.fG=fans.geometry;swarm.fM=fans.material})();
+  body.count=nN;bodyLo.count=nF;body.instanceMatrix.needsUpdate=true;bodyLo.instanceMatrix.needsUpdate=true;fans.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true};swarm.L=L;swarm.lane=lane;swarm.bG=body.geometry;swarm.bM=bM;swarm.fG=fans.geometry;swarm.fM=fans.material})();
 // 光の輪: 空飛ぶクルマの空の道に浮かぶ細い輪のゲート。機体が通り抜けると輪の中に光の波紋。北の海の上に3つ連なり、台場と有明の上空に1つずつ
 (()=>{const L=swarm.L,lane=swarm.lane,SPD=k=>.006-k*.0008;
  const GS=[[0,.10,40],[0,.13,40],[0,.16,40],[3,.60,64],[1,.10,46]];
@@ -1661,12 +1674,19 @@ function crowd(g,n,pick){
  const pm=new T.MeshStandardMaterial({roughness:.85,vertexColors:true});pm.customProgramCacheKey=()=>'crowd';
  // 人ごとの色は上着(白い部品)だけに掛ける。顔と脚の色はそのまま
  pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
- const im=new T.InstancedMesh(geo,pm,n);im.castShadow=false;
+ /* v143: 軽くする: 群れ全体がカメラから120m以上離れているときは、同じ形・同じ色で面の数を減らした人に差し替える(その距離では人は約20画素で、違いは見えない) */
+ const geoLo=crowd.lo||(crowd.lo=mergeC([[new T.SphereGeometry(.11,6,4).scale(1,1.12,1.05).translate(0,1.6,0),'#c9a184'],[new T.CylinderGeometry(.05,.05,.1,4,1,true).translate(0,1.47,0),'#c9a184'],
+  [new T.CapsuleGeometry(.17,.38,1,5).scale(1,1,.68).translate(0,1.18,0),'#ffffff'],[new T.CapsuleGeometry(.045,.5,1,3).translate(-.22,1.12,0),'#ffffff'],[new T.CapsuleGeometry(.045,.5,1,3).translate(.22,1.12,0),'#ffffff'],
+  [new T.CapsuleGeometry(.07,.66,1,4).translate(-.085,.47,0),'#23262c'],[new T.CapsuleGeometry(.07,.66,1,4).translate(.085,.47,0),'#23262c'],
+  [new T.BoxGeometry(.1,.07,.24).translate(-.085,.035,.04),'#141518'],[new T.BoxGeometry(.1,.07,.24).translate(.085,.035,.04),'#141518']]));
+ const im=new T.InstancedMesh(geo,pm,n);im.castShadow=false;im.userData.rh=1;/* v143: 水面の映り込みでは描かない(今の街の人・木と同じ。波でぼけて見えない) */let lo=false;
  const PAL=['#2b2f36','#3c4a5c','#e8e4dc','#7a2f2f','#2f5a46','#c9b28a','#1d1d22','#5b6f8a','#d9d4cb','#8a5a3c'].map(c=>C(c));const P=[];
  for(let i=0;i<n;i++){im.setColorAt(i,PAL[Math.floor(rnd()*PAL.length)]);const p={u:rnd(),s:(1.1+rnd()*.5)};p.r=pick(p);P.push(p)}
  const o=new T.Object3D();let lt=null;g.add(im);
- return t=>{const dt=lt==null?0:Math.min(.1,t-lt);lt=t;for(let i=0;i<n;i++){const p=P[i],[ax,az,bx,bz,y]=p.r,L=Math.hypot(bx-ax,bz-az)||1;p.u+=dt*p.s/L;if(p.u>=1){p.u=0;p.r=pick(p)}
-  const k=p.u;o.position.set(ax+(bx-ax)*k,y+Math.abs(Math.sin((t*p.s+i)*6))*.05,az+(bz-az)*k);o.rotation.y=Math.atan2(bx-ax,bz-az);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.instanceMatrix.needsUpdate=true}}
+ return t=>{const dt=lt==null?0:Math.min(.1,t-lt);lt=t;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,yy=0;for(let i=0;i<n;i++){const p=P[i],[ax,az,bx,bz,y]=p.r,L=Math.hypot(bx-ax,bz-az)||1;p.u+=dt*p.s/L;if(p.u>=1){p.u=0;p.r=pick(p)}
+  const k=p.u;o.position.set(ax+(bx-ax)*k,y+Math.abs(Math.sin((t*p.s+i)*6))*.05,az+(bz-az)*k);o.rotation.y=Math.atan2(bx-ax,bz-az);o.updateMatrix();im.setMatrixAt(i,o.matrix);
+  if(o.position.x<x0)x0=o.position.x;if(o.position.x>x1)x1=o.position.x;if(o.position.z<z0)z0=o.position.z;if(o.position.z>z1)z1=o.position.z;yy=o.position.y}im.instanceMatrix.needsUpdate=true;
+  const cx=cam.position.x*10,cy=cam.position.y*10,cz=cam.position.z*10,far=Math.hypot(Math.max(x0-cx,0,cx-x1),Math.max(z0-cz,0,cz-z1),cy-yy)>120;if(far!==lo){lo=far;im.geometry=lo?geoLo:geo}}}
 // 劇場の広場: 外の輪から入口(球の足もと)へ歩く。少しは帰る人
 (()=>{const rb=Math.sqrt(SPH.r*SPH.r-Math.pow(5.5-33.5,2));
  const tk=crowd(sphere.g,220,p=>{const a=rnd()*PI*2,a2=a+(rnd()-.5)*.5,r0=rb+10+rnd()*14,r1=rb+2.5;const out=rnd()<.25;
@@ -2110,7 +2130,7 @@ const rtaxi=item({p:2,y:2099,sub:1,name:'自動運転の車',fact:'想像'});
   ...[-1,1].map(a=>[new T.PlaneGeometry(.22,.07).rotateY(PI).translate(a*.72,.82,-Lh-.012),'#ff2e22'])]);
  const lt=new T.InstancedMesh(lG,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),N);
  /* v139: 夜は前の路面に、ライトの明るみ(長さ約8m) */const hp=new T.InstancedMesh(new T.PlaneGeometry(3.2,8).rotateX(-PI/2).translate(0,.12,Lh+4.3),glow(0xfff0d8,.35),N);hp.material.map=dotTex;NIGHT.push([hp,.35*.75]);
- const AL=[body,gl,lt,hp];for(const m of AL){m.frustumCulled=false;rtaxi.g.add(m)}body.castShadow=true;
+ const AL=[body,gl,lt,hp];for(const m of AL){m.frustumCulled=false;m.userData.rh=1;rtaxi.g.add(m)}body.castShadow=true;
  // 道の上の位置(1周の割合)。すき間は最低でも約30mあけて、ばらばらに並べる
  const lr=(s=>()=>(s=s*16807%2147483647)/2147483647)(77031),gp=[];let acc=0;for(let i=0;i<N;i++){const g=30+lr()*lr()*400;gp.push(g);acc+=g}
  const U0=[];let cu=0;for(const g of gp){U0.push(cu/acc);cu+=g}
@@ -2831,8 +2851,15 @@ const MET=[];FG.traverse(o=>{for(const m of[].concat(o.material||[]))if(m&&m.isM
 // 色の計算(シェーダー)を先に作っておき、タブを切り替えたときに止まらないようにする
 {for(const it of ITEMS)it.g.visible=true;const fc=[];FG.traverse(o=>{if(o.frustumCulled){fc.push(o);o.frustumCulled=false}});
  sky.mesh.visible=true;try{FUT.R.compile(FUT.scene,cam)}catch(e){console.error('future compile',e)}for(const o of fc)o.frustumCulled=true;sky.mesh.visible=false;for(const it of ITEMS)it.g.visible=false}
+// v143: 形のデータは画面の部品(GPU)に送ったら、手元(JS)の写しを捨ててメモリを減らす(今の街が絵でしているのと同じやり方)。
+// 動かす形(光の点・粒・あとから書き換える形)は残す。見た目は変わらない
+{const dbg=window.FUTDBG,frz=a=>{if(a.version!==a.__v0||a.isInstancedBufferAttribute||a.isInterleavedBufferAttribute||a.usage!==T.StaticDrawUsage||!a.array)return;
+  if(dbg){const arr=a.array;Object.defineProperty(a,'array',{get(){console.error('freed geo read');return arr},set(){},configurable:true});Object.defineProperty(a,'needsUpdate',{set(){console.error('freed geo update')},configurable:true})}else a.array=null};
+ const seen=new WeakSet();FG.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;if(!g||seen.has(g))return;seen.add(g);
+  if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();
+  for(const a of[...Object.values(g.attributes),g.index])if(a&&a.onUploadCallback===T.BufferAttribute.prototype.onUploadCallback){a.__v0=a.version;a.onUpload(function(){frz(this)})}})}
 // 光の点(航空障害灯・機体の灯り・クレーンの灯り)は水面では波でぼけて見えないので、反射を描くときだけ隠して軽くする(kuroと同じやり方)
-if(window.REFL_HIDE)FG.traverse(o=>{if(o.isPoints)REFL_HIDE.push(o)});
+if(window.REFL_HIDE)FG.traverse(o=>{if(o.isPoints||o.userData.rh)REFL_HIDE.push(o)});
 let yAcc=0,lastD=-1;const tmp=V(0,0,0),Pa=V(0,0,0),Pb=V(0,0,0),Ob=new T.Object3D(),camM=V(0,0,0);
 /* 街なかのバス: 本物の路線バスと同じく、バス停で約18秒止まり、ゆっくり加速・減速して走る(最高 約22km/h) */
 function busSch(r){if(r.sch)return r.sch;const v=6,ac=.9,D=18,L=r.len,st=(r.stops||[]).map(u=>u*L).sort((a,b)=>a-b),seg=[];let T0=0;
