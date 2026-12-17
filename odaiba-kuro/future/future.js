@@ -2010,13 +2010,12 @@ const wtaxi=item({p:2,y:2040,name:'水上タクシーの駅',fact:'日の出ふ�
    else{o.position.set(b.cx+Math.cos(b.a)*b.r+Math.sin(t*.03+b.ph)*2,.06+Math.sin(t*1.3+b.ph)*.05,b.cz+Math.sin(b.a)*b.r);o.rotation.set(Math.sin(t*1.1+b.ph)*.05,b.yaw+Math.sin(t*.05+b.ph)*.4,Math.sin(t*1.3+b.ph*2)*.06)}
    o.scale.setScalar(sc);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.instanceMatrix.needsUpdate=true}})();
 
-// v107→v108: ドローンショーの台船(②・想像)。台場の島の西の海に浮かぶ大きな台船から、夜に約3000機のドローンが空に絵を描く。
-// お台場では東京アクアシンフォニーと組んだドローンショーが800〜1000機ほどで行われている(実在)。世界では数千機の大きなショーもある。それを毎晩の定番にした想像。
-// 昼は台船の上の充電台に並んで止まっている。夜は約2分半ごとに 離陸→富士山と朝日→大波→ユリカモメ→花火→着陸。
-// 絵は幅約500m・高さ約450mまで。明るすぎないように色はおさえめ、チカチカしないよう点は小さくしすぎず、なめらかに移り変わる
+// v107→v108: ドローンショーの台船(②・想像)。台場の島の西の海に浮かぶ大きな台船から、夜にドローンが空に絵を描く。v145で本物の大きさ・見え方に合わせて作り直し(下のドローンの所に出典)。
+// お台場では東京アクアシンフォニーと組んだドローンショーが800〜1000機ほどで行われている(実在)。それを毎晩の定番にした想像。
+// 昼は台船の上の充電台に並んで止まっている。夜は約2分半ごとに 離陸→光の幕→富士山と朝日→レインボーブリッジ→ユリカモメ→花火→着陸。
 const DRB={x:-1211,z:24};
-const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場の島の西の海に浮かぶ、ドローンショー用の大きな台船(想像)。長さ約120mの甲板に充電台が並び、昼は約3000機のドローンが止まって休んでいる。夜は約2分半ごとに飛び立ち、幅約500m・高さ約450mの空に、富士山と朝日、北斎のような大波、羽ばたくユリカモメ、2回ひらく花火を描いて、また台船に戻る。お台場ではいまも東京アクアシンフォニーと組んだ800〜1000機ほどのドローンショーが行われていて、それを大きくして毎晩見られるようにした姿',
- lab:V(DRB.x,40,DRB.z),view:vw(DRB.x,250,DRB.z,1120,-110,280)});
+const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場の島の西の海に浮かぶ、ドローンショー用の大きな台船(想像)。長さ約120mの甲板に充電台が並び、昼は約900機のドローンが止まって休んでいる。夜は約2分半ごとに飛び立ち、水面から約50〜230mの空に幅約240mの光の線で、富士山と朝日、レインボーブリッジ、羽ばたくユリカモメ、2回ひらく花火を描いて、また台船に戻る。光は海にも映る。お台場ではいまも東京アクアシンフォニーと組んだ800〜1000機ほどのドローンショーが行われていて、それを毎晩見られるようにした姿',
+ lab:V(DRB.x,40,DRB.z),view:vw(DRB.x,130,DRB.z,620,-40,160)});
 (()=>{const g=new T.Group();g.position.set(DRB.x,0,DRB.z);drone.g.add(g);
  // 見る人のいる台場(潮風公園のあたり)のほうを向く
  const n=(()=>{const x=-300-DRB.x,z=250-DRB.z,l=Math.hypot(x,z);return{x:x/l,z:z/l}})(),tx=n.z,tz=-n.x; // tは見る人から見て右向き
@@ -2033,89 +2032,109 @@ const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場�
  {const L=[[new T.SphereGeometry(.4,8,6).translate(-56.5,17.2,2.5),'#ff3020'],[new T.BoxGeometry(4,.5,.2).translate(-55,6,-4.55),'#ffd9a8']];
   for(const x of[-59.6,0,59.6])for(const s of[-1,1])L.push([new T.SphereGeometry(.25,6,4).translate(x,2.2,s*19.6),'#ffe6b0']);
   const nl=new T.Mesh(mergeC(L),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));g.add(nl);NIGHT.push([nl,.55])}
- // ドローン: 甲板の上の休む位置と、4つの絵の位置(絵の面のローカル座標: x=横、y=高さ、z=奥行き)
- const N=MOB?1500:3000,sp=MOB?1.62:1.15,cols=Math.floor(108/sp)+1,rows=Math.ceil(N/cols),R0=[],S=[[],[],[],[]],K=[[],[],[],[]],W=[],SD=[],FC=[];
- /* v144: 並び順をそろえる: 甲板・どの絵も「左から帯ごとに、帯の中は下から」の順に番号をふる。同じ番号のドローンが近い所どうしを動くので、絵から絵へ群れのまま形を変える(前はばらばらに交差して雲のようにばらけていた) */
+ /* v145: ドローンショーを作り直し。本物の目安に合わせる:
+    ・機数と大きさ: 1000機で高さ約200m・幅約200m、2Dの絵は奥行き15〜30m、絵(アニメーション)は10〜20個(event21のドローンショー運営ページの目安表)。高さは30〜120mあたりを飛ぶ例も(Intelの案内)。
+      お台場の実際のショーは800〜1000機ほど。ここでは900機(iPhoneは600機)で、絵は幅約240m・水面から約50〜230mの高さ。
+    ・見え方: 1機ずつが小さな光の粒で、まわりがにじむ(写真や映像でよく見る見え方)。遠いほど霞む。絵は線画のようにひと目で分かる形にして、海面に光が縦にゆれて映る。
+    ・動き: 絵から絵へは全機がほぼ一斉にまっすぐ動き、移る間は少し暗い。ホバリング中のわずかな揺れだけ残す */
+ const N=MOB?600:900,sp=Math.sqrt(104*34/N),cols=Math.floor(104/sp)+1,rows=Math.ceil(N/cols),R0=[],S=[[],[],[],[]],K=[[],[],[],[]],W=[],SD=[],FC=[];
  const CN=Math.ceil(Math.sqrt(N)),order=A=>{A.sort((a,b)=>a[0]-b[0]);const O=[];for(let i=0;i<A.length;i+=CN)O.push(...A.slice(i,i+CN).sort((a,b)=>a[1]-b[1]));return O};
- {const D=[];for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);D.push([-48+c*sp,-(rows-1)*sp/2+r*sp])}for(const[x,z]of order(D))R0.push(x,3.05,z)}
+ {const D=[];for(let i=0;i<N;i++){const c=i%cols,r=Math.floor(i/cols);D.push([-52+c*sp,-(rows-1)*sp/2+r*sp])}for(const[x,z]of order(D))R0.push(x,3.05,z)}
  let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
- let pkL=0;const pick=(arr)=>{let s=0;for(const a of arr)s+=a[0];let u=rn()*s;for(let i=0;i<arr.length;i++){if((u-=arr[i][0])<=0){pkL=i;return arr[i][1]()}}pkL=arr.length-1;return arr[pkL][1]()};
- const SC=2.5,BASE=110; // 下の絵は幅約210・高さ約150の下書きの単位。SC倍して空に描く
- // 1) 富士山と朝日、たなびく雲、さざ波
- const fujiH=x=>{const a=Math.abs(x)/105;return a>=1?0:Math.min(92,108*Math.pow(1-a,1.7))};
- const snowL=x=>56+6*Math.sin(x*.35)-(Math.sin(x*.95+1)>.55?16*(Math.sin(x*.95+1)-.55)/.45:0);
- const sh1=()=>pick([[50,()=>{for(;;){const x=(rn()*2-1)*105,y=rn()*92;if(y<fujiH(x)){const sn=y>snowL(x),t=y/92;return[x,y,sn?[.5,.52,.56]:[.06,.14+.12*t,.32+.16*t]]}}}],
-  [9,()=>{const x=(rn()*2-1)*105,y=fujiH(x);return[x,y,y>snowL(x)?[.54,.55,.58]:[.12,.28,.52]]}],
-  [13,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*17;return[58+Math.cos(a)*r,124+Math.sin(a)*r,[.56,.18+.14*(1-r/17),.07]]}],
-  [8,()=>{const k=Math.floor(rn()*18),a=k/18*PI*2+.08,r=21+rn()*(k%2?7:12);return[58+Math.cos(a)*r,124+Math.sin(a)*r,[.5,.26,.1]]}],
-  [12,()=>{const k=rn()<.55?0:1,cx=k?48:-55,cy=k?40:28,w=k?44:50,u=rn()*2-1,th=(1-u*u)*5;return[cx+u*w,cy+(rn()-.5)*th+Math.sin(u*3)*2,[.3,.33,.4]]}],
-  [8,()=>{const x=(rn()*2-1)*105,k=Math.floor(rn()*3);return[x,-3-k*4+Math.sin(x*.12+k)*1.2,[.08,.18,.38]]}]]);
- // 2) 大波(北斎の波のように巻く波と、遠くの小さな富士山)
- const wH=x=>10+92*Math.pow(Math.min(Math.max((x+100)/145,0),1),1.8);
- const sh2=()=>pick([[38,()=>{for(;;){const x=-100+rn()*145,h=wH(x),y=rn()*h;if(rn()<h/102){const t=y/h,st=Math.sin(x*.35+y*.2)>.85;return[x,y,st?[.3,.38,.5]:[.05+.04*t,.15+.12*t,.36+.14*t]]}}}],
-  [20,()=>{const u=rn(),a=PI*.62-u*PI*1.25,r=21+rn()*13;return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.08,.24+.06*rn(),.48]]}],
-  [12,()=>{const u=rn(),a=PI*.62-u*PI*1.25,r=34+rn()*3;return[45+Math.cos(a)*r,78+Math.sin(a)*r,[.52,.54,.57]]}],
-  [10,()=>{const k=Math.floor(rn()*16),u=k/16+.02,a=PI*.62-u*PI*1.25,s=rn(),r=37+s*9,b=a-s*.35;return[45+Math.cos(b)*r,78+Math.sin(b)*r,[.5,.53,.56]]}],
-  [5,()=>{const a=PI*.12+rn()*PI*.4,r=42+rn()*16;return[40+Math.cos(a)*r,82+Math.sin(a)*r,[.42,.45,.5]]}],
-  [5,()=>{for(;;){const x=74+rn()*30,h=22*(1-Math.abs(x-89)/15);if(h<=0)continue;const y=rn()*h;return[x,4+y,y>h*.62?[.5,.52,.56]:[.12,.22,.42]]}}],
-  [10,()=>{const x=-100+rn()*200,y=2+Math.sin(x*.07)*3+rn()*6;return[x,y,[.07,.19,.42]]}]]);
- // 3) ユリカモメ(東京都の鳥)を正面から。白い体、羽の先は黒っぽく、くちばしと脚は赤。羽はゆっくり羽ばたく
- const wy=u=>96+20*Math.sin(Math.min(u/.45,1)*PI*.5)-30*Math.pow(Math.max(0,(u-.45)/.55),1.4);
- const sh3=()=>pick([[12,()=>{const a=rn()*PI*2,r=Math.sqrt(rn());return[Math.cos(a)*r*8,86+Math.sin(a)*r*11,r>.8?[.46,.48,.52]:[.55,.56,.58],0]}],
-  [6,()=>{const a=rn()*PI*2,r=Math.sqrt(rn())*6;const eye=Math.abs(Math.abs(Math.cos(a)*r)-2.4)<.8&&Math.abs(Math.sin(a)*r-1)<.8;return[Math.cos(a)*r,99+Math.sin(a)*r,eye?[.05,.05,.06]:[.55,.56,.58],0]}],
-  [2,()=>[(rn()-.5)*2.4,95.5-rn()*2.5,[.56,.12,.08],0]],
-  [5,()=>{const u=rn(),s=rn()*2-1;return[s*(3+u*6),80-u*12,[.5,.52,.54],0]}],
-  [56,()=>{const side=rn()<.5?-1:1,u=Math.pow(rn(),.85),th=(1-u*.75)*11;const v=rn(),y=wy(u)-v*th,tip=u>.8;return[side*(7+u*92),y,tip?[.09,.09,.11]:(v<.15?[.56,.57,.59]:[.47,.5,.54]),u]}],
-  [14,()=>{const side=rn()<.5?-1:1,f=Math.floor(rn()*5),s=rn(),u=.78+s*.22;const y=wy(.78)-3-f*2.6-s*(8+f*3.5);return[side*(7+u*92+s*f*1.2),y,[.08,.08,.1],u]}],
-  [3,()=>[(rn()<.5?-3:3)+(rn()-.5),76-rn()*4,[.5,.12,.08],0]]]);
- // 4) 花火: まん中の大きな菊(金)と牡丹(桜色)、左右に小さな花火。光の筋が外へのびる
- const FW=[[0,96],[-78,34],[80,46]];
- const sh4=()=>pick([[48,()=>{const k=Math.floor(rn()*72),a=k/72*PI*2,r=(.32+.68*Math.sqrt(rn()))*64;return[0,96,Math.cos(a)*r,Math.sin(a)*r,r>58?[.56,.48,.24]:[.54,.36,.12]]}],
-  [22,()=>{const k=Math.floor(rn()*40),a=k/40*PI*2+.04,r=(.2+.3*rn())*64;return[0,96,Math.cos(a)*r,Math.sin(a)*r,[.55,.2,.36]]}],
-  [5,()=>{const a=rn()*PI*2,r=rn()*.12*64;return[0,96,Math.cos(a)*r,Math.sin(a)*r,[.56,.52,.44]]}],
-  [12,()=>{const k=Math.floor(rn()*28),a=k/28*PI*2,r=(.3+.7*rn())*24;return[-78,34,Math.cos(a)*r,Math.sin(a)*r,[.16,.44,.54]]}],
-  [13,()=>{const k=Math.floor(rn()*28),a=k/28*PI*2,r=(.3+.7*rn())*26;return[80,46,Math.cos(a)*r,Math.sin(a)*r,[.5,.24,.5]]}]]);
- /* v144: 本物のドローンショーのように、絵の中の等間隔の格子に1機ずつ置く(前は絵の中に乱数でばらまいていて、点が重なったりすき間ができたりしてノイズの雲に見えた)。
-    下書きをたくさん打ってから格子にまとめ、1マスに輪郭・光の筋など細部の色を優先して残す。格子の間隔は機数がちょうど収まる大きさを探す */
- const lat=(sh,xy)=>{const M=N*6,X=new Float32Array(M),Y=new Float32Array(M),G=new Uint8Array(M),Q=new Array(M);for(let i=0;i<M;i++){const q=sh(),p=xy(q);X[i]=p[0];Y[i]=p[1];G[i]=pkL;Q[i]=q}
-  const cnt=h=>{const st=new Set();for(let i=0;i<M;i++)st.add(Math.round(X[i]/h)*8192+Math.round(Y[i]/h));return st.size};
-  let h=Math.sqrt(cnt(2)*4/N);for(let it=0;it<2;it++)h*=Math.sqrt(cnt(h)/N);
-  let lo=h*.93,hi=h*1.07;for(let it=0;it<5;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}h=lo;
-  const m=new Map();for(let i=0;i<M;i++){const k=Math.round(X[i]/h)*8192+Math.round(Y[i]/h),o=m.get(k);if(o===undefined||G[i]>=G[o])m.set(k,i)}
-  const A=[];for(const i of m.values())A.push([Math.round(X[i]/h)*h,Math.round(Y[i]/h)*h,Q[i]]);
-  for(let e=A.length-N;e>0;e--){const j=Math.floor(rn()*A.length);A[j]=A[A.length-1];A.pop()}return order(A)};
- const L1=lat(sh1,q=>[q[0],q[1]]),L2=lat(sh2,q=>[q[0],q[1]]),L3=lat(sh3,q=>[q[0],q[1]]),L4=lat(sh4,q=>[q[0]+q[2],q[1]+q[3]]);
+ const BASE=50;
+ // 線の部品: p=点の列、c=色、w=羽の先からの近さ(カモメの羽ばたき用)、o=花火の中心
+ const L=(p,c,o)=>({p,c,o}),arc=(cx,cy,r,a0,a1,n)=>{const P=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return P},
+  fn=(x0,x1,n,f)=>{const P=[];for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;P.push([x,f(x)])}return P};
+ // 線の長さに合わせて、全部でちょうどN機になる間隔で並べる
+ const lay=(st)=>{const Ls=st.map(s=>{let l=0;for(let i=1;i<s.p.length;i++)l+=Math.hypot(s.p[i][0]-s.p[i-1][0],s.p[i][1]-s.p[i-1][1]);return l});
+  const cnt=g=>Ls.reduce((n,l)=>n+(l<g*.5?1:Math.floor((l-g*.5)/g)+1),0);let lo=.2,hi=40;for(let it=0;it<30;it++){const m=(lo+hi)/2;if(cnt(m)>=N)lo=m;else hi=m}const g=Math.max(lo,2.3);
+  const A=[];st.forEach((s,k)=>{const l=Ls[k];if(l<g*.5){A.push([s.p[0][0],s.p[0][1],s]);return}let nx=g*.5,t0=0;for(let i=1;i<s.p.length;i++){const a=s.p[i-1],b=s.p[i],sl=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   while(nx<=t0+sl+1e-6&&sl>0){const u=(nx-t0)/sl;A.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,s]);nx+=g}t0+=sl}});
+  let e=A.length-N;for(let j=0;e>0&&j<A.length;j+=Math.max(1,Math.floor(A.length/(e+1)))){A.splice(j,1);e--}A.length=Math.min(A.length,N);
+  // 線に使わない機体は灯りを消して、絵の少し後ろに並んで待つ(本物のショーも、その絵で使わない機体は消灯して待機する)
+  const m=N-A.length,cw=Math.ceil(Math.sqrt(m*2.2));for(let i=0;i<m;i++){const x=-105+210*((i%cw)+.5)/cw,y=40+120*(Math.floor(i/cw)+.5)/Math.ceil(m/cw);A.push([x,y,{c:[0,0,0],o:[x,y],dk:1}])}
+  return order(A)};
+ // 1) 富士山と朝日(線画)。山の輪郭、頂上のくぼみ、雪の線、朝日の輪、水平線とさざ波
+ const fy=x=>{const a=Math.abs(x);return a<14?96+1.5*Math.sin(x*.7):8+88*Math.pow(Math.max(0,1-(a-14)/92),1.65)};
+ const sx=y=>{let lo=14,hi=106;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(fy(m)>y)lo=m;else hi=m}return lo};
+ const Cm=[.55,.68,.95],Cs=[.92,.93,.95],Cu=[1,.55,.28],Cw=[.32,.5,.9];
+ const P1=[L(fn(-106,106,90,fy),Cm),
+  L(fn(-sx(66),sx(66),40,x=>{const k=Math.abs(x);return 66+Math.max(0,8*Math.cos(x*.42))*(1-k/40)}),Cs),L([[-sx(78),78],[sx(78),78]],Cs),L([[-sx(88),88],[sx(88),88]],Cs),
+  L(arc(66,128,20,0,PI*2,40),Cu),L(arc(66,128,12,0,PI*2,28),[1,.62,.32]),L(arc(66,128,5,0,PI*2,14),[1,.72,.4]),
+  L([[-118,2],[118,2]],Cw),L(fn(-96,-6,30,x=>-8+2*Math.sin(x*.16)),Cw),L(fn(10,100,30,x=>-14+2*Math.sin(x*.16+1)),Cw)];
+ // 2) レインボーブリッジ(線画)。2本の主塔、主ケーブル、側径間、2段の橋げた、ハンガー、塔の上の赤い灯り
+ const cab=x=>Math.abs(x)<=55?26+66*Math.pow(x/55,2):92-70*Math.pow((Math.abs(x)-55)/57,.75);
+ const Cb=[.88,.9,.95],Cd=[1,.86,.66];
+ const P2=[L(fn(-112,112,60,cab),Cb),L([[-118,22],[118,22]],Cd),L([[-118,16],[118,16]],Cd)];
+ for(const s of[-1,1]){for(const d of[-4,4])P2.push(L([[s*55+d,0],[s*55+d,96]],Cb));for(const y of[38,62,90])P2.push(L([[s*55-4,y],[s*55+4,y]],Cb));P2.push(L(arc(s*55,99,1.2,0,PI*2,8),[1,.2,.12]))}
+ for(let x=-44;x<=44;x+=11)P2.push(L([[x,22],[x,cab(x)]],[.7,.74,.82]));
+ // 3) ユリカモメ(正面、羽を広げて羽ばたく)。白い体、羽の先は黒っぽく、くちばしと脚は赤
+ const Cg=[.9,.91,.93],Ct=[.22,.22,.26],Cr=[1,.3,.2];
+ const P3=[L(arc(0,80,1,0,PI*2,24).map(([x,y])=>[x*9,80+(y-80)*14]),Cg),L(arc(0,101,7,0,PI*2,20),Cg),L(arc(-2.6,102,.8,0,PI*2,5),Ct),L(arc(2.6,102,.8,0,PI*2,5),Ct),
+  L([[-2,97],[0,92],[2,97]],Cr),L([[-3,66],[-3,58]],Cr),L([[3,66],[3,58]],Cr)];
+ for(const s of[-1,1]){const up=fn(8,104,40,x=>90+22*Math.sin(Math.min(1,(x-8)/50)*PI*.5)-34*Math.pow(Math.max(0,(x-58)/46),1.5)),lo=fn(8,104,40,x=>84+10*Math.sin(Math.min(1,(x-8)/56)*PI*.5)-30*Math.pow(Math.max(0,(x-64)/40),1.3));
+  const sp2=(P,c)=>P3.push(L(P.map(([x,y])=>[s*x,y]),c));sp2(up.filter(q=>q[0]<=86),Cg);sp2(up.filter(q=>q[0]>=84),Ct);sp2(lo.filter(q=>q[0]<=84),[.72,.76,.84]);sp2(lo.filter(q=>q[0]>=82),Ct);
+  for(let k=0;k<3;k++)sp2(fn(28+k*16,38+k*16,4,x=>90+22*Math.sin(Math.min(1,(x-8)/50)*PI*.5)-6),[.7,.73,.8])}
+ // 4) 花火: まん中の大きな金色の菊と桜色の芯、左右に青と紫の小さな花火。光の筋が中心から外へ
+ const P4=[],burst=(cx,cy,n,r0,r1,c,a0=0)=>{for(let k=0;k<n;k++){const a=a0+k/n*PI*2;P4.push(L([[cx+Math.cos(a)*r0,cy+Math.sin(a)*r0],[cx+Math.cos(a)*r1,cy+Math.sin(a)*r1]],c,[cx,cy]))}};
+ burst(0,112,30,14,62,[1,.76,.36]);burst(0,112,14,3,24,[1,.5,.66],.11);burst(-84,52,16,5,30,[.4,.82,.92]);burst(86,62,16,5,32,[.78,.5,.96],.1);
+ const sets=[P1,P2,P3,P4].map(lay);
  for(let i=0;i<N;i++){SD.push(rn());
-  S[0].push(L1[i][0]*SC,BASE+L1[i][1]*SC,0);K[0].push(...L1[i][2][2]);
-  S[1].push(L2[i][0]*SC,BASE+L2[i][1]*SC,0);K[1].push(...L2[i][2][2]);
-  S[2].push(L3[i][0]*SC,BASE+L3[i][1]*SC,0);K[2].push(...L3[i][2][2]);W.push(L3[i][2][3]||0);
-  {const q=L4[i][2];S[3].push(L4[i][0]*SC,BASE+L4[i][1]*SC,(rn()-.5)*8);K[3].push(...q[4]);FC.push(q[0]*SC,BASE+q[1]*SC,0)}}
+  for(let k=0;k<4;k++){const q=sets[k][i],s=q[2];S[k].push(q[0],BASE+q[1],s.dk?-30:k===3?(rn()-.5)*6:0);K[k].push(...s.c)}
+  {const q=sets[2][i];W.push(Math.max(0,(Math.abs(q[0])-8)/96)*(Math.abs(q[0])>8&&q[1]>70?1:0))}
+  {const o=sets[3][i][2].o;FC.push(o[0],BASE+o[1],0)}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(R0,3));
  S.forEach((a,k)=>geo.setAttribute('aS'+k,new T.Float32BufferAttribute(a,3)));K.forEach((a,k)=>geo.setAttribute('aK'+k,new T.Float32BufferAttribute(a,3)));
  geo.setAttribute('aW',new T.Float32BufferAttribute(W,1));geo.setAttribute('aD',new T.Float32BufferAttribute(SD,1));geo.setAttribute('aFC',new T.Float32BufferAttribute(FC,3));
-// v108→v109: ページの霧あわせ(3秒ごと)が「uF」という名前の値を書きかえるため、一瞬まえの絵が出ていた。名前を uMx に変えて直した
+ geo.boundingSphere=new T.Sphere(new T.Vector3(0,140,0),260);
+ // 値の名前は uMx など(uF は霧あわせで書きかえられるので使わない)
  const uA={value:0},uB={value:0},uMx={value:0},uX={value:1},uL={value:0},uFd={value:1},uBn={value:0},uPx2={value:800};
- /* v144: 絵から絵へは全機ほぼ一斉に、まっすぐなめらかに移る(持ち上がりと揺れを小さく、移る間は少し暗く)。前はばらばらの時刻に弧を描いて飛び、街や海の上にこぼれて見えた */
- const mat=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uA,uB,uMx,uX,uL,uFd,uBn,uPx:uPx2},transparent:true,depthWrite:false,
-  vertexShader:`uniform float uT,uA,uB,uMx,uX,uL,uFd,uBn,uPx,uN;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3,aFC;attribute float aW,aD;varying vec3 vC;varying float vL;
-   vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*3.,100.,position.z*3.);if(i<2.5)return aS0;if(i<3.5)return aS1;
-    if(i<4.5){vec3 p=aS2;float f=sin(uT*1.9);p.y+=f*${(28*SC).toFixed(1)}*pow(abs(aW),1.2);p.x*=1.-.07*abs(f)*abs(aW);return p;}
-    vec3 p=aFC+(aS3-aFC)*uX;p.y-=${(14*SC).toFixed(1)}*uX*uX*uX;return p;}
-   vec3 K(float i){if(i<1.5)return vec3(.5,.52,.55);if(i<2.5)return aK0;if(i<3.5)return aK1;if(i<4.5)return aK2;return mix(aK3,aK3.yzx*1.05,uBn);}
-   void main(){float f=smoothstep(0.,1.,clamp(uMx*1.1-aD*.1,0.,1.));vec3 a=P(uA),b=P(uB),p=mix(a,b,f);float air=step(.5,max(uA,uB));
-    p.y+=sin(f*3.1416)*min(distance(a,b)*.05,16.)*air;
-    p+=vec3(sin(uT*.45+aD*40.),sin(uT*.6+aD*23.),0.)*.25*air;
-    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
-    float px=mix(1.2,4.2,air)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.);
-    gl_PointSize=clamp(px,2.5,mix(3.,14.,air));
-    vC=mix(K(uA),K(uB),f);vL=uL*uFd*mix(1.,clamp(px/2.5,.35,1.),air)*(1.-.3*sin(f*3.1416)*step(.5,min(uA,uB)));}`,
-  fragmentShader:`varying vec3 vC;varying float vL;void main(){float d=length(gl_PointCoord-.5)*2.,a=1.-smoothstep(.35,1.,d);if(a<.02)discard;
-   vec3 day=vec3(.16,.18,.2);gl_FragColor=vec4(mix(day,vC,step(.001,vL)),a*mix(.85,vL,step(.001,vL)));}`});
- const pts=new T.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=4;g.add(pts);
- // 時間割(150秒): 離陸→富士山→大波→ユリカモメ→花火(2回)→集まる→着陸→甲板で休む
- const TL=[[0,0,1,12],[12,1,2,8],[40,2,3,8],[66,3,4,8],[94,4,5,6],[124,5,1,8],[132,1,0,12],[144,0,0,1]];
+ const VS=`uniform float uT,uA,uB,uMx,uX,uL,uFd,uBn,uPx;attribute vec3 aS0,aS1,aS2,aS3,aK0,aK1,aK2,aK3,aFC;attribute float aW,aD;varying vec3 vC;varying float vL;
+#include <fog_pars_vertex>
+   vec3 P(float i){if(i<.5)return position;if(i<1.5)return vec3(position.x*2.1,48.+(position.z+18.)*2.4,0.);if(i<2.5)return aS0;if(i<3.5)return aS1;
+    if(i<4.5){vec3 p=aS2;float f=sin(uT*1.7);p.y+=f*20.*pow(aW,1.2);p.x*=1.-.05*abs(f)*aW;return p;}
+    vec3 p=aFC+(aS3-aFC)*uX;p.y-=12.*uX*uX*uX;return p;}
+   vec3 K(float i){if(i<1.5)return vec3(.9,.86,.78);if(i<2.5)return aK0;if(i<3.5)return aK1;if(i<4.5)return aK2;return mix(aK3,aK3.yzx,uBn);}
+   void main(){float f=smoothstep(0.,1.,clamp(uMx*1.08-aD*.08,0.,1.));vec3 a=P(uA),b=P(uB),p=mix(a,b,f);float air=step(.5,max(uA,uB));
+    p+=vec3(sin(uT*.4+aD*40.),sin(uT*.5+aD*23.),0.)*.12*air;
+    vec4 wp=modelMatrix*vec4(p,1.);float dd;
+#ifdef REFL
+    float h=max(wp.y,.001),cy=max(cameraPosition.y,.001);vec3 M=vec3(wp.x,-h,wp.z);dd=distance(cameraPosition,M);wp.xyz=cameraPosition+(M-cameraPosition)*(cy/(cy+h));wp.y=.015;
+    wp.x+=sin(uT*.6+wp.z*1.3)*.025;
+#endif
+    vec4 mv=viewMatrix*wp;gl_Position=projectionMatrix*mv;
+#ifndef REFL
+    dd=-mv.z;
+#endif
+    float px=.6*projectionMatrix[1][1]*uPx*.5/max(dd,.1);gl_PointSize=clamp(px,3.,26.);
+    vC=mix(K(uA),K(uB),f);vL=uL*uFd*(1.-.28*sin(f*3.1416)*step(.5,min(uA,uB)))*clamp(px/3.,.35,1.);
+#ifdef USE_FOG
+    vFogDepth=dd;
+#endif
+   }`;
+ const FS=`varying vec3 vC;varying float vL;
+#include <fog_pars_fragment>
+   void main(){vec2 q=gl_PointCoord-.5;
+#ifdef REFL
+    q.x*=2.4;q.y*=.7;
+#endif
+    float d=length(q)*2.,core=1.-smoothstep(.1,.28,d),a=(core+exp(-d*d*6.)*.5)*(1.-smoothstep(.75,1.,d));if(a<.01)discard;
+    vec3 c=mix(vC,vec3(1.),core*.5)*a*vL;
+#ifdef REFL
+    c*=.3;
+#endif
+#ifdef USE_FOG
+    c*=1.-(1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth))*.8;
+#endif
+    gl_FragColor=vec4(c,1.);}`;
+ const mk=refl=>new T.ShaderMaterial({uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{}]),defines:refl?{REFL:1}:{},fog:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:VS,fragmentShader:FS});
+ const mats=[mk(0),mk(1)];for(const m of mats)Object.assign(m.uniforms,{uT:U.time,uA,uB,uMx,uX,uL,uFd,uBn,uPx:uPx2});
+ const pts=new T.Points(geo,mats[0]);pts.frustumCulled=false;pts.renderOrder=4;g.add(pts);
+ const rpts=new T.Points(geo,mats[1]);rpts.frustumCulled=false;rpts.renderOrder=3;g.add(rpts);
+ // 時間割(150秒): 離陸して光の幕→富士山と朝日→レインボーブリッジ→ユリカモメ→花火(2回)→光の幕→着陸→甲板で休む
+ const TL=[[0,0,1,12],[12,1,2,7],[40,2,3,7],[66,3,4,7],[94,4,5,6],[124,5,1,7],[132,1,0,12],[144,0,0,1]];
  drone.tick=t=>{uPx2.value=FUT.R.domElement.height||800;const nt=U.night.value;
-  if(nt<.5){uA.value=0;uB.value=0;uMx.value=0;uL.value=0;return}
+  const on=nt>=.5;pts.visible=on;rpts.visible=on;if(!on){uA.value=0;uB.value=0;uMx.value=0;uL.value=0;return}
   const q=t%150;let s=TL[0];for(const e of TL)if(q>=e[0])s=e;
   uA.value=s[1];uB.value=s[2];uMx.value=Math.min(1,(q-s[0])/s[3]);
   // 花火: まん中に集まってから2回ひらく(ひらいて垂れながら暗くなり、また集まる。2回目は色が変わる)
@@ -2124,9 +2143,10 @@ const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場�
     uX.value=c<.85?.04+.96*(1-Math.pow(1-Math.min(1,c/.28),3)):.04+.96*(1-sm((c-.85)/.15));uFd.value=c<.5?1:c<.85?1-.82*sm((c-.5)/.35):.18+.82*sm((c-.85)/.15)}}
   else if(s[1]===5)uX.value=.04;
   // 甲板で休んでいるときは灯りを弱く、離陸はゆっくり明るく
-  const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uMx.value*2):1)*.95:.25);
+  const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uMx.value*2):1)*.9:.22);
  };
 })();
+
 /* v137: ②の街なかを走る自動運転の小さな車(ロボタクシー、想像)。手本は前後の区別がない箱形の無人タクシー(全長3.63m・4人が向かい合わせ、motor1.comの記事)。幅と高さ約1.9mは推定。
    台場・青海〜有明の循環の道(①のバスと同じ、PLATEAUの道路の真ん中をたどる左側の車線)を、街なかの速さ(時速約30〜36km)で同じ向きに流れる。全部が同じ速さで加減速するので追突しない。
    白い車体と大きなガラス、四隅のセンサー、進む向きの端は白い灯りの帯、後ろの端は赤。夜はガラスの中がほんのり灯る。3回の描きにまとめる */
