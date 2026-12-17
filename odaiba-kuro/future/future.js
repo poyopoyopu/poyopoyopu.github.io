@@ -2094,6 +2094,27 @@ const drone=item({p:2,y:2040,name:'ドローンショーの台船',fact:'台場�
   const air=s[1]>0||s[2]>0;uL.value=sm((nt-.5)*4)*(air?(s[1]===0?Math.min(1,uMx.value*2):1)*.95:.25);
  };
 })();
+/* v137: ②の街なかを走る自動運転の小さな車(ロボタクシー、想像)。手本は前後の区別がない箱形の無人タクシー(全長3.63m・4人が向かい合わせ、motor1.comの記事)。幅と高さ約1.9mは推定。
+   台場・青海〜有明の循環の道(①のバスと同じ、PLATEAUの道路の真ん中をたどる左側の車線)を、街なかの速さ(時速約30〜36km)で同じ向きに流れる。全部が同じ速さで加減速するので追突しない。
+   白い車体と大きなガラス、四隅のセンサー、進む向きの端は白い灯りの帯、後ろの端は赤。夜はガラスの中がほんのり灯る。3回の描きにまとめる */
+const rtaxi=item({p:2,y:2099,sub:1,name:'自動運転の車',fact:'想像'});
+(()=>{const r=CB[1],N=MOB?22:40,L=3.63,W=1.9,H=1.9,Lh=L/2,RB=(w,h,d,rd)=>new RoundedBoxGeometry(w,h,d,2,rd);
+ const bG=mergeC([[RB(W,.62,L,.18).translate(0,.62,0),'#eef0f1'],[RB(W+.01,.22,L+.01,.1).translate(0,1.88,0),'#eef0f1'],[RB(W-.08,.34,L-.1,.12).translate(0,.36,0),'#2c3135'],
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[new T.CylinderGeometry(.36,.36,.24,16).rotateZ(PI/2).translate(a*(W/2-.13),.36,b*(Lh-.62)),'#15171a']),
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[new T.CylinderGeometry(.21,.21,.25,12).rotateZ(PI/2).translate(a*(W/2-.12),.36,b*(Lh-.62)),'#a7adb3']),
+  ...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[new T.CylinderGeometry(.09,.11,.26,10).translate(a*(W/2-.14),2.1,b*(Lh-.16)),'#2a2f33'])]);
+ const body=new T.InstancedMesh(bG,new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.05}),N);
+ const gl=new T.InstancedMesh(RB(W-.05,.86,L-.06,.14).translate(0,1.36,0),new T.MeshStandardMaterial({color:C('#16212a'),roughness:.06,metalness:.6,emissive:C('#ffd9a8'),emissiveIntensity:0}),N);
+ gl.material.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=emissive*.16*uNight;')};gl.material.customProgramCacheKey=()=>'rtaxi';
+ const lG=mergeC([[new T.PlaneGeometry(1.5,.07).translate(0,1.0,Lh+.012),'#f2f7ff'],[new T.PlaneGeometry(1.5,.07).rotateY(PI).translate(0,1.0,-Lh-.012),'#ff2e22'],
+  ...[-1,1].map(a=>[new T.PlaneGeometry(.22,.07).rotateY(PI).translate(a*.72,.82,-Lh-.012),'#ff2e22'])]);
+ const lt=new T.InstancedMesh(lG,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),N);
+ for(const m of[body,gl,lt]){m.frustumCulled=false;rtaxi.g.add(m)}body.castShadow=true;
+ // 道の上の位置(1周の割合)。すき間は最低でも約30mあけて、ばらばらに並べる
+ const lr=(s=>()=>(s=s*16807%2147483647)/2147483647)(77031),gp=[];let acc=0;for(let i=0;i<N;i++){const g=30+lr()*lr()*400;gp.push(g);acc+=g}
+ const U0=[];let cu=0;for(const g of gp){U0.push(cu/acc);cu+=g}
+ const ob=new T.Object3D();
+ rtaxi.tick=t=>{const s=9*t+20*Math.sin(t*.05);for(let i=0;i<N;i++){const u=((s/r.len+U0[i])%1+1)%1;placeAlong(r.c,r.len,u,0,ob);for(const m of[body,gl,lt])m.setMatrixAt(i,ob.matrix)}for(const m of[body,gl,lt])m.instanceMatrix.needsUpdate=true}})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
