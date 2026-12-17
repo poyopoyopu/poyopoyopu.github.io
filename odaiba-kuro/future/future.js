@@ -2056,9 +2056,14 @@ renew.noScale=true;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.2,.23),spd*(1.-mul)*(1.-rib)*(1.-aa)*.75*(step(kind,.5)+step(1.5,kind)));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.36,.18)*(.7+.6*rh(floor(vec2(vT.x*.5,fl)))),gb);
     metalnessFactor=mix(metalnessFactor,.55,edge)*(1.-gb);roughnessFactor=mix(mix(roughnessFactor,.32,edge),.95,gb);
-    vec2 cell=floor(vec2(vT.x,fl));float r=rh(cell+sd*31.);float thr=kind>.5&&kind<1.5?.25:.3+.45*fract(sd*5.3);float off=step(.5,fract(sd*9.1));float lit=step(thr,r)*(1.-spd)*(1.-mul)*(1.-gb);
-    vec3 wc=mix(mix(vec3(1.,.8,.56),vec3(.9,.94,1.),off),mix(vec3(.9,.94,1.),vec3(1.,.86,.66),off),step(.85,r));
-    totalEmissiveRadiance+=uNight*mix(lit*(.3+r*.8),.2,aa)*wc;
+    vec2 cell=floor(vec2(vT.x,fl));float r=rh(cell+sd*31.);float thr=kind>.5&&kind<1.5?.25:.3+.45*fract(sd*5.3);float off=step(.5,fract(sd*9.1));
+    /* v117: 超高層(v113)と同じく、夜の窓は「同じ階の同じ会社/1戸」でまとまって灯る。天井からの明かりで窓の上ほど明るく、ときどきブラインド */
+    float zw=mix(3.,8.,off),zh=mix(1.,2.,off);vec2 zk=vec2(floor(vT.x/zw),floor(fl/zh))+sd*23.;float zOn=step(thr,rh(zk*1.37+5.3));
+    float lit=mix(step(.94,r),step(.1,r),zOn)*(1.-spd)*(1.-mul)*(1.-gb);float bl=step(.72,rh(cell+11.+sd))*smoothstep(.55,.6,fy)*(.55+.3*rh(cell+3.));
+    float lv=lit*(.45+.35*rh(zk+2.)+.15*r)*mix(.72,1.15,smoothstep(.15,.95,fy))*(1.-bl);
+    vec3 wc=mix(mix(vec3(1.,.76,.5),vec3(1.,.88,.7),rh(cell+5.)),mix(vec3(.96,.95,.9),vec3(1.,.86,.66),step(.8,rh(zk+9.))),off);
+    float az=clamp(max(fwidth(vT.x/zw),fwidth(fl/zh))*3.-.4,0.,1.);float far=mix(zOn*.6+.05,(1.-thr)*.6+.05,az)*(1.-gb);
+    totalEmissiveRadiance+=uNight*mix(lv,far*.5,aa)*wc;
     totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.1;
     diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,22.,vT.y));
     float lob=(1.-step(5.6,vT.y))*step(.3,vT.y);if(lob>.5){float lm=smoothstep(.9,.97,abs(fract(vT.x*.5)-.5)*2.);float sh=rh(floor(vec2(vT.x*.5,0.))+sd*5.);
