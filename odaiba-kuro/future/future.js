@@ -2109,12 +2109,13 @@ const rtaxi=item({p:2,y:2099,sub:1,name:'自動運転の車',fact:'想像'});
  const lG=mergeC([[new T.PlaneGeometry(1.5,.07).translate(0,1.0,Lh+.012),'#f2f7ff'],[new T.PlaneGeometry(1.5,.07).rotateY(PI).translate(0,1.0,-Lh-.012),'#ff2e22'],
   ...[-1,1].map(a=>[new T.PlaneGeometry(.22,.07).rotateY(PI).translate(a*.72,.82,-Lh-.012),'#ff2e22'])]);
  const lt=new T.InstancedMesh(lG,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),N);
- for(const m of[body,gl,lt]){m.frustumCulled=false;rtaxi.g.add(m)}body.castShadow=true;
+ /* v139: 夜は前の路面に、ライトの明るみ(長さ約8m) */const hp=new T.InstancedMesh(new T.PlaneGeometry(3.2,8).rotateX(-PI/2).translate(0,.12,Lh+4.3),glow(0xfff0d8,.35),N);hp.material.map=dotTex;NIGHT.push([hp,.35*.75]);
+ const AL=[body,gl,lt,hp];for(const m of AL){m.frustumCulled=false;rtaxi.g.add(m)}body.castShadow=true;
  // 道の上の位置(1周の割合)。すき間は最低でも約30mあけて、ばらばらに並べる
  const lr=(s=>()=>(s=s*16807%2147483647)/2147483647)(77031),gp=[];let acc=0;for(let i=0;i<N;i++){const g=30+lr()*lr()*400;gp.push(g);acc+=g}
  const U0=[];let cu=0;for(const g of gp){U0.push(cu/acc);cu+=g}
  const ob=new T.Object3D();
- rtaxi.tick=t=>{const s=9*t+20*Math.sin(t*.05);for(let i=0;i<N;i++){const u=((s/r.len+U0[i])%1+1)%1;placeAlong(r.c,r.len,u,0,ob);for(const m of[body,gl,lt])m.setMatrixAt(i,ob.matrix)}for(const m of[body,gl,lt])m.instanceMatrix.needsUpdate=true}})();
+ rtaxi.tick=t=>{const s=9*t+20*Math.sin(t*.05);for(let i=0;i<N;i++){const u=((s/r.len+U0[i])%1+1)%1;placeAlong(r.c,r.len,u,0,ob);for(const m of AL)m.setMatrixAt(i,ob.matrix)}for(const m of AL)m.instanceMatrix.needsUpdate=true}})();
 /* v138: お台場海浜公園の入り江に錨を下ろす屋形船(今の東京湾の夜の名物が、未来も続く想像)。全長約20m(ウィキペディア「屋形船」: 全長20m前後・定員15〜100名)、幅約4.8mは推定。
    白い船体に紺の帯、木の枠の長い窓の部屋、平らな屋根に手すりのある屋上デッキ(乗合屋形船の「全船スカイデッキ付」の案内)、軒に赤い提灯の列(東京の観光公式サイト: 夜には提灯が灯る)。
    場所は航空写真で水面を確かめた入り江の中(位置は推定)。錨泊の船は風に向かってそろうので、向きはほぼ同じでゆっくり振れる。波でわずかに揺れる。3回の描きにまとめる */
@@ -2136,9 +2137,10 @@ const yakata=item({p:2,y:2099,sub:1,name:'屋形船',fact:'想像'});
  const LG=[];for(let z=-9.2;z<=6.4;z+=1.12)for(const s of[1,-1])LG.push(new T.SphereGeometry(.2,10,8).scale(1,1.3,1).translate(s*2.42,2.62,z-.1));
  const lan=new T.InstancedMesh(mergeGeometries(LG),new T.MeshStandardMaterial({color:C('#c8281e'),roughness:.7,emissive:C('#ff5a28'),emissiveIntensity:0}),N);
  lan.material.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=emissive*(.15+1.6*uNight);')};lan.material.customProgramCacheKey=()=>'yakl';
- for(const m of[body,win,lan]){m.frustumCulled=false;yakata.g.add(m)}body.castShadow=true;
+ /* 夜は窓と提灯の明かりが、まわりの水面をほんのり照らす */const wp=new T.InstancedMesh(new T.PlaneGeometry(13,30).rotateX(-PI/2).translate(0,.06,-.6),glow(0xffb478,.3),N);wp.material.map=dotTex;NIGHT.push([wp,.3*.75]);
+ const AY=[body,win,lan,wp];for(const m of AY){m.frustumCulled=false;yakata.g.add(m)}body.castShadow=true;
  const o=new T.Object3D(),H0=P.map((_,i)=>.35+(i*.37%1-.5)*.25);
- yakata.tick=t=>{const wd=.35+.12*Math.sin(t*.011);for(let i=0;i<N;i++){const[x,z]=P[i];o.position.set(x,.02+Math.sin(t*.9+i*1.7)*.05,z);o.rotation.set(Math.sin(t*.7+i*2.3)*.012,wd+H0[i]+Math.sin(t*.03+i)*.05,Math.sin(t*.83+i)*.018);o.updateMatrix();for(const m of[body,win,lan])m.setMatrixAt(i,o.matrix)}for(const m of[body,win,lan])m.instanceMatrix.needsUpdate=true}})();
+ yakata.tick=t=>{const wd=.35+.12*Math.sin(t*.011);for(let i=0;i<N;i++){const[x,z]=P[i];o.position.set(x,.02+Math.sin(t*.9+i*1.7)*.05,z);o.rotation.set(Math.sin(t*.7+i*2.3)*.012,wd+H0[i]+Math.sin(t*.03+i)*.05,Math.sin(t*.83+i)*.018);o.updateMatrix();for(const m of AY)m.setMatrixAt(i,o.matrix)}for(const m of AY)m.instanceMatrix.needsUpdate=true}})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
