@@ -694,8 +694,8 @@ const SKY=[];
 const ringPts=[...towerSites.map(s=>V(s.x,0,s.z))];
 const lanes=item({p:2,y:2070,name:'空中の道路',fact:'超高層どうしを高さ約200mの空中の道でつなぎ、小さな乗り物が走る',lab:V(1300,260,0),view:vw(1300,200,0,-900,350,900)});
 let pods=null;
-(()=>{const g=lanes.g;const pts=[V(1050,200,750),V(1650,215,900),V(1500,190,-300),V(760,205,-800),V(720,210,-400),V(400,195,300)];
- const c=new T.CatmullRomCurve3(pts,true,'catmullrom',.5),NS=480,FR=[],up=V(0,1,0);
+(()=>{const g=lanes.g;/* v118: 道が塔の端をかすめたり、ふたごの塔のすき間(約8m)を幅14mで抜けて壁に食いこんでいたので、塔のまん中を通す */const pts=[V(1044,200,722),V(1650,215,900),V(1500,190,-300),V(760,205,-800),V(690,210,-402),V(400,195,300)];
+ const c=new T.CatmullRomCurve3(pts,true,'catmullrom',.5),NS=480,FR=[],up=V(0,1,0);lanes.curve=c;
  for(let i=0;i<=NS;i++){const u=i/NS,p=c.getPointAt(u%1),t=c.getTangentAt(u%1);const s=V(0,0,0).crossVectors(t,up).normalize();FR.push([p,s])}
  // 断面を曲線にそって押し出す(角ごとに頂点を分けて、面がくっきり見えるように)
  const ext=(prof,closed,uvx)=>{const P=[],N=[],UV=[],I=[];const m=closed?prof.length:prof.length-1;
@@ -841,6 +841,25 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
  /* 足もとの広場を歩く人: 広場の外の縁から3つの入口へ、入口から外へ。行き先はばらばら */
  const sck=crowd(g,MOB?50:100,()=>{const[a,r0]=SPD[(rnd()*SPD.length)|0],ao=a+rr(-.3,.3),ro=rr(110,145),w=rr(-4,4),A=[SP.x+Math.cos(ao)*ro,SP.z+Math.sin(ao)*ro],B=[SP.x+Math.cos(a)*(r0+3)-Math.sin(a)*w,SP.z+Math.sin(a)*(r0+3)+Math.cos(a)*w];return rnd()<.55?[...A,...B,SP.y+.2]:[...B,...A,SP.y+.2]});
  spire.tick=t=>{sck(t);const f=(t%1.5)<.12;tip.visible=f;tip.scale.setScalar(f?1.6:1)}/* 頂部の高光度航空障害灯: 白い閃光(約40回/分) */})();
+/* v118: 空中の道路が超高層・1000mタワーに入るところに出入口。これまでは道がガラスの壁にそのまま刺さって見えた。
+   本物の高架道路のトンネルの坑口のように、白い金属の枠(柱と梁、厚さ約2.4m)と外へ張り出すひさし、枠の内側の上に灯り(夜)。
+   位置は道の線と建物の面が交わる点を計算で出す。部品は枠とひさしで1つ、灯りで1つの、2回の描画だけ */
+(()=>{const c=lanes.curve;if(!c)return;const TW=[];for(const gg of[sft.g,spire.g])gg.traverse(o=>{if(o.isMesh&&o.geometry.userData.tw)TW.push(o)});
+ const NS=640,A=V(0,0,0),B=V(0,0,0),Dd=V(0,0,0),rc=new T.Raycaster(),hits=[];
+ for(const m of TW){m.updateMatrix();const keep=m.matrixWorld.clone();m.matrixWorld.copy(m.matrix);
+  for(let i=0;i<NS;i++){c.getPointAt(i/NS,A);if(Math.hypot(A.x-m.position.x,A.z-m.position.z)>130)continue;c.getPointAt((i+1)/NS,B);
+   for(const rev of[0,1]){const P0=rev?B:A,P1=rev?A:B;Dd.subVectors(P1,P0);const L=Dd.length();Dd.normalize();rc.set(V(P0.x,P0.y+4,P0.z),Dd);rc.far=L;const r=[];m.raycast(rc,r);
+    if(r.length){const h=r[0].point;if(!hits.some(q=>q[0].distanceTo(h)<12))hits.push([h.clone(),Dd.clone()])}}}
+  m.matrixWorld.copy(keep)}
+ if(!hits.length)return;
+ const fg=mergeC([[new T.BoxGeometry(1.4,14.2,2.6).translate(8.4,2.9,0),'#e8ecee'],[new T.BoxGeometry(1.4,14.2,2.6).translate(-8.4,2.9,0),'#e8ecee'],
+  [new T.BoxGeometry(18.2,2.2,2.6).translate(0,10.9,0),'#e8ecee'],[new T.BoxGeometry(18.2,1.4,2.6).translate(0,-4.5,0),'#e8ecee'],
+  [new T.BoxGeometry(20,.45,7).translate(0,12.2,-4.2),'#dfe4e7'],[new T.BoxGeometry(20,.12,6.6).translate(0,11.93,-4.2),'#9aa3aa'],
+  [new T.BoxGeometry(15.4,.5,.6).translate(0,9.6,.9),'#2b3238']]);
+ const fm=new T.InstancedMesh(fg,new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.5}),hits.length),
+  lm=new T.InstancedMesh(new T.BoxGeometry(15,.14,.3).translate(0,9.3,1.05),glow(0xffe6c4,1),hits.length),o=new T.Object3D();
+ hits.forEach(([h,d],i)=>{o.position.set(h.x-d.x*.9,h.y-4,h.z-d.z*.9);o.lookAt(o.position.x+d.x,o.position.y,o.position.z+d.z);o.updateMatrix();fm.setMatrixAt(i,o.matrix);lm.setMatrixAt(i,o.matrix)});
+ fm.castShadow=true;lanes.g.add(fm,lm);NIGHT.push([lm,.75])})();
 const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の道に浮かぶ、細い輪のゲート(想像)。白い2本の輪を斜めの細い骨でつなぎ、ゆっくり回る。機体が通り抜けるたびに輪の中に光の波紋が広がり、夜は縁を光が走って海に映る。輪の上には赤い航空障害灯。北の海の上に3つ連なる門と、台場の上空・有明の上空に1つずつ',lab:V(-100,620,-150),view:vw(-100,300,-150,-1700,250,1700)});
 /* ②をもっとSFに: 超高層を増やす・ガラスのチューブとリニア・海の輪の都市・浮かぶ島・光の看板・空飛ぶクルマの群れ */
 // 超高層をさらに3棟(青海の南・有明の東・台場の西の、低い建物があった場所)
