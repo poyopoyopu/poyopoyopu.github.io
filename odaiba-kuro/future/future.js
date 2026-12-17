@@ -2141,6 +2141,105 @@ const yakata=item({p:2,y:2099,sub:1,name:'屋形船',fact:'想像'});
  const AY=[body,win,lan,wp];for(const m of AY){m.frustumCulled=false;yakata.g.add(m)}body.castShadow=true;
  const o=new T.Object3D(),H0=P.map((_,i)=>.35+(i*.37%1-.5)*.25);
  yakata.tick=t=>{const wd=.35+.12*Math.sin(t*.011);for(let i=0;i<N;i++){const[x,z]=P[i];o.position.set(x,.02+Math.sin(t*.9+i*1.7)*.05,z);o.rotation.set(Math.sin(t*.7+i*2.3)*.012,wd+H0[i]+Math.sin(t*.03+i)*.05,Math.sin(t*.83+i)*.018);o.updateMatrix();for(const m of AY)m.setMatrixAt(i,o.matrix)}for(const m of AY)m.instanceMatrix.needsUpdate=true}})();
+/* 青海コンテナふ頭(青海の西岸、南北約1570m・5バース)に、②では自動化した港として停泊中のコンテナ船とガントリークレーン。
+   クレーンの揚程約49.6m・アウトリーチ約43.4m(青海A0の公共ターミナル)。脚の間隔・A形の高さ・船の大きさは推定。岸壁の線は航空写真から */
+const cport=item({p:2,y:2099,sub:1,name:'コンテナ港',fact:'想像'});
+(()=>{let sd=90211;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const Ux=.5357,Uz=.8444,Nx=-.8444,Nz=.5357,QX=-12.7,QZ=1650,E=s=>s<900?-6:-6-(s-900)*.03,TH=Math.atan2(-.5357,-.8444);
+ const W=(s,q)=>[QX+Ux*s+Nx*q,QZ+Uz*s+Nz*q],gy=(x,z)=>Math.max(3,groundY(x,z));
+ const PT=[],P=[];// PT: 静的な部品 [geometry,color,発光]
+ const add=(g,c,e=0,m=null)=>{g=g.index?g.toNonIndexed():g;if(m)g.applyMatrix4(m);PT.push([g,c,e])};
+ const bx=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
+ const up=V(0,1,0),ux=V(1,0,0),bm=(a,b,w,h=w)=>{const A=V(...a),B=V(...b),L=A.distanceTo(B),m=new T.Matrix4(),d=B.clone().sub(A).normalize();m.lookAt(A,B,Math.abs(d.y)>.95?ux:up);m.setPosition(A.clone().add(B).multiplyScalar(.5));return new T.BoxGeometry(w,h,L).applyMatrix4(m)};
+ const band=(a,b,w,n,c1,c2,M)=>{for(let i=0;i<n;i++){const f0=i/n,f1=(i+1)/n,l=(f,k)=>a[k]+(b[k]-a[k])*f;add(bm([l(f0,0),l(f0,1),l(f0,2)],[l(f1,0),l(f1,1),l(f1,2)],w),i%2?c2:c1,0,M)}};
+ const WH='#dfe3e6',RD='#d04a2e',WT='#f3f3f1';
+ // ---- クレーン本体(ローカル: xは海側、zは岸壁ぞい、原点は海側レールの上)
+ const crane=(M,raised)=>{for(const x of[0,-30]){add(bx(2.6,2.4,22,x,1.2,0),'#6f7479',0,M);for(const z of[-8.5,8.5])add(bx(1.8,50,1.8,x,26,z),WH,0,M);add(bx(1.8,1.8,18.8,x,52,0),WH,0,M)}
+  for(const z of[-8.5,8.5]){add(bm([0,13,z],[-30,13,z],1.2,1.4),WH,0,M);add(bm([0,14,z],[-30,50.5,z],.8),WH,0,M)}
+  for(const z of[-4.2,4.2])add(bx(48,3,1.6,-22,53,z),WH,0,M);for(const x of[-44,-30,-15,0])add(bx(1,1,8.4,x,51.8,0),WH,0,M);
+  add(bx(10,4.6,11,-39,56.8,0),'#e9ebe9',0,M);add(bx(10.2,.4,11.2,-39,59.3,0),'#9aa1a6',0,M);
+  for(const z of[-1,1]){band([0,54.5,8.5*z],[-6,80,3.2*z],1.2,7,RD,WT,M);band([-30,54.5,8.5*z],[-6,80,3.2*z],1.2,7,RD,WT,M)}
+  add(bx(1.4,1.4,7.8,-6,80,0),RD,0,M);
+  if(!raised){for(const z of[-4.2,4.2]){add(bx(37,3,1.6,20.5,53,z),WH,0,M);band([39,53,z],[47,53,z],1.7,2,RD,WT,M);
+    for(const x of[22,45])add(bm([-6,80,z*.76],[x,54.5,z],.45),'#bfc4c8',0,M);add(bm([-6,80,z*.76],[-44,54.5,z],.45),'#bfc4c8',0,M)}
+   for(const x of[10,25,40,46.6])add(bx(1,1,8.4,x,51.8,0),WH,0,M)}
+  else{const a=1.36,tx=2+45*Math.cos(a),ty=53+45*Math.sin(a);for(const z of[-4.2,4.2]){band([2,53,z],[tx,ty,z],1.6,6,WH,WH,M);band([2+30*Math.cos(a),53+30*Math.sin(a),z],[tx,ty,z],1.7,3,RD,WT,M);add(bm([-6,80,z*.76],[tx-.6,ty-1,z],.4),'#bfc4c8',0,M)}
+   add(bx(1.2,1.2,8.4,tx,ty,0),RD,0,M)}};
+ const CR=[[560,1],[620,1],[760,1],[900.8,0],[964.8,0],[1028.8,0],[1240,1],[1300,1]],CF=[];
+ const o=new T.Object3D();
+ for(const[s,r]of CR){const q=E(s)-3,[x,z]=W(s,q),g=gy(x,z);o.position.set(x,g,z);o.rotation.set(0,TH,0);o.updateMatrix();const M=o.matrix.clone();crane(M,r);CF.push({s,q,g,M,r})}
+ // ---- 停泊中のコンテナ船(全長約300m・幅約40m・甲板の上に最大6段、推定)。ローカル: zが船首、xが海側
+ const SS=1000,SQ=E(SS)+23,[sx,sz]=W(SS,SQ),SR=TH+.03;o.position.set(sx,0,sz);o.rotation.set(0,SR,0);o.updateMatrix();const SM=o.matrix.clone();
+ const B=20,bow=t=>[(1-t)*(1-t)*B+2*t*(1-t)*B,(1-t)*(1-t)*-95+2*t*(1-t)*-140+t*t*-150];
+ const hw=z=>{if(z<=95)return B;for(let i=0;i<=60;i++){const[xx,yy]=bow(i/60);if(-yy>=z)return xx}return 0};
+ const sh=new T.Shape();sh.moveTo(-B*.94,150);sh.lineTo(B*.94,150);sh.lineTo(B,138);sh.lineTo(B,-95);sh.quadraticCurveTo(B,-140,0,-150);sh.quadraticCurveTo(-B,-140,-B,-95);sh.lineTo(-B,138);sh.lineTo(-B*.94,150);
+ const hull=(d,y,k=1)=>new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:10}).rotateX(-PI/2).scale(k,1,k).translate(0,y,0);
+ add(hull(3.8,-3),'#7d2a24',0,SM);add(hull(9.2,.8),'#24364a',0,SM);add(hull(.12,10,.985),'#5d655f',0,SM);
+ {const fs=new T.Shape(),pts=[];for(let i=0;i<=12;i++){const[xx,yy]=bow(.35+.65*i/12);pts.push([xx,yy])}fs.moveTo(-pts[0][0],pts[0][1]);for(const[xx,yy]of pts.slice().reverse())fs.lineTo(-xx,yy);for(const[xx,yy]of pts)fs.lineTo(xx,yy);
+  add(new T.ExtrudeGeometry(fs,{depth:4,bevelEnabled:false}).rotateX(-PI/2).translate(0,10,0),'#24364a',0,SM)}
+ // 船橋と居住区・煙突・マスト
+ add(bx(28,30,14,0,25,-66),'#eceeed',0,SM);add(bx(41,3.2,6,0,41.6,-65),'#eceeed',0,SM);add(bx(40.8,1.5,.1,0,41.8,-61.97),'#2b3237',1,SM);
+ for(let k=0;k<10;k++)for(let i=-5;i<=5;i++){const lit=R()<.45?.4+.6*R():0;add(bx(1.2,1.1,.12,i*2.4,12.6+k*2.8,-58.96),'#2b3237',lit,SM)}
+ for(const sx2 of[-14.03,14.03])for(let k=0;k<10;k++)for(let i=0;i<4;i++){const lit=R()<.35?.4+.6*R():0;add(bx(.12,1.1,1.2,sx2,12.6+k*2.8,-61+i*-3),'#2b3237',lit,SM)}
+ add(bx(10,38,8,0,29,-80),'#24364a',0,SM);add(bx(10.1,4,8.1,0,40,-80),'#c9cdd1',0,SM);add(bx(10.2,2,8.2,0,47.2,-80),'#1b1d1f',0,SM);
+ add(bx(.6,18,.6,0,23,136),WT,0,SM);add(bx(.5,8,.5,0,47,-65),WT,0,SM);add(bx(5,.3,.3,0,49,-65),WT,0,SM);
+ // ハッチの蓋と、甲板のコンテナ(40フィート、幅2.44m・高さ2.59m)。外側の列とへさき側は低め、ところどころ空き
+ const CC=['#2c5f8f','#3f7c4b','#b8503a','#c45a2a','#8c2f63','#c2ae7d','#7c8287','#d9dadb','#284a7a','#9b3b33','#5e6b74','#c9822f','#2c5f8f','#8c2f63'];
+ const BZ=[];for(let k=0;k<14;k++)BZ.push(112-12.8*k);BZ.push(-92,-104.8,-117.6);const HS={};
+ for(const bz of BZ){const hwz=Math.min(hw(bz+6.2),hw(bz-6.2));add(bx(Math.min(37.6,hwz*2-1.6),.8,12.4,0,10.4,bz),'#4f5a55',0,SM);
+  const base=bz>90?3:bz<-80?4:5+(R()<.4?1:0);
+  for(let r=0;r<16;r++){const xr=-18.75+2.5*r;if(Math.abs(xr)+1.25>hwz-.4)continue;let n=base-((r==0||r==15)?1+(R()<.5?1:0):0)-(R()<.15?2:0);if(R()<.06)n=0;n=Math.max(0,Math.min(6,n));HS[bz+'_'+r]=n;
+   for(let k=0;k<n;k++)add(bx(2.4,2.55,12.1,xr,10.8+1.3+k*2.6,bz),CC[(R()*CC.length)|0],0,SM)}}
+ // 係留ロープ(船首・船尾・スプリング)
+ for(const[a,b]of[[138,168],[118,96],[-128,-160],[-100,-76]]){const la=new T.Vector3(-19.4,10.6,a).applyMatrix4(SM),lb=new T.Vector3(-24.5,0,b).applyMatrix4(SM);lb.y=gy(lb.x,lb.z)+.4;
+  const g=bm([la.x,la.y,la.z],[lb.x,lb.y,lb.z],.28);add(g,'#d8d2c0',0)}
+ // ---- まとめて1つのメッシュ(夜は窓が灯る)
+ const geo=mergeC(PT.map(([g,c])=>[g,c]));{let n=0;const ae=new Float32Array(geo.attributes.position.count);for(const[g,,e]of PT){const k=g.attributes.position.count;if(e)ae.fill(e,n,n+k);n+=k}geo.setAttribute('aE',new T.BufferAttribute(ae,1))}
+ const sm=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.25});
+ sm.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aE;varying float vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=aE;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;varying float vE;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.82,.58)*vE*.9*uNight;')};sm.customProgramCacheKey=()=>'cport';
+ const st=new T.Mesh(geo,sm);st.castShadow=st.receiveShadow=true;st.frustumCulled=false;cport.g.add(st);
+ // ---- 動く部分: トロリー・運転室・ワイヤー・スプレッダー・コンテナ・自動運転の台車(AGV)。3基ぶんを1回で描く
+ const MP=[];const mp=(g,c,k)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count;g.setAttribute('aPt',new T.BufferAttribute(new Float32Array(n).fill(k),1));MP.push([g,c])};
+ mp(bx(6,2.6,8,0,49.8,0),'#c9cdd1',0);mp(bx(3,2.6,2.6,1.5,47.2,3.6),'#3a4248',0);mp(bx(3.05,.9,2.65,1.5,47.4,3.6),'#9fb3c0',0);
+ for(const z of[-2.4,2.4])mp(bx(.22,1,.22,0,-.5,z),'#4a4e52',1);mp(bx(2.5,.8,12.3,0,0,0),'#e2b62a',2);mp(bx(2.44,2.59,12.19,0,0,0),'#ffffff',3);
+ mp(bx(3.1,1.4,15,0,0,0),'#5a5f63',4);mp(bx(3.15,.25,15.05,0,.6,0),'#d9b22e',4);
+ const mg=mergeC(MP),NW=3,iS=new T.InstancedBufferAttribute(new Float32Array(NW*4),4),iC=new T.InstancedBufferAttribute(new Float32Array(NW*3).fill(1),3);
+ mg.setAttribute('iS',iS);mg.setAttribute('iC',iC);mg.setAttribute('iL',new T.InstancedBufferAttribute(new Float32Array([-10,-15,-20]),1));
+ const mm=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.25});
+ mm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aPt,iL;attribute vec4 iS;attribute vec3 iC;')
+  .replace('#include <color_vertex>','#include <color_vertex>\nif(aPt>2.5&&aPt<3.5)vColor.rgb=iC;')
+  .replace('#include <begin_vertex>',`#include <begin_vertex>
+  if(aPt<.5)transformed.x+=iS.x;
+  else if(aPt<1.5){transformed.x+=iS.x;transformed.y=48.5+transformed.y*(48.5-iS.y-.4);}
+  else if(aPt<2.5){transformed+=vec3(iS.x,iS.y,0.);}
+  else if(aPt<3.5){if(iS.z<.5)transformed+=vec3(iS.x,iS.y-1.7,0.);else if(iS.z<1.5)transformed+=vec3(iL,2.7,iS.w);else transformed*=0.;}
+  else{if(iS.w>9000.)transformed*=0.;else transformed+=vec3(iL,.7,iS.w);}`)};mm.customProgramCacheKey=()=>'cportM';
+ const mv=new T.InstancedMesh(mg,mm,NW);mv.frustumCulled=false;cport.g.add(mv);
+ const WK=CF.filter(c=>!c.r);WK.forEach((c,i)=>mv.setMatrixAt(i,c.M));mv.instanceMatrix.needsUpdate=true;
+ // 各クレーンの真下の船の列(海側レールからの距離)と、そこに積まれた段数
+ for(const c of WK){const bz=SS-c.s,key=BZ.reduce((a,b)=>Math.abs(b-bz)<Math.abs(a-bz)?b:a);c.rows=[];for(let r=0;r<16;r++){const n=HS[key+'_'+r];if(n>0)c.rows.push([SQ-.03*(c.s-SS)-18.75+2.5*r-c.q,10.8+n*2.6+.4-c.g])}}
+ // ---- 灯り: クレーン上の赤い航空障害灯(街と同じく一斉に点滅)と、夜の白い投光器
+ const RP=[],WP=[],LP=[],tw=(M,x,y,z)=>{const v=V(x,y,z).applyMatrix4(M);return[v.x,v.y,v.z]};
+ for(const c of CF){RP.push(tw(c.M,-6,81.2,0));if(c.r){const a=1.36;RP.push(tw(c.M,2+45*Math.cos(a),54.5+45*Math.sin(a),0))}
+  if(!c.r)for(const x of[8,22,36,44,-40])WP.push([...tw(c.M,x,50.9,0),1]);else WP.push([...tw(c.M,-15,50.9,0),.55]);WP.push([...tw(c.M,-30,40,9.4),.6]);LP.push(c)}
+ for(const[x,y,z]of[[0,32.5,136],[0,24,-150],[0,50,-65]])WP.push([...tw(SM,x,y,z),.7]);
+ const pts=(A,col,blink,K,mx,br)=>{const p=new Float32Array(A.length*3),w=new Float32Array(A.length);A.forEach((a,i)=>{p.set(a.slice(0,3),i*3);w[i]=a[3]??1});const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('aW',new T.BufferAttribute(w,1));
+  const m=new T.Points(g,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:`attribute float aW;uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=aW*${blink?'smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph))':'1.'};gl_PointSize=clamp(${K}./-mv.z,1.5,${mx}.);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(${br});gl_FragColor=vec4(vec3(${col})*a,1.);}`}));m.frustumCulled=false;cport.g.add(m)};
+ pts(RP,'1.,.1,.06',1,2600,10,'.25+uN*1.1');pts(WP,'1.,.9,.75',0,1800,7,'uN*.85');
+ // 夜は岸壁の上がクレーンの投光器でほんのり明るい
+ const pl=new T.InstancedMesh(new T.PlaneGeometry(46,40).rotateX(-PI/2),glow(0xffe2b8,.32),LP.length);pl.material.map=dotTex;NIGHT.push([pl,.32*.75]);
+ LP.forEach((c,i)=>{o.position.copy(V(-12,.15,0).applyMatrix4(c.M));o.rotation.set(0,TH,0);o.scale.setScalar(c.r?.7:1);o.updateMatrix();pl.setMatrixAt(i,o.matrix)});pl.frustumCulled=false;cport.g.add(pl);
+ // ---- 荷役の動き(1回約110秒): 船の列の上へ→降ろしてつかむ→上げる→岸壁へ→AGVに載せる→AGVが運び去る(3基で別の車線)
+ const CCl=CC.map(c=>C(c)),ez=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},lin=(a,b,f)=>a+(b-a)*ez(f),TOP=46,AGT=1.4+2.59+.4,CY=110;
+ cport.tick=t=>{WK.forEach((c,i)=>{const tt=t+i*37.3,k=Math.floor(tt/CY),u=tt-k*CY,h=Math.abs(Math.sin(k*12.9898+i*78.233)*43758.5453)%1,[xr,yr]=c.rows[(h*c.rows.length)|0]||[20,20];
+   const LX=[-10,-15,-20][i];let x=LX,y=TOP,m=2,a=9999;
+   if(u<14)x=lin(LX,xr,u/14);else if(u<30){x=xr;y=lin(TOP,yr,(u-14)/16)}else if(u<34){x=xr;y=yr;m=u>32?0:2}else if(u<50){x=xr;y=lin(yr,TOP,(u-34)/16);m=0}
+   else if(u<64){x=lin(xr,LX,(u-50)/14);m=0}else if(u<80){y=lin(TOP,AGT,(u-64)/16);m=0}else if(u<98){y=u<82?AGT:lin(AGT,TOP,(u-82)/16);m=1}else m=u<104?1:2;
+   if(u>=40&&u<104)a=u<60?lin(-110,0,(u-40)/20):u<84?0:lin(0,110,(u-84)/20);if(m==1&&a>9000)m=2;
+   iS.setXYZW(i,x,y,m,a);const cc=CCl[(h*97|0)%CC.length];iC.setXYZ(i,cc.r,cc.g,cc.b)});iS.needsUpdate=iC.needsUpdate=true}})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
