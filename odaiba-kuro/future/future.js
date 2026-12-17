@@ -2309,6 +2309,23 @@ const vport=item({p:2,y:2099,sub:1,name:'屋上の発着場',fact:'想像'});vpo
    const near=fl&&alt<40?1-alt/40:0,pd=(u<110)?(u<50?A:B):(u<170?B:A);o.position.set(pd.x,pd.y+.12,pd.z);o.rotation.set(0,0,0);o.scale.set(18*near+.001,1,18*near+.001);o.updateMatrix();gl2.setMatrixAt(2+i,o.matrix)}
   body.instanceMatrix.needsUpdate=fans.instanceMatrix.needsUpdate=gl2.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=lg.attributes.color.needsUpdate=true};
  vport.PD=PD})();
+/* v142: お台場海浜公園の浜の後ろの遊歩道と、デックス前〜潮風公園の護岸ぞいの遊歩道に街灯(約27mごと、高さ約4.5mの細い柱、電球色)。
+   位置は都の航空写真(2023年春)で砂浜の陸側の縁と護岸の線を読み取り、護岸からは約7m陸側。柱の形・色は想像 */
+const plamp=item({p:2,y:2099,sub:1,name:'水辺の街灯',fact:'想像'});
+(()=>{const A=[-80,-543,-58,-526,-41,-507,-25,-485,-8,-464,9,-443,26,-422,42,-400,58,-379,74,-357,90,-335,105,-313,120,-291,135,-268,147,-245,151,-219,148,-193,140,-168,127,-146,107,-128,87,-110,67,-92,46,-75,24,-60,2,-45,-22,-32,-46,-20,-70,-8,-94,5,-117,18,-141,31,-183,60,-199,84,-220,103,-244,115,-267,128,-290,143,-309,163,-333,179,-360,191,-388,190,-438,202,-444,230,-462,249,-480,269,-498,290,-527,295,-549,311,-572,326,-596,338],n=A.length/2,o=new T.Object3D();
+ const pg=mergeC([[new T.CylinderGeometry(.06,.09,4.5,6).translate(0,2.25,0),'#3b4045'],[new T.BoxGeometry(.5,.12,.22).translate(.18,4.5,0),'#2f3438'],[new T.CylinderGeometry(.16,.16,.3,6).translate(0,.15,0),'#3b4045']]);
+ const pm=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.6});pm.customProgramCacheKey=()=>'plamp';
+ const poles=new T.InstancedMesh(pg,pm,n),pool=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),glow(0xffd9a6,.34),n);pool.material.map=dotTex;NIGHT.push([pool,.34*.75]);
+ const lp=new Float32Array(n*3);
+ for(let i=0;i<n;i++){const x=A[i*2],z=A[i*2+1],y=groundY(x,z),j=Math.min(n-1,i+1),k=Math.max(0,i-1),a=Math.atan2(A[j*2+1]-A[k*2+1],A[j*2]-A[k*2]);
+  o.position.set(x,y,z);o.rotation.set(0,-a+PI/2,0);o.scale.set(1,1,1);o.updateMatrix();poles.setMatrixAt(i,o.matrix);
+  const hx=x+Math.cos(-a+PI/2)*.3,hz=z-Math.sin(-a+PI/2)*.3;lp.set([hx,y+4.38,hz],i*3);
+  o.position.set(x,y+.12,z);o.rotation.set(0,0,0);o.scale.set(16,1,16);o.updateMatrix();pool.setMatrixAt(i,o.matrix)}
+ poles.frustumCulled=pool.frustumCulled=false;poles.castShadow=true;plamp.g.add(poles);plamp.g.add(pool);
+ const lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));
+ const pt=new T.Points(lg,new T.ShaderMaterial({uniforms:{uN:U.night,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:'void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(900./-mv.z,1.2,6.);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform sampler2D uS;uniform float uN;void main(){float a=texture2D(uS,gl_PointCoord).a*uN*.95;gl_FragColor=vec4(vec3(1.,.82,.6)*a,1.);}'}));pt.frustumCulled=false;plamp.g.add(pt)})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
