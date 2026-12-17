@@ -1,25 +1,25 @@
 {
- "updated_at_epoch": 1797456529,
+ "updated_at_epoch": 1797481692,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.16,
-  "load5": 0.25,
-  "load15": 0.24,
+  "load1": 0.98,
+  "load5": 0.57,
+  "load15": 0.34,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7569,
-   "available_mb": 429,
-   "used_pct": 95
+   "used_mb": 6782,
+   "available_mb": 1216,
+   "used_pct": 85
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 58.6,
-   "free_gb": 102.0,
-   "used_pct": 36
+   "used_gb": 59.2,
+   "free_gb": 101.4,
+   "used_pct": 37
   },
-  "boot_epoch": 1797455758,
+  "boot_epoch": 1797480922,
   "uptime_hours": 0.2
  },
  "tools": {
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-16T13:28:19+09:00"
+  "ai_usage_updated_at": "2026-12-17T06:27:03+09:00"
  },
  "jobs": {
   "jobs": [
@@ -54,7 +54,7 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1797395249,
+    "last_run_epoch": 1797481618,
     "last_status": "running"
    },
    {
@@ -64,14 +64,6 @@
     "group": "基盤",
     "last_run_epoch": 1797418346,
     "last_status": "succeeded"
-   },
-   {
-    "id": "amazon-manga-challenge-day2-20261217",
-    "title": "Amazonマンガ毎日チャレンジ 2日目リマインド",
-    "schedule": "2026-12-17 09:58（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "amazon-manga-challenge-day3-20261218",
@@ -138,6 +130,14 @@
     "last_status": "succeeded"
    },
    {
+    "id": "best-articles-28-daily",
+    "title": "最高の記事28選 1日1本ダイジェスト",
+    "schedule": "毎日 08:50",
+    "group": "暮らし",
+    "last_run_epoch": 1797465026,
+    "last_status": "failed"
+   },
+   {
     "id": "chat-log-drive-nightly",
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
@@ -154,6 +154,14 @@
     "last_status": "succeeded"
    },
    {
+    "id": "cyber-aquarium-firmware-20261221",
+    "title": "サイバー水槽 ファームウェアと書き込みページ準備",
+    "schedule": "2026-12-21 09:58（1回）",
+    "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "daft-punk-lego-watch",
     "title": "ダフトパンク LEGO オンライン監視",
     "schedule": "毎週月曜 09:44",
@@ -166,7 +174,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1797374323,
+    "last_run_epoch": 1797460694,
     "last_status": "succeeded"
    },
    {
@@ -242,14 +250,6 @@
     "last_status": null
    },
    {
-    "id": "hyogaki-already-running-post-20261217",
-    "title": "「その仕組み、うちはもう回してる」ポスト（12/17）",
-    "schedule": "2026-12-17 11:00（1回）",
-    "group": "note",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "hyogaki-influencer-daily",
     "title": "氷河期おじさん 実数ポスト（IG/Threads・20時）",
     "schedule": "毎日 20:00",
@@ -278,7 +278,7 @@
     "title": "行きたいマップ 新着候補の通知",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797378626,
+    "last_run_epoch": 1797465026,
     "last_status": "succeeded"
    },
    {
@@ -294,14 +294,6 @@
     "title": "Kindleまとめ買い第2週の候補確認",
     "schedule": "2026-12-18 09:58（1回）",
     "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "kumamoto-post-link-20261217",
-    "title": "熊本ポストにnoteリンク追加",
-    "schedule": "2026-12-17 11:30（1回）",
-    "group": "note",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -326,7 +318,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797374677,
+    "last_run_epoch": 1797461077,
     "last_status": "succeeded"
    },
    {
@@ -382,7 +374,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797375029,
+    "last_run_epoch": 1797461428,
     "last_status": "succeeded"
    },
    {
@@ -390,8 +382,16 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1797378286,
+    "last_run_epoch": 1797464670,
     "last_status": "succeeded"
+   },
+   {
+    "id": "muu-video-reaction-check-20261218",
+    "title": "ムーちゃん動画 初回反応チェック（24時間後）",
+    "schedule": "2026-12-18 11:07（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "no-buses-ticket-issue-20261226",
@@ -406,7 +406,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797385460,
+    "last_run_epoch": 1797471860,
     "last_status": "succeeded"
    },
    {
@@ -510,7 +510,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797374677,
+    "last_run_epoch": 1797461077,
     "last_status": "succeeded"
    },
    {
@@ -574,7 +574,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797382698,
+    "last_run_epoch": 1797469098,
     "last_status": "succeeded"
    },
    {
@@ -590,7 +590,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1797386839,
+    "last_run_epoch": 1797473239,
     "last_status": "succeeded"
    },
    {
@@ -654,7 +654,7 @@
     "title": "運行管理者試験（令和8年度第2回）案内チェック",
     "schedule": "毎週月曜・木曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1797209078,
+    "last_run_epoch": 1797468278,
     "last_status": "succeeded"
    },
    {
@@ -670,7 +670,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797371847,
+    "last_run_epoch": 1797458208,
     "last_status": "succeeded"
    },
    {
@@ -686,11 +686,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1797376201,
+    "last_run_epoch": 1797462601,
     "last_status": "succeeded"
    }
   ],
   "count": 82,
-  "snapshot_epoch": 1797456512
+  "snapshot_epoch": 1797481690
  }
 }

@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-17T06:27:03+09:00",
- "updated_label": "12/17 06:27",
+ "updated_at": "2026-12-17T13:27:07+09:00",
+ "updated_label": "12/17 13:27",
  "services": [
   {
    "id": "codex",
@@ -19,7 +19,7 @@
    "id": "claude_code",
    "name": "クロちゃん",
    "window_label": "週間",
-   "remaining_pct": 48,
+   "remaining_pct": 40,
    "reset_epoch": 1797541200,
    "reset_label": "12/18 06:00",
    "tickets": [],

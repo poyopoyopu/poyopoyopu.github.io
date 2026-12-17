@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-17T06:27:08+09:00",
- "updated_label": "12/17 06:27",
+ "updated_at": "2026-12-17T13:27:09+09:00",
+ "updated_label": "12/17 13:27",
  "date": "2026-12-17",
  "date_label": "12/17（木）",
  "shift": {
@@ -51,10 +51,10 @@
   ]
  },
  "weather": {
-  "text": "くもり朝から昼過ぎ雨後晴れ",
-  "tmax": 7,
+  "text": "雨夕方からくもり後晴れ",
+  "tmax": 8,
   "tmin": 6,
-  "pop": 80,
+  "pop": 60,
   "advice": "厚手のコート（傘を忘れずに）"
  },
  "plans": [],
@@ -63,7 +63,12 @@
   "date": "2026-12-18",
   "date_label": "12/18（金）",
   "route": {
-   "kind": "none"
+   "kind": "run",
+   "code": "?",
+   "name": "",
+   "time": "17:00–21:00",
+   "shuttle": false,
+   "note": "アトラス特別便は運休"
   },
   "venues": {
    "venues": [
@@ -90,7 +95,7 @@
   "weather": {
    "text": "晴れ",
    "tmax": 16,
-   "tmin": 7,
+   "tmin": 6,
    "pop": 0,
    "advice": "長袖＋薄手の上着（朝晩は冷える）"
   },
