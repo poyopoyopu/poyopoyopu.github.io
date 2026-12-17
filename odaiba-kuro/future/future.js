@@ -1967,6 +1967,28 @@ const wtaxi=item({p:2,y:2040,name:'水上タクシーの駅',fact:'日の出ふ�
    o.hm.rotation.z=(v>0?.02*(1-lift):0);
    const wl=v<=0?0:(lift>.5?10+8*lift:12+v*6),ww=v<=0?0:(lift>.5?3:4+v*1.4);o.ws.scale.set(Math.max(wl,.01),1,Math.max(ww,.01));o.ws.position.y=.15-(-.75+1.25*lift);o.ws.visible=v>0}};
 })();
+/* v135: 水上タクシーの駅のまわりのユリカモメ(東京都の鳥、冬に東京湾へ来る)。全長約40cm・白い体に赤いくちばし(サントリーの愛鳥活動 野鳥図鑑)、背と翼は淡い灰色で翼の先が黒い(キヤノン バードブランチの写真)。
+   翼を広げて約90cm(推定)。半分は駅のまわりをゆっくり旋回(時速約30km、推定)し、曲がるときは内側へ傾く。残りは水面に浮かんで波にゆれる。全部で1回の描きにまとめる */
+(()=>{const gr=(s=>()=>(s=s*16807%2147483647)/2147483647)(40417),grr=(a,b)=>a+(b-a)*gr();const NF=MOB?14:22,NS=MOB?8:14,N=NF+NS;
+ const W=(x0,x1,c0,c1)=>{const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute([x0,0,.06,x1,0,-.02,x0,0,-.1],3));gg.computeVertexNormals();return[gg,c0]};
+ const P=[[new T.SphereGeometry(1,8,6).scale(.055,.05,.2),'#f4f6f7'],[new T.SphereGeometry(.045,8,6).translate(0,.035,.18),'#f6f7f8'],[new T.ConeGeometry(.012,.05,5).rotateX(PI/2).translate(0,.03,.245),'#c8342c'],
+  [new T.ConeGeometry(.03,.09,4).rotateX(-PI/2).scale(1.4,.35,1).translate(0,.005,-.22),'#e8ebed'],[new T.SphereGeometry(.012,5,4).translate(.03,.05,.19),'#3a3d40'],[new T.SphereGeometry(.012,5,4).translate(-.03,.05,.19),'#3a3d40']];
+ for(const sg of[1,-1]){P.push(W(sg*.04,sg*.32,'#c9d0d6'),W(sg*.3,sg*.46,'#2a2d31'))}
+ const geo=mergeC(P.map(([gg,c])=>{const q=gg.index?gg.toNonIndexed():gg;q.deleteAttribute('uv');return[q,c]}));
+ const aF=new Float32Array(N);for(let i=0;i<NF;i++)aF[i]=1;geo.setAttribute('aF',new T.InstancedBufferAttribute(aF,1));
+ const mt=new T.MeshStandardMaterial({vertexColors:true,roughness:.75,side:T.DoubleSide});mt.customProgramCacheKey=()=>'gull';
+ mt.onBeforeCompile=sh=>{sh.uniforms.uTime=U.time;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aF;uniform float uTime;')
+  .replace('#include <begin_vertex>',`#include <begin_vertex>
+  {float ph=float(gl_InstanceID)*1.7;float gl=smoothstep(-.2,.4,sin(uTime*.35+ph*1.7));
+   float ax=abs(position.x),w=max(ax-.045,0.);float fl=sin(uTime*16.+ph)*(1.-gl)+.18*gl;transformed.y+=aF*w*fl*.9-aF*w*w*.6;transformed.x*=1.-aF*.12*abs(fl)*step(.045,ax);}`)};
+ const im=new T.InstancedMesh(geo,mt,N);im.frustumCulled=false;wtaxi.g.add(im);
+ const GL=[];for(let i=0;i<N;i++){const fly=i<NF,r=fly?grr(25,110):grr(18,70),a=gr()*PI*2;GL.push({fly,r,a,h:fly?grr(6,32):0,w:(gr()<.5?1:-1)*(8.3/r)*grr(.85,1.15),ph:gr()*10,cx:WTS.x+grr(-30,30),cz:WTS.z+grr(-30,30),yaw:gr()*PI*2})}
+ const o=new T.Object3D(),sc=1;
+ const tk0=wtaxi.tick;wtaxi.tick=t=>{if(tk0)tk0(t);for(let i=0;i<N;i++){const b=GL[i];
+   if(b.fly){const a=b.a+b.w*t,r=b.r*(1+.12*Math.sin(t*.07+b.ph));o.position.set(b.cx+Math.cos(a)*r,b.h+3*Math.sin(t*.23+b.ph),b.cz+Math.sin(a)*r);
+    o.rotation.set(0,0,0);o.rotation.y=-a+(b.w>0?0:PI);const v=Math.abs(b.w)*r;o.rotateZ(Math.sign(b.w)*Math.min(.44,Math.atan(v*v/(9.8*r))));o.rotateX(-.05)}
+   else{o.position.set(b.cx+Math.cos(b.a)*b.r+Math.sin(t*.03+b.ph)*2,.06+Math.sin(t*1.3+b.ph)*.05,b.cz+Math.sin(b.a)*b.r);o.rotation.set(Math.sin(t*1.1+b.ph)*.05,b.yaw+Math.sin(t*.05+b.ph)*.4,Math.sin(t*1.3+b.ph*2)*.06)}
+   o.scale.setScalar(sc);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.instanceMatrix.needsUpdate=true}})();
 
 // v107→v108: ドローンショーの台船(②・想像)。台場の島の西の海に浮かぶ大きな台船から、夜に約3000機のドローンが空に絵を描く。
 // お台場では東京アクアシンフォニーと組んだドローンショーが800〜1000機ほどで行われている(実在)。世界では数千機の大きなショーもある。それを毎晩の定番にした想像。
