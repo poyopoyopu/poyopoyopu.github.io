@@ -351,6 +351,22 @@ const lroad=item({p:2,y:2055,name:'光の道',fact:'夜、ゆりかもめの高�
   const c=new T.CatmullRomCurve3(P),l1=new T.Mesh(new T.TubeGeometry(c,n,.14,4,false),glow(0x8fe0ff,.85)),l2=new T.Mesh(new T.TubeGeometry(c,n,.7,4,false),glow(0x62d8ff,.12));lroad.g.add(l1,l2);NIGHT.push([l1,.85*.75],[l2,.12*.75])}})();
 // v96: 輪の都市と合体させて、有明の南東、防波堤の内側の角へ(中防北水路・北の水路のブイの列・中央防波堤の岸壁の前をよけた位置、航空写真と東京都港湾局の東側水域の資料で確かめた。位置は推定)
 const FD={x:3400,z:770};
+/* v116: 水ぎわの白い泡。本物の岸壁や浮き桟橋のまわりと同じく、水に接するところに細い泡の筋と、とぎれとぎれの白い波立ちがゆっくり寄せては引く。
+   夜は街の灯りが当たる分だけ淡く見える。遠くでは細かい模様をならして、ちらつかないようにする */
+function foamRing(g,x,z,rc,w,dir,a0,al){const r0=dir>0?rc:rc-w,r1=dir>0?rc+w:rc;const seg=Math.min(360,Math.max(48,Math.round((al||PI*2)*rc/4)));
+ const ge=new T.RingGeometry(r0,r1,seg,2,a0||0,al||PI*2).rotateX(PI/2);
+ const m=new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,side:T.DoubleSide});m.customProgramCacheKey=()=>'foam';
+ m.onBeforeCompile=s=>{s.uniforms.uT=U.time;s.uniforms.uNight=U.night;s.uniforms.uRW={value:new T.Vector3(rc,w,dir)};
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vFo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFo=vec2(length(position.xz),atan(position.z,position.x));');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vFo;uniform float uT,uNight;uniform vec3 uRW;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+1.),f.x),f.y);}')
+  .replace('#include <color_fragment>',`#include <color_fragment>
+  {float sA=vFo.y*uRW.x;float sw=(vFo.x-uRW.x)*uRW.z/uRW.y;sw-=.18*(.5+.5*sin(uT*.7+sA*.045))*smoothstep(0.,.3,sw);
+   float n=fn(vec2(sA*.32+uT*.15,sw*3.-uT*.25))*.65+fn(vec2(sA*1.1-uT*.2,sw*7.))*.35;
+   float edge=(1.-smoothstep(0.,.12,sw))*(.55+.45*n);float brk=pow(max(0.,1.-sw),1.6)*smoothstep(.42,.72,n);
+   float a=clamp(max(edge*.7,brk*.55),0.,1.)*step(0.,sw)*step(sw,1.);
+   float aa=clamp(max(fwidth(sw),fwidth(sA*.32))*2.-.3,0.,1.);a=mix(a,.12*(1.-step(1.,sw)),aa);
+   diffuseColor.rgb=vec3(.9,.95,.97)*mix(1.,.22,uNight);diffuseColor.a*=a;}`)};
+ const mh=new T.Mesh(ge,m);mh.position.set(x,.06,z);mh.renderOrder=2;g.add(mh);return mh}
 const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に浮かぶ、2つで1つの街(想像。船の通り道とふ頭の前をよけた位置で、場所は推定)。まん中は直径約410mの浮かぶ街で、細い骨組みのガラスのドームの中は遊園地(観覧車・ジェットコースター・メリーゴーラウンドなど)。上空を全長約250mのホログラムのくじらが泳ぐ。そのまわりを直径約780mの輪の街がぐるりと囲み、外側は段々の庭のテラス、内側の壁はひと続きの画面で映像作品が動く。輪の南が切れて船の出入口になり、有明とはガラスのチューブの橋で結ぶ。夜はドームの中と輪の段が暖かく灯る',lab:V(FD.x,205,FD.z),view:vw(FD.x,40,FD.z,-420,300,780)});
 (()=>{const g=fdome.g,X=FD.x,Z=FD.z,RL=178,WL=3.6,AC=.6;
  const cd=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);return Math.min(Math.abs(r-122),Math.abs(r*Math.sin(a-AC)))};// 水路までの距離(丸い水路と、まっすぐ横切る水路)
@@ -371,6 +387,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
  // 縁: 砂浜が海へ下りる。その下に白い浮き(輪の形)
  const bch=new T.Mesh(new T.CylinderGeometry(RL+1,RL+30,WL+1.6,120,1,true),new T.MeshStandardMaterial({color:C('#ddd0ae'),roughness:.95,side:T.DoubleSide}));bch.position.set(X,(WL+1.6)/2-1.4,Z);g.add(bch);
  const flo=new T.Mesh(new T.TorusGeometry(RL+30,3.2,10,120).rotateX(PI/2),new T.MeshStandardMaterial({color:C('#eef1f2'),roughness:.4}));flo.scale.y=.6;flo.position.set(X,-.6,Z);g.add(flo);
+ foamRing(g,X,Z,RL+33.1,2.6,1);// v116: 浮きのまわりの水ぎわの泡
  /* v101: 家のかわりに遊園地(想像)。水路でわけた4つの島に、観覧車・ジェットコースター・メリーゴーラウンド・落ちる塔・空中ブランコ。水路ぞいの道に屋台と電球の飾り。夜は乗り物が灯る */
  const lr=(s=>()=>(s=s*16807%2147483647)/2147483647)(20601),lrr=(a,b)=>a+(b-a)*lr();
  const DX=Math.cos(AC),DZ=Math.sin(AC),NX=-DZ,NZ=DX,at=(u,v)=>[u*DX+v*NX,u*DZ+v*NZ];// u=まっすぐな水路ぞい、v=水路から横へ
@@ -1254,6 +1271,7 @@ const ring=item({p:2,y:2072,sub:1,name:'海に浮かぶ輪の都市',fact:'有�
   vertexShader:`varying float vR;void main(){vR=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform float uN;varying float vR;void main(){float k=smoothstep(${(R0-70).toFixed(1)},${R0.toFixed(1)},vR);gl_FragColor=vec4(mix(vec3(.1,.45,.5),vec3(.55,.85,.8),k*k),(.05+.45*k*k)*(1.-uN*.6));}`}));
  sh.position.set(RC.x,.35,RC.z);g.add(sh);
+ foamRing(g,RC.x,RC.z,R+78.2,3,1,A0,A1-A0);foamRing(g,RC.x,RC.z,R0-.3,3,-1,A0,A1-A0);// v116: 外側の壁の足もとと、入り江の砂浜に寄せる泡
  // v96: まん中は浮かぶ街(縁の浮きは半径約208m)。輪の内側の遊歩道から浮かぶ街の砂浜へ、細い橋を3本(長さ約80m、まん中で約14mの高さ)
  for(let k=0;k<3;k++){const a=AC+PI+(k-1)*2.0;const p0=V(RC.x+Math.cos(a)*212,3.4,RC.z+Math.sin(a)*212),p1=V(RC.x+Math.cos(a)*(R0-2),2,RC.z+Math.sin(a)*(R0-2)),m=p0.clone().lerp(p1,.5);m.y=14;
   const c=new T.QuadraticBezierCurve3(p0,m,p1);g.add(new T.Mesh(new T.TubeGeometry(c,32,1.3,6),wm));g.add(new T.Mesh(new T.TubeGeometry(c,32,.25,3).translate(0,1.3,0),lm))}
@@ -1814,7 +1832,7 @@ const wtaxi=item({p:2,y:2040,name:'水上タクシーの駅',fact:'日の出ふ�
  const R=[[[-1140,-2215],[-1428,-2051],[-1500,-2010]],[[-1140,-2215],[-1246,-2398],[-1290,-2478]],[[-1140,-2215],[-866,-2274],[-690,-2293]],
   [[-1140,-2215],[-848,-1826],[-438,-1258],[-275,-870],[-209,-613],[-150,-440]]];
  // 駅: 浮かぶ丸い台、木の床、ガラスの待合室、太陽光の屋根、細い柱、船が着く指
- const st=new T.Group();st.position.set(WTS.x,0,WTS.z);g.add(st);
+ const st=new T.Group();st.position.set(WTS.x,0,WTS.z);g.add(st);foamRing(st,0,0,33.2,1.8,1);
  const dir=R.map(r=>Math.atan2(r[1][1]-r[0][1],r[1][0]-r[0][0]));
  const parts=[[new T.CylinderGeometry(32,33,2.2,56).translate(0,-.2,0),'#d9dde0'],[new T.CylinderGeometry(31.4,31.4,.3,56,1,false).translate(0,1.05,0),'#9a7a58'],
   [new T.CylinderGeometry(12.5,12.5,.35,40).translate(0,1.1,0),'#c9ced2'],[new T.CylinderGeometry(26.5,27.5,.7,56).translate(0,8.2,0),'#22384a'],
