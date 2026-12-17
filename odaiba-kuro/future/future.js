@@ -1507,7 +1507,7 @@ const swarm=item({p:2,y:2062,name:'空飛ぶクルマの群れ',fact:'高さ120�
   o.position.set(P.x-S.z*ox,P.y+oy,P.z+S.x*ox);o.lookAt(o.position.x+S.x,o.position.y+S.y,o.position.z+S.z);
   {c.getPointAt((u+.004)%1,R2);S2.subVectors(R2,Q).normalize();const sp=(.006-k*.0008)*LEN[k],ds=.002*LEN[k],dt=S.x*S2.z-S.z*S2.x;o.rotateZ(Math.max(-.44,Math.min(.44,Math.atan(sp*sp*dt/(9.8*ds)))))}o.updateMatrix();body.setMatrixAt(i,o.matrix);for(let f=0;f<4;f++){Mf.multiplyMatrices(o.matrix,FO[f]);fans.setMatrixAt(i*4+f,Mf)}
   const j=i*12;for(let q=0;q<4;q++){LV.fromArray(LO[q]).applyMatrix4(o.matrix);lp[j+q*3]=LV.x;lp[j+q*3+1]=LV.y;lp[j+q*3+2]=LV.z}const f=(t*.9+i*.137)%1,st=f<.05||(f>.12&&f<.17)?1:0;lc[j+9]=st;lc[j+10]=lc[j+11]=st*.12});
-  body.instanceMatrix.needsUpdate=true;fans.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true};swarm.L=L;swarm.lane=lane})();
+  body.instanceMatrix.needsUpdate=true;fans.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;lg.attributes.color.needsUpdate=true};swarm.L=L;swarm.lane=lane;swarm.bG=body.geometry;swarm.bM=bM;swarm.fG=fans.geometry;swarm.fM=fans.material})();
 // 光の輪: 空飛ぶクルマの空の道に浮かぶ細い輪のゲート。機体が通り抜けると輪の中に光の波紋。北の海の上に3つ連なり、台場と有明の上空に1つずつ
 (()=>{const L=swarm.L,lane=swarm.lane,SPD=k=>.006-k*.0008;
  const GS=[[0,.10,40],[0,.13,40],[0,.16,40],[3,.60,64],[1,.10,46]];
@@ -2240,6 +2240,75 @@ const cport=item({p:2,y:2099,sub:1,name:'コンテナ港',fact:'想像'});
    else if(u<64){x=lin(xr,LX,(u-50)/14);m=0}else if(u<80){y=lin(TOP,AGT,(u-64)/16);m=0}else if(u<98){y=u<82?AGT:lin(AGT,TOP,(u-82)/16);m=1}else m=u<104?1:2;
    if(u>=40&&u<104)a=u<60?lin(-110,0,(u-40)/20):u<84?0:lin(0,110,(u-84)/20);if(m==1&&a>9000)m=2;
    iS.setXYZW(i,x,y,m,a);const cc=CCl[(h*97|0)%CC.length];iC.setXYZ(i,cc.r,cc.g,cc.b)});iS.needsUpdate=iC.needsUpdate=true}})();
+/* v141: 超高層の屋上の空飛ぶクルマの発着場(バーティポート)2か所と、その間を行き来する2機(想像)。
+   印と灯りはオーストラリア航空安全局の発着場の手引き(欧州EASAの案にならう)どおり: 機体の大きさD(約10m)に対し、
+   離着陸の場所(FATO)は1.5D四方で縁に白い破線と白い灯(5m以内ごと)、接地の場所(TLOF)は縁が白い線で緑の灯(3m以内ごと)、
+   中に黄色の接地の輪、まん中は「H」ではない識別の印(青地に白いV)。屋上から約3m上げた鋼の甲板と、縁の落下防止ネット、吹き流し */
+const vport=item({p:2,y:2099,sub:1,name:'屋上の発着場',fact:'想像'});vport.noScale=true;
+(()=>{const RNv=D.rn||[],pick=b=>RNv.find(r=>r[0]===b);const PB=[pick(370),pick(245)];if(!PB[0]||!PB[1]||!swarm.bG)return;
+ const PD=PB.map(([b,x,z,w,d,ang,base,H])=>({x,z,y:base+H+3.2,a:-ang}));
+ const parts=[],DK=21,F=15,TL=10;
+ const Bx=(x,y,z)=>new T.BoxGeometry(x,y,z);
+ // 甲板(灰色の滑り止め塗装)と下の梁・柱、縁の落下防止ネット(外へ斜めに張り出す網)と支え
+ parts.push([Bx(DK,.5,DK).translate(0,-.25,0),'#5d6266']);
+ for(const s of[-1,1]){parts.push([Bx(DK,.8,.5).translate(0,-.9,s*DK*.42),'#7c8287']);parts.push([Bx(.5,.8,DK).translate(s*DK*.42,-.9,0),'#7c8287'])}
+ for(const sx of[-1,1])for(const sz of[-1,1])parts.push([Bx(.6,3,.6).translate(sx*DK*.38,-1.7,sz*DK*.38),'#8a9095']);
+ for(let k=0;k<4;k++){const net=Bx(DK+3,.06,1.6).translate(0,0,.8).rotateX(.12).translate(0,-.25,DK/2).rotateY(k*PI/2);parts.push([net,'#3c4146'])}
+ // 印: 白い破線(FATO)、緑の円(TLOF)と白い縁、黄色の接地の輪、青地に白いV
+ const flat=(g,y)=>g.rotateX(-PI/2).translate(0,y,0);
+ for(let k=0;k<4;k++)for(let i=0;i<5;i++){const u=-F/2+.75+i*(F-1.5)/4;parts.push([Bx(1.5,.03,.3).translate(u,.02,F/2).rotateY(k*PI/2),'#eef0ee'])}
+ parts.push([flat(new T.CircleGeometry(TL/2,40),.03),'#2f6a48']);
+ parts.push([flat(new T.RingGeometry(TL/2-.3,TL/2,40),.04),'#eef0ee']);
+ parts.push([flat(new T.RingGeometry(2.4,2.95,36),.045),'#e3b52c']);
+ parts.push([flat(new T.CircleGeometry(1.95,28),.045),'#1f4f8f']);
+ for(const s of[-1,1])parts.push([Bx(.32,.03,2.6).rotateY(-s*.42).translate(s*.52,.06,.05),'#eef0ee']);
+ // 甲板の角の吹き流し(オレンジと白の帯、風下へたなびく)
+ parts.push([new T.CylinderGeometry(.06,.08,4.5,6).translate(-DK/2+.6,2.1,-DK/2+.6),'#d8dcdf']);
+ for(let i=0;i<5;i++){const r0=.42-i*.05,r1=.42-(i+1)*.05;parts.push([new T.CylinderGeometry(r1,r0,.7,10,1,true).rotateZ(PI/2).rotateY(.3).translate(-DK/2+.6+.35+i*.66,4.1-i*.07,-DK/2+.6+i*.2),i%2?'#f2f2ee':'#e2672a'])}
+ const pg=[];PD.forEach(p=>{const M=new T.Matrix4().makeRotationY(p.a).setPosition(p.x,p.y,p.z);pg.push(mergeC(parts.map(([g,c])=>[g.clone(),c])).applyMatrix4(M))});
+ const dm=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:.05,side:T.DoubleSide});dm.customProgramCacheKey=()=>'vportD';
+ const deck=new T.Mesh(mergeGeometries(pg),dm);deck.castShadow=deck.receiveShadow=true;deck.frustumCulled=false;vport.g.add(deck);
+ // 機体2機(群れと同じ形)と、回っているときだけ見えるファンの円
+ const NC=2,body=new T.InstancedMesh(swarm.bG,swarm.bM,NC),fans=new T.InstancedMesh(swarm.fG,swarm.fM,NC*4);body.frustumCulled=fans.frustumCulled=false;body.castShadow=true;vport.g.add(body);vport.g.add(fans);
+ const FO=[[-1,1.9],[-1,-1.6],[1,1.9],[1,-1.6]].map(([sx,sz])=>new T.Matrix4().makeTranslation(sx*3.6,.64,sz)),Mf=new T.Matrix4(),Z=new T.Matrix4().makeScale(0,0,0);
+ // 灯り: 甲板の白(FATO)と緑(TLOF)は消えない灯、機体は左赤・右緑・後ろ白・上の赤い点滅と、降りるときの下向きの着陸灯
+ const SL=[];PD.forEach(p=>{const c=Math.cos(p.a),s=Math.sin(p.a),w=(u,v)=>[p.x+u*c+v*s,p.y+.15,p.z-u*s+v*c];
+  for(let k=0;k<4;k++)for(let i=0;i<4;i++){const u=-F/2+i*F/4,q=[[u,-F/2],[F/2,u],[-u,F/2],[-F/2,-u]][k];SL.push([...w(q[0],q[1]),.95,.95,.9])}
+  for(let i=0;i<12;i++){const a=i/12*PI*2;SL.push([...w(Math.cos(a)*(TL/2+.2),Math.sin(a)*(TL/2+.2)),.15,1,.35])}});
+ const NS=SL.length,NL=NC*5,lp=new Float32Array((NS+NL)*3),lc=new Float32Array((NS+NL)*3);SL.forEach((a,i)=>{lp.set(a.slice(0,3),i*3);lc.set(a.slice(3),i*3)});
+ const lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));lg.setAttribute('color',new T.BufferAttribute(lc,3));
+ const lm=new T.ShaderMaterial({uniforms:{uN:U.night,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:'attribute vec3 color;varying vec3 vC;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(1500./-mv.z,1.5,7.);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform sampler2D uS;uniform float uN;varying vec3 vC;void main(){float a=texture2D(uS,gl_PointCoord).a*(.2+uN*.9);gl_FragColor=vec4(vC*a,1.);}'});
+ const pts=new T.Points(lg,lm);pts.frustumCulled=false;vport.g.add(pts);
+ // 夜の甲板のほのかな明るみ(縁の灯と、近くの着陸灯の照り返し)
+ const gl2=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),glow(0xdfe8e0,.2),2+NC);gl2.material.map=dotTex;NIGHT.push([gl2,.2*.75]);gl2.frustumCulled=false;vport.g.add(gl2);
+ const o=new T.Object3D();PD.forEach((p,i)=>{o.position.set(p.x,p.y+.1,p.z);o.rotation.set(0,p.a,0);o.scale.set(26,1,26);o.updateMatrix();gl2.setMatrixAt(i,o.matrix)});
+ // 飛び方(1機1往復240秒、2機は120秒ずらす): 甲板で待つ→ファンが回り出す→真上に約26m上がりながら向きを変える→
+ // 加速しながら上って巡航(高さ約250mと約220m、すれ違う2機は進む向きの右側に寄る。途中のガラスのチューブの下を通る)→減速して目的地の真上→ゆっくり降りる
+ const A=PD[0],B=PD[1],dx=B.x-A.x,dz=B.z-A.z,yAB=Math.atan2(dx,dz),yBA=Math.atan2(-dx,-dz),ez=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},ez5=x=>{x=Math.min(1,Math.max(0,x));return x*x*x*(x*(x*6-15)+10)};
+ const HC=[250,220],LV=V(0,0,0),LO=[[3.8,.6,0],[-3.8,.6,0],[0,0,-3.9],[0,.9,0],[0,-1.4,2]],lpos=V(0,0,0);
+ const fly=(P,Q,f,hc,yaw0,yaw1,out)=>{const hY0=P.y+1.3,hY1=Q.y+1.3;let x,y,z,yaw=yaw1,pit=0;
+  if(f<9){x=P.x;z=P.z;y=hY0+26*ez(f/9);const k=ez((f-3)/6);yaw=yaw0+((yaw1-yaw0+PI*3)%(PI*2)-PI)*k}
+  else if(f<51){const p=(f-9)/42,s=ez5(p),b=Math.sin(PI*s),ddx=Q.x-P.x,ddz=Q.z-P.z,L=Math.hypot(ddx,ddz),rx=-ddz/L,rz=ddx/L;
+   x=P.x+ddx*s+rx*b*28;z=P.z+ddz*s+rz*b*28;const y0=hY0+26+(hY1-hY0)*s;y=y0+(hc-y0)*ez(b/.7);
+   const s2=ez5(Math.min(1,p+.01)),b2=Math.sin(PI*s2);yaw=Math.atan2(ddx+rx*(b2-b)*28/(s2-s+1e-6),ddz+rz*(b2-b)*28/(s2-s+1e-6));pit=.09*Math.sin(2*PI*p)}
+  else{x=Q.x;z=Q.z;y=hY1+26*(1-ez((f-51)/9))}
+  out.position.set(x,y,z);out.rotation.set(0,yaw,0);out.rotateX(pit);return y-(f<30?hY0:hY1)};
+ vport.tick=t=>{for(let i=0;i<NC;i++){const u=((t+i*120)%240+240)%240;let spin=0,alt=0;
+   if(u<20){o.position.set(A.x,A.y+1.3,A.z);o.rotation.set(0,yBA,0);spin=u>14}
+   else if(u<80){alt=fly(A,B,u-20,HC[i],yBA,yAB,o);spin=1}
+   else if(u<140){o.position.set(B.x,B.y+1.3,B.z);o.rotation.set(0,yAB,0);spin=u<86||u>134}
+   else if(u<200){alt=fly(B,A,u-140,HC[i],yAB,yBA,o);spin=1}
+   else{o.position.set(A.x,A.y+1.3,A.z);o.rotation.set(0,yBA,0);spin=u<206}
+   o.scale.set(1,1,1);o.updateMatrix();body.setMatrixAt(i,o.matrix);for(let f=0;f<4;f++){if(spin){Mf.multiplyMatrices(o.matrix,FO[f]);fans.setMatrixAt(i*4+f,Mf)}else fans.setMatrixAt(i*4+f,Z)}
+   const j=(NS+i*5)*3,fl=(u>=20&&u<80)||(u>=140&&u<200);for(let q=0;q<5;q++){LV.fromArray(LO[q]).applyMatrix4(o.matrix);lp[j+q*3]=LV.x;lp[j+q*3+1]=LV.y;lp[j+q*3+2]=LV.z}
+   const ph=(t*.9+i*.37)%1,st=fl&&(ph<.05||(ph>.12&&ph<.17))?1:0,ld=fl&&alt<60?1:0;
+   lc.set([spin?1:0,spin?.15:0,spin?.12:0,spin?.15:0,spin?1:0,spin?.35:0,spin?1:0,spin?1:0,spin?.95:0,st,st*.12,st*.12,ld,ld*.97,ld*.9],j);
+   // 着陸灯の甲板への照り返し(低いときだけ)
+   const near=fl&&alt<40?1-alt/40:0,pd=(u<110)?(u<50?A:B):(u<170?B:A);o.position.set(pd.x,pd.y+.12,pd.z);o.rotation.set(0,0,0);o.scale.set(18*near+.001,1,18*near+.001);o.updateMatrix();gl2.setMatrixAt(2+i,o.matrix)}
+  body.instanceMatrix.needsUpdate=fans.instanceMatrix.needsUpdate=gl2.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=lg.attributes.color.needsUpdate=true};
+ vport.PD=PD})();
 // 古い建物の建て替え(②・③): 今の街で建った年が古い建物から順に、新しいビルに建て替わる。年・高さ・形は想像
 // D.rn: [建物番号, x, z, 長辺, 短辺, 向き, 地面の高さ, 新しい高さ, 建て替えの年, 色, 敷地のゆとり]
 // 置き場所は、PLATEAUの道路と残る建物から決めた街区の内側(道路から約4m後退、向きは近くの道路にそろえる、ほかの建物とは重ならない)
