@@ -617,9 +617,16 @@ function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(t
    metalnessFactor=mix(mix(metalnessFactor,.3,sE),.6,mE);metalnessFactor*=1.-gb;roughnessFactor=mix(mix(roughnessFactor,.22,sE),.32,mE);roughnessFactor=mix(roughnessFactor,.95,gb);
    /* 設備階: 本物の超高層と同じく、約20階ごとに2階分、窓のない空調・避難の階。横長のガラリ(細い羽板)で、夜も暗い */
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.39,.41)*(.78+.4*mix(step(.45,fract(fl*7.)),.55,aa))*(1.-mul*.25),mch);metalnessFactor=mix(metalnessFactor,.45,mch);roughnessFactor=mix(roughnessFactor,.5,mch);
-   float rr=th1(cell),lit=step(${warm?'.42':'.52'},rr)*(1.-spd)*(1.-mul)*(1.-gb)*(1.-mch);
-   vec3 wc=mix(vec3(1.,.80,.56),vec3(.92,.95,1.),step(.82,rr));
-   totalEmissiveRadiance+=uNight*mix(lit*(.35+rr*.8),.22,aa)*wc*(1.-smoothstep(.9,.97,vT.z));
+   /* v113: 夜の窓をリアルに。本物の超高層の夜景と同じく、1窓ずつバラバラではなく「同じ階の同じ会社(住まいは1戸)」の窓がまとまって灯る。
+      明かりは天井から: 窓の上ほど明るい。ところどころブラインドが半分おりている。遠くからは階ごとの帯に見える */
+   float zw=${warm?'3.':'9.'},zh=${warm?'1.':'2.'};vec2 zk=vec2(floor(vT.x/zw),floor(fl/zh));float zr=th1(zk*1.37+5.3);
+   float zOn=step(${warm?'.45':'.5'},zr);float rr=th1(cell);
+   float lit=mix(step(.94,rr),step(.1,rr),zOn)*(1.-spd)*(1.-mul)*(1.-gb)*(1.-mch);
+   float bl=step(.72,th1(cell+11.))*smoothstep(.55,.6,fy)*(.55+.3*th1(cell+3.));
+   float lv=lit*(.5+.35*th1(zk+2.)+.15*rr)*mix(.72,1.15,smoothstep(.15,.95,fy))*(1.-bl);
+   vec3 wc=${warm?'mix(vec3(1.,.74,.48),vec3(1.,.88,.7),th1(cell+5.))':'mix(vec3(.96,.95,.9),vec3(1.,.86,.66),step(.8,th1(zk+9.)))'};
+   float az=clamp(max(fwidth(vT.x/zw),fwidth(fl/zh))*3.-.4,0.,1.);float far=mix(zOn*.62+.05,.36,az)*(1.-mch)*(1.-gb);
+   totalEmissiveRadiance+=uNight*mix(lv,far*.55,aa)*wc*(1.-smoothstep(.9,.97,vT.z));
    totalEmissiveRadiance+=(1.-uNight)*lit*(1.-aa)*vec3(.9,.95,1.)*.018;
    totalEmissiveRadiance+=uNight*fin*(1.-aa*.5)*vec3(.82,.9,1.)*.28;
    totalEmissiveRadiance+=uNight*smoothstep(.9,1.,vT.z)*vec3(.9,.94,1.)*.45;
