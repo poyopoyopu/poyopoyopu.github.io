@@ -528,9 +528,10 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
  tr.count=nt;tr.castShadow=true;g.add(tr);
  // 水路にかかる小さな白い橋
  const wm=new T.MeshStandardMaterial({color:C('#f3f4f2'),roughness:.4});
- for(const[r,a]of[[122,1.7],[122,3.4],[122,5.1],[60,AC],[-75,AC]]){let p0,p1;if(r>100){p0=V(X+Math.cos(a)*(r-11),0,Z+Math.sin(a)*(r-11));p1=V(X+Math.cos(a)*(r+11),0,Z+Math.sin(a)*(r+11))}
+ const BRG=[]; for(const[r,a]of[[122,1.7],[122,3.4],[122,5.1],[60,AC],[-75,AC]]){let p0,p1;if(r>100){p0=V(X+Math.cos(a)*(r-11),0,Z+Math.sin(a)*(r-11));p1=V(X+Math.cos(a)*(r+11),0,Z+Math.sin(a)*(r+11))}
   else{const cx=Math.cos(AC)*r,cz=Math.sin(AC)*r,nx=-Math.sin(AC),nz=Math.cos(AC);p0=V(X+cx+nx*11,0,Z+cz+nz*11);p1=V(X+cx-nx*11,0,Z+cz-nz*11)}
-  p0.y=hgt(p0.x-X,p0.z-Z)+.4;p1.y=hgt(p1.x-X,p1.z-Z)+.4;const m=p0.clone().lerp(p1,.5);m.y=Math.max(p0.y,p1.y)+2.6;g.add(new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(p0,m,p1),16,.9,5),wm))}
+  p0.y=hgt(p0.x-X,p0.z-Z)+.4;p1.y=hgt(p1.x-X,p1.z-Z)+.4;const m=p0.clone().lerp(p1,.5);m.y=Math.max(p0.y,p1.y)+2.6;BRG.push(new T.TubeGeometry(new T.QuadraticBezierCurve3(p0,m,p1),16,.9,5))}
+ g.add(new T.Mesh(mergeGeometries(BRG),wm));/* v127: 5つの橋を1回で描く */
  /* 丸い水路を行く小さな電動ボート(長さ約4.5m、白い船体・木の床・日よけの屋根)5艘。ゆっくり(約1m/秒)、右回りと左回り。人が2〜3人乗る(想像) */
  {const bL=[[new RoundedBoxGeometry(1.7,.62,4.5,2,.25).translate(0,.1,0),'#f2f2ee'],[new T.BoxGeometry(1.42,.06,3.8).translate(0,.42,0),'#9b7b58'],[new T.BoxGeometry(1.72,.08,4.4).translate(0,.4,0),'#2f6f8f'],
    [new T.BoxGeometry(1.6,.05,2.4).translate(0,1.95,-.3),'#e9e6dc'],...[[.72,.85],[-.72,.85],[.72,-1.45],[-.72,-1.45]].map(([x,z])=>[new T.CylinderGeometry(.025,.025,1.5,5).translate(x,1.2,z),'#c9ccce']),
@@ -558,10 +559,10 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
  const c=new T.CatmullRomCurve3([V(X-DR+2,9,Z),V(X-110,22,Z-6),V(X-330,44,Z-30),V(2900,56,700),V(2650,58,620),V(2450,42,550),V(2340,20,515),V(2270,9,495)]);
  g.add(new T.Mesh(new T.TubeGeometry(c,80,4.2,14,false),new T.MeshStandardMaterial({color:C('#cfe8f4'),roughness:.04,metalness:.9,transparent:true,opacity:.28,depthWrite:false,envMapIntensity:1.5})));
  g.add(new T.Mesh(new T.TubeGeometry(c,160,.3,3,false).translate(0,-3.6,0),flowMat(0x9fe6ff,.6,6)));
- const NRb=44,rb=new T.InstancedMesh(new T.TorusGeometry(4.4,.28,4,20),wm,NRb),tn=V(0,0,0),o=new T.Object3D();
+ const COL=[],NRb=44,rb=new T.InstancedMesh(new T.TorusGeometry(4.4,.28,4,20),wm,NRb),tn=V(0,0,0),o=new T.Object3D();
  for(let i=0;i<NRb;i++){const u=(i+.5)/NRb;c.getPointAt(u,o.position);c.getTangentAt(u,tn);o.lookAt(o.position.clone().add(tn));o.updateMatrix();rb.setMatrixAt(i,o.matrix);
-  if(i%4===2){const p=o.position;const hh=p.y-4.4;const col=new T.Mesh(new T.CylinderGeometry(.6,1.1,hh+2,8),wm);col.position.set(p.x,hh/2-1,p.z);g.add(col)}}
- g.add(rb);
+  if(i%4===2){const p=o.position;const hh=p.y-4.4;COL.push(new T.CylinderGeometry(.6,1.1,hh+2,8).translate(p.x,hh/2-1,p.z))}}
+ g.add(rb);if(COL.length)g.add(new T.Mesh(mergeGeometries(COL),wm));/* v127: チューブの柱を1回で描く */
  const st=new T.Mesh(new T.SphereGeometry(13,24,12,0,PI*2,0,PI/2),dm.material);st.scale.y=.7;st.position.set(X-DR-2,WL,Z);g.add(st);
  const stf=new T.Mesh(new T.SphereGeometry(13.1,24,12,0,PI*2,0,PI/2),fr.material);stf.scale.y=.7;stf.position.copy(st.position);g.add(stf);
  /* ホログラムのくじら(想像): ドームのてっぺんの映写の輪から、全長約250mの青く透けたザトウクジラの像を空に映す(v102で約2.5倍に)。
@@ -937,10 +938,12 @@ const tubes=item({p:2,y:2068,name:'ガラスのチューブ',fact:'超高層ど�
  if(ix(41)>=0)E.push([V(SP.x,340,SP.z),node(ix(41),220)]);
  const gm=new T.MeshStandardMaterial({color:C('#d9f2ff'),roughness:.05,metalness:.2,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide});
  const fm=flowMat(0x7fe8ff,.5,60.),rm=new T.MeshStandardMaterial({color:C('#e8eef2'),roughness:.3,metalness:.6});
- const cvs=[];for(const[a,b]of E){const m=a.clone().lerp(b,.5);m.y-=a.distanceTo(b)*.035;const c=new T.CatmullRomCurve3([a,a.clone().lerp(m,.5).setY((a.y+m.y)/2),m,b.clone().lerp(m,.5).setY((b.y+m.y)/2),b]);cvs.push(c);
-  const L=Math.max(20,Math.round(c.getLength()/12));g.add(new T.Mesh(new T.TubeGeometry(c,L,5,14,false),gm));g.add(new T.Mesh(new T.TubeGeometry(c,L,.7,5,false),fm));
+ const TG=[[],[],[]],cvs=[];for(const[a,b]of E){const m=a.clone().lerp(b,.5);m.y-=a.distanceTo(b)*.035;const c=new T.CatmullRomCurve3([a,a.clone().lerp(m,.5).setY((a.y+m.y)/2),m,b.clone().lerp(m,.5).setY((b.y+m.y)/2),b]);cvs.push(c);
+  const L=Math.max(20,Math.round(c.getLength()/12));TG[0].push(new T.TubeGeometry(c,L,5,14,false));TG[1].push(new T.TubeGeometry(c,L,.7,5,false));
   /* 本物のガラスの連絡通路と同じく、下に鉄骨の背骨(トラスの下弦)を通す */
-  {const kp=c.getSpacedPoints(L).map(p=>p.clone().setY(p.y-5.4));g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(kp),L,.45,6,false),rm))}}
+  {const kp=c.getSpacedPoints(L).map(p=>p.clone().setY(p.y-5.4));TG[2].push(new T.TubeGeometry(new T.CatmullRomCurve3(kp),L,.45,6,false))}}
+ /* v127: 軽くする: 8本のチューブのガラス・光の芯・背骨を、材料ごとに1つの形にまとめて3回で描く(見た目は同じ) */
+ [gm,fm,rm].forEach((mt,k)=>g.add(new T.Mesh(mergeGeometries(TG[k]),mt)));
  /* ガラスを支える細い骨(約9mごと)と、60mごとの太い輪。1つの束で描いて軽く */
  {const RB=[];for(const c of cvs){const Lc=c.getLength(),nr=Math.max(2,Math.floor(Lc/9));for(let k=0;k<=nr;k++)RB.push([c,k/nr,k%7===0||k===nr])}
   const P1=V(0,0,0),P2=V(0,0,0),Oo=new T.Object3D();
