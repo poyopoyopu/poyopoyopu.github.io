@@ -118,7 +118,7 @@ function item(o){const g=new T.Group();g.visible=false;scene.add(g);const it=Obj
 const vw=(x,y,z,dx,dy,dz)=>[[x+dx,y+dy,z+dz],[x,y,z]];
 // SFの建物の材料(夜に光の筋)
 function sfMat(col){const m=new T.MeshStandardMaterial({color:C(col||'#cfdbe3'),roughness:.18,metalness:.55});m.extensions={derivatives:true};
- m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+ m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\n\n#ifdef USE_INSTANCING\nvWP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif\n');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uNight;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   float ln=smoothstep(.9,1.,fract(vWP.y/12.));float lf=clamp(fwidth(vWP.y/12.)*5.-.3,0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.16,.2),ln*.6);
@@ -767,10 +767,13 @@ let pods=null;
  // 支柱: 下が太く上が細い白い柱と、桁を受ける腕(約140mごと)
  /* 高さ約200mの柱は、本物の高い橋脚(ミヨー橋など)と同じく下ほど太く(根元の直径約14m・上で約7m)、根元に低い基礎の台 */
  const cg=new T.CylinderGeometry(3.5,7,1,24),bg=new T.BoxGeometry(10,2.4,5),fg=new T.CylinderGeometry(10,11,2.4,24);
- for(let i=0;i<24;i++){const [p,s]=FR[Math.round(i/24*NS)],gy=groundY(p.x,p.z),h=p.y-3.4-gy;if(h<20)continue;
-  const col=new T.Mesh(cg,SFM2);col.scale.y=h;col.position.set(p.x,gy+h/2,p.z);col.castShadow=true;g.add(col);
-  const ft=new T.Mesh(fg,M.conc||SFM2);ft.position.set(p.x,gy+.9,p.z);ft.receiveShadow=true;g.add(ft);
-  const br=new T.Mesh(bg,dm);br.position.set(p.x,p.y-4.6,p.z);br.rotation.y=Math.atan2(s.x,s.z)+PI/2;g.add(br)}
+ /* v126: 軽くする: 柱・基礎・腕(24か所×3)を、それぞれ1つのまとめ描きに(見た目は同じ) */
+ {const PL=[];for(let i=0;i<24;i++){const [p,s]=FR[Math.round(i/24*NS)],gy=groundY(p.x,p.z),h=p.y-3.4-gy;if(h<20)continue;PL.push([p,s,gy,h])}
+  const col=new T.InstancedMesh(cg,SFM2,PL.length),ft=new T.InstancedMesh(fg,M.conc||SFM2,PL.length),br=new T.InstancedMesh(bg,dm,PL.length),o=new T.Object3D();
+  PL.forEach(([p,s,gy,h],i)=>{o.position.set(p.x,gy+h/2,p.z);o.rotation.set(0,0,0);o.scale.set(1,h,1);o.updateMatrix();col.setMatrixAt(i,o.matrix);
+   o.position.set(p.x,gy+.9,p.z);o.scale.set(1,1,1);o.updateMatrix();ft.setMatrixAt(i,o.matrix);
+   o.position.set(p.x,p.y-4.6,p.z);o.rotation.y=Math.atan2(s.x,s.z)+PI/2;o.updateMatrix();br.setMatrixAt(i,o.matrix)});
+  col.castShadow=true;ft.receiveShadow=true;g.add(col,ft,br)}
  // 小さな乗り物: 白い丸みのある箱に濃い窓の帯。2車線を逆向きに走る
  const n=MOB?28:40,pg=mergeC([[new RoundedBoxGeometry(2.3,1.5,4.6,3,.55).translate(0,1.05,0),'#f4f6f7'],[new RoundedBoxGeometry(2.36,.6,3.6,3,.25).translate(0,1.35,.15),'#1b2a36'],
   /* 車輪4つ(タイヤ径約0.66m・銀のホイール)と床下の黒い帯: 浮いて見えないように */
@@ -898,13 +901,14 @@ const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の�
 // 超高層をさらに3棟(青海の南・有明の東・台場の西の、低い建物があった場所)
 (()=>{const more=[[845,{h:340,r:24,lobes:3,la:.2,tw:-PI*.5,taper:.4,crown:.15,tint:'#6d8aa0'}],[41,{h:300,r:26,sq:3.2,tw:PI*.25,taper:.3,crown:.1,tint:'#7a93a3',green:1}],[539,{h:290,r:21,sq:2,asp:1.3,tw:PI*.6,taper:.45,crown:.18,tint:'#5f8296',warm:1}]];
  for(const[b,o]of more){const s=siteOf(b);if(!s)continue;const m=new T.Mesh(towerGeo(o),towerMat(o.tint,o.green,o.warm));m.position.set(s.x,s.y,s.z);m.rotation.y=b*.37;m.castShadow=m.receiveShadow=true;sft.g.add(m);towerEntr(m,o.lobes||2,Math.min(1,Math.max(.6,o.r/30)));sft.sites.push(b);towerSites.push(s)}
+ if(ENTM&&ENTM.length){const ei=new T.InstancedMesh(ENG,ENM,ENTM.length);ENTM.forEach((x,i)=>ei.setMatrixAt(i,x));ei.castShadow=true;sft.g.add(ei)}
  /* 航空障害灯: 本物の東京の超高層と同じく、屋上の縁に赤い灯。夜、街の古いビルの灯と同じ間隔(約1.5秒)でいっしょに点滅 */
  {const ag=new T.BufferGeometry();ag.setAttribute('position',new T.Float32BufferAttribute(AVL,3));
   const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
    vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;sft.g.add(ap)}})();
 /* 超高層の足もとの入口(1000mタワーと同じ形を、塔の太さに合わせて縮める): 断面のくぼみ、なければ等間隔の向きに、ガラスの風除室・方立て・ひさし・柱2本 */
-var ENG,ENM,AVL,ENT;
+var ENG,ENM,AVL,ENT,ENTM;/* v126: 入口は塔ごとの部品をやめ、全部の塔でまとめて1回で描く */
 function towerEntr(m,cnt,sc){
  /* 屋上の航空障害灯の位置: 塔のいちばん上の縁の4方向(あとでまとめて赤く点滅させる) */
  {m.updateMatrix();const pa=m.geometry.attributes.position;let ym=0;for(let i=0;i<pa.count;i++)ym=Math.max(ym,pa.getY(i));const best=[[0,null],[0,null],[0,null],[0,null]];
@@ -918,7 +922,7 @@ function towerEntr(m,cnt,sc){
  if(rmx-rmn>1){const cand=[];for(let k=0;k<NA;k++){const a=ar[(k+NA-1)%NA][1],b=ar[k][1],c2=ar[(k+1)%NA][1];if(b<=a&&b<c2)cand.push([b,ar[k][0]/3600*PI*2])}cand.sort((p,q)=>p[0]-q[0]);
   for(const c of cand){if(vs.length>=cnt)break;if(vs.every(v=>{const d=Math.abs(((v[1]-c[1])%(PI*2)+PI*3)%(PI*2)-PI);return d>.6}))vs.push(c)}}
  if(vs.length<cnt){vs=[];for(let k=0;k<cnt;k++){const t=Math.round(((k/cnt)%1)*NA);vs.push([ar[t][1],ar[t][0]/3600*PI*2])}}
- for(const[r0,a]of vs){const e=new T.Mesh(ENG,ENM);e.position.set(Math.cos(a)*(r0-.6*sc),.15,Math.sin(a)*(r0-.6*sc));e.rotation.y=PI/2-a;e.scale.setScalar(sc);e.castShadow=true;m.add(e);const dv=V(Math.cos(a)*r0,0,Math.sin(a)*r0).applyMatrix4(m.matrix);(ENT=ENT||[]).push([dv.x,dv.z])}}
+ for(const[r0,a]of vs){const e=new T.Object3D();e.position.set(Math.cos(a)*(r0-.6*sc),.15,Math.sin(a)*(r0-.6*sc));e.rotation.y=PI/2-a;e.scale.setScalar(sc);e.updateMatrix();(ENTM=ENTM||[]).push(new T.Matrix4().multiplyMatrices(m.matrix,e.matrix));const dv=V(Math.cos(a)*r0,0,Math.sin(a)*r0).applyMatrix4(m.matrix);(ENT=ENT||[]).push([dv.x,dv.z])}}
 // 光の材料: 線にそって光の粒が流れる(チューブの芯・輪の縁)
 function flowMat(col,sp,n){return new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uC:{value:new T.Color(col)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
