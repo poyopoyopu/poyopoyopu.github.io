@@ -160,8 +160,8 @@ const vp={x:2250,z:-430};vp.y=groundY(vp.x,vp.z);
 const evtol=item({p:1,y:2030,name:'空飛ぶクルマ',fact:'都は2030年に街なかでの商用運航を目指す。2026年2月、SkyDriveの3人乗り「SD-05」が、ビッグサイト東棟の屋外臨時駐車場につくった仮設の離着陸場(20m四方)から海の上を飛んだ。ここはその場所。翼のある機体(Joby・Archerの型)と、羽田・都心へ向かう道すじは想定',lab:V(vp.x,vp.y+60,vp.z),view:vw(vp.x,8,vp.z,-120,70,150)});
 const crafts=[];
 /* v130: 機体の部品を、同じ材料ごとに1つにまとめて描く(見た目は同じ・軽くする)。keepは別に動かす部品 */
-function bakeG(c,keep){const by=new Map();for(const o of [...c.children]){if(!o.isMesh||o.isInstancedMesh||o===keep)continue;o.updateMatrix();const gg=o.geometry.clone();gg.applyMatrix4(o.matrix);for(const k of Object.keys(gg.attributes))if(!['position','normal','uv'].includes(k))gg.deleteAttribute(k);if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(gg);c.remove(o)}
- for(const[m,gs]of by){const mg=mergeGeometries(gs);if(mg)c.add(new T.Mesh(mg,m));else gs.forEach(gg=>c.add(new T.Mesh(gg,m)))}}
+function bakeG(c,keep){const by=new Map(),SHF=new Map();for(const o of [...c.children]){if(!o.isMesh||o.isInstancedMesh||o===keep||Array.isArray(o.material))continue;o.updateMatrix();const gg=o.geometry.clone();gg.applyMatrix4(o.matrix);for(const k of Object.keys(gg.attributes))if(!['position','normal','uv'].includes(k))gg.deleteAttribute(k);if(!by.has(o.material))by.set(o.material,[]);SHF.set(o.material,(SHF.get(o.material)||0)|(o.castShadow?1:0)|(o.receiveShadow?2:0));by.get(o.material).push(gg);c.remove(o)}
+ for(const[m,gs]of by){const mg=mergeGeometries(gs);const sh=SHF.get(m)||0;const mk=gg=>{const q=new T.Mesh(gg,m);q.castShadow=!!(sh&1);q.receiveShadow=!!(sh&2);c.add(q)};if(mg)mk(mg);else gs.forEach(mk)}}
 (()=>{const g=evtol.g,wm=M.white,dm=M.dark;
  // 離着陸場: 20m四方の板、白い枠と円、四隅の灯り。横にトレーラーハウスの待合所(約12×7×3m)
  box(22,.5,22,new T.MeshStandardMaterial({color:C('#3c4248'),roughness:.8}),vp.x,vp.y+.25,vp.z,0,g);
@@ -265,7 +265,7 @@ const metro=item({p:1,y:2040,name:'臨海地下鉄',fact:'東京〜有明・東�
     x2.font='bold '+(nn.length>3?26:32)+'px '+SFONT;[...nn].forEach((ch,k)=>x2.fillText(ch,64,184+k*(nn.length>3?30:36)))}
    const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const fm=new T.MeshStandardMaterial({map:tx,emissiveMap:tx,emissive:C('#ffffff'),emissiveIntensity:.55,roughness:.4});
    const sg=new T.Mesh(new T.BoxGeometry(.9,2.25,.3),[M.steel,M.steel,M.steel,M.steel,fm,fm]);sg.position.set(-6,4.3,2.6);e.add(sg)}
-  e.position.set(x,y,z);e.rotation.y=ry;g.add(e);
+  bakeG(e);/* v134: 出入口の部品を材料ごとにまとめて描く(軽くする) */e.position.set(x,y,z);e.rotation.y=ry;g.add(e);
   const r=new T.Mesh(new T.TorusGeometry(22,.7,6,48),glow(0x3fe0b0,.45));r.rotation.x=PI/2;r.position.set(x,y+.6,z);g.add(r);mrs.push(r);
   // 乗り降りの人: 出入口の前と、周りの歩道(陸の上だけ)を行き来する
   const fx=Math.sin(ry),fz=Math.cos(ry),ex=x+fx*5-Math.cos(ry)*.6,ez=z+fz*5+Math.sin(ry)*.6,land=(px,pz)=>{const d=FUT.demH(px/10,pz/10);return d!=null&&isFinite(d)};
@@ -292,7 +292,7 @@ const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央�
  for(let a=0;a<2;a++)for(let i=0;i<6;i++)pg.setMatrixAt(k++,Mx.compose(V(H2.x-150+a*115,H2.y+1.6,H2.z-60+i*14),qq,V(105,.4,8)));
  pg.castShadow=true;g.add(pg);
  box(48,9,18,M.white,H2.x+70,H2.y+4.5,H2.z-30,0,g);box(48.5,.6,18.5,M.steel,H2.x+70,H2.y+9.2,H2.z-30,0,g);
- for(let i=0;i<6;i++)box(12,3,2.6,new T.MeshStandardMaterial({color:C('#e9edf0'),roughness:.5}),H2.x+52+i*7,H2.y+1.5,H2.z-8,PI/2,g);
+ {const m6=new T.MeshStandardMaterial({color:C('#e9edf0'),roughness:.5});for(let i=0;i<6;i++)box(12,3,2.6,m6,H2.x+52+i*7,H2.y+1.5,H2.z-8,PI/2,g);}
  // 水素の貯蔵タンク: 両端が丸い横置きの円筒を、2つの鞍の台で受ける。上に安全弁の細い管
  const tg=mergeC([[new T.CylinderGeometry(2.2,2.2,14,20).rotateZ(PI/2),'#f1f2f0'],[new T.SphereGeometry(2.2,20,12).scale(.45,1,1).translate(7,0,0),'#f1f2f0'],[new T.SphereGeometry(2.2,20,12).scale(.45,1,1).translate(-7,0,0),'#f1f2f0'],
   [new T.BoxGeometry(.8,1.6,4).translate(-4.5,-1.9,0),'#8e969d'],[new T.BoxGeometry(.8,1.6,4).translate(4.5,-1.9,0),'#8e969d'],[new T.CylinderGeometry(.08,.08,1.4,6).translate(0,2.8,0),'#c9ccce'],[new T.BoxGeometry(14,.12,.12).translate(0,-.4,2.25),'#2f6fb0']]);
@@ -307,16 +307,17 @@ const h2=item({p:1,y:2028,name:'グリーン水素の工場',fact:'都は中央�
   const tr=new T.Mesh(mergeC(L),new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.35}));tr.position.set(H2.x+40,H2.y,H2.z+30);tr.castShadow=true;g.add(tr)}
  // 建物の細部: 上の換気ガラリの帯、正面のシャッター3つ、屋上の室外機
  box(48.3,1.4,18.3,new T.MeshStandardMaterial({color:C('#c4cace'),roughness:.6}),H2.x+70,H2.y+7.2,H2.z-30,0,g);
- for(let i=0;i<3;i++)box(4.6,5.2,.2,new T.MeshStandardMaterial({color:C('#9aa3ab'),roughness:.5,metalness:.3}),H2.x+52+i*14,H2.y+2.6,H2.z-39.05,0,g);
+ {const m3=new T.MeshStandardMaterial({color:C('#9aa3ab'),roughness:.5,metalness:.3});for(let i=0;i<3;i++)box(4.6,5.2,.2,m3,H2.x+52+i*14,H2.y+2.6,H2.z-39.05,0,g);}
  for(let i=0;i<5;i++)box(3.2,1.6,2.4,M.steel,H2.x+54+i*8,H2.y+10.3,H2.z-26,0,g);
  // 水を分ける装置のコンテナの上に冷却ファン、コンテナとタンクのあいだに配管の棚
- for(let i=0;i<6;i++)box(2.2,.6,2,new T.MeshStandardMaterial({color:C('#5c656d'),roughness:.6}),H2.x+52+i*7,H2.y+3.3,H2.z-8,0,g);
+ {const m7=new T.MeshStandardMaterial({color:C('#5c656d'),roughness:.6});for(let i=0;i<6;i++)box(2.2,.6,2,m7,H2.x+52+i*7,H2.y+3.3,H2.z-8,0,g);}
  for(const x of[44,56,68,80,92])box(.3,4.6,.3,M.steel,H2.x+x,H2.y+2.3,H2.z+4,0,g);
  box(50,.25,1.6,M.steel,H2.x+68,H2.y+4.6,H2.z+4,0,g);
  for(const[dz,c]of[[-.4,'#d7d9da'],[.4,'#2f6fb0']]){const p=new T.Mesh(new T.CylinderGeometry(.18,.18,50,8).rotateZ(PI/2),new T.MeshStandardMaterial({color:C(c),roughness:.4,metalness:.4}));p.position.set(H2.x+68,H2.y+5,H2.z+4+dz);g.add(p)}
  const pipe=[];for(const p of[[H2.x+70,H2.z-40],[2900,2950],[2600,1900],[2200,900],[1700,200],[1400,-100]])pipe.push(V(p[0],Math.max(3,groundY(p[0],p[1]))+2,p[1]));
  /* パイプの道すじは地図の線として: 地下鉄の線と同じく、昼は控えめ、夜はくっきり */
  const pp=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pipe),120,2.5,6,false),glow(0x7fd0ff,.5));g.add(pp);
+ bakeG(g,pp);/* v134: 工場の部品を材料ごとにまとめて描く */
  const tk0=h2.tick;h2.tick=t=>{if(tk0)tk0(t);pp.material.opacity=.75*(.18+.32*U.night.value)}})();
 // 泳げる海: お台場海浜公園の砂浜の前に、浮きのロープで囲った遊泳区域。泳ぐ人・浮き輪、砂浜にパラソル・タオル・監視台
 const SWS=(()=>{const land=(x,z)=>{const d=FUT.demH(x/10,z/10);return d!=null&&isFinite(d)},S=[];
