@@ -219,8 +219,10 @@ function bakeG(c,keep){const by=new Map();for(const o of [...c.children]){if(!o.
   new T.CatmullRomCurve3([R(vp.x,py+2,vp.z),R(vp.x-30,py+120,vp.z+40),R(800,300,1200),R(-1800,350,3800),R(-300,330,1900),R(vp.x-60,py+150,vp.z+60)],true,'catmullrom',.2)];
  for(let i=0;i<2;i++){const o=mkSD();o.cv=hop;o.ph=i*.5;o.sp=.018;o.lvl=true;crafts.push(o)}
  for(let i=0;i<2;i++){const o=mkW();o.cv=far[i];o.ph=i*.4;o.sp=.0045;crafts.push(o)}
- const P=V(0,0,0),Q2=V(0,0,0);
- evtol.tick=t=>{for(const o of crafts){const u=(t*o.sp+o.ph)%1;o.cv.getPointAt(u,P);o.cv.getPointAt((u+.004)%1,Q2);o.c.position.copy(P);Q2.y=P.y;if(Q2.distanceToSquared(P)>.01)o.c.lookAt(Q2);o.nl.visible=Math.sin(t*6+o.ph*9)>.3}}})();
+ const P=V(0,0,0),Q2=V(0,0,0),Q3=V(0,0,0);for(const o of crafts)o.len=o.cv.getLength();
+ /* v133: 翼のある機体は、曲がるとき内側へ傾く(②の群れと同じ計算、25°まで) */
+ evtol.tick=t=>{for(const o of crafts){const u=(t*o.sp+o.ph)%1;o.cv.getPointAt(u,P);o.cv.getPointAt((u+.004)%1,Q2);o.c.position.copy(P);Q2.y=P.y;if(Q2.distanceToSquared(P)>.01){o.c.lookAt(Q2);
+  if(!o.lvl){o.cv.getPointAt((u+.008)%1,Q3);const ax=Q2.x-P.x,az=Q2.z-P.z,bx=Q3.x-Q2.x,bz=Q3.z-Q2.z,la=Math.hypot(ax,az)||1,lb=Math.hypot(bx,bz)||1,dt=(ax*bz-az*bx)/(la*lb),sp=o.sp*o.len,ds=.004*o.len;o.c.rotateZ(Math.max(-.44,Math.min(.44,Math.atan(sp*sp*dt/(9.8*ds))))*Math.min(1,Math.max(0,(la/ds-.3)/.4)))}}o.nl.visible=Math.sin(t*6+o.ph*9)>.3}}})();
 const solar=item({p:1,y:2035,name:'次世代ソーラー',fact:'eSGは2035年に次世代型ソーラーセルを街なかへ広げる目標。どの屋根に載るかは発表がないので想像',lab:V(400,120,-200),view:vw(500,0,-300,-450,700,450)});
 solar.noScale=true;
 // 屋根のソーラー: 大きめの屋根(今の街の建物の上面)にパネルを敷く。どの屋根かは想像
@@ -429,7 +431,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
  const bulbs=(pts,col,size,o)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pts,3));
   const p=new T.Points(bg,new T.PointsMaterial({color:col,size,map:dotTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true,fog:false}));NIGHT.push([p,o||.9]);return p};
  // 乗り物の足もとの石の広場(丘の上でも平らに)
- const plaza=(u,v,r)=>{const[x,z]=at(u,v),h=hgt(x,z)+.3;const m=new T.Mesh(new T.CylinderGeometry(r,r+.8,7,40),pv);m.position.set(X+x,h-3.5,Z+z);m.receiveShadow=true;g.add(m);spots.push([x,z,r+5]);RD.push([x,z,r]);return[X+x,h,Z+z]};
+ const PZG=[],plaza=(u,v,r)=>{const[x,z]=at(u,v),h=hgt(x,z)+.3;PZG.push(new T.CylinderGeometry(r,r+.8,7,40).translate(X+x,h-3.5,Z+z));spots.push([x,z,r+5]);RD.push([x,z,r]);return[X+x,h,Z+z]};
  /* 観覧車: 直径約52m、32台のゴンドラ(実在の大観覧車にならい、1周はゆっくり約5分)。夜はふちと骨が色を変えて灯る */
  {const[x0,y0,z0]=plaza(0,56,19),WR=26,HB=y0+WR+4.6,th=Math.atan2(NX,NZ),wg=new T.Group();wg.position.set(x0,HB,z0);wg.rotation.y=th;g.add(wg);
   const W=[],SP=[],RP=[];
@@ -508,6 +510,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
    SG2.push([beam(p0,p1,.04,3),'#c9ccce'],[new T.BoxGeometry(.7,.12,.6).translate(p1.x,p1.y,p1.z),i%3?'#f0b445':'#e2574c']);BP.push(ca*6.6,-.55,sa*6.6)}
   sp2.add(new T.Mesh(mergeC(SG2),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.2,side:T.DoubleSide})));sp2.add(bulbs(BP,0xfff0c8,.18,1));
   PK.push(t=>{sp2.rotation.y=-t*.9;tl.rotation.set(Math.sin(t*.35)*.12,0,Math.cos(t*.35)*.12)})}
+ /* v133: 遊具の台座5つを1つにまとめて描く */{const m=new T.Mesh(mergeGeometries(PZG),pv);m.receiveShadow=true;g.add(m)}
  /* 水路ぞいの道: 屋台(しま模様の日よけ)と、街灯のあいだに張った電球の飾り。歩く人 */
  {const SL=[],FS=[],LP=[];
   for(const v of[-17,17])for(let u=-98;u<=98;u+=4){const[x,z]=at(u,v),r=Math.hypot(x,z);if(r>106||Math.abs(r-122)<16)continue;if(spots.some(([sx,sz,sr])=>Math.hypot(sx-x,sz-z)<sr-2))continue;
