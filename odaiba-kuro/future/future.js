@@ -1989,18 +1989,31 @@ const wtaxi=item({p:2,y:2040,name:'水上タクシーの駅',fact:'日の出ふ�
    [new T.BoxGeometry(5.6,.7,3.06).translate(.3,2.5,0),'#ffd9a8']]),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));b.add(nl);NIGHT.push([nl,.55]);
   g.add(b);BT.push({cv,L,b,hm,wk,ws,ph,ri})};
  mk(0,0);mk(1,.3);mk(2,.62);mk(3,.12);mk(3,.6);
- // 速さ: 両はし80mはゆっくり(約3m/秒)、その間は約12.5m/秒(約45km/時)。駅と行き先で25秒ずつ止まる
- const VS=3,VF=12.5,SL=80,DW=25;
- const run=(L,tt)=>{const a=Math.min(SL,L/2),tS=a/VS,tF=(L-2*a)/VF,T1=2*tS+tF;if(tt<tS)return[tt*VS,VS];if(tt<tS+tF)return[a+(tt-tS)*VF,VF];if(tt<T1)return[L-a+(tt-tS-tF)*VS,VS];return[L,0]};
- const mtime=L=>{const a=Math.min(SL,L/2);return 2*a/VS+(L-2*a)/VF};
- const tg=V(),ps=V();
- wtaxi.tick=t=>{for(const o of BT){const M=mtime(o.L),CY=2*(M+DW);let q=(t+o.ph*CY)%CY,s,v,back=false;
-   if(q<DW){s=0;v=0}else if(q<DW+M){[s,v]=run(o.L,q-DW)}else if(q<2*DW+M){s=o.L;v=0;back=true}else{[s,v]=run(o.L,q-2*DW-M);s=o.L-s;back=true}
+ /* v148: 速さと傾きを本物の電動水中翼船に合わせた(Candela P-12)。
+    前は桟橋そばの時速約11kmから時速45kmへ一瞬で切り替わり、曲がっても傾かなかった。
+    ・加速: 本物は最高速まで約16秒(Candelaの発表)→ 加速・減速は毎秒約0.8m/秒ずつ、なめらかに
+    ・浮く速さ: 約16ノット(時速約30km)で翼の力が船体を水から持ち上げる(Candelaの発表)。浮いた船体は水面から約70cm(Electrekの試乗記)
+    ・曲がるとき: 水中翼船は飛行機のように内側へ傾いて曲がる。傾きは最大30度まで(Power & Motoryacht)。ここでは速さと道の曲がり具合から計算
+    ・止まる時間: 本物は1回の乗り降りが2分以内。ここでは約45秒
+    ・浮く前は船首が少し上がり(約2度)、浮いたら水平 */
+ const VS=3,VF=12.5,SL=40,AC=.8,DW=45,DT=.1;
+ const vUp=s=>{const s1=(VS*VS)/(2*AC);if(s<s1)return Math.sqrt(2*AC*Math.max(s,0));if(s<s1+SL)return VS;return Math.min(VF,Math.sqrt(VS*VS+2*AC*(s-s1-SL)))};
+ const prof=L=>{const S=[0],Vv=[0];let s=0,v=0;while(s<L-.05&&S.length<4000){v=Math.max(.35,Math.min(vUp(s),vUp(L-s)));s=Math.min(L,s+v*DT);S.push(s);Vv.push(Math.min(vUp(s),vUp(L-s)))}S.push(L);Vv.push(0);return{S,Vv,M:(S.length-1)*DT}};
+ for(const o of BT){const P=prof(o.L);o.S=P.S;o.Vv=P.Vv;o.M=P.M}
+ const run=(o,tt)=>{const f=Math.min(tt/DT,o.S.length-1),i=Math.floor(f),j=Math.min(i+1,o.S.length-1),w=f-i;return[o.S[i]+(o.S[j]-o.S[i])*w,o.Vv[i]+(o.Vv[j]-o.Vv[i])*w]};
+ const tg=V(),ps=V(),t2=V();
+ for(const o of BT)o.b.rotation.order='YXZ';
+ wtaxi.tick=t=>{for(const o of BT){const M=o.M,CY=2*(M+DW);let q=(t+o.ph*CY)%CY,s,v,back=false;
+   if(q<DW){s=0;v=0}else if(q<DW+M){[s,v]=run(o,q-DW)}else if(q<2*DW+M){s=o.L;v=0;back=true}else{[s,v]=run(o,q-2*DW-M);s=o.L-s;back=true}
    const u=Math.min(Math.max(s/o.L,0),1);o.cv.getPointAt(u,ps);o.cv.getTangentAt(u,tg);if(back&&v>0)tg.negate();else if(v===0&&q>=DW+M)tg.negate();
-   const lift=Math.min(Math.max((v-6)/5,0),1);o.b.position.set(ps.x,-.75+1.25*lift+Math.sin(t*1.3+o.ph*9)*.06*(1-lift),ps.z);
-   o.b.rotation.set(0,-Math.atan2(tg.z,tg.x),(1-lift)*Math.sin(t*1.1+o.ph*5)*.012);
-   o.hm.rotation.z=(v>0?.02*(1-lift):0);
-   const wl=v<=0?0:(lift>.5?10+8*lift:12+v*6),ww=v<=0?0:(lift>.5?3:4+v*1.4);o.ws.scale.set(Math.max(wl,.01),1,Math.max(ww,.01));o.ws.position.y=.15-(-.75+1.25*lift);o.ws.visible=v>0}};
+   /* 曲がり具合: 6m先の向きとの差から(内側へ傾く角度 = 速さの2乗×曲がり具合÷重力、最大30度) */
+   let roll=0;if(v>0){const du=6/o.L,u2=back?Math.max(u-du,0):Math.min(u+du,1);o.cv.getTangentAt(u2,t2);if(back)t2.negate();
+    const cr=(tg.x*t2.z-tg.z*t2.x)/6;roll=Math.max(-.52,Math.min(.52,Math.atan(v*v*cr/9.8)))}
+   const lift=Math.min(Math.max((v-7.2)/2,0),1),ls=lift*lift*(3-2*lift);o.rl=(o.rl||0)+(roll*ls-(o.rl||0))*.08;
+   o.b.position.set(ps.x,-.75+1.45*ls+Math.sin(t*1.3+o.ph*9)*.06*(1-ls),ps.z);
+   o.b.rotation.set(o.rl,-Math.atan2(tg.z,tg.x),(1-ls)*Math.sin(t*1.1+o.ph*5)*.012);
+   o.hm.rotation.z=v>0?.035*Math.min(v/VS,1)*(1-ls):0;
+   const wl=v<=0?0:(ls>.5?10+8*ls:12+v*6),ww=v<=0?0:(ls>.5?3:4+v*1.4);o.ws.scale.set(Math.max(wl,.01),1,Math.max(ww,.01));o.ws.position.y=.15-(-.75+1.45*ls);o.ws.visible=v>0}};
 })();
 /* v135: 水上タクシーの駅のまわりのユリカモメ(東京都の鳥、冬に東京湾へ来る)。全長約40cm・白い体に赤いくちばし(サントリーの愛鳥活動 野鳥図鑑)、背と翼は淡い灰色で翼の先が黒い(キヤノン バードブランチの写真)。
    翼を広げて約90cm(推定)。半分は駅のまわりをゆっくり旋回(時速約30km、推定)し、曲がるときは内側へ傾く。残りは水面に浮かんで波にゆれる。全部で1回の描きにまとめる */
