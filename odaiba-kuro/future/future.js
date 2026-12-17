@@ -703,15 +703,19 @@ const SKY=[];
  const tG=mergeC([[new T.CylinderGeometry(.16,.24,3,6).translate(0,1.5,0),'#6b5642'],[new T.IcosahedronGeometry(1.8,1).translate(0,4.3,0),'#ffffff'],[new T.IcosahedronGeometry(1.3,1).translate(.9,3.6,.5),'#ffffff'],[new T.IcosahedronGeometry(1.2,1).translate(-.8,3.8,-.6),'#ffffff']]);
  const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
  tM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
- const SPATH=[],TCs=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(C),NPT=36,trs=new T.InstancedMesh(tG,tM,NPT*towerSites.length),Mt=new T.Matrix4(),Qt=new T.Quaternion(),Et=new T.Euler();let ti=0;
+ const BR=[],CB=[],SPATH=[],TCs=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(C),NPT=36,trs=new T.InstancedMesh(tG,tM,NPT*towerSites.length),Mt=new T.Matrix4(),Qt=new T.Quaternion(),Et=new T.Euler();let ti=0;
  towerSites.forEach(s=>{const p=new T.Mesh(new T.CircleGeometry(70,64).rotateX(-PI/2),pzM);p.position.set(s.x,s.y+.15,s.z);p.receiveShadow=true;g.add(p);
   const w=new T.Mesh(new T.RingGeometry(52.4,59.6,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#2f5b6c'),roughness:.05,metalness:.3}));w.position.set(s.x,s.y+.1,s.z);g.add(w);
-  for(const[r0,r1]of[[51.8,52.4],[59.6,60.2]]){const c=new T.Mesh(new T.CylinderGeometry(r1,r1,.45,64,1,true),cpM);c.position.set(s.x,s.y+.1,s.z);g.add(c);const tp=new T.Mesh(new T.RingGeometry(r0,r1,64).rotateX(-PI/2),cpM);tp.position.set(s.x,s.y+.33,s.z);g.add(tp)}
+  CB.push([s.x,s.y,s.z]);
   /* 水盤を渡る石の橋(幅6m): 入口の向きごとに1本。広場の外から橋を渡って入口へ歩く人 */
-  for(const[dx,dz]of(ENT||[])){if(Math.hypot(dx-s.x,dz-s.z)>90)continue;const an=Math.atan2(dz-s.z,dx-s.x),ca=Math.cos(an),sa=Math.sin(an);box(10.6,.32,6,cpM,s.x+ca*56,s.y+.22,s.z+sa*56,-an,g);
-   for(const sd of[-2.85,2.85])box(10.6,.5,.3,cpM,s.x+ca*56-sa*sd,s.y+.6,s.z+sa*56+ca*sd,-an,g);SPATH.push([s.x+ca*70,s.z+sa*70,dx,dz,s.y+.2,-sa,ca])}
+  for(const[dx,dz]of(ENT||[])){if(Math.hypot(dx-s.x,dz-s.z)>90)continue;const an=Math.atan2(dz-s.z,dx-s.x),ca=Math.cos(an),sa=Math.sin(an);BR.push([10.6,.32,6,s.x+ca*56,s.y+.22,s.z+sa*56,-an]);
+   for(const sd of[-2.85,2.85])BR.push([10.6,.5,.3,s.x+ca*56-sa*sd,s.y+.6,s.z+sa*56+ca*sd,-an]);SPATH.push([s.x+ca*70,s.z+sa*70,dx,dz,s.y+.2,-sa,ca])}
   for(let k=0;k<NPT;k++){const a=k/NPT*PI*2+.05,k2=.85+rnd()*.35;Mt.compose(V(s.x+Math.cos(a)*65,s.y+.1,s.z+Math.sin(a)*65),Qt.setFromEuler(Et.set(0,rnd()*PI*2,0)),V(k2,k2,k2));trs.setMatrixAt(ti,Mt);trs.setColorAt(ti++,TCs[(rnd()*5)|0])}});
  trs.castShadow=true;g.add(trs);
+ /* v125: 軽くする: 水盤の縁石(塔ごとに4つ)と石の橋(橋ごとに3つ)を、別々の部品から1つずつのまとめ描きに(見た目は同じ、描く回数が約50回減る) */
+ {const o=new T.Object3D(),bm=new T.InstancedMesh(BX,cpM,BR.length);BR.forEach(([w,h,d,x,y,z,ry],i)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(w,h,d);o.updateMatrix();bm.setMatrixAt(i,o.matrix)});g.add(bm);
+  for(const[r0,r1]of[[51.8,52.4],[59.6,60.2]])for(const[ge,dy]of[[new T.CylinderGeometry(r1,r1,.45,64,1,true),.1],[new T.RingGeometry(r0,r1,64).rotateX(-PI/2),.33]]){const im=new T.InstancedMesh(ge,cpM,CB.length);
+   CB.forEach(([x,y,z],i)=>{o.position.set(x,y+dy,z);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});g.add(im)}}
  /* 広場の街灯: 本物の公開空地と同じく、高さ約4.5mの細い柱に丸い灯具。並木のあいだに約11mごと、夜だけ灯り足もとに丸い明るみ */
  {const NLP=18*towerSites.length,lg=mergeC([[new T.CylinderGeometry(.06,.09,4.5,6).translate(0,2.25,0),'#3c4246'],[new T.CylinderGeometry(.32,.22,.35,10).translate(0,4.6,0),'#3c4246']]),
    lp=new T.InstancedMesh(lg,new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.5}),NLP),lh=new T.InstancedMesh(new T.CylinderGeometry(.28,.28,.08,10),glow(0xffe9c8,1),NLP),
