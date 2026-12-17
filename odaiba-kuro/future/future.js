@@ -43,7 +43,9 @@ const M={
  conc:new T.MeshStandardMaterial({color:C('#b9b8b1'),roughness:.9}),
  blue:new T.MeshStandardMaterial({color:C('#2a64b8'),roughness:.5}),
 };
-const glow=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o*.75,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+// v114: 光る物も遠くほど霞む(本物の夜景と同じく、霞の中では遠くの灯りが弱まる)。足し合わせの光なので霞の色には寄せず、明るさだけ落とす。光源は霞を通りやすいので建物より少し弱めに
+const glow=(c,o)=>{const m=new T.MeshBasicMaterial({color:c,transparent:true,opacity:o*.75,blending:T.AdditiveBlending,depthWrite:false,fog:true});m.customProgramCacheKey=()=>'glowF';
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>','#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat fgF=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);\n#else\nfloat fgF=smoothstep(fogNear,fogFar,vFogDepth);\n#endif\ngl_FragColor.rgb*=1.-fgF*.8;\n#endif')};return m};
 const BX=new T.BoxGeometry(1,1,1);
 function box(w,h,d,mat,x,y,z,ry,par){const m=new T.Mesh(BX,mat);m.scale.set(w,h,d);m.position.set(x,y,z);m.rotation.y=ry||0;(par||scene).add(m);return m}
 // 夜の光の粒(大きさはメートル。kuroの0.1倍の世界なので0.1を掛ける)
