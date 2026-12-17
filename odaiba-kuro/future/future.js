@@ -21,11 +21,24 @@ const U={night:{value:0},time:{value:0},solar:{value:0},ry:{value:0}};
 // 地面の高さ: kuroの地形(DEM)があればそれ、なければkuroの陸の板(4.5m)
 function groundY(x,z){const d=FUT.demH(x/10,z/10);return d!=null&&isFinite(d)?Math.max(.5,d*10):4.5}
 // 金属・ガラスの映り込み(空のグラデーションから作る)
-const ENV=(()=>{const es=new T.Scene();const g=new T.SphereGeometry(50,32,16);const c=[],p=g.attributes.position;
+/* v119: 昼の映り込みを本物のガラスの超高層に近づける。これまでは空の色のなめらかな段階だけで、ガラスが鏡のようにのっぺり見えた。
+   地平線の上に遠くの街並み(霞んだ青灰色のビルの列)、空にやわらかい雲、下は地面。1枚の絵を最初に作るだけなので、動かしても重くならない */
+const ENV=(()=>{const W=1024,H=512,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');if(!g)return ENV0();
+ const sk=g.createLinearGradient(0,0,0,H/2);sk.addColorStop(0,'#6f9cc6');sk.addColorStop(.55,'#a9c4db');sk.addColorStop(.9,'#dce6ee');sk.addColorStop(1,'#e8eef2');g.fillStyle=sk;g.fillRect(0,0,W,H/2);
+ let s=4242;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const cy=H*(.18+.28*Math.pow(r(),.7)),cx=r()*W,w=20+r()*70,h=w*(.22+.18*r());for(let k=0;k<6;k++){const x=cx+(r()-.5)*w,y=cy+(r()-.5)*h*.6,rr=w*(.25+.3*r());
+  const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(255,255,255,'+(.18+.2*r()).toFixed(2)+')');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.save();g.translate(x,y);g.scale(1,h/w*1.6);g.translate(-x,-y);g.fillRect(x-rr,y-rr,rr*2,rr*2);g.restore()}}
+ const gd=g.createLinearGradient(0,H/2,0,H);gd.addColorStop(0,'#7d858c');gd.addColorStop(.1,'#5c6268');gd.addColorStop(1,'#3a3e42');g.fillStyle=gd;g.fillRect(0,H/2,W,H/2);
+ for(const[lay,hm,c0,c1]of[[0,.05,[150,164,176],[176,188,198]],[1,.085,[110,124,136],[150,160,170]]])for(let x=0;x<W;){const w=3+r()*(lay?16:10),hh=H*hm*(.15+Math.pow(r(),2.2)*(r()<.06?1.6:1));
+  const k=r(),cc=c0.map((v,j)=>Math.round(v+(c1[j]-v)*k));g.fillStyle='rgb('+cc+')';g.fillRect(x,H/2-hh,w+.6,hh+1);x+=w*(lay?.9:1.1)}
+ g.fillStyle='rgba(220,230,238,.35)';g.fillRect(0,H/2-H*.012,W,H*.012);
+ const tx=new T.CanvasTexture(cv);tx.mapping=T.EquirectangularReflectionMapping;tx.colorSpace=T.SRGBColorSpace;
+ const pm=new T.PMREMGenerator(FUT.R);const rt=pm.fromEquirectangular(tx);pm.dispose();tx.dispose();return rt.texture})();
+function ENV0(){const es=new T.Scene();const g=new T.SphereGeometry(50,32,16);const c=[],p=g.attributes.position;
  const top=C('#7fa6c8'),hor=C('#e6edf2'),bot=C('#4d5359'),tc=new T.Color();
  for(let i=0;i<p.count;i++){const y=p.getY(i)/50;if(y>0)tc.copy(hor).lerp(top,Math.pow(y,.6));else tc.copy(hor).lerp(bot,Math.min(1,-y*3));c.push(tc.r,tc.g,tc.b)}
  g.setAttribute('color',new T.Float32BufferAttribute(c,3));es.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
- const pm=new T.PMREMGenerator(FUT.R);const rt=pm.fromScene(es,.02);pm.dispose();return rt.texture})();
+ const pm=new T.PMREMGenerator(FUT.R);const rt=pm.fromScene(es,.02);pm.dispose();return rt.texture}
 // 夜の映り込み: 暗い空、地平線は街明かりでぼんやり明るく、その下に窓の明かりの点。ガラスの超高層が夜の街を映す
 const ENVN=(()=>{const W=1024,H=512,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');if(!g)return ENV;
  const sk=g.createLinearGradient(0,0,0,H/2);sk.addColorStop(0,'#03060d');sk.addColorStop(.7,'#0d1220');sk.addColorStop(.93,'#2a2633');sk.addColorStop(1,'#463b44');g.fillStyle=sk;g.fillRect(0,0,W,H/2);
