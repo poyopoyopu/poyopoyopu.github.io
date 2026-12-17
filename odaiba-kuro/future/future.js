@@ -2374,9 +2374,12 @@ void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
  // 未来のタブの夜だけ、kuroの海に月の光の道(波で揺れる細長いきらめき)を足す。kuroのファイルは変えず、読み込んだ後に水面の色の計算へ1行足すだけ
  const WA='uniform sampler2D tDiffuse;uniform float t,uDay;uniform vec3 uFogC;',WB='c=mix(c,dc,uDay);gl_FragColor=vec4(c,1.);';
  const WADD='c+=uFutK*vec3(.92,.9,.82)*(pow(max(dot(reflect(-V,normalize(vec3(-gx*.3,1.,-gz*.3))),uMoonD),0.),70.)*.5+pow(max(dot(R,uMoonD),0.),300.)*.7);';
+ /* v136: 夜の海に映る街の灯りを、本物の東京湾の夜景と同じく縦に長くのびた光の帯に。波で水面が細かく傾くので、灯りの映り込みは手前へ向かって細長くのび、横すじに途切れてゆっくり揺れる。
+    映り込みの絵を上下に少しずらして2回読み、明るいほうを残す(未来のタブの夜だけ。速いちらつきにならないよう、ゆっくり動かす) */
+ const WR0='vec3 rf=texture2DProj(tDiffuse,uv).rgb;',WR1='{float nk=uFutK*(1.-uDay);if(nk>.01){float fa=1.-.6*near,r1=n(vec2(w.x*.04,d*.22-t*.25)),r2=n(vec2(w.z*.04+7.,d*.3+t*.2));vec4 u1=uv,u2=uv;u1.y+=(.012+.05*r1)*fa*uv.w;u2.y-=(.012+.05*r2)*fa*uv.w;vec3 s1=texture2DProj(tDiffuse,u1).rgb,s2=texture2DProj(tDiffuse,u2).rgb;float br=smoothstep(.25,.8,n(vec2(d*1.6-t*.35,w.x*.01)));rf=mix(rf,max(rf,max(s1,s2)*(.55+.35*br)),nk);}}';
  let wTry=0;const patchWater=()=>{wTry++;let w=null;FUT.scene.traverse(o=>{if(o.isReflector&&o.material&&o.material.fragmentShader)w=o});if(!w)return false;const m=w.material;
   if(!m.fragmentShader.includes(WA)||!m.fragmentShader.includes(WB)){wTry=99;return false}
-  m.fragmentShader=m.fragmentShader.replace(WA,'uniform sampler2D tDiffuse;uniform float t,uDay,uFutK;uniform vec3 uFogC,uMoonD;').replace(WB,WADD+WB);
+  m.fragmentShader=m.fragmentShader.replace(WA,'uniform sampler2D tDiffuse;uniform float t,uDay,uFutK;uniform vec3 uFogC,uMoonD;').replace(WB,WADD+WB);if(m.fragmentShader.split(WR0).length===2)m.fragmentShader=m.fragmentShader.replace(WR0,WR0+WR1);
   m.uniforms.uFutK=u.uK;m.uniforms.uMoonD=u.uMoon;m.needsUpdate=true;wTry=99;return true};
  patchWater();
  let lt=null,du=9;
