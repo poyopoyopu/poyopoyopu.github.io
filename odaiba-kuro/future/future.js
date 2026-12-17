@@ -105,7 +105,9 @@ function pmat(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:
   {float lu=dot(vColor.rgb,vec3(.3,.59,.11));float pt=smoothstep(.5,.7,lu),gl=1.-smoothstep(.04,.1,lu);
    roughnessFactor=mix(mix(.35,.28,pt),.04,gl);}`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
   {float lu=dot(vColor.rgb,vec3(.3,.59,.11));float pt=smoothstep(.5,.7,lu),gl=1.-smoothstep(.04,.1,lu);
-   metalnessFactor=mix(mix(.6,.04,pt),.55,gl);}`)};return m}
+   metalnessFactor=mix(mix(.6,.04,pt),.55,gl);}`).replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  /* v123: 夜はガラスの奥にあたたかい室内の灯り(入口のロビー、機体の客室) */
+  {float lu=dot(vColor.rgb,vec3(.3,.59,.11));float gl=1.-smoothstep(.04,.1,lu);totalEmissiveRadiance+=uNight*gl*vec3(1.,.82,.6)*.22;}`);s.uniforms.uNight=U.night};return m}
 
 /* ---------- 未来の項目 ---------- */
 const ITEMS=[];
