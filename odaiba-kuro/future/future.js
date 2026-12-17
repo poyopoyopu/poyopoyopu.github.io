@@ -159,6 +159,9 @@ bus.tick=()=>{};
 const vp={x:2250,z:-430};vp.y=groundY(vp.x,vp.z);
 const evtol=item({p:1,y:2030,name:'空飛ぶクルマ',fact:'都は2030年に街なかでの商用運航を目指す。2026年2月、SkyDriveの3人乗り「SD-05」が、ビッグサイト東棟の屋外臨時駐車場につくった仮設の離着陸場(20m四方)から海の上を飛んだ。ここはその場所。翼のある機体(Joby・Archerの型)と、羽田・都心へ向かう道すじは想定',lab:V(vp.x,vp.y+60,vp.z),view:vw(vp.x,8,vp.z,-120,70,150)});
 const crafts=[];
+/* v130: 機体の部品を、同じ材料ごとに1つにまとめて描く(見た目は同じ・軽くする)。keepは別に動かす部品 */
+function bakeG(c,keep){const by=new Map();for(const o of [...c.children]){if(!o.isMesh||o.isInstancedMesh||o===keep)continue;o.updateMatrix();const gg=o.geometry.clone();gg.applyMatrix4(o.matrix);for(const k of Object.keys(gg.attributes))if(!['position','normal','uv'].includes(k))gg.deleteAttribute(k);if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(gg);c.remove(o)}
+ for(const[m,gs]of by){const mg=mergeGeometries(gs);if(mg)c.add(new T.Mesh(mg,m));else gs.forEach(gg=>c.add(new T.Mesh(gg,m)))}}
 (()=>{const g=evtol.g,wm=M.white,dm=M.dark;
  // 離着陸場: 20m四方の板、白い枠と円、四隅の灯り。横にトレーラーハウスの待合所(約12×7×3m)
  box(22,.5,22,new T.MeshStandardMaterial({color:C('#3c4248'),roughness:.8}),vp.x,vp.y+.25,vp.z,0,g);
@@ -183,11 +186,12 @@ const crafts=[];
  const sock=new T.Mesh(mergeC(SK),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.8}));sock.position.set(vp.x-14,vp.y+5.6,vp.z-12);g.add(sock);
  // SD-05: 3人乗り、ドームのように曲がった枠に12個のローター、ローターこみで全長約11.5m・全幅約11.3m・高さ約3m(万博のモックアップ、dronelife 2025/4)、パノラマ窓、そり型の脚
  const rotM=new T.MeshBasicMaterial({color:0x2a3238,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide});
+ let BDM=null;
  const mkSD=()=>{const c=new T.Group();
   const body=new T.Mesh(new T.SphereGeometry(1,24,16),wm);body.scale.set(1.25,1.15,2.5);body.position.y=1.55;c.add(body);
   const tail=new T.Mesh(new T.ConeGeometry(.75,2.2,16).rotateX(-PI/2),wm);tail.position.set(0,1.75,-2.7);c.add(tail);
   const cab=new T.Mesh(new T.SphereGeometry(1,20,12,0,PI*2,0,PI*.62),M.glass);cab.scale.set(1.2,1.05,1.75);cab.position.set(0,1.75,.65);cab.rotation.x=.35;c.add(cab);
-  const band=new T.Mesh(new T.TorusGeometry(1,.06,6,40),new T.MeshStandardMaterial({color:C('#2b6cff'),roughness:.4}));band.scale.set(1.26,2.5,1);band.rotation.x=PI/2;band.position.y=1.25;c.add(band);
+  const band=new T.Mesh(new T.TorusGeometry(1,.06,6,40),BDM||(BDM=new T.MeshStandardMaterial({color:C('#2b6cff'),roughness:.4})));band.scale.set(1.26,2.5,1);band.rotation.x=PI/2;band.position.y=1.25;c.add(band);
   // 枠: 楕円の輪(外)と、屋根から輪へ下りる4本の弧
   const ring=new T.Mesh(new T.TorusGeometry(1,.09,6,64),dm);ring.scale.set(4.6,4.7,1);ring.rotation.x=PI/2;ring.position.y=2.75;c.add(ring);
   for(let k=0;k<4;k++){const an=k*PI/2+PI/4,ca=Math.cos(an),sa=Math.sin(an);const cv=new T.QuadraticBezierCurve3(V(ca*.5,2.95,sa*.5),V(ca*2.7,3.45,sa*2.75),V(ca*4.6,2.75,sa*4.7));c.add(new T.Mesh(new T.TubeGeometry(cv,10,.08,5),dm))}
@@ -195,7 +199,7 @@ const crafts=[];
   const disc=new T.InstancedMesh(new T.CircleGeometry(1.05,20).rotateX(-PI/2),rotM,12),mot=new T.InstancedMesh(new T.CylinderGeometry(.16,.16,.35,8),dm,12);const Mx=new T.Matrix4();
   P12.forEach(([x,z],i)=>{Mx.makeTranslation(x,3.05,z);disc.setMatrixAt(i,Mx);Mx.makeTranslation(x,2.85,z);mot.setMatrixAt(i,Mx)});c.add(disc,mot);
   for(const s of[-1,1]){const sk=new T.Mesh(BX,dm);sk.scale.set(.1,.1,3.2);sk.position.set(s*1,.08,0);c.add(sk);for(const z of[-1,1]){const st=new T.Mesh(BX,dm);st.scale.set(.07,.75,.07);st.position.set(s*.95,.45,z);st.rotation.z=s*.25;c.add(st)}}
-  const nl=new T.Mesh(new T.SphereGeometry(.18,8,6),new T.MeshBasicMaterial({color:0xff3030}));nl.position.set(0,2.75,-3.6);c.add(nl);
+  const nl=new T.Mesh(new T.SphereGeometry(.18,8,6),new T.MeshBasicMaterial({color:0xff3030}));nl.position.set(0,2.75,-3.6);c.add(nl);bakeG(c,nl);
   c.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)o.castShadow=true});g.add(c);return{c,nl}};
  // 翼のある機体(Joby S4・Archer Midnightの型): 高い翼、6つのプロペラ、V字の尾翼。全長約7m、幅約12m
  const mkW=()=>{const c=new T.Group();const fu=new T.Mesh(new T.SphereGeometry(1,20,12),wm);fu.scale.set(.85,.8,3.6);fu.position.y=1.4;c.add(fu);
@@ -205,7 +209,7 @@ const crafts=[];
    const vtp=new T.Mesh(new T.CircleGeometry(.7,16),rotM);vtp.position.set(s*1.45,2.75,-2.5);c.add(vtp)}
   for(const x of[-5.4,-2.6,2.6,5.4]){const na=new T.Mesh(new T.CylinderGeometry(.18,.22,1.4,8).rotateX(PI/2),dm);na.position.set(x,2.15,1.2);c.add(na);
    const p=new T.Mesh(new T.CircleGeometry(1.15,20),rotM);p.position.set(x,2.15,1.95);c.add(p)}
-  const nl=new T.Mesh(new T.SphereGeometry(.16,8,6),new T.MeshBasicMaterial({color:0xff3030}));nl.position.set(0,1.0,0);c.add(nl);
+  const nl=new T.Mesh(new T.SphereGeometry(.16,8,6),new T.MeshBasicMaterial({color:0xff3030}));nl.position.set(0,1.0,0);c.add(nl);bakeG(c,nl);
   c.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(c);return{c,nl}};
  const R=(x,y,z)=>V(x,y,z),py=vp.y;
  // SD-05: 2026年2月の実験と同じく、離着陸場から上がって海の上を回る(高さは実験より少し高め)
