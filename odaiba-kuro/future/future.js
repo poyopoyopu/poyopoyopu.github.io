@@ -696,7 +696,8 @@ const SKY=[];
    for(let x=-21;x<=21;x+=3)for(const z of[6.05,-6.05])L.push([new T.BoxGeometry(.14,9,.12).translate(x,0,z),'#b9c0c5']);
    const sb=new T.Mesh(mergeC(L),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.5}));sb.position.set(s.x,s.y+o.h*y,s.z);sb.rotation.y=.2;sb.castShadow=true;g.add(sb)}}
   else add(0,0,i*.7);
-  const tip=new T.Mesh(new T.CylinderGeometry(.25,1.1,36,6),M.steel);tip.position.set(s.x+(o.twin?-34:0),s.y+o.h+16,s.z);g.add(tip);SKY.push(tip)});
+  SKY.push(new T.CylinderGeometry(.25,1.1,36,6).translate(s.x+(o.twin?-34:0),s.y+o.h+16,s.z))});
+ /* v132: 頂部の細い針4本を1つにまとめて描く */g.add(new T.Mesh(mergeGeometries(SKY),M.steel));
  // 足もとの広場: 水盤と並木
  /* 本物の超高層の公開空地と同じく: 60cm角の石の舗装(1枚ずつ色むら、10mごとに濃い帯)、水盤は石の縁で囲み水面は少し下、外まわりに並木 */
  const pzM=new T.MeshStandardMaterial({color:C('#cbc6ba'),roughness:.85});pzM.customProgramCacheKey=()=>'sftpz';
@@ -709,14 +710,15 @@ const SKY=[];
  const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
  tM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
  const BR=[],CB=[],SPATH=[],TCs=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(C),NPT=36,trs=new T.InstancedMesh(tG,tM,NPT*towerSites.length),Mt=new T.Matrix4(),Qt=new T.Quaternion(),Et=new T.Euler();let ti=0;
- towerSites.forEach(s=>{const p=new T.Mesh(new T.CircleGeometry(70,64).rotateX(-PI/2),pzM);p.position.set(s.x,s.y+.15,s.z);p.receiveShadow=true;g.add(p);
-  const w=new T.Mesh(new T.RingGeometry(52.4,59.6,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#2f5b6c'),roughness:.05,metalness:.3}));w.position.set(s.x,s.y+.1,s.z);g.add(w);
+ const PZ=[],WB=[];towerSites.forEach(s=>{PZ.push(new T.CircleGeometry(70,64).rotateX(-PI/2).translate(s.x,s.y+.15,s.z));
+  WB.push(new T.RingGeometry(52.4,59.6,64).rotateX(-PI/2).translate(s.x,s.y+.1,s.z));
   CB.push([s.x,s.y,s.z]);
   /* 水盤を渡る石の橋(幅6m): 入口の向きごとに1本。広場の外から橋を渡って入口へ歩く人 */
   for(const[dx,dz]of(ENT||[])){if(Math.hypot(dx-s.x,dz-s.z)>90)continue;const an=Math.atan2(dz-s.z,dx-s.x),ca=Math.cos(an),sa=Math.sin(an);BR.push([10.6,.32,6,s.x+ca*56,s.y+.22,s.z+sa*56,-an]);
    for(const sd of[-2.85,2.85])BR.push([10.6,.5,.3,s.x+ca*56-sa*sd,s.y+.6,s.z+sa*56+ca*sd,-an]);SPATH.push([s.x+ca*70,s.z+sa*70,dx,dz,s.y+.2,-sa,ca])}
   for(let k=0;k<NPT;k++){const a=k/NPT*PI*2+.05,k2=.85+rnd()*.35;Mt.compose(V(s.x+Math.cos(a)*65,s.y+.1,s.z+Math.sin(a)*65),Qt.setFromEuler(Et.set(0,rnd()*PI*2,0)),V(k2,k2,k2));trs.setMatrixAt(ti,Mt);trs.setColorAt(ti++,TCs[(rnd()*5)|0])}});
  trs.castShadow=true;g.add(trs);
+ /* v132: 広場の石の床4つと水盤4つを、それぞれ1つにまとめて描く */{const p=new T.Mesh(mergeGeometries(PZ),pzM);p.receiveShadow=true;g.add(p,new T.Mesh(mergeGeometries(WB),new T.MeshStandardMaterial({color:C('#2f5b6c'),roughness:.05,metalness:.3})))}
  /* v125: 軽くする: 水盤の縁石(塔ごとに4つ)と石の橋(橋ごとに3つ)を、別々の部品から1つずつのまとめ描きに(見た目は同じ、描く回数が約50回減る) */
  {const o=new T.Object3D(),bm=new T.InstancedMesh(BX,cpM,BR.length);BR.forEach(([w,h,d,x,y,z,ry],i)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(w,h,d);o.updateMatrix();bm.setMatrixAt(i,o.matrix)});g.add(bm);
   for(const[r0,r1]of[[51.8,52.4],[59.6,60.2]])for(const[ge,dy]of[[new T.CylinderGeometry(r1,r1,.45,64,1,true),.1],[new T.RingGeometry(r0,r1,64).rotateX(-PI/2),.33]]){const im=new T.InstancedMesh(ge,cpM,CB.length);
@@ -802,8 +804,9 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
     float fl=max(step(vDk.y,-4.9),step(-.4,vDk.y)*step(vDk.y,.5));float fr=max(mu,fl);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.8,.82),fr);metalnessFactor=mix(metalnessFactor,.75,fr);roughnessFactor=mix(roughnessFactor,.35,fr);
     float lit=(1.-fr)*(.55+.45*fract(sin(floor(q)*12.9898)*43758.5));totalEmissiveRadiance+=lit*vec3(1.,.82,.6)*(.015+uNight*.55)*smoothstep(-4.9,-3.,vDk.y);}`)};return m};
+ const WH=[],LV2=[],HR=[];/* v132: 展望台の白い縁・軒天・手すりの笠木・設備階のルーバーを、それぞれ1つにまとめて描く */
  for(const y of[350,620,880]){const r=sh(y)*1.45+6;const d=new T.Mesh(new T.CylinderGeometry(r,r*.86,12,64),deckMat(r));d.position.set(SP.x,SP.y+y,SP.z);g.add(d);
-  const lip=new T.Mesh(new T.CylinderGeometry(r+1.2,r+1.2,1.2,64),M.white);lip.position.set(SP.x,SP.y+y+6.4,SP.z);g.add(lip);
+  WH.push(new T.CylinderGeometry(r+1.2,r+1.2,1.2,64).translate(SP.x,SP.y+y+6.4,SP.z));
   const e=new T.Mesh(new T.TorusGeometry(r+1.4,.6,6,96),glow(0x9fe3ff,.9));e.rotation.x=PI/2;e.position.set(SP.x,SP.y+y-6,SP.z);g.add(e);NIGHT.push([e,.9*.75])}
  /* v101: 塔の作り込み(実在の超高層・展望台の作りを手本に。形と寸法は想像)
     ・外壁: 三つ葉の山と谷に沿って、ねじれながら上がる縦の骨(白い金属の縦リブ、幅約1.8m)を12本。夜は6本に細い光の線
@@ -826,7 +829,7 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
    for(let i=0;i<=96;i++)for(const[j,v]of[[r0,0],[r0+2,1]]){const p=PT(j,i,.45);pos.push(p.x-SP.x,p.y-SP.y,p.z-SP.z);uv.push(i/96*60,v)}
    for(let i=0;i<96;i++){const a=i*2;idx.push(a,a+1,a+2,a+2,a+1,a+3)}
    const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pos,3));bg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));bg.setIndex(idx);bg.computeVertexNormals();
-   const b=new T.Mesh(bg,LM);b.position.set(SP.x,SP.y,SP.z);g.add(b);
+   LV2.push(bg.translate(SP.x,SP.y,SP.z));
    for(let k=0;k<6;k++){const p=PT(r0+2,k*16+8,1.5);AV2.push(p.x,p.y+.5,p.z)}}
   // 展望台の屋上デッキ・手すり・下の骨
   const wc=document.createElement('canvas');wc.width=64;wc.height=64;{const x=wc.getContext('2d');for(let k=0;k<8;k++){const v=150+((k*37)%40);x.fillStyle=`rgb(${v},${v*.78|0},${v*.58|0})`;x.fillRect(0,k*8,64,7);x.fillStyle='rgba(60,45,30,.6)';x.fillRect(0,k*8+7,64,1);x.fillRect((k*23)%64,k*8,1,7)}}
@@ -838,17 +841,18 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
   for(const y of[350,620,880]){const r=sh(y)*1.45+6,top=SP.y+y+7.0;
    const wd=new T.Mesh(new T.RingGeometry(sh(y)*.6,r-.4,96,1).rotateX(-PI/2),new T.MeshStandardMaterial({map:wt.clone(),roughness:.8}));wd.material.map.repeat.set(r/3,r/3);wd.material.map.needsUpdate=true;wd.position.set(SP.x,top+.04,SP.z);wd.receiveShadow=true;g.add(wd);
    const gr=new T.Mesh(new T.CylinderGeometry(r+.6,r+.6,1.15,96,1,true),GL);gr.position.set(SP.x,top+.6,SP.z);gr.renderOrder=2;g.add(gr);
-   const hr=new T.Mesh(new T.TorusGeometry(r+.6,.07,4,120).rotateX(PI/2),M.steel);hr.position.set(SP.x,top+1.2,SP.z);g.add(hr);
+   HR.push(new T.TorusGeometry(r+.6,.07,4,120).rotateX(PI/2).translate(SP.x,top+1.2,SP.z));
    const np=Math.min(200,Math.round(PI*2*r/2.2));for(let k=0;k<np;k++){const a=k/np*PI*2;o.position.set(SP.x+Math.cos(a)*(r+.6),top+.6,SP.z+Math.sin(a)*(r+.6));o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();po.setMatrixAt(npo++,o.matrix)}
    for(let k=0;k<12;k++){const a=(k+.5)/12*PI*2;o.position.set(SP.x+Math.cos(a)*(r-3.5),top,SP.z+Math.sin(a)*(r-3.5));o.rotation.set(0,-a+PI/2,0);o.updateMatrix();pl.setMatrixAt(npl++,o.matrix)}
    // 軒天(白)と下向きの灯り
-   const so=new T.Mesh(new T.RingGeometry(sh(y)*.6,r-.5,96,1).rotateX(PI/2),M.white);so.position.set(SP.x,SP.y+y-6.05,SP.z);g.add(so);
+   WH.push(new T.RingGeometry(sh(y)*.6,r-.5,96,1).rotateX(PI/2).translate(SP.x,SP.y+y-6.05,SP.z));
    for(let k=0;k<48;k++){const a=k/48*PI*2,rr3=r-3-(k%2)*6;o.position.set(SP.x+Math.cos(a)*rr3,SP.y+y-6.15,SP.z+Math.sin(a)*rr3);o.rotation.set(0,0,0);o.updateMatrix();dl.setMatrixAt(ndl++,o.matrix)}
    // 塔の壁から軒天の縁へ斜めに支える骨
    const rb=Math.max(0,Math.round((y-34)/DH));for(let k=0;k<24;k++){const i=Math.round(k*4),a0=PT(rb,i,0),dir=V(a0.x-SP.x,0,a0.z-SP.z).normalize(),b0=V(SP.x+dir.x*(r-1.5),SP.y+y-6.4,SP.z+dir.z*(r-1.5));
     o.position.copy(a0).lerp(b0,.5);o.lookAt(b0);o.scale.set(1.1,1.6,a0.distanceTo(b0));o.updateMatrix();br.setMatrixAt(nbr++,o.matrix);o.scale.set(1,1,1)}
    for(let k=0;k<8;k++){const a=k/8*PI*2;AV2.push(SP.x+Math.cos(a)*(r+1),top+1.6,SP.z+Math.sin(a)*(r+1))}}
-  po.count=npo;br.count=nbr;dl.count=ndl;pl.count=npl;br.castShadow=true;g.add(po,br,dl,pl);NIGHT.push([dl,.75])
+  po.count=npo;br.count=nbr;dl.count=ndl;pl.count=npl;br.castShadow=true;g.add(po,br,dl,pl);NIGHT.push([dl,.75]);
+  g.add(new T.Mesh(mergeGeometries(WH),M.white),new T.Mesh(mergeGeometries(LV2),LM),new T.Mesh(mergeGeometries(HR),M.steel));
   {const ag=new T.BufferGeometry();ag.setAttribute('position',new T.Float32BufferAttribute(AV2,3));
    const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
