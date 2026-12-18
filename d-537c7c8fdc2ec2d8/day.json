@@ -1,72 +1,69 @@
 {
- "updated_at": "2026-12-18T13:27:14+09:00",
- "updated_label": "12/18 13:27",
- "date": "2026-12-18",
- "date_label": "12/18（金）",
+ "updated_at": "2026-12-19T06:27:51+09:00",
+ "updated_label": "12/19 06:27",
+ "date": "2026-12-19",
+ "date_label": "12/19（土）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "12:00",
-   "no": ""
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "14:00",
    "no": "4"
   },
+  "tomorrow": {
+   "kind": "off"
+  },
   "next_off": {
    "date": "2026-12-20",
    "label": "12/20（日）",
-   "in_days": 2
+   "in_days": 1
   }
  },
  "route": {
   "kind": "run",
   "code": "?",
   "name": "",
-  "time": "17:00–21:00",
-  "shuttle": false,
-  "note": "アトラス特別便は運休"
+  "time": "17:00–22:00",
+  "shuttle": false
  },
  "venues": {
   "venues": [
    {
     "short": "トヨタアリーナ",
     "events": [
-     "チンチロ（ゲストあり）"
+     "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs 仙台89ERS"
     ]
    },
    {
     "short": "Zepp",
     "events": [
-     "PassCode UNLIMITED X -THE FINALE-"
+     "IWA ROCK presented by e-Broad"
     ]
    },
    {
     "short": "SGC",
     "events": [
-     "SWEET STEADY JAPAN TOUR 2026 -WINTER- Snow Sparkle"
+     "45周年ツアー2025～27「星屑冒険王」"
     ]
    }
   ]
  },
  "weather": {
-  "text": "晴れ",
-  "tmax": 16,
-  "tmin": 7,
-  "pop": 0,
-  "advice": "長袖＋薄手の上着（朝晩は冷える）"
+  "text": "くもり",
+  "tmax": 12,
+  "tmin": 8,
+  "pop": 10,
+  "advice": "上着必須（ジャケット・コート）"
  },
  "plans": [],
- "look": "jacket",
+ "look": "coat",
  "tomorrow": {
-  "date": "2026-12-19",
-  "date_label": "12/19（土）",
+  "date": "2026-12-20",
+  "date_label": "12/20（日）",
   "route": {
    "kind": "run",
    "code": "?",
    "name": "",
-   "time": "17:00–22:00",
+   "time": "18:00–22:00",
    "shuttle": false
   },
   "venues": {
@@ -80,7 +77,7 @@
     {
      "short": "Zepp",
      "events": [
-      "IWA ROCK presented by e-Broad"
+      "PARK JINYOUNG 1ST CONCERT TOUR [CODE#] IN JAPAN"
      ]
     },
     {
@@ -92,14 +89,14 @@
    ]
   },
   "weather": {
-   "text": "くもり明け方まで晴れ",
-   "tmax": 12,
-   "tmin": 8,
-   "pop": 10,
-   "advice": "上着必須（ジャケット・コート）"
+   "text": "雨夜雪",
+   "tmax": 8,
+   "tmin": 2,
+   "pop": 80,
+   "advice": "厚手のコート（傘を忘れずに）（風が強い）"
   },
   "plans": [],
-  "look": "coat"
+  "look": "off"
  },
  "event": null,
  "room": {
