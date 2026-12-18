@@ -2359,6 +2359,20 @@ if(!Q.has('no126')){const G=new THREE.Group();
  const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));e.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
  const m=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x2c343e,emissiveIntensity:.3,roughness:.8,metalness:.05}));m.userData.ei=.3;EMI.push(m);
  g.add(new THREE.Mesh(e,m));scene.add(g);window.ARIFERRY=g;things.push({f:y=>setFade(g,on(y,1997.5,null))})}
+// v159:青海と有明の間の運河の橋のたもと(青海側の北)に、船だまりの浮き台と、つないである船4隻(青い屋根2隻・白2隻)。海の色で写真が隠れていた。
+// 都の航空写真(2023年春)をなぞった。2007年の写真にも同じ並びであり、1988年にはない。船の種類と高さは目安(青い屋根は屋形船のような屋根付きの船と思われるが未確認)
+{const g=new THREE.Group(),PP=[],NN=[],CC=[],col=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
+ const qb=(q,y0,y1,cl,k=0)=>{const cx=(q[0][0]+q[2][0])/2,cz=(q[0][1]+q[2][1])/2;q=q.map(([x,z])=>[x+(cx-x)*k,z+(cz-z)*k]);const ax=((q[1][0]-q[0][0])+(q[2][0]-q[3][0]))/2,az=((q[1][1]-q[0][1])+(q[2][1]-q[3][1]))/2,bx=((q[3][0]-q[0][0])+(q[2][0]-q[1][0]))/2,bz=((q[3][1]-q[0][1])+(q[2][1]-q[1][1]))/2;
+  const e=new THREE.BoxGeometry(Math.hypot(bx,bz),y1-y0,Math.hypot(ax,az)).toNonIndexed();e.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(ax,az)));e.translate((q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(y0+y1)/2,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4);const P=e.attributes.position,Q=e.attributes.normal;for(let i=0;i<P.count;i++){PP.push(P.getX(i),P.getY(i),P.getZ(i));NN.push(Q.getX(i),Q.getY(i),Q.getZ(i));CC.push(...cl)}};
+ // 屋根付きの船:船体(紺)、白い客室の壁、青い屋根
+ [[[80.43,29.31],[81.46,31.01],[80.79,31.37],[79.82,29.67]],[[79.82,29.67],[80.79,31.37],[80.12,31.7],[79.15,30.49]]].forEach(q=>{qb(q,-.05,.1,col(0x2f3a48),.06);qb(q,.1,.27,col(0xe4e3dc),.12);qb(q,.27,.31,col(0x6f9fc4),.1)});
+ // 白い船:船体と、後ろ寄りの小さな操舵室
+ [[[79.33,31.55],[80.61,33.74],[80.12,34.04],[78.85,31.86]],[[78.85,31.86],[80.12,34.04],[79.64,34.37],[78.42,32.16]]].forEach(q=>{qb(q,-.05,.12,col(0xdfe1de),.08);const m=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];qb([m(q[0],q[1],.55),m(q[0],q[1],.85),m(q[3],q[2],.85),m(q[3],q[2],.55)],.12,.26,col(0xf0f1ee),.2)});
+ // 浮き台(灰色)と、上の白い小屋
+ qb([[81.16,31.19],[82.37,33.01],[81.52,33.43],[80.43,31.67]],-.04,.07,col(0x9a9490));qb([[81.52,32.46],[82.31,32.65],[82.19,33.07],[81.4,32.91]],.07,.27,col(0xe9e9e4));
+ const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));e.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
+ const m=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x2c343e,emissiveIntensity:.3,roughness:.7,metalness:.05}));m.userData.ei=.3;EMI.push(m);
+ g.add(new THREE.Mesh(e,m));scene.add(g);window.AOMIBOAT=g;things.push({f:y=>setFade(g,on(y,1997.5,null))})}
 // v134:東京国際クルーズターミナルに来る大型客船。モデルは2025年9月18日に初寄港したスペクトラム・オブ・ザ・シーズ(都の発表:全長347.11m、169,379総トン。幅41.2m=Wikipedia/DNV)。
 // v135:箱を積んだ形だったので作り込み。色と形はWikipediaの写真(2019年大阪)で確認:水色の船体(船首ほど水色が高い)、船首の上は白、水線に紺の帯、白い上部に客室のバルコニーが11段、その下に黄色い救命ボートの列、前の上に操舵室と黒いガラス、後ろ寄りに後ろへ傾いた煙突、船尾は段々のテラス。
 // 屋上:北の星(ノーススター、展望カプセルのアーム)と船尾寄りの波乗りプール(フローライダー)はcruisemapperの16階の案内にある。波乗りプールは15階の後ろ(Wikipedia)。甲板の高さ約52〜56mは写真の比率からの目安。煙突の上は約65mで、Wikipediaの高さ72m(船底から。喫水8.8mを引くと水面から約63m)とほぼ合う。
