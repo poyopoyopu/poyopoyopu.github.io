@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1797542987,
+ "updated_at_epoch": 1797568111,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.18,
-  "load5": 0.11,
-  "load15": 0.09,
+  "load1": 0.14,
+  "load5": 0.25,
+  "load15": 0.18,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7704,
-   "available_mb": 294,
-   "used_pct": 96
+   "used_mb": 7563,
+   "available_mb": 435,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 59.0,
-   "free_gb": 101.7,
+   "used_gb": 59.1,
+   "free_gb": 101.5,
    "used_pct": 37
   },
-  "boot_epoch": 1797540363,
-  "uptime_hours": 0.7
+  "boot_epoch": 1797567326,
+  "uptime_hours": 0.2
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-17T13:27:07+09:00"
+  "ai_usage_updated_at": "2026-12-18T06:27:22+09:00"
  },
  "jobs": {
   "jobs": [
@@ -38,7 +38,7 @@
     "title": "アフィリエイトASP週次チェック（金曜）",
     "schedule": "毎週金曜 10:44",
     "group": "ASP",
-    "last_run_epoch": 1796953719,
+    "last_run_epoch": 1797558247,
     "last_status": "succeeded"
    },
    {
@@ -54,7 +54,7 @@
     "title": "AI使用量の定期収集（昼）",
     "schedule": "毎日 13:26",
     "group": "基盤",
-    "last_run_epoch": 1797481618,
+    "last_run_epoch": 1797568018,
     "last_status": "running"
    },
    {
@@ -64,14 +64,6 @@
     "group": "基盤",
     "last_run_epoch": 1797504746,
     "last_status": "succeeded"
-   },
-   {
-    "id": "amazon-manga-challenge-day3-20261218",
-    "title": "Amazonマンガ毎日チャレンジ 3日目リマインド",
-    "schedule": "2026-12-18 09:58（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "amazon-manga-challenge-day4-20261219",
@@ -134,8 +126,8 @@
     "title": "最高の記事28選 1日1本ダイジェスト",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797465026,
-    "last_status": "failed"
+    "last_run_epoch": 1797551426,
+    "last_status": "succeeded"
    },
    {
     "id": "chat-log-drive-nightly",
@@ -174,7 +166,7 @@
     "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
     "schedule": "毎日 07:38",
     "group": "基盤",
-    "last_run_epoch": 1797460694,
+    "last_run_epoch": 1797547094,
     "last_status": "succeeded"
    },
    {
@@ -278,7 +270,7 @@
     "title": "行きたいマップ 新着候補の通知",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797465026,
+    "last_run_epoch": 1797551426,
     "last_status": "succeeded"
    },
    {
@@ -286,14 +278,6 @@
     "title": "IPPOキャンペーン応募ボタンの声かけ",
     "schedule": "2026-12-26 09:58（1回）",
     "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "kindle-matome-week2-20261218",
-    "title": "Kindleまとめ買い第2週の候補確認",
-    "schedule": "2026-12-18 09:58（1回）",
-    "group": "暮らし",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -326,7 +310,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797461077,
+    "last_run_epoch": 1797547477,
     "last_status": "succeeded"
    },
    {
@@ -374,7 +358,7 @@
     "title": "モニター・懸賞 定期巡回（週2回・自動応募）",
     "schedule": "毎週火曜・金曜 10:33",
     "group": "暮らし",
-    "last_run_epoch": 1797298383,
+    "last_run_epoch": 1797557583,
     "last_status": "succeeded"
    },
    {
@@ -382,7 +366,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797461428,
+    "last_run_epoch": 1797547828,
     "last_status": "succeeded"
    },
    {
@@ -390,7 +374,7 @@
     "title": "Muse新機能チェック（毎朝）",
     "schedule": "毎日 08:44",
     "group": "基盤",
-    "last_run_epoch": 1797464670,
+    "last_run_epoch": 1797551086,
     "last_status": "succeeded"
    },
    {
@@ -402,10 +386,18 @@
     "last_status": null
    },
    {
-    "id": "muu-video-reaction-check-20261218",
-    "title": "ムーちゃん動画 初回反応チェック（24時間後）",
-    "schedule": "2026-12-18 11:07（1回）",
-    "group": "note",
+    "id": "nisa-topix-first-purchase-check-20270215",
+    "title": "NISA TOPIX初回買付の反映確認",
+    "schedule": "2027-02-15 09:58（1回）",
+    "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "nisa-topix-one-year-review-20271218",
+    "title": "NISA TOPIX配分の1年後見直し",
+    "schedule": "2027-12-18 09:58（1回）",
+    "group": "暮らし",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -422,7 +414,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797471860,
+    "last_run_epoch": 1797558260,
     "last_status": "succeeded"
    },
    {
@@ -478,8 +470,8 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1797541177,
-    "last_status": "running"
+    "last_run_epoch": 1797543642,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -514,19 +506,11 @@
     "last_status": null
    },
    {
-    "id": "odaiba-illumi-update-20261218",
-    "title": "イルミページ更新：Light Wish全エリア開業（12/18）",
-    "schedule": "2026-12-18 09:44（1回）",
-    "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "odaiba-limited-watch-daily",
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797461077,
+    "last_run_epoch": 1797547477,
     "last_status": "succeeded"
    },
    {
@@ -566,7 +550,7 @@
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1797381894,
+    "last_run_epoch": 1797554699,
     "last_status": "succeeded"
    },
    {
@@ -590,15 +574,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797469098,
-    "last_status": "succeeded"
-   },
-   {
-    "id": "rakuten-campaign-patrol-1st",
-    "title": "楽天キャンペーン巡回・自動エントリー（毎月1・5・10・15・20・25・30日）",
-    "schedule": "毎月 1・5・10・15・20・25・30日 09:44",
-    "group": "暮らし",
-    "last_run_epoch": 1797295487,
+    "last_run_epoch": 1797555498,
     "last_status": "succeeded"
    },
    {
@@ -606,7 +582,7 @@
     "title": "Reddit投稿（r/Scriptable）の返信見張り",
     "schedule": "毎日 11:07",
     "group": "note",
-    "last_run_epoch": 1797473239,
+    "last_run_epoch": 1797559639,
     "last_status": "succeeded"
    },
    {
@@ -632,6 +608,14 @@
     "group": "基盤",
     "last_run_epoch": 1797512535,
     "last_status": "succeeded"
+   },
+   {
+    "id": "times-b-reapply-20270102",
+    "title": "タイムズのB再申請（最後の1回）",
+    "schedule": "2027-01-02 10:44（1回）",
+    "group": "ASP",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "timeslice-agy-retry",
@@ -694,7 +678,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797458208,
+    "last_run_epoch": 1797544608,
     "last_status": "succeeded"
    },
    {
@@ -710,11 +694,11 @@
     "title": "行きたいマップ 更新",
     "schedule": "毎日 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1797462601,
+    "last_run_epoch": 1797549001,
     "last_status": "succeeded"
    }
   ],
-  "count": 85,
-  "snapshot_epoch": 1797542983
+  "count": 83,
+  "snapshot_epoch": 1797568094
  }
 }

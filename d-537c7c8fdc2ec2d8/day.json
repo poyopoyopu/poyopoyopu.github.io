@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-18T06:27:35+09:00",
- "updated_label": "12/18 06:27",
+ "updated_at": "2026-12-18T13:27:14+09:00",
+ "updated_label": "12/18 13:27",
  "date": "2026-12-18",
  "date_label": "12/18（金）",
  "shift": {
@@ -51,14 +51,14 @@
   ]
  },
  "weather": {
-  "text": "晴れ朝晩くもり所により昼前まで霧",
-  "tmax": 15,
+  "text": "晴れ",
+  "tmax": 16,
   "tmin": 7,
   "pop": 0,
-  "advice": "上着必須（ジャケット・コート）（朝晩は冷える）"
+  "advice": "長袖＋薄手の上着（朝晩は冷える）"
  },
  "plans": [],
- "look": "coat",
+ "look": "jacket",
  "tomorrow": {
   "date": "2026-12-19",
   "date_label": "12/19（土）",
