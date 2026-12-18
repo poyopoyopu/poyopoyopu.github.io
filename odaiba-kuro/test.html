@@ -2341,6 +2341,24 @@ if(!Q.has('no126')){const G=new THREE.Group();
  const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));e.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
  const m=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x2c343e,emissiveIntensity:.3,roughness:.8,metalness:.05}));m.userData.ei=.3;EMI.push(m);
  g.add(new THREE.Mesh(e,m));scene.add(g);window.AOMIPIER=g;things.push({f:y=>setFade(g,on(y,1997.5,null))})}
+// v158:有明の東京港フェリーターミナルの岸(有明4丁目)の海の上の構造物3つ。海の色で写真が隠れて、海に何もないように見えていた。
+// 都の航空写真(2023年春)をなぞった。2007年の写真にも同じ形と色であり、1988年の写真にはない。何の設備かは資料で確かめられていない(屋根の色は写真どおり、高さは目安)ので、名前は付けない
+{const g=new THREE.Group(),PP=[],NN=[],CC=[],col=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
+ const qb=(q,y0,y1,cl)=>{const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cz=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4,ax=((q[1][0]-q[0][0])+(q[2][0]-q[3][0]))/2,az=((q[1][1]-q[0][1])+(q[2][1]-q[3][1]))/2,bx=((q[3][0]-q[0][0])+(q[2][0]-q[1][0]))/2,bz=((q[3][1]-q[0][1])+(q[2][1]-q[1][1]))/2;
+  const e=new THREE.BoxGeometry(Math.hypot(bx,bz),y1-y0,Math.hypot(ax,az)).toNonIndexed();e.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(ax,az)));e.translate(cx,(y0+y1)/2,cz);const P=e.attributes.position,Q=e.attributes.normal;for(let i=0;i<P.count;i++){PP.push(P.getX(i),P.getY(i),P.getZ(i));NN.push(Q.getX(i),Q.getY(i),Q.getZ(i));CC.push(...cl)}};
+ const sh=(q,h,wall,roof)=>{const k=.04,cx=(q[0][0]+q[2][0])/2,cz=(q[0][1]+q[2][1])/2,i=q.map(([x,z])=>[x+(cx-x)*k,z+(cz-z)*k]);qb(i,-.1,h,col(wall));qb(q,h,h+.06,col(roof))};
+ // 北:白・うす緑・うす赤の屋根が並ぶ(約35m×18m)
+ sh([[186.72,113.83],[189.51,115.77],[188.06,116.82],[185.22,114.87]],.5,0x9ea19e,0xcfd2cc);
+ sh([[185.22,114.87],[188.06,116.82],[187.16,117.59],[184.42,115.53]],.5,0x9ea19e,0xa3b8a6);
+ sh([[184.42,115.53],[187.16,117.59],[187.57,118.32],[184.3,116.33]],.45,0x9ea19e,0xc8afa6);
+ // 真ん中:灰色の平らな台(約60m×20m)。ふちが明るい
+ {const q=[[189.03,121.48],[192.91,125.84],[191.46,127.01],[187.45,122.2]];qb(q,-.05,.16,col(0x7f8380));const c=[(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2],i=q.map(([x,z])=>[x+(c[0]-x)*.12,z+(c[1]-z)*.12]);qb(i,.16,.18,col(0x9a9c97))}
+ // 南:茶色がかった白い屋根の四角(約40m角)と、岸からの細い渡り
+ sh([[195.1,131.79],[198.13,129.0],[200.68,131.67],[197.64,134.58]],.55,0x9a9c99,0xc6b8aa);
+ qb([[192.91,129.24],[194.0,130.7],[194.98,130.46],[193.76,129.0]],.1,.3,col(0x777b7a));
+ const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));e.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
+ const m=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x2c343e,emissiveIntensity:.3,roughness:.8,metalness:.05}));m.userData.ei=.3;EMI.push(m);
+ g.add(new THREE.Mesh(e,m));scene.add(g);window.ARIFERRY=g;things.push({f:y=>setFade(g,on(y,1997.5,null))})}
 // v134:東京国際クルーズターミナルに来る大型客船。モデルは2025年9月18日に初寄港したスペクトラム・オブ・ザ・シーズ(都の発表:全長347.11m、169,379総トン。幅41.2m=Wikipedia/DNV)。
 // v135:箱を積んだ形だったので作り込み。色と形はWikipediaの写真(2019年大阪)で確認:水色の船体(船首ほど水色が高い)、船首の上は白、水線に紺の帯、白い上部に客室のバルコニーが11段、その下に黄色い救命ボートの列、前の上に操舵室と黒いガラス、後ろ寄りに後ろへ傾いた煙突、船尾は段々のテラス。
 // 屋上:北の星(ノーススター、展望カプセルのアーム)と船尾寄りの波乗りプール(フローライダー)はcruisemapperの16階の案内にある。波乗りプールは15階の後ろ(Wikipedia)。甲板の高さ約52〜56mは写真の比率からの目安。煙突の上は約65mで、Wikipediaの高さ72m(船底から。喫水8.8mを引くと水面から約63m)とほぼ合う。
