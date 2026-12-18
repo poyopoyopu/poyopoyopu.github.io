@@ -2331,6 +2331,10 @@ if(!Q.has('no126')){const G=new THREE.Group();
  // 長い桟橋(写真で影が長い=岸と同じくらいの高さ)。床と、約20mごとの杭
  [[[-12.52,147.93],[-22.96,154.49]],[[-8.4,154.1],[-18.98,161.04]]].forEach(([a,b])=>{const[ux,uz,l]=strip(a,b,.7,.22,.32,GRc);strip(a,b,.74,.32,.34,col(0x75797b));
   for(let t=1;t<l;t+=2)[-1,1].forEach(sg=>box(a[0]+ux*t-uz*sg*.28,-.2,a[1]+uz*t+ux*sg*.28,.08,.84,.08,0,PLc))});
+ // v156:さらに南の岸の白い長い桟橋(約210m)と、その北の浮き桟橋。同じく2023年の写真をなぞり、2007年の写真にあり1988年にない
+ {const a=[6.65,177.21],b=[-10.58,188.56],[ux,uz,l]=strip(a,b,.7,.22,.32,col(0xbfc2c0));strip(a,b,.72,.32,.34,col(0xd2d4d1));
+  for(let t=1;t<l;t+=2)[-1,1].forEach(sg=>box(a[0]+ux*t-uz*sg*.28,-.2,a[1]+uz*t+ux*sg*.28,.08,.84,.08,0,PLc))}
+ strip([2.86,172.45],[-2.47,176.09],.6,-.02,.06,WHc);strip([2.86,172.45],[2.5,172.7],.18,.06,.28,GRc);
  // 四角い台船(2本目の桟橋の岸寄り、写真の灰色の四角)
  box(-9.85,.03,158.13,3.2,.14,5.5,Math.atan2(-.836,.549),col(0x8f9290));box(-9.85,.11,158.13,2.9,.04,5.2,Math.atan2(-.836,.549),col(0xa9aba8));
  const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));e.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
