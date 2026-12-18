@@ -2295,7 +2295,7 @@ if(!Q.has('no126')){const G=new THREE.Group();
  const an=new THREE.Object3D();an.position.set(...P(L/2,0,0));g.add(an);scene.add(g);window.CRUISE=g;label('cruise','東京国際クルーズターミナル',an,4.2);things.push({f:y=>setFade(g,on(y,2020.7,null))})}
 // v134:東京国際クルーズターミナルに来る大型客船。モデルは2025年9月18日に初寄港したスペクトラム・オブ・ザ・シーズ(都の発表:全長347.11m、169,379総トン。幅41.2m=Wikipedia/DNV)。
 // v135:箱を積んだ形だったので作り込み。色と形はWikipediaの写真(2019年大阪)で確認:水色の船体(船首ほど水色が高い)、船首の上は白、水線に紺の帯、白い上部に客室のバルコニーが11段、その下に黄色い救命ボートの列、前の上に操舵室と黒いガラス、後ろ寄りに後ろへ傾いた煙突、船尾は段々のテラス。
-// 屋上:北の星(ノーススター、展望カプセルのアーム)と船尾寄りの波乗りプール(フローライダー)はcruisemapperの16階の案内にある。置き場所は目安。高さ約55mは写真の比率からの目安。
+// 屋上:北の星(ノーススター、展望カプセルのアーム)と船尾寄りの波乗りプール(フローライダー)はcruisemapperの16階の案内にある。波乗りプールは15階の後ろ(Wikipedia)。甲板の高さ約52〜56mは写真の比率からの目安。煙突の上は約65mで、Wikipediaの高さ72m(船底から。喫水8.8mを引くと水面から約63m)とほぼ合う。
 // 部品はまとめて5つ(色を頂点に持たせた本体、バルコニー面、船名、灯り、係留ロープ)。
 // v136:係留ロープの岸壁側の端を、ターミナルの岸壁の係船柱(30mごと)の上に結び直した(前は岸壁の外の海の上に落ちていた)。
 {const qA=[-55.28,129.49],qB=[-35.09,159.97],qL=Math.hypot(qB[0]-qA[0],qB[1]-qA[1]),U=[(qB[0]-qA[0])/qL,(qB[1]-qA[1])/qL],NO=[-U[1],U[0]];
@@ -2335,8 +2335,8 @@ if(!Q.has('no126')){const G=new THREE.Group();
  put(new THREE.BoxGeometry(2.1,.06,1.6),FR,M4(-HL+4.4,5.28,0,0,.08));
  // 煙突:後ろへ傾いた形、白で上が黒
  {const f=new THREE.Shape([new THREE.Vector2(-8.8,5.2),new THREE.Vector2(-5.9,5.2),new THREE.Vector2(-7.5,6.5),new THREE.Vector2(-9.7,6.5)]);const e=new THREE.ExtrudeGeometry(f,{depth:1.3,bevelEnabled:false});e.translate(0,0,-.65);put(e,(x,y)=>y>6.38?DK:WH)}
- // 北の星:台座、斜めのアーム、ガラスのカプセル(置き場所は目安)
- put(new THREE.CylinderGeometry(.2,.24,.35,8),WH,M4(-4.8,5.38,1.2));put(new THREE.BoxGeometry(2.3,.14,.18),GR,M4(-5.75,5.95,1.2,0,-.45));put(new THREE.SphereGeometry(.3,10,8),DK,M4(-6.8,6.45,1.2));
+ // 北の星:台座、斜めのアーム、ガラスのカプセル。v151:置き場所を資料に合わせて、屋外プールのすぐ前(船首側)の一番上の甲板へ移した(前はプールの後ろ側に置いていた)。Wikipedia「Quantum-class cruise ship」:一番上の甲板の前寄り、最高で海面から約91m。乗船記(beyondships2.com):乗り場は16階で屋外プールのすぐ前
+ put(new THREE.CylinderGeometry(.2,.24,.35,8),WH,M4(1.45,5.38,0));put(new THREE.BoxGeometry(2.3,.14,.18),GR,M4(.5,5.95,0,0,-.45));put(new THREE.SphereGeometry(.3,10,8),DK,M4(-.55,6.45,0));
  const gv=new THREE.BufferGeometry();gv.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));gv.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));gv.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
  const bodyM=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x141a20,emissiveIntensity:.35,roughness:.5,metalness:.05,side:THREE.DoubleSide}));bodyM.userData.ei=.35;EMI.push(bodyM);s.add(new THREE.Mesh(gv,bodyM));
  // バルコニーの絵:白い手すりの線、暗いガラス、客室ごとの縦の仕切り。11段で胴の高さ。夜は窓の明かり
