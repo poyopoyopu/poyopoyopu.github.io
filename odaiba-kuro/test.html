@@ -2292,6 +2292,33 @@ if(!Q.has('no126')){const G=new THREE.Group();
  mk('body',bodyM);mk('gls',glsM);mk('sky',skyM);
  // 建物が載る桟橋(都の航空写真2023年春の白い床の輪郭)
  {const sh=new THREE.Shape();[[-55.28, 129.49], [-47.52, 127.56], [-46.16, 130.27], [-34.61, 148.65], [-37.81, 150.59], [-32.66, 158.81], [-35.09, 159.97], [-41.89, 149.62]].forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const e=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,.02,0);g.add(new THREE.Mesh(e,stdM(0xa3a8ab,0x20262c,.2,.85,.02)))}
+ // v154:陸から桟橋へ渡る連絡通路(橋)と、岸壁の南の先の細い構造物。都の工事資料(東京港建設事務所「新客船ふ頭整備工事」):連絡通路は橋脚と橋桁の橋で延長344m(別の資料で347m)。
+ // 線の形は都の航空写真(2023年春)の白い路面をなぞった(なぞった長さ約360m)。路面に車線の線がある。高さ・橋脚の間隔・手すりは目安。南の先の黒っぽい細い構造物(約110m)も同じ写真から。
+ {const W=[[-51.11,128.76],[-46.74,126.57],[-42.86,124.15],[-38.0,120.99],[-36.06,119.78],[-33.15,118.56],[-28.3,117.35],[-23.44,116.14],[-20.05,114.92],[-18.59,113.95]];
+  const cv=new THREE.CatmullRomCurve3(W.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'),N=90,PP=[],NN=[],CC=[];
+  const col=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},AS=col(0x5a5e63),CO=col(0xb9bcbb),RLc=col(0xe8eaea),LNc=col(0xe9e9e2),PI=col(0x9ea3a3);
+  const hy=t=>.24+.2*Math.sin(Math.PI*Math.min(1,t*1.1))*(t<.9?1:Math.max(0,(1-t)/.1))+.06*t;  // 両端は岸の高さ、真ん中は少し高い(目安)
+  const tri=(a,b,c,cl)=>{const n=new THREE.Vector3().subVectors(b,a).cross(new THREE.Vector3().subVectors(c,a)).normalize();[a,b,c].forEach(v=>{PP.push(v.x,v.y,v.z);NN.push(n.x,n.y,n.z);CC.push(...cl)})};
+  const quad=(a,b,c,d,cl)=>{tri(a,b,c,cl);tri(a,c,d,cl)};
+  const S=[];for(let i=0;i<=N;i++){const t=i/N,p=cv.getPointAt(t),tg=cv.getTangentAt(t),n=new THREE.Vector3(-tg.z,0,tg.x);p.y=hy(t);S.push({p,n,t})}
+  const at=(k,off,dy)=>S[k].p.clone().addScaledVector(S[k].n,off).add(new THREE.Vector3(0,dy,0));
+  const hw=.55;
+  for(let k=0;k<N;k++){const j=k+1;
+   quad(at(k,-hw,0),at(j,-hw,0),at(j,hw,0),at(k,hw,0),AS);                                  // 路面
+   [-1,1].forEach(sg=>{quad(at(k,sg*hw,0),at(j,sg*hw,0),at(j,sg*hw,-.13),at(k,sg*hw,-.13),CO);   // 桁の横
+    quad(at(k,sg*hw,.09),at(j,sg*hw,.09),at(j,sg*hw,0),at(k,sg*hw,0),RLc);                    // 手すりの壁
+    quad(at(k,sg*(hw-.08),.004),at(j,sg*(hw-.08),.004),at(j,sg*(hw-.1),.004),at(k,sg*(hw-.1),.004),LNc)});  // 端の白線
+   quad(at(k,-hw,-.13),at(k,hw,-.13),at(j,hw,-.13),at(j,-hw,-.13),CO);                       // 桁の下
+   if(k%3===0)quad(at(k,-.01,.004),at(k,.01,.004),at(Math.min(N,k+1.5|0),.01,.004),at(Math.min(N,k+1.5|0),-.01,.004),LNc)}  // 真ん中の破線
+  const g2=new THREE.BufferGeometry();
+  // 橋脚:約40mごと(目安)。灰色の四角い柱を水の下から桁の下まで
+  const box=(c,sx,sy,sz,rot,cl)=>{const e=new THREE.BoxGeometry(sx,sy,sz).toNonIndexed();e.applyMatrix4(new THREE.Matrix4().makeRotationY(rot));e.translate(c.x,c.y,c.z);const P=e.attributes.position,Q=e.attributes.normal;for(let i=0;i<P.count;i++){PP.push(P.getX(i),P.getY(i),P.getZ(i));NN.push(Q.getX(i),Q.getY(i),Q.getZ(i));CC.push(...cl)}};
+  for(let k=8;k<N-4;k+=10){const s=S[k],h=s.p.y-.13+.6,r=-Math.atan2(s.n.z,s.n.x);box(new THREE.Vector3(s.p.x,s.p.y-.13-h/2,s.p.z),.85,h,.18,r,PI)}
+  // 岸壁の南の先の細い構造物(写真で黒っぽい帯と影。幅約5m・長さ約110m)
+  {const a=new THREE.Vector3(-34.61,0,160.8),b=new THREE.Vector3(-28.78,0,170.51),d=b.clone().sub(a),l=d.length();box(a.clone().lerp(b,.5).setY(.06),.45,.36,l,Math.atan2(d.x,d.z),col(0x3d4246))}
+  g2.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));g2.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));g2.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
+  const bm=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x2c343e,emissiveIntensity:.3,roughness:.75,metalness:.05,side:THREE.DoubleSide}));bm.userData.ei=.3;EMI.push(bm);
+  const mb=new THREE.Mesh(g2,bm);g.add(mb);window.CRUISEBR=mb}
  const an=new THREE.Object3D();an.position.set(...P(L/2,0,0));g.add(an);scene.add(g);window.CRUISE=g;label('cruise','東京国際クルーズターミナル',an,4.2);things.push({f:y=>setFade(g,on(y,2020.7,null))})}
 // v134:東京国際クルーズターミナルに来る大型客船。モデルは2025年9月18日に初寄港したスペクトラム・オブ・ザ・シーズ(都の発表:全長347.11m、169,379総トン。幅41.2m=Wikipedia/DNV)。
 // v135:箱を積んだ形だったので作り込み。色と形はWikipediaの写真(2019年大阪)で確認:水色の船体(船首ほど水色が高い)、船首の上は白、水線に紺の帯、白い上部に客室のバルコニーが11段、その下に黄色い救命ボートの列、前の上に操舵室と黒いガラス、後ろ寄りに後ろへ傾いた煙突、船尾は段々のテラス。
