@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-18T13:27:11+09:00",
- "updated_label": "12/18 13:27",
+ "updated_at": "2026-12-19T06:27:44+09:00",
+ "updated_label": "12/19 06:27",
  "services": [
   {
    "id": "codex",
@@ -25,8 +25,8 @@
    "tickets": [],
    "sub": {
     "label": "5時間枠",
-    "remaining_pct": 92,
-    "reset_epoch": 1797569400
+    "remaining_pct": 100,
+    "reset_epoch": null
    },
    "stale": false
   },
@@ -34,9 +34,9 @@
    "id": "muse",
    "name": "ムーちゃん",
    "window_label": "週間",
-   "remaining_pct": 0,
-   "reset_epoch": 1797573180,
-   "reset_label": "12/18 14:53",
+   "remaining_pct": 95,
+   "reset_epoch": 1798185600,
+   "reset_label": "12/25 17:00",
    "sub": null,
    "stale": false
   }
