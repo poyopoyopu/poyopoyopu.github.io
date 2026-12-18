@@ -2320,6 +2320,22 @@ if(!Q.has('no126')){const G=new THREE.Group();
   const bm=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x2c343e,emissiveIntensity:.3,roughness:.75,metalness:.05,side:THREE.DoubleSide}));bm.userData.ei=.3;EMI.push(bm);
   const mb=new THREE.Mesh(g2,bm);g.add(mb);window.CRUISEBR=mb}
  const an=new THREE.Object3D();an.position.set(...P(L/2,0,0));g.add(an);scene.add(g);window.CRUISE=g;label('cruise','東京国際クルーズターミナル',an,4.2);things.push({f:y=>setFade(g,on(y,2020.7,null))})}
+// v155:青海の南の岸(船の科学館の南東)の浮き桟橋3本と、長い桟橋2本、四角い台船。海の色で写真が隠れて、海に何もないように見えていた。
+// 形と位置は都の航空写真(2023年春)をなぞった。2007年の写真にはあり、1988年の写真にはない(できた年は資料なし)ので、2007年の写真に切り替わる年から出す。高さ・杭の間隔は目安
+{const g=new THREE.Group(),PP=[],NN=[],CC=[],col=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
+ const box=(cx,cy,cz,sx,sy,sz,rot,cl)=>{const e=new THREE.BoxGeometry(sx,sy,sz).toNonIndexed();e.applyMatrix4(new THREE.Matrix4().makeRotationY(rot));e.translate(cx,cy,cz);const P=e.attributes.position,Q=e.attributes.normal;for(let i=0;i<P.count;i++){PP.push(P.getX(i),P.getY(i),P.getZ(i));NN.push(Q.getX(i),Q.getY(i),Q.getZ(i));CC.push(...cl)}};
+ const strip=(a,b,w,y0,y1,cl)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);box((a[0]+b[0])/2,(y0+y1)/2,(a[1]+b[1])/2,w,y1-y0,l,Math.atan2(dx,dz),cl);return[dx/l,dz/l,l]};
+ const WHc=col(0xd9dcd8),GRc=col(0x9a9d9b),PLc=col(0x6c7173);
+ // 浮き桟橋(水面すれすれの白っぽい床)
+ [[[-21.26,135.07],[-26.11,138.08],.5],[[-19.07,138.37],[-25.0,141.96],1.0],[[-16.89,141.48],[-21.74,144.29],.6]].forEach(([a,b,w])=>{strip(a,b,w,-.02,.06,WHc);strip(a,[a[0]+(b[0]-a[0])*.06,a[1]+(b[1]-a[1])*.06],.18,.06,.28,GRc)});
+ // 長い桟橋(写真で影が長い=岸と同じくらいの高さ)。床と、約20mごとの杭
+ [[[-12.52,147.93],[-22.96,154.49]],[[-8.4,154.1],[-18.98,161.04]]].forEach(([a,b])=>{const[ux,uz,l]=strip(a,b,.7,.22,.32,GRc);strip(a,b,.74,.32,.34,col(0x75797b));
+  for(let t=1;t<l;t+=2)[-1,1].forEach(sg=>box(a[0]+ux*t-uz*sg*.28,-.2,a[1]+uz*t+ux*sg*.28,.08,.84,.08,0,PLc))});
+ // 四角い台船(2本目の桟橋の岸寄り、写真の灰色の四角)
+ box(-9.85,.03,158.13,3.2,.14,5.5,Math.atan2(-.836,.549),col(0x8f9290));box(-9.85,.11,158.13,2.9,.04,5.2,Math.atan2(-.836,.549),col(0xa9aba8));
+ const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(PP,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(NN,3));e.setAttribute('color',new THREE.Float32BufferAttribute(CC,3));
+ const m=tr(new THREE.MeshStandardMaterial({vertexColors:true,emissive:0x2c343e,emissiveIntensity:.3,roughness:.8,metalness:.05}));m.userData.ei=.3;EMI.push(m);
+ g.add(new THREE.Mesh(e,m));scene.add(g);window.AOMIPIER=g;things.push({f:y=>setFade(g,on(y,1997.5,null))})}
 // v134:東京国際クルーズターミナルに来る大型客船。モデルは2025年9月18日に初寄港したスペクトラム・オブ・ザ・シーズ(都の発表:全長347.11m、169,379総トン。幅41.2m=Wikipedia/DNV)。
 // v135:箱を積んだ形だったので作り込み。色と形はWikipediaの写真(2019年大阪)で確認:水色の船体(船首ほど水色が高い)、船首の上は白、水線に紺の帯、白い上部に客室のバルコニーが11段、その下に黄色い救命ボートの列、前の上に操舵室と黒いガラス、後ろ寄りに後ろへ傾いた煙突、船尾は段々のテラス。
 // 屋上:北の星(ノーススター、展望カプセルのアーム)と船尾寄りの波乗りプール(フローライダー)はcruisemapperの16階の案内にある。波乗りプールは15階の後ろ(Wikipedia)。甲板の高さ約52〜56mは写真の比率からの目安。煙突の上は約65mで、Wikipediaの高さ72m(船底から。喫水8.8mを引くと水面から約63m)とほぼ合う。
