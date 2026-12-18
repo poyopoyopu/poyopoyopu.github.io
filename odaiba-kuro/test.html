@@ -1005,13 +1005,14 @@ async function loadLod2d(){
 const uLand={value:0};
 // v72:中央区(銀座・築地・月島など)と新橋の西側は、土地のデータ(港区・江東区のPLATEAU)が無く海になっていた。地理院の写真z16(2816×2304)を敷き、写真から水面と判断した所(chuo-land.png)だけ抜く。
 // 既存の土地(高さ0.45)より下(0.30)に置くので(浜離宮は元のデータの池を残すため抜く)、データのある所はそちらが勝つ。昔の年(写真が今のものではない時)は出さない
+// v161:中央区の写真は、豊洲(江東区、PLATEAUの土地がある)にもかかっていて、豊洲駅の北の空き地に白いくしゃっとした模様、豊洲の西岸の海に陸のかけらを出していた。晴海より東(x>68、豊洲運河側)では出さない
 function loadChuo(){const Zm=2**16,X0=58206,Y0=25804,NX=11,NY=9,M35=Math.log(Math.tan(Math.PI/4+35.63*Math.PI/360)),lon=t=>t*360/Zm-180,mY=t=>Math.PI*(1-2*t/Zm);
  const B=new THREE.Vector4(lon(X0)-139.776,lon(X0+NX)-139.776,mY(Y0)-M35,mY(Y0+NY)-M35);const zOf=yy=>{const a=.4408991,b=1.2303212,r=(-b+Math.sqrt(b*b+4*a*yy))/(2*a);return -r/.01745329252*11132};
  const x0=B.x*9048.0434,x1=B.y*9048.0434,z0=zOf(B.z),z1=zOf(B.w);const T={value:null},Mk={value:null},Y=window.ODB;
  const g=new THREE.PlaneGeometry(x1-x0,z0-z1);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,.30,(z0+z1)/2);
  const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uT:T,uM:Mk,uB:{value:B},uDay:DAY,uYA:YA,uLD:LD,uF:{value:FOG*.8},uFog:{value:BG}},
   vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:'uniform sampler2D uT,uM;uniform vec4 uB;uniform float uDay,uYA,uF;uniform vec3 uFog;varying vec3 w;void main(){if(uYA<2010.)discard;if(w.x>-142.&&w.x<-78.&&w.z>-392.&&w.z<-296.)discard;float dl=w.x/9048.0434,r=-w.z/11132.*.01745329252,yy=r*1.2303212+.4408991*r*r;vec2 t=vec2((dl-uB.x)/(uB.y-uB.x),(uB.z-yy)/(uB.z-uB.w));if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)discard;if(texture2D(uM,vec2(t.x,1.-t.y)).r<.5)discard;vec3 c=texture2D(uT,vec2(t.x,1.-t.y)).rgb;c=mix(c*vec3(.10,.12,.16),c,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}'});
+  fragmentShader:'uniform sampler2D uT,uM;uniform vec4 uB;uniform float uDay,uYA,uF;uniform vec3 uFog;varying vec3 w;void main(){if(uYA<2010.)discard;if(w.x>-142.&&w.x<-78.&&w.z>-392.&&w.z<-296.)discard;if(w.x>68.)discard;float dl=w.x/9048.0434,r=-w.z/11132.*.01745329252,yy=r*1.2303212+.4408991*r*r;vec2 t=vec2((dl-uB.x)/(uB.y-uB.x),(uB.z-yy)/(uB.z-uB.w));if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)discard;if(texture2D(uM,vec2(t.x,1.-t.y)).r<.5)discard;vec3 c=texture2D(uT,vec2(t.x,1.-t.y)).rgb;c=mix(c*vec3(.10,.12,.16),c,uDay);float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,1.);}'});
  const mesh=new THREE.Mesh(g,m);mesh.visible=false;scene.add(mesh);window.CHUO=mesh;window.REFL_HIDE&&REFL_HIDE.push(mesh);
  new THREE.TextureLoader().load('chuo-land.png?v=72',t=>{t.colorSpace=THREE.NoColorSpace;Mk.value=t;if(T.value)mesh.visible=true});
  bmpTex('aerial-chuo-z16.jpg?v=72').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;T.value=t;if(Mk.value)mesh.visible=true}).catch(e=>console.error('chuo',e))}
