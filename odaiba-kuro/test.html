@@ -1580,8 +1580,8 @@ if(!new URLSearchParams(location.search).has('nolod2')){const mat=aerMat('vec3(.
    [-1.6,1.6].forEach(o=>{const u=uC+o/RL;rail.getPointAt(u,p);rail.getTangentAt(u,t);const l=Math.hypot(t.x,t.z)||1,yb=p.y-.42,pg=new THREE.Group();
     const c=new THREE.Mesh(new THREE.BoxGeometry(.24,yb-.08-g0,.24),pm);c.position.y=(yb-.08+g0)/2;pg.add(c);const b=new THREE.Mesh(new THREE.BoxGeometry(1.05,.12,.26),pm);b.position.y=yb-.04;pg.add(b);
     pg.position.set(p.x,0,p.z);pg.rotation.y=Math.atan2(-t.x/l,-t.z/l);G.add(pg)});
-   /* 市場前駅は地上の出入口からエレベーターで改札へ上がる造り(エコモ財団「らくらくおでかけネット」)なので、ホームの下に改札の階(高さ約4.5m、灰色の外壁+窓の帯)を置く。大きさは目安 */
-   {rail.getPointAt(uC,p);rail.getTangentAt(uC,t);const l=Math.hypot(t.x,t.z)||1,yb=p.y-.42,cg=new THREE.Group(),wm=lookMat('t=vec3(.34,.35,.36)*(.86+.14*smoothstep(-.3,.6,n.y));'),gm=lookMat('vec3 gw=vec3(0.);float mu=step(.9,fract(vW.x*6.+vW.z*6.));t=mix(vec3(.10,.13,.16),vec3(.30,.31,.32),mu);e=vec3(0.);');
+   /* 市場前駅は地上の出入口からエレベーターで改札へ上がる造り(エコモ財団「らくらくおでかけネット」)なので、ホームの下に改札の階(高さ約4.5m、灰色の外壁+窓の帯)を置く。大きさは目安。v162:外壁の色は写真(ぱくたそ 2017年「ゆりかもめ市場前駅の駅舎と駅前風景」)の白いパネル張りに合わせて白っぽくした。柱の位置はこの写真では確かめられず目安のまま */
+   {rail.getPointAt(uC,p);rail.getTangentAt(uC,t);const l=Math.hypot(t.x,t.z)||1,yb=p.y-.42,cg=new THREE.Group(),wm=lookMat('float pq=step(.93,fract(vW.y*40.));t=vec3(.80,.81,.80)*(1.-.10*pq)*(.84+.16*smoothstep(-.3,.6,n.y));'),gm=lookMat('vec3 gw=vec3(0.);float mu=step(.9,fract(vW.x*6.+vW.z*6.));t=mix(vec3(.10,.13,.16),vec3(.30,.31,.32),mu);e=vec3(0.);');
     const w=new THREE.Mesh(new THREE.BoxGeometry(1.0,.45,3.0),wm);w.position.y=yb-.29;cg.add(w);const gb=new THREE.Mesh(new THREE.BoxGeometry(1.02,.16,2.9),gm);gb.position.y=yb-.27;cg.add(gb);
     cg.position.set(p.x,0,p.z);cg.rotation.y=Math.atan2(-t.x/l,-t.z/l);G.add(cg)}
    DECK.add(G);things.push({f:y=>{G.visible=y>2006.2}})}
@@ -2142,7 +2142,8 @@ if(!Q.has('no125')){const G=new THREE.Group();
  things.push({f:y=>{Pg.forEach(o=>o.visible=y>2001.94);Bg.forEach(o=>o.visible=y>2004.97)}})}
 // v126:日の出桟橋(水上バスの乗り場)の浮き桟橋3本。元データでは高さ5〜7mの白い箱だったので消し、乗船記の写真(play7masa.hatenablog.com 2022年7月「日の出桟橋に到着しました」)どおり、
 // 低い甲板の上に細い白い柱で平らな白い屋根をのせた吹きさらしの浮き桟橋、岸からの細い渡り桟橋、先の黒い鋼の杭の枠にする。位置・長さ・幅は都の航空写真(aerial-north-z17)から測った(甲板の幅約9m、長さ40〜42m)。
-// 屋根の高さ(甲板から約3m)は写真からの目安。出る年は資料が取れず目安(1980年〜)
+// 屋根の高さ(甲板から約3m)は写真からの目安(寸法の資料は見つからず)。
+// v162:出る年。都の航空写真で1988年にはなく(岸に倉庫)、2007年にはある。港湾局の沿革は1925年完成・1926年使用開始と2019年の新しい船着場だけで、間の年は資料なし。なので写真で確かめられる一番早い1989年から出す
 if(!Q.has('no126')){const G=new THREE.Group();
  const wh=lookMat('float pn=fract(sin(dot(floor(vW.xz*150.+vW.y*90.),vec2(12.9,78.2)))*43758.5);t=vec3(.47,.48,.49)*(.92+.08*pn)*(.80+.20*smoothstep(-.3,.6,n.y));t*=mix(.62,1.,smoothstep(-.02,.05,vW.y));');
  const rf=lookMat('t=vec3(.48,.49,.50)*(.78+.22*smoothstep(-.3,.6,n.y));');
@@ -2162,7 +2163,7 @@ if(!Q.has('no126')){const G=new THREE.Group();
   // 渡り桟橋:岸の岸壁(水面から約3m)から浮き桟橋の甲板へ
   const A=new THREE.Vector3(sx,.30,sz),B=new THREE.Vector3(ax,.11,az),L=A.distanceTo(B),W=.32,g=new THREE.Group();g.position.copy(A).add(B).multiplyScalar(.5);g.lookAt(B);G.add(g);
   box(g,W,.04,L,wh,0,0,0);[-1,1].forEach(sd=>{box(g,.02,.02,L,wh,sd*W/2,.11,0);for(let i=0;i<=8;i++)box(g,.012,.1,.012,wh,sd*W/2,.06,-L/2+L*i/8)})});
- scene.add(G);window.HP126=G;things.push({f:y=>{G.visible=y>=1980}})}
+ scene.add(G);window.HP126=G;things.push({f:y=>{G.visible=y>=1989}})}
 // v94:東京アクアシンフォニー(2026年3月28日から。お台場海浜公園の沖約170mの海上噴水。横幅約250m、いちばん高い噴水は約150m、真ん中に都の花ソメイヨシノの形の「桜噴水」)。
 // 水しぶきは点の粒(約5500個)を描く側で放物線に動かす。約1分で演目を回す: 波→首振り→桜→花火のような打ち上げ。夜は色の明かり、昼は白い水
 {const AQX=-51.3,AQZ=11.9,AQA=.562,W2=12.5;const N=[],add=(x,z,ty,k,s)=>N.push(x,z,ty,k,s);let r=1;const rd=()=>(r=(r*16807)%2147483647)/2147483647;
