@@ -446,7 +446,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
   const p=new T.Points(bg,new T.PointsMaterial({color:col,size,map:dotTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true,fog:false}));NIGHT.push([p,o||.9]);return p};
  // 乗り物の足もとの石の広場(丘の上でも平らに)
  const PZG=[],plaza=(u,v,r)=>{const[x,z]=at(u,v),h=hgt(x,z)+.3;PZG.push(new T.CylinderGeometry(r,r+.8,7,40).translate(X+x,h-3.5,Z+z));spots.push([x,z,r+5]);RD.push([x,z,r]);return[X+x,h,Z+z]};
- /* 観覧車: 直径約52m、32台のゴンドラ(実在の大観覧車にならい、1周はゆっくり約5分)。夜はふちと骨が色を変えて灯る */
+ /* 観覧車: 直径約52m、32台のゴンドラ。v154: 1周約10分に(ふちの速さ約0.27m/秒。ロンドン・アイが公表する毎秒約26cmと同じくらい、乗り降りは回ったまま)。前の約5分は本物より倍速かった。夜はふちと骨が色を変えて灯る */
  {const[x0,y0,z0]=plaza(0,56,19),WR=26,HB=y0+WR+4.6,th=Math.atan2(NX,NZ),wg=new T.Group();wg.position.set(x0,HB,z0);wg.rotation.y=th;g.add(wg);
   const W=[],SP=[],RP=[];
   for(const zz of[-1.8,1.8]){W.push(new T.TorusGeometry(WR+.8,.42,6,128).translate(0,0,zz),new T.TorusGeometry(WR-1.5,.26,5,128).translate(0,0,zz));
@@ -465,7 +465,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
   const NG=32,gm=new T.InstancedMesh(gG,cMat(),NG);for(let i=0;i<NG;i++)gm.setColorAt(i,PAL[i%PAL.length]);gm.castShadow=true;wg.add(gm);
   const gn=new T.InstancedMesh(new T.BoxGeometry(2.2,.75,2.2),glow(0xffd9a0,.0),NG);wg.add(gn);NIGHT.push([gn,.5]);
   const O=new T.Object3D();
-  PK.push(t=>{const r0=-t*PI*2/300;wh.rotation.z=r0;for(let i=0;i<NG;i++){const a=r0+i/NG*PI*2;O.position.set(Math.cos(a)*(WR-.2),Math.sin(a)*(WR-.2),0);O.updateMatrix();gm.setMatrixAt(i,O.matrix);O.position.y-=2.2;O.updateMatrix();gn.setMatrixAt(i,O.matrix)}
+  PK.push(t=>{const r0=-t*PI*2/600;wh.rotation.z=r0;for(let i=0;i<NG;i++){const a=r0+i/NG*PI*2;O.position.set(Math.cos(a)*(WR-.2),Math.sin(a)*(WR-.2),0);O.updateMatrix();gm.setMatrixAt(i,O.matrix);O.position.y-=2.2;O.updateMatrix();gn.setMatrixAt(i,O.matrix)}
    gm.instanceMatrix.needsUpdate=gn.instanceMatrix.needsUpdate=true;if(U.night.value>.05){rl.material.color.setHSL((t*.04)%1,.75,.62);sl.material.color.setHSL((t*.04+.5)%1,.8,.6)}})}
  /* ジェットコースター: 1周約330m、高さ約35mまで巻き上げて落ち、小さな丘を3つ越える(想像)。白い柱、青緑の背骨、銀のレール。5両の車がほんとうの速さで走る */
  {const[cx,cy,cz]=plaza(0,-60,6),HK=[[0,5],[.22,35],[.27,35.5],[.35,4.5],[.45,21],[.53,6],[.61,15],[.69,5],[.77,11],[.87,5.5],[1,5]];
