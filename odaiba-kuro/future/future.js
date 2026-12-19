@@ -72,8 +72,8 @@ const FOGV='\n#include <fog_pars_vertex>\n',FOGVS='\n#ifdef USE_FOG\n vFogDepth=
 const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 // 航空障害灯の赤い灯(建て替えのビルとSFの塔で共通)。40回/分でいっしょに点滅
 const AVI=new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
- vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
- fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`});
+ vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.16,ph)*(1.-smoothstep(.26,.6,ph));gl_PointSize=clamp(2200./-mv.z,2.,8.);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.1+uN*.5);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`});
 function lights(pts,col,size,att){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));
  const m=new T.PointsMaterial({color:col,size:att===false?size:size*.1,map:dotTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:att!==false,fog:false});const p=new T.Points(g,m);p.frustumCulled=false;scene.add(p);return p}
 const NIGHT=[];// 夜だけ灯るもの
@@ -873,8 +873,8 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
   g.add(new T.Mesh(mergeGeometries(WH),M.white),new T.Mesh(mergeGeometries(LV2),LM),new T.Mesh(mergeGeometries(HR),M.steel));
   {const ag=new T.BufferGeometry();ag.setAttribute('position',new T.Float32BufferAttribute(AV2,3));
    const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-    vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;g.add(ap)}}
+    vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.16,ph)*(1.-smoothstep(.26,.6,ph));gl_PointSize=clamp(2200./-mv.z,2.,8.);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.1+uN*.5);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;g.add(ap)}}
  const ant=new T.Mesh(new T.CylinderGeometry(.5,2.2,90,8),M.steel);ant.position.set(SP.x,SP.y+H+30,SP.z);g.add(ant);
  const tip=new T.Mesh(new T.SphereGeometry(2.2,12,8),glow(0xffffff,1));tip.position.set(SP.x,SP.y+H+76,SP.z);g.add(tip);
  const pz=new T.Mesh(new T.CircleGeometry(150,64).rotateX(-PI/2),new T.MeshStandardMaterial({color:C('#cfc9bd'),roughness:.9}));pz.position.set(SP.x,SP.y+.15,SP.z);pz.receiveShadow=true;g.add(pz);
@@ -928,8 +928,8 @@ const holo=item({p:2,y:2080,name:'光の輪',fact:'空飛ぶクルマの空の�
  /* 航空障害灯: 本物の東京の超高層と同じく、屋上の縁に赤い灯。夜、街の古いビルの灯と同じ間隔(約1.5秒)でいっしょに点滅 */
  {const ag=new T.BufferGeometry();ag.setAttribute('position',new T.Float32BufferAttribute(AVL,3));
   const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
-   fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;sft.g.add(ap)}})();
+   vertexShader:`uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=smoothstep(0.,.16,ph)*(1.-smoothstep(.26,.6,ph));gl_PointSize=clamp(2200./-mv.z,2.,8.);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.1+uN*.5);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));ap.frustumCulled=false;sft.g.add(ap)}})();
 /* 超高層の足もとの入口(1000mタワーと同じ形を、塔の太さに合わせて縮める): 断面のくぼみ、なければ等間隔の向きに、ガラスの風除室・方立て・ひさし・柱2本 */
 var ENG,ENM,AVL,ENT,ENTM;/* v126: 入口は塔ごとの部品をやめ、全部の塔でまとめて1回で描く */
 function towerEntr(m,cnt,sc){
@@ -2336,9 +2336,9 @@ const cport=item({p:2,y:2099,sub:1,name:'コンテナ港',fact:'想像'});
  for(const[x,y,z]of[[0,32.5,136],[0,24,-150],[0,50,-65]])WP.push([...tw(SM,x,y,z),.7]);
  const pts=(A,col,blink,K,mx,br)=>{const p=new Float32Array(A.length*3),w=new Float32Array(A.length);A.forEach((a,i)=>{p.set(a.slice(0,3),i*3);w[i]=a[3]??1});const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('aW',new T.BufferAttribute(w,1));
   const m=new T.Points(g,new T.ShaderMaterial({uniforms:{uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:`attribute float aW;uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=aW*${blink?'smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph))':'1.'};gl_PointSize=clamp(${K}./-mv.z,1.5,${mx}.);gl_Position=projectionMatrix*mv;}`,
+   vertexShader:`attribute float aW;uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=aW*${blink?'smoothstep(0.,.16,ph)*(1.-smoothstep(.26,.6,ph))':'1.'};gl_PointSize=clamp(${K}./-mv.z,1.5,${mx}.);gl_Position=projectionMatrix*mv;}`,
    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(${br});gl_FragColor=vec4(vec3(${col})*a,1.);}`}));m.frustumCulled=false;cport.g.add(m)};
- pts(RP,'1.,.1,.06',1,2600,10,'.25+uN*1.1');pts(WP,'1.,.9,.75',0,1800,7,'uN*.85');
+ pts(RP,'1.,.1,.06',1,2200,8,'.1+uN*.5');pts(WP,'1.,.9,.75',0,1800,7,'uN*.85');
  // 夜は岸壁の上がクレーンの投光器でほんのり明るい
  const pl=new T.InstancedMesh(new T.PlaneGeometry(46,40).rotateX(-PI/2),glow(0xffe2b8,.32),LP.length);pl.material.map=dotTex;NIGHT.push([pl,.32*.75]);
  LP.forEach((c,i)=>{o.position.copy(V(-12,.15,0).applyMatrix4(c.M));o.rotation.set(0,TH,0);o.scale.setScalar(c.r?.7:1);o.updateMatrix();pl.setMatrixAt(i,o.matrix)});pl.frustumCulled=false;cport.g.add(pl);
@@ -2641,17 +2641,17 @@ void main(){vec3 n=normalize(cross(dFdx(vV),dFdy(vV)));float sh=.55+.45*abs(dot(
    const kg=new T.BufferGeometry();kg.setAttribute('position',new T.Float32BufferAttribute(cp,3));kg.setAttribute('aY',new T.Float32BufferAttribute(cy,1));kg.setAttribute('aH',new T.Float32BufferAttribute(ch,1));kg.setAttribute('aO',new T.Float32BufferAttribute(co,1));
    const kp=new T.Points(kg,new T.ShaderMaterial({uniforms:{uRY:U.ry,uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`attribute float aY,aH,aO;uniform float uRY,uT;varying float vA;void main(){float g=smoothstep(aY-.3,aY+1.7,uRY);float on=step(.002,g)*step(g,.995);vec3 p=position;p.y+=g*aH+aO;
-     vec4 mv=modelViewMatrix*vec4(p,1.);float ph=fract(uT*.667);vA=on*smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));gl_PointSize=on*clamp(2200./-mv.z,2.,9.);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.2+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));kp.frustumCulled=false;renew.g.add(kp)}
+     vec4 mv=modelViewMatrix*vec4(p,1.);float ph=fract(uT*.667);vA=on*smoothstep(0.,.16,ph)*(1.-smoothstep(.26,.6,ph));gl_PointSize=on*clamp(2200./-mv.z,2.,9.);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.08+uN*.45);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));kp.frustumCulled=false;renew.g.add(kp)}
   // 航空障害灯: 60m以上は屋上の四隅に赤い灯(航空法51条)。東京の夜景と同じく全部いっしょに点滅させる
   const TS={s:.42,q:.58,r:.86,p:.93,t:.8};for(const k in lists)for(const o of lists[k])o.ts=TS[k];
   const hi=tall.filter(o=>o.h>=60),pp=new Float32Array(hi.length*12),py=new Float32Array(hi.length*4);
   hi.forEach((o,i)=>{const a=-o.ang,c=Math.cos(a),sn=Math.sin(a),hx=o.w*o.ts*.42,hz=o.d*o.ts*.42;[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([u,v],j)=>{const lx=u*hx,lz=v*hz;pp.set([o.x+lx*c+lz*sn,o.y+o.h+1.2,o.z-lx*sn+lz*c],(i*4+j)*3);py[i*4+j]=o.R[0]})});
   const ag=new T.BufferGeometry();ag.setAttribute('position',new T.BufferAttribute(pp,3));ag.setAttribute('aY',new T.BufferAttribute(py,1));
   const ap=new T.Points(ag,new T.ShaderMaterial({uniforms:{uRY:U.ry,uN:U.night,uT:U.time,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:`attribute float aY;uniform float uRY,uT;varying float vA;void main(){float on=step(aY+1.7,uRY);vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=on*smoothstep(0.,.06,ph)*(1.-smoothstep(.3,.42,ph));
-    gl_PointSize=on*clamp(2600./-mv.z,2.,11.);gl_Position=projectionMatrix*mv;}`,
-   fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.25+uN*1.1);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));
+   vertexShader:`attribute float aY;uniform float uRY,uT;varying float vA;void main(){float on=step(aY+1.7,uRY);vec4 mv=modelViewMatrix*vec4(position,1.);float ph=fract(uT*.667);vA=on*smoothstep(0.,.16,ph)*(1.-smoothstep(.26,.6,ph));
+    gl_PointSize=on*clamp(2200./-mv.z,2.,8.);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform sampler2D uS;uniform float uN;varying float vA;void main(){float a=texture2D(uS,gl_PointCoord).a*vA*(.1+uN*.5);gl_FragColor=vec4(vec3(1.,.1,.06)*a,1.);}`}));
   ap.frustumCulled=false;renew.g.add(ap)}
  // 建て替えの順(古い年から)。消す今の建物の番号
  renew.order=RN.map(r=>[r[8],r[0]]).sort((a,b)=>a[0]-b[0]);
@@ -2980,6 +2980,8 @@ window.FUTF=(dtIn,tIn)=>{
  syncSites();syncRenew();sky.tick(mode!==0,dt);SUN.tick(dt,now/1000);
  // フジテレビ(kuroの手作りの建物と球体展望室)は、光る球の劇場が建つと消える
  if(sphere.k>.5){if(window.FUJI)FUJI.visible=false;if(window.FUJISPH)FUJISPH.visible=false}
+ // 今の客船(kuro)は、未来の大型客船が同じ岸壁に着くと消える(②③)
+ window.FSHIPK=cship.k;
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
  {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const r=CB[i<4?0:1],na=i<4?4:6,ii=i<4?i:i-4;const u=busU(r,t+(ii/na+(i<4?.03:.11))*busT(r));placeAlong(r.c,r.len,u,0,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix);if(i===4)bus.lab.set(Ob.position.x,Ob.position.y+7,Ob.position.z)}
   for(const m of ePal.parts){m.count=nb;m.instanceMatrix.needsUpdate=true}}
