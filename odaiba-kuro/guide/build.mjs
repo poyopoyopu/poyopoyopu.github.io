@@ -6,6 +6,7 @@
 //   node build.mjs            変わった章だけ作る
 //   node build.mjs --all      全部作り直す
 //   node build.mjs --yomi     音声は作らず、各文の読み(音素)を出す。読み間違いの確認用
+//   GUIDE_DIR=../guide-future node build.mjs   未来版(future.html)の音声を作る
 //
 // ページ側は manifest.json と all.m4a だけを読む(再生ボタンを押したときに)。
 import fs from "node:fs";
@@ -14,7 +15,8 @@ import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const DIR = path.dirname(fileURLToPath(import.meta.url));
+// GUIDE_DIR を付けると、ほかのフォルダの台本で作る(例: GUIDE_DIR=../guide-future node build.mjs で未来版)
+const DIR = process.env.GUIDE_DIR ? path.resolve(process.env.GUIDE_DIR) : path.dirname(fileURLToPath(import.meta.url));
 const VOICE = "yamato";
 const BITRATE = "40k";
 const GAP = 0.45;      // 文と文の間(秒)
