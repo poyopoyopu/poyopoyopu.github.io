@@ -905,7 +905,7 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
   for(const[r0,k]of vs.slice(0,3)){const a=(k+.5)/NA*PI*2,e=new T.Mesh(eg,em);e.position.set(SP.x+Math.cos(a)*(r0-.6),SP.y+.15,SP.z+Math.sin(a)*(r0-.6));e.rotation.y=PI/2-a;e.castShadow=true;g.add(e);SPD.push([a,r0])}}
  /* 足もとの広場を歩く人: 広場の外の縁から3つの入口へ、入口から外へ。行き先はばらばら */
  const sck=crowd(g,MOB?50:100,()=>{const[a,r0]=SPD[(rnd()*SPD.length)|0],ao=a+rr(-.3,.3),ro=rr(110,145),w=rr(-4,4),A=[SP.x+Math.cos(ao)*ro,SP.z+Math.sin(ao)*ro],B=[SP.x+Math.cos(a)*(r0+3)-Math.sin(a)*w,SP.z+Math.sin(a)*(r0+3)+Math.cos(a)*w];return rnd()<.55?[...A,...B,SP.y+.2]:[...B,...A,SP.y+.2]});
- spire.tick=t=>{sck(t);const f=(t%1.5)<.12;tip.visible=f;tip.scale.setScalar(f?1.6:1)}/* 頂部の高光度航空障害灯: 白い閃光(約40回/分) */})();
+ spire.tick=t=>{sck(t);const f=t%1.5,k=f<.04?f/.04:Math.max(0,1-(f-.04)/.22),nk=U.night.value;tip.visible=k>.01;tip.scale.setScalar(.7+.7*k);tip.material.opacity=k*(1-.55*nk)}/* 頂部の高光度航空障害灯: 白い閃光(約40回/分、赤い灯と同じ1.5秒ごと)。v153: パッと出て消えるのをやめ、一瞬で灯って約0.2秒でふっと消える。夜は昼より暗くする(本物の高光度灯も夜は光度を下げる) */})();
 /* v118: 空中の道路が超高層・1000mタワーに入るところに出入口。これまでは道がガラスの壁にそのまま刺さって見えた。
    本物の高架道路のトンネルの坑口のように、白い金属の枠(柱と梁、厚さ約2.4m)と外へ張り出すひさし、枠の内側の上に灯り(夜)。
    位置は道の線と建物の面が交わる点を計算で出す。部品は枠とひさしで1つ、灯りで1つの、2回の描画だけ */
