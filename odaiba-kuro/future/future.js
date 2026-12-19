@@ -823,6 +823,16 @@ let pods=null;
 const SP=siteOf(363)||{x:1623,z:911,y:3,b:-1};
 const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の端に建つ、高さ1000mの塔(想像)。三つ葉の断面が上へ細くなり、ゆるくねじれる。展望台は3段(屋上は板張りの屋外デッキ)。外壁はねじれに沿う白い縦の骨、展望台の間に設備階',lab:V(SP.x,1060,SP.z),view:vw(SP.x,450,SP.z,-1700,250,1700),sites:[SP.b]});
 (()=>{const g=spire.g,H=1000;const m=new T.Mesh(towerGeo({h:H,r:74,lobes:3,la:.3,sq:2,tw:PI*.35,taper:.86,tpe:1.15,crown:.16,seg:96,rows:160}),towerMat('#7d9db0'));m.position.set(SP.x,SP.y,SP.z);m.castShadow=true;g.add(m);
+ /* v158: 足元(依頼「足元を変えれば?」)。塔は今のビッグサイトの展示棟のあいだに建つので、②では塔のまわりの展示棟を作り替えた設定にし、
+    根元を2段の低層棟(基壇)で包む。本物の超高層と同じく、低層は商業・展示のフロアで外まわりはガラスの帯、屋上は庭(段の上に芝と植え込み、縁に手すり)。
+    高さは下の段約16m・上の段約34mで、まわりの展示棟の屋根より上に出す(寸法は想像) */
+ {const P=[],y0=SP.y;const ring=(r0,r1,y,c)=>P.push([new T.RingGeometry(r0,r1,96).rotateX(-PI/2).translate(0,y,0),c]);
+  P.push([new T.CylinderGeometry(132,134,16,96,1,true).translate(0,8,0),'#d9dcdc'],[new T.CylinderGeometry(100,102,18,96,1,true).translate(0,25,0),'#d9dcdc']);
+  ring(100,132,16.02,'#6f8f54');ring(129.5,132,16.06,'#cfd3d3');ring(0,100,34.02,'#6a8c4f');ring(96.5,100,34.06,'#cfd3d3');
+  for(let k=0;k<12;k++){const a=k/12*PI*2;P.push([new T.BoxGeometry(14,.4,7).translate(0,16.25,0).rotateY(-a).translate(Math.cos(a)*116,0,Math.sin(a)*116),'#c9c3b5'])}
+  const pg=new T.Mesh(mergeC(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}));pg.position.set(SP.x,y0,SP.z);pg.castShadow=pg.receiveShadow=true;g.add(pg);
+  const gl=new T.Mesh(mergeGeometries([new T.CylinderGeometry(134.3,134.3,9,96,1,true).translate(0,6,0),new T.CylinderGeometry(102.3,102.3,12,96,1,true).translate(0,24,0)]),M.glass);gl.position.set(SP.x,y0,SP.z);g.add(gl);
+  const hr=new T.Mesh(mergeGeometries([new T.TorusGeometry(131.4,.12,4,96).rotateX(PI/2).translate(0,17.2,0),new T.TorusGeometry(99.4,.12,4,96).rotateX(PI/2).translate(0,35.2,0)]),M.steel);hr.position.set(SP.x,y0,SP.z);g.add(hr)}
  const sh=(y)=>{const t=y/H;return 74*(1-.86*Math.pow(t,1.15))*(1+.035*Math.sin(PI*t))};
  /* 展望台のガラス: 本物の展望台と同じく、約3mごとの縦の方立てと、2つの階の床の帯。夜は中が暖かく灯る */
  const deckMat=r=>{const N=Math.round(PI*2*r/3),m=new T.MeshStandardMaterial({color:C('#22323d'),roughness:.06,metalness:.7,envMapIntensity:1.3});m.customProgramCacheKey=()=>'deck';
