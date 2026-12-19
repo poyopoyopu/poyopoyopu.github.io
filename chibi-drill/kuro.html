@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>運行ドリル 読み上げ試作</title>
+<meta name="description" content="運行管理者試験の4択ドリルに、ブラウザ内で動く日本語音声合成(chibi-tts)で問題・選択肢・解説の読み上げを付けた試作。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--sub:light-dark(#666,#a5a5a5);--line:light-dark(#111,#f2f2f2);--red:#e4002b;--ok:light-dark(#00703c,#3ccf86);--card:light-dark(#f3f3f3,#1b1b1b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-top:8px solid var(--line);max-width:720px;margin:0 auto;padding:18px 16px 8px;display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+h1{font:800 32px/1.05 Archivo,"Noto Sans JP",sans-serif;font-stretch:112%;margin:0}
+h1 span{color:var(--red)}
+#status{font-size:13px;color:var(--sub)}
+.bar{height:4px;background:var(--card);max-width:720px;margin:0 auto}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+</style>
+<header><h1>運行ドリル <span>読み上げ</span></h1><div id="status">声は最初のタップで読み込みます(初回 約10MB)</div></header>
+<div class="bar"><i id="prog"></i></div>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:16px}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.num{font:800 56px/1 Archivo,sans-serif;font-stretch:112%;margin:6px 0 10px}
+#q{font-size:19px;font-weight:700;margin:0 0 16px}
+#choices{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+#choices button{width:100%;min-height:52px;text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--bg);border-radius:0;display:flex;gap:12px;align-items:flex-start}
+#choices b{font-family:Archivo,sans-serif;font-size:18px;min-width:1.2em}
+#choices button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+#choices button.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+#choices button:disabled{cursor:default}
+#exp{margin:16px 0 0;padding:14px;background:var(--card);border-left:6px solid var(--red)}
+#exp[hidden]{display:none}
+#exp strong{display:block;font-size:18px}
+.sample{font-size:13px;color:var(--sub);margin:14px 0 0}
+</style>
+<main>
+  <div class="meta"><span id="pos"></span><span id="score"></span></div>
+  <div class="num" id="qn">Q1</div>
+  <p id="q"></p>
+  <ul id="choices"></ul>
+  <div id="exp" hidden><strong id="verdict"></strong><span id="expText"></span></div>
+  <p class="sample">問題はサンプルです(旅客の法令から。出題前に条文で確認してください)。</p>
+</main>
+
+<style>
+.dock{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line)}
+.dock div{max-width:720px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dock button{min-height:44px;padding:0 14px;border:2px solid var(--line);background:var(--bg)}
+.dock button.main{background:var(--line);color:var(--bg);font-weight:700}
+.dock button.on{background:var(--red);border-color:var(--red);color:#fff}
+.dock select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.dock .sp{flex:1}
+</style>
+<nav class="dock"><div>
+  <button class="main" id="read">▶ 読む</button>
+  <button id="stop">■ 止める</button>
+  <button id="auto" aria-pressed="false">自動で読む</button>
+  <span class="sp"></span>
+  <select id="voice" aria-label="声"><option value="mio">mio</option><option value="yamato">yamato</option></select>
+  <select id="speed" aria-label="速さ"><option value="0.85">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.2">はやめ</option></select>
+  <button id="next">次へ →</button>
+</div></nav>
+
+<script type="module">
+{
+// ---- 問題(サンプル)。text=画面用、say=読み上げ用(単位などを読みやすく) ----
+const QS = [
+  { q: "乗務前・乗務後などの点呼の記録は、何年間保存しなければならないか。",
+    c: ["6か月間", "1年間", "2年間", "3年間"], a: 1,
+    e: "点呼の記録は1年間保存する(旅客自動車運送事業運輸規則第24条)。" },
+  { q: "酒気帯びの基準として正しいものはどれか。",
+    c: ["呼気1Lにつき0.10mg以上", "呼気1Lにつき0.15mg以上", "呼気1Lにつき0.25mg以上", "呼気1Lにつき0.50mg以上"], a: 1,
+    say: { c: ["呼気1リットルにつき、0.10ミリグラム以上", "呼気1リットルにつき、0.15ミリグラム以上", "呼気1リットルにつき、0.25ミリグラム以上", "呼気1リットルにつき、0.50ミリグラム以上"] },
+    e: "呼気1Lにつき0.15mg以上が酒気帯びの基準(道路交通法施行令第44条の3)。",
+    sayE: "呼気1リットルにつき0.15ミリグラム以上が、酒気帯びの基準です。" },
+  { q: "自動車事故報告書は、事故があった日から何日以内に提出しなければならないか。",
+    c: ["7日以内", "15日以内", "30日以内", "60日以内"], a: 2,
+    e: "事故があった日から30日以内に提出する(自動車事故報告規則第3条)。" },
+  { q: "バス運転者の連続運転時間について、正しいものはどれか。",
+    c: ["2時間を超えないこと", "3時間を超えないこと", "4時間を超えないこと", "5時間を超えないこと"], a: 2,
+    e: "連続運転時間は4時間を超えないこと(改善基準告示)。" },
+  { q: "乗務等の記録(運転者ごとの乗務の記録)は、何年間保存しなければならないか。",
+    c: ["6か月間", "1年間", "2年間", "3年間"], a: 1,
+    e: "乗務等の記録は1年間保存する(旅客自動車運送事業運輸規則第25条)。" },
+];
+const NUM = ["1", "2", "3", "4"];
+
+// ---- 画面 ----
+const $ = (id) => document.getElementById(id);
+let i = 0, answered = false, lastOk = false, right = 0, done = 0, auto = false;
+
+function render() {
+  const Q = QS[i];
+  answered = false;
+  $("pos").textContent = `${i + 1} / ${QS.length}`;
+  $("score").textContent = done ? `正解 ${right} / ${done}` : "";
+  $("qn").textContent = `Q${i + 1}`;
+  $("q").textContent = Q.q;
+  $("choices").innerHTML = "";
+  Q.c.forEach((text, k) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    const n = document.createElement("b"); n.textContent = NUM[k];
+    const s = document.createElement("span"); s.textContent = text;
+    b.append(n, s);
+    b.addEventListener("click", () => answer(k));
+    li.append(b); $("choices").append(li);
+  });
+  $("exp").hidden = true;
+}
+
+function answer(k) {
+  if (answered) return;
+  answered = true; done++;
+  const Q = QS[i], ok = k === Q.a;
+  lastOk = ok;
+  if (ok) right++;
+  [...$("choices").querySelectorAll("button")].forEach((b, j) => {
+    b.disabled = true;
+    if (j === Q.a) b.classList.add("ok"); else if (j === k) b.classList.add("ng");
+  });
+  $("verdict").textContent = ok ? "正解" : `不正解(正解は ${NUM[Q.a]})`;
+  $("expText").textContent = Q.e;
+  $("exp").hidden = false;
+  $("score").textContent = `正解 ${right} / ${done}`;
+  if (auto) play(explainText(ok));
+}
+
+// ---- 読み上げる文 ----
+const questionText = () => {
+  const Q = QS[i], c = Q.say?.c ?? Q.c;
+  return `問題${i + 1}。${Q.q.replace(/[（(][^）)]*[）)]/g, "")} ` + c.map((t, k) => `${k + 1}、${t}。`).join(" ");
+};
+const explainText = (ok) => {
+  const Q = QS[i], c = Q.say?.c ?? Q.c;
+  return `${ok ? "正解です。" : `不正解です。正解は${Q.a + 1}、${c[Q.a]}。`} ${Q.sayE ?? Q.e.replace(/[（(][^）)]*[）)]/g, "")}`;
+};
+
+// ---- 音声合成(chibi-tts、ブラウザ内で動く。サーバーには何も送らない) ----
+let speakerP = null, ctx = null, src = null, token = 0;
+const cache = new Map();
+
+function speaker() {
+  if (!speakerP) {
+    $("status").textContent = "声を読み込み中…";
+    speakerP = import("https://cdn.jsdelivr.net/npm/chibi-runtime@0.1.0/js/tts.mjs")
+      .then(({ load }) => load("chibi-tts", { progress: (f) => { $("prog").style.width = `${Math.round(f * 100)}%`; } }))
+      .then((s) => { $("status").textContent = "準備OK(次からは読み込みなし)"; $("prog").style.width = "100%"; return s; })
+      .catch((err) => { speakerP = null; $("status").textContent = `読み込みに失敗: ${err.message}`; throw err; });
+  }
+  return speakerP;
+}
+
+function unlockAudio() {
+  // iPhoneでマナーモードでも鳴るように(Safari 17以降)
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state !== "running") ctx.resume().catch(() => {});
+}
+
+function stop() {
+  token++;
+  if (src) { try { src.stop(); } catch {} src = null; }
+}
+
+async function play(text) {
+  unlockAudio();
+  stop();
+  const my = token;
+  const voice = $("voice").value, speed = Number($("speed").value);
+  const key = `${voice}|${speed}|${text}`;
+  try {
+    let clip = cache.get(key);
+    if (!clip) {
+      const s = await speaker();
+      if (my !== token) return;
+      const t0 = performance.now();
+      const { audio, sampleRate } = s.speak(text, { voice, speed });
+      clip = ctx.createBuffer(1, audio.length, sampleRate);
+      clip.copyToChannel(audio, 0);
+      cache.set(key, clip);
+      $("status").textContent = `合成 ${Math.round(performance.now() - t0)}ms / 音声 ${(audio.length / sampleRate).toFixed(1)}秒`;
+    }
+    if (my !== token) return;
+    src = ctx.createBufferSource();
+    src.buffer = clip;
+    src.connect(ctx.destination);
+    src.start();
+  } catch (err) {
+    if (speakerP) $("status").textContent = `読み上げに失敗: ${err.message}`;
+  }
+}
+
+// ---- ボタン ----
+$("read").addEventListener("click", () => play(answered ? explainText(lastOk) : questionText()));
+$("stop").addEventListener("click", stop);
+$("auto").addEventListener("click", () => {
+  auto = !auto;
+  $("auto").classList.toggle("on", auto);
+  $("auto").setAttribute("aria-pressed", String(auto));
+  if (auto && !answered) play(questionText());
+});
+$("next").addEventListener("click", () => {
+  stop();
+  i = (i + 1) % QS.length;
+  if (i === 0) { right = 0; done = 0; }
+  render();
+  if (auto) play(questionText());
+});
+
+render();
+}
+</script>
+</body>
+</html>
