@@ -54,8 +54,12 @@
 <script>
 "use strict";
 
-// バイト列を latin1 文字列にして走査する。UTF-16 で保存された文字列にも
+// バイト列を latin1 文字列にしてファイル全体を走査する。
+// encryptKey の全出現位置と 32桁16進文字列の全候補を集め、
+// encryptKey に近い順にランキングする。UTF-16 で保存された文字列にも
 // 対応するため、ヌル文字を除いた版も合わせて調べる。
+// 戻り値: { candidates: [{key, dist}], markerFound: bool, total: 全候補数 }
+// dist は encryptKey からの距離（文字数）。encryptKey が無ければ dist は null。
 function extractCandidates(bytes) {
   var text = "";
   var CHUNK = 0x8000;
@@ -63,61 +67,285 @@ function extractCandidates(bytes) {
     text += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
   }
   var variants = [text, text.replace(/\x00/g, "")];
-  var found = {}; // key -> best score (小さいほど encryptKey に近い)
+  var found = {}; // key -> encryptKey からの最小距離（null = 距離不明）
+  var markerFound = false;
   variants.forEach(function (t) {
     var lower = t.toLowerCase();
     var marker = "encryptkey";
+    var markerPositions = [];
     var pos = 0;
     while (true) {
       var idx = lower.indexOf(marker, pos);
       if (idx === -1) break;
-      // encryptKey の前後 1024 文字の窓で 32桁16進数を探す
-      var start = Math.max(0, idx - 256);
-      var windowText = t.slice(start, idx + marker.length + 1024);
-      var re = /(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])/g;
-      var m;
-      while ((m = re.exec(windowText)) !== null) {
-        var key = m[0].toLowerCase();
-        var dist = Math.abs((start + m.index) - idx);
-        if (!(key in found) || dist < found[key]) found[key] = dist;
-      }
+      markerPositions.push(idx);
       pos = idx + marker.length;
     }
+    if (markerPositions.length) markerFound = true;
+    // 32桁以上の16進の連続を全部拾う。ちょうど32桁が本命。
+    // 33桁以上は長いハッシュ等の一部かもしれないので、先頭32桁を
+    // 大きなペナルティ付きの候補として入れる。
+    var re = /[0-9a-fA-F]{32,}/g;
+    var m;
+    while ((m = re.exec(t)) !== null) {
+      var run = m[0];
+      var key = run.slice(0, 32).toLowerCase();
+      var penalty = run.length === 32 ? 0 : 1000000;
+      var dist = null;
+      if (markerPositions.length) {
+        dist = Infinity;
+        for (var j = 0; j < markerPositions.length; j++) {
+          var d = Math.abs(m.index - markerPositions[j]);
+          if (d < dist) dist = d;
+        }
+        dist += penalty;
+      } else if (penalty) {
+        dist = penalty;
+      }
+      if (!(key in found)) {
+        found[key] = dist;
+      } else if (dist !== null && (found[key] === null || dist < found[key])) {
+        found[key] = dist;
+      }
+    }
   });
-  return Object.keys(found)
-    .sort(function (a, b) { return found[a] - found[b]; })
-    .map(function (key) { return { key: key, dist: found[key] }; });
+  var keys = Object.keys(found);
+  keys.sort(function (a, b) {
+    var da = found[a], db = found[b];
+    if (da === null && db === null) return 0;
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da - db;
+  });
+  return {
+    candidates: keys.slice(0, 10).map(function (key) {
+      return { key: key, dist: found[key] };
+    }),
+    markerFound: markerFound,
+    total: keys.length
+  };
 }
 
 var statusEl = document.getElementById("status");
 var resultsEl = document.getElementById("results");
 
-function showCandidates(list, sourceName) {
+function showCandidates(result, sourceName) {
   resultsEl.innerHTML = "";
+  var list = result.candidates;
   if (!list.length) {
-    statusEl.textContent = "鍵の候補が見つかりませんでした。VirtualDevice_registerList の中の manifest.sqlite か確認して、もう一度試してください。";
+    statusEl.textContent = "32桁の鍵らしい文字列がファイル内に見つかりませんでした。VirtualDevice_registerList の中の manifest.sqlite か確認して、もう一度試してください。";
     return;
   }
-  statusEl.textContent = "候補が " + list.length + " 件見つかりました。上にあるものほど本命です。コピーしてAstroBoxに貼ってください。";
+  if (result.markerFound) {
+    statusEl.textContent = "候補が " + result.total + " 件見つかりました（上位 " + list.length + " 件を表示）。上にあるものほど encryptKey の近くにあった本命です。コピーしてAstroBoxに貼ってください。";
+  } else {
+    statusEl.textContent = "encryptKey という目印が見つからなかったため、ファイル内の32桁文字列を全部候補として出しています（全 " + result.total + " 件中、上位 " + list.length + " 件）。上から順にAstroBoxで試してください。";
+  }
   list.forEach(function (item, i) {
     var box = document.createElement("div");
     box.className = "key";
     var label = document.createElement("div");
     label.className = "label";
-    label.textContent = "候補 " + (i + 1) + (i === 0 ? "（本命）" : "");
+    label.textContent = "候補 " + (i + 1) + (i === 0 && result.markerFound ? "（本命）" : "");
     var code = document.createElement("code");
     code.textContent = item.key;
     var btn = document.createElement("button");
     btn.textContent = "この鍵をコピー";
     btn.addEventListener("click", function () {
-      function done() { btn.textContent = "コピーしました ✓"; }
+      function done() { btn.textContent = "コピーしました \u2713"; }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(item.key).then(done, function () { fallbackCopy(item.key); done(); });
       } else { fallbackCopy(item.key); done(); }
     });
     var src = document.createElement("div");
     src.className = "src";
-    src.textContent = "見つけた場所: " + sourceName;
+    var distText = item.dist === null ? "encryptKeyからの距離: 不明"
+      : "encryptKeyからの距離: 約" + item.dist + "文字";
+    src.textContent = distText + " ／ 見つけた場所: " + (item.source || sourceName);
+    box.appendChild(label); box.appendChild(code); box.appendChild(btn); box.appendChild(src);
+    resultsEl.appendChild(box);
+  });
+}
+
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+document.getElementById("file").addEventListener("change", function (ev) {
+  var file = ev.target.files[0];
+  if (!file) return;
+  statusEl.textContent = "読み込み中…";
+  resultsEl.innerHTML = "";
+  file.arrayBuffer().then(function (buf) {
+    var bytes = new Uint8Array(buf);
+    var isZip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b &&
+      (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07);
+    if (!isZip) {
+      var result = extractCandidates(bytes);
+      result.candidates.forEach(function (c) { c.source = file.name; });
+      return result;
+    }
+    return JSZip.loadAsync(buf).then(function (zip) { return scanZip(zip); });
+  }).then(function (result) {
+    showCandidates(result, result.candidates.length ? result.candidates[0].source : "");
+  }).catch(function (err) {
+    statusEl.textContent = "ファイルを開けませんでした。manifest.sqlite（またはMi Fitnessフォルダのzip）を選んでください。";
+  });
+});
+
+function scanZip(zip) {
+    var names = Object.keys(zip.files).filter(function (n) { return !zip.files[n].dir; });
+    var priority = function (n) {
+      var l = n.toLowerCase();
+      if (l.indexOf("manifest.sqlite") !== -1) return 0;
+      if (l.indexOf("registerlist") !== -1) return 1;
+      if (l.indexOf("mhwcahe") !== -1) return 2;
+      return 3;
+    };
+    names.sort(function (a, b) { return priority(a) - priority(b); });
+    var merged = { candidates: [], markerFound: false, total: 0 };
+    var seen = {};
+    var chain = Promise.resolve();
+    names.forEach(function (name) {
+      chain = chain.then(function () {
+        if (merged.markerFound && merged.candidates.length && priority(name) > 0) return;
+        return zip.files[name].async("uint8array").then(function (bytes) {
+          var r = extractCandidates(bytes);
+          if (r.markerFound) merged.markerFound = true;
+          merged.total += r.total;
+          r.candidates.forEach(function (c) {
+            if (!seen[c.key]) { seen[c.key] = true; c.source = name; merged.candidates.push(c); }
+          });
+        }).catch(function () {});
+      });
+    });
+    return chain.then(function () {
+      merged.candidates.sort(function (a, b) {
+        if (a.dist === null && b.dist === null) return 0;
+        if (a.dist === null) return 1;
+        if (b.dist === null) return -1;
+        return a.dist - b.dist;
+      });
+      merged.candidates = merged.candidates.slice(0, 10);
+      return merged;
+    });
+}
+</script>
+<script>
+"use strict";
+
+// バイト列を latin1 文字列にしてファイル全体を走査する。
+// encryptKey の全出現位置と 32桁16進文字列の全候補を集め、
+// encryptKey に近い順にランキングする。UTF-16 で保存された文字列にも
+// 対応するため、ヌル文字を除いた版も合わせて調べる。
+// 戻り値: { candidates: [{key, dist}], markerFound: bool, total: 全候補数 }
+// dist は encryptKey からの距離（文字数）。encryptKey が無ければ dist は null。
+function extractCandidates(bytes) {
+  var text = "";
+  var CHUNK = 0x8000;
+  for (var i = 0; i < bytes.length; i += CHUNK) {
+    text += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  var variants = [text, text.replace(/\x00/g, "")];
+  var found = {}; // key -> encryptKey からの最小距離（null = 距離不明）
+  var markerFound = false;
+  variants.forEach(function (t) {
+    var lower = t.toLowerCase();
+    var marker = "encryptkey";
+    var markerPositions = [];
+    var pos = 0;
+    while (true) {
+      var idx = lower.indexOf(marker, pos);
+      if (idx === -1) break;
+      markerPositions.push(idx);
+      pos = idx + marker.length;
+    }
+    if (markerPositions.length) markerFound = true;
+    // 32桁以上の16進の連続を全部拾う。ちょうど32桁が本命。
+    // 33桁以上は長いハッシュ等の一部かもしれないので、先頭32桁を
+    // 大きなペナルティ付きの候補として入れる。
+    var re = /[0-9a-fA-F]{32,}/g;
+    var m;
+    while ((m = re.exec(t)) !== null) {
+      var run = m[0];
+      var key = run.slice(0, 32).toLowerCase();
+      var penalty = run.length === 32 ? 0 : 1000000;
+      var dist = null;
+      if (markerPositions.length) {
+        dist = Infinity;
+        for (var j = 0; j < markerPositions.length; j++) {
+          var d = Math.abs(m.index - markerPositions[j]);
+          if (d < dist) dist = d;
+        }
+        dist += penalty;
+      } else if (penalty) {
+        dist = penalty;
+      }
+      if (!(key in found)) {
+        found[key] = dist;
+      } else if (dist !== null && (found[key] === null || dist < found[key])) {
+        found[key] = dist;
+      }
+    }
+  });
+  var keys = Object.keys(found);
+  keys.sort(function (a, b) {
+    var da = found[a], db = found[b];
+    if (da === null && db === null) return 0;
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da - db;
+  });
+  return {
+    candidates: keys.slice(0, 10).map(function (key) {
+      return { key: key, dist: found[key] };
+    }),
+    markerFound: markerFound,
+    total: keys.length
+  };
+}
+
+var statusEl = document.getElementById("status");
+var resultsEl = document.getElementById("results");
+
+function showCandidates(result, sourceName) {
+  resultsEl.innerHTML = "";
+  var list = result.candidates;
+  if (!list.length) {
+    statusEl.textContent = "32桁の鍵らしい文字列がファイル内に見つかりませんでした。VirtualDevice_registerList の中の manifest.sqlite か確認して、もう一度試してください。";
+    return;
+  }
+  if (result.markerFound) {
+    statusEl.textContent = "候補が " + result.total + " 件見つかりました（上位 " + list.length + " 件を表示）。上にあるものほど encryptKey の近くにあった本命です。コピーしてAstroBoxに貼ってください。";
+  } else {
+    statusEl.textContent = "encryptKey という目印が見つからなかったため、ファイル内の32桁文字列を全部候補として出しています（全 " + result.total + " 件中、上位 " + list.length + " 件）。上から順にAstroBoxで試してください。";
+  }
+  list.forEach(function (item, i) {
+    var box = document.createElement("div");
+    box.className = "key";
+    var label = document.createElement("div");
+    label.className = "label";
+    label.textContent = "候補 " + (i + 1) + (i === 0 && result.markerFound ? "（本命）" : "");
+    var code = document.createElement("code");
+    code.textContent = item.key;
+    var btn = document.createElement("button");
+    btn.textContent = "この鍵をコピー";
+    btn.addEventListener("click", function () {
+      function done() { btn.textContent = "コピーしました \u2713"; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(item.key).then(done, function () { fallbackCopy(item.key); done(); });
+      } else { fallbackCopy(item.key); done(); }
+    });
+    var src = document.createElement("div");
+    src.className = "src";
+    var distText = item.dist === null ? "encryptKeyからの距離: 不明"
+      : "encryptKeyからの距離: 約" + item.dist + "文字";
+    src.textContent = distText + " ／ 見つけた場所: " + (item.source || sourceName);
     box.appendChild(label); box.appendChild(code); box.appendChild(btn); box.appendChild(src);
     resultsEl.appendChild(box);
   });
