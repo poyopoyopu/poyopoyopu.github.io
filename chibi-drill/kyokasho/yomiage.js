@@ -96,7 +96,7 @@ const css = `
 #yomi-bar .msg{flex:1 1 100%;max-width:720px;margin:0 auto 6px;font-size:13px;color:#555;display:flex;gap:8px;align-items:center}
 #yomi-bar .prog{flex:1;height:6px;background:#e5e8f5;border-radius:3px;overflow:hidden}
 #yomi-bar .prog i{display:block;height:100%;width:0;background:#2552c9}
-.yomi-now{outline:3px solid #f2b705;outline-offset:3px;border-radius:6px;background:rgba(242,183,5,.12)}
+.yomi-now{outline:3px solid #f2b705;outline-offset:3px;border-radius:6px;background:rgba(242,183,5,.12)}.plate.yomi-now{background:revert-layer}
 body{padding-bottom:140px}
 @media (prefers-color-scheme:dark){#yomi-bar{background:#14162b;color:#eef;border-color:#eef}
   #yomi-bar button,#yomi-bar select{background:#14162b;color:#eef;border-color:#eef}#yomi-bar .msg{color:#aab}}`;
@@ -210,14 +210,15 @@ audio.addEventListener("timeupdate", () => {
 });
 audio.addEventListener("play", () => { $("yomi-main").textContent = "⏸ 一時停止"; });
 audio.addEventListener("pause", () => { $("yomi-main").textContent = "▶ 続きを聞く"; });
-audio.addEventListener("ended", () => { $("yomi-main").textContent = "▶ もう一度聞く"; store.set({ pos: 0 }); });
+audio.addEventListener("ended", () => {
+  if (!built || audio.src.startsWith("data:")) return; $("yomi-main").textContent = "▶ もう一度聞く"; store.set({ pos: 0 }); });
 
 $("yomi-main").addEventListener("click", async () => {
   if (built && !audio.paused) { audio.pause(); return; }
   if (!built || built.voice !== $("yomi-voice").value) {
     // iPhoneはタップの瞬間に一度鳴らしておかないと、あとから再生できないので無音を鳴らしておく
     audio.src = SILENT; audio.play().catch(() => {});
-    $("yomi-main").disabled = true;
+    $("yomi-main").disabled = true; $("yomi-main").textContent = "準備中…";
     try { await ensure(); }
     catch (e) { $("yomi-msg").textContent = `読み込みに失敗: ${e.message}`; $("yomi-main").disabled = false; return; }
     $("yomi-main").disabled = false;
