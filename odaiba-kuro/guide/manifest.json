@@ -1,0 +1,72 @@
+{
+ "voice": "yamato",
+ "file": "all.m4a",
+ "chapters": [
+  {
+   "id": "00",
+   "title": "導入",
+   "anchor": "top",
+   "start": 0,
+   "dur": 63.81,
+   "hash": "2b3fe683c48fc6d6"
+  },
+  {
+   "id": "01",
+   "title": "過去",
+   "anchor": "past",
+   "start": 63.81,
+   "dur": 88.04,
+   "hash": "1ec43020590c65db"
+  },
+  {
+   "id": "02",
+   "title": "閉館",
+   "anchor": "closures",
+   "start": 151.84,
+   "dur": 42.28,
+   "hash": "afde176f84629a06"
+  },
+  {
+   "id": "03",
+   "title": "現在",
+   "anchor": "now",
+   "start": 194.12,
+   "dur": 31.16,
+   "hash": "767ab8870d0544db"
+  },
+  {
+   "id": "04",
+   "title": "これからの開業",
+   "anchor": "open",
+   "start": 225.29,
+   "dur": 33.74,
+   "hash": "6c606df31a8cfe20"
+  },
+  {
+   "id": "05",
+   "title": "4つの切り口",
+   "anchor": "lenses",
+   "start": 259.03,
+   "dur": 43.19,
+   "hash": "3b003f18c12982a4"
+  },
+  {
+   "id": "06",
+   "title": "未来",
+   "anchor": "future",
+   "start": 302.21,
+   "dur": 24.23,
+   "hash": "6e4947f52572e7ab"
+  },
+  {
+   "id": "07",
+   "title": "寿命チャート",
+   "anchor": "lifespan",
+   "start": 326.44,
+   "dur": 25.07,
+   "hash": "df3ca88fcd9b00a9"
+  }
+ ],
+ "total": 351.51,
+ "bytes": 1623042
+}
