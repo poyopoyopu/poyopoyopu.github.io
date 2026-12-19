@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1797654610,
+ "updated_at_epoch": 1797715738,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.49,
-  "load5": 0.72,
-  "load15": 1.01,
+  "load1": 2.69,
+  "load5": 2.13,
+  "load15": 1.92,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7681,
-   "available_mb": 317,
-   "used_pct": 96
+   "used_mb": 7193,
+   "available_mb": 805,
+   "used_pct": 90
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 59.1,
-   "free_gb": 101.6,
-   "used_pct": 37
+   "used_gb": 67.7,
+   "free_gb": 93.0,
+   "used_pct": 42
   },
-  "boot_epoch": 1797652330,
-  "uptime_hours": 0.6
+  "boot_epoch": 1797710917,
+  "uptime_hours": 1.3
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-19T06:27:44+09:00"
+  "ai_usage_updated_at": "2026-12-19T13:28:10+09:00"
  },
  "jobs": {
   "jobs": [
@@ -43,27 +43,11 @@
    },
    {
     "id": "ai-usage-collect",
-    "title": "AI使用量の定期収集（1日2回）",
+    "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1797629212,
+    "last_run_epoch": 1797715612,
     "last_status": "running"
-   },
-   {
-    "id": "ai-usage-collect-pm",
-    "title": "AI使用量の定期収集（昼）",
-    "schedule": "毎日 13:26",
-    "group": "基盤",
-    "last_run_epoch": 1797654418,
-    "last_status": "running"
-   },
-   {
-    "id": "ai-usage-stale-watch",
-    "title": "ウィジェット鮮度見張り（13時間超で再実行）",
-    "schedule": "毎日 19:52",
-    "group": "基盤",
-    "last_run_epoch": 1797591146,
-    "last_status": "succeeded"
    },
    {
     "id": "amazon-manga-challenge-day5-20261220",
@@ -126,15 +110,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1797605077,
-    "last_status": "succeeded"
-   },
-   {
-    "id": "codex-token-refresh-weekly",
-    "title": "Codexトークン週次リフレッシュ",
-    "schedule": "毎週月曜 09:58",
-    "group": "基盤",
-    "last_run_epoch": 1797209898,
+    "last_run_epoch": 1797691492,
     "last_status": "succeeded"
    },
    {
@@ -155,8 +131,8 @@
    },
    {
     "id": "dashboard-daily-refresh",
-    "title": "ダッシュボード「ムーちゃんの今」毎朝更新",
-    "schedule": "毎日 07:38",
+    "title": "ダッシュボード「ムーちゃんの今」週次更新（月曜朝）",
+    "schedule": "毎週月曜 07:38",
     "group": "基盤",
     "last_run_epoch": 1797633494,
     "last_status": "succeeded"
@@ -166,14 +142,6 @@
     "title": "資格ドリル SC再チェック（コンテンツがないクエリ・一回限り）",
     "schedule": "2027-02-22 09:58（1回）",
     "group": "ドリル",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "everest-vr-coupon-remind-20261219",
-    "title": "エベレストVR クーポン購入期限リマインド（12/19）",
-    "schedule": "2026-12-19 20:43（1回）",
-    "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -234,11 +202,27 @@
     "last_status": null
    },
    {
+    "id": "hyogaki-cleanup-post-20261222",
+    "title": "実数ポスト棚卸し IG・Threads投稿",
+    "schedule": "2026-12-22 20:00（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "hyogaki-cleanup-x-video-attach-20261221",
+    "title": "土台棚卸しXポストへ動画添付",
+    "schedule": "2026-12-21 11:07（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "hyogaki-influencer-daily",
     "title": "氷河期おじさん 実数ポスト（IG/Threads・20時）",
     "schedule": "毎日 20:00",
     "group": "note",
-    "last_run_epoch": 1797591405,
+    "last_run_epoch": 1797677805,
     "last_status": "succeeded"
    },
    {
@@ -254,13 +238,13 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1797593532,
+    "last_run_epoch": 1797677546,
     "last_status": "succeeded"
    },
    {
     "id": "ikitai-map-new-items-notify",
-    "title": "行きたいマップ 新着候補の通知",
-    "schedule": "毎日 08:50",
+    "title": "行きたいマップ 新着候補の通知（月・木）",
+    "schedule": "毎週月曜・木曜 08:50",
     "group": "暮らし",
     "last_run_epoch": 1797637826,
     "last_status": "succeeded"
@@ -298,14 +282,6 @@
     "last_status": null
    },
    {
-    "id": "lottery-remind-eb05-preban-20261219",
-    "title": "抽選締切前日リマインド（プレバン EB-05）",
-    "schedule": "2026-12-19 20:00（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "lottery-remind-eb06-preban-20261220",
     "title": "抽選締切前日リマインド EB-06",
     "schedule": "2026-12-20 20:00（1回）",
@@ -323,8 +299,8 @@
    },
    {
     "id": "memory-audit-weekly",
-    "title": "メモリ棚卸し（週1・候補リストのみ）",
-    "schedule": "毎週日曜 21:44",
+    "title": "メモリ棚卸し＋人格・記憶の健康診断（月1・候補リストのみ）",
+    "schedule": "毎月 1日 22:02",
     "group": "基盤",
     "last_run_epoch": 1797165897,
     "last_status": "succeeded"
@@ -334,7 +310,7 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1797610983,
+    "last_run_epoch": 1797697398,
     "last_status": "succeeded"
    },
    {
@@ -342,7 +318,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1797602009,
+    "last_run_epoch": 1797688409,
     "last_status": "succeeded"
    },
    {
@@ -379,8 +355,8 @@
    },
    {
     "id": "muse-feature-watch-daily",
-    "title": "Muse新機能チェック（毎朝）",
-    "schedule": "毎日 08:44",
+    "title": "Muse新機能チェック（週1・月曜）",
+    "schedule": "毎週月曜 08:44",
     "group": "基盤",
     "last_run_epoch": 1797637486,
     "last_status": "succeeded"
@@ -392,14 +368,6 @@
     "group": "基盤",
     "last_run_epoch": null,
     "last_status": null
-   },
-   {
-    "id": "musedive-watch-weekly",
-    "title": "MuseDive for iPhone 進捗チェック（週1回）",
-    "schedule": "毎週土曜 09:58",
-    "group": "基盤",
-    "last_run_epoch": 1797641898,
-    "last_status": "succeeded"
    },
    {
     "id": "muu-video-light-test",
@@ -466,14 +434,6 @@
     "last_status": null
    },
    {
-    "id": "odaiba-fireworks-cancel-check-20261219",
-    "title": "レインボー花火 中止チェック（12/19）",
-    "schedule": "2026-12-19 17:44（1回）",
-    "group": "お台場",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "odaiba-fireworks-cancel-check-20261226",
     "title": "レインボー花火 中止チェック（12/26）",
     "schedule": "2026-12-26 17:44（1回）",
@@ -486,15 +446,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1797631515,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797713977,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1797590661,
+    "last_run_epoch": 1797677061,
     "last_status": "succeeded"
    },
    {
@@ -538,14 +498,6 @@
     "last_status": "failed"
    },
    {
-    "id": "odaiba-pr-premerge-check-1144",
-    "title": "お台場サイト PRマージ前チェック（水曜11:44・拾い直し）",
-    "schedule": "毎週水曜 11:44",
-    "group": "お台場",
-    "last_run_epoch": 1797389078,
-    "last_status": "succeeded"
-   },
-   {
     "id": "odaiba-weekly-update-create",
     "title": "お台場サイト 週次更新PR作成（水曜9:44）",
     "schedule": "毎週水曜 09:44",
@@ -587,8 +539,8 @@
    },
    {
     "id": "reddit-reply-watch-gumroad",
-    "title": "Reddit投稿（r/Scriptable）の返信見張り",
-    "schedule": "毎日 11:07",
+    "title": "Reddit投稿（r/Scriptable）の返信見張り（週1）",
+    "schedule": "毎週月曜 11:07",
     "group": "note",
     "last_run_epoch": 1797646039,
     "last_status": "succeeded"
@@ -611,8 +563,8 @@
    },
    {
     "id": "side-chat-daily-tidy",
-    "title": "サイドチャット日次整理",
-    "schedule": "毎日 22:02",
+    "title": "サイドチャット週次整理（日曜夜）",
+    "schedule": "毎週日曜 22:02",
     "group": "基盤",
     "last_run_epoch": 1797598935,
     "last_status": "succeeded"
@@ -658,14 +610,6 @@
     "last_status": null
    },
    {
-    "id": "unkan-2027-2nd-exam-watch",
-    "title": "運行管理者試験（令和8年度第2回）案内チェック",
-    "schedule": "毎週月曜・木曜 09:44",
-    "group": "ドリル",
-    "last_run_epoch": 1797468278,
-    "last_status": "succeeded"
-   },
-   {
     "id": "unkan-law-check-monthly",
     "title": "運行ドリル法改正チェック（引き継ぎ）",
     "schedule": "毎月 1日 08:44",
@@ -682,6 +626,14 @@
     "last_status": "succeeded"
    },
    {
+    "id": "unko-drill-seeding-daily",
+    "title": "運行管理ドリル 種まき（IG/Threads）",
+    "schedule": "毎日 18:44",
+    "group": "ドリル",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "unko-drill-sns-weekly-check",
     "title": "運行管理ドリル SNS週次検証（日曜21時）",
     "schedule": "毎週日曜 21:00",
@@ -690,15 +642,23 @@
     "last_status": "failed"
    },
    {
+    "id": "widget-collect-evening",
+    "title": "合体ウィジェット・ダッシュボード数字収集（夕方）",
+    "schedule": "毎日 17:27",
+    "group": "基盤",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "xing-kitaimatupu-refresh",
     "title": "行きたいマップ 更新",
-    "schedule": "毎日 08:10",
+    "schedule": "毎週月曜・木曜 08:10",
     "group": "暮らし",
     "last_run_epoch": 1797635401,
     "last_status": "succeeded"
    }
   ],
-  "count": 83,
-  "snapshot_epoch": 1797654586
+  "count": 78,
+  "snapshot_epoch": 1797715730
  }
 }

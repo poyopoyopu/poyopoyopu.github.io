@@ -1,28 +1,28 @@
 {
- "updated_at": "2026-12-19T13:28:21+09:00",
- "updated_label": "12/19 13:28",
- "date": "2026-12-19",
- "date_label": "12/19（土）",
+ "updated_at": "2026-12-20T06:27:00+09:00",
+ "updated_label": "12/20 06:27",
+ "date": "2026-12-20",
+ "date_label": "12/20（日）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "14:00",
-   "no": "4"
+   "kind": "off"
   },
   "tomorrow": {
-   "kind": "off"
+   "kind": "work",
+   "start": "14:00",
+   "no": "3"
   },
   "next_off": {
    "date": "2026-12-20",
    "label": "12/20（日）",
-   "in_days": 1
+   "in_days": 0
   }
  },
  "route": {
   "kind": "run",
   "code": "?",
   "name": "",
-  "time": "17:00–22:00",
+  "time": "18:00–22:00",
   "shuttle": false
  },
  "venues": {
@@ -36,7 +36,7 @@
    {
     "short": "Zepp",
     "events": [
-     "IWA ROCK presented by e-Broad"
+     "PARK JINYOUNG 1ST CONCERT TOUR [CODE#] IN JAPAN"
     ]
    },
    {
@@ -48,22 +48,22 @@
   ]
  },
  "weather": {
-  "text": "くもり",
-  "tmax": 13,
-  "tmin": 8,
-  "pop": 10,
-  "advice": "上着必須（ジャケット・コート）"
+  "text": "雨か雪",
+  "tmax": 8,
+  "tmin": 1,
+  "pop": 90,
+  "advice": "厚手のコート（傘を忘れずに）（風が強い）"
  },
  "plans": [],
- "look": "coat",
+ "look": "off",
  "tomorrow": {
-  "date": "2026-12-20",
-  "date_label": "12/20（日）",
+  "date": "2026-12-21",
+  "date_label": "12/21（月）",
   "route": {
    "kind": "run",
    "code": "?",
    "name": "",
-   "time": "18:00–22:00",
+   "time": "17:00–22:00",
    "shuttle": false
   },
   "venues": {
@@ -71,32 +71,30 @@
     {
      "short": "トヨタアリーナ",
      "events": [
-      "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs 仙台89ERS"
+      "DAZN AWARDS 2026 presented by 三井住友銀行（招待制）"
      ]
     },
     {
      "short": "Zepp",
      "events": [
-      "PARK JINYOUNG 1ST CONCERT TOUR [CODE#] IN JAPAN"
+      "PSYCHIC FEVER OFFICIAL FAN CLUB presents Special Live 2026 ～Christmas ForEVER～"
      ]
     },
     {
      "short": "SGC",
-     "events": [
-      "45周年ツアー2025～27「星屑冒険王」"
-     ]
+     "events": []
     }
    ]
   },
   "weather": {
-   "text": "雨夜雪",
-   "tmax": 8,
+   "text": "雪か雨昼前からくもり後晴れ",
+   "tmax": 5,
    "tmin": 2,
-   "pop": 80,
-   "advice": "厚手のコート（傘を忘れずに）（風が強い）"
+   "pop": 60,
+   "advice": "防寒しっかり（手袋・マフラー）（傘を忘れずに）（風が強い）"
   },
   "plans": [],
-  "look": "off"
+  "look": "rain"
  },
  "event": null,
  "room": {
