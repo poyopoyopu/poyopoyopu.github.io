@@ -669,8 +669,8 @@ function towerGeo(o){const h=o.h,r=o.r,sq=o.sq||2,lo=o.lobes||0,la=o.la||0,asp=o
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aT',new T.Float32BufferAttribute(uv,3));g.setIndex(idx);g.computeVertexNormals();g.userData.tw=o;return g}
 function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(tint||'#5f7f93'),roughness:.07,metalness:.92,envMapIntensity:1.25});m.extensions={derivatives:true};m.customProgramCacheKey=()=>'tw'+(green?1:0)+(warm?1:0);
  m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.uniforms.uTime=U.time;
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aT;varying vec3 vT;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;uniform float uNight,uTime;float th1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aT;varying vec3 vT;varying float vModelX;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT;vModelX=modelMatrix[3].x+modelMatrix[3].z;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;varying float vModelX;uniform float uNight,uTime;float th1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec2 c2=floor(vec2(vT.x,vT.y/4.2));normal=normalize(normal+vec3(th1(c2)-.5,th1(c2+7.)-.5,0.)*.05);}')
   .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
   /* v120: 本物のガラスの超高層は、上の階には空が映り、下の階には向かいの街や地面が映って暗く見える。下から約150mまでの映り込みを少し暗く・灰色寄りに */
@@ -699,10 +699,18 @@ function towerMat(tint,green,warm){const m=new T.MeshStandardMaterial({color:C(t
    float lv=lit*(.5+.35*th1(zk+2.)+.15*rr)*mix(.72,1.15,smoothstep(.15,.95,fy))*(1.-bl);
    vec3 wc=${warm?'mix(vec3(1.,.74,.48),vec3(1.,.88,.7),th1(cell+5.))':'mix(vec3(.96,.95,.9),vec3(1.,.86,.66),step(.8,th1(zk+9.)))'};
    float az=clamp(max(fwidth(vT.x/zw),fwidth(fl/zh))*3.-.4,0.,1.);float far=mix(zOn*.62+.05,.36,az)*(1.-mch)*(1.-gb);
-   totalEmissiveRadiance+=uNight*mix(lv,far*.55,aa)*wc*(1.-smoothstep(.9,.97,vT.z));
+   /* v157: 夜の光り方をSFらしく(依頼「タワーの光り方が気に食わない、もっとSFチックに」)。窓の灯りが白・灰のまだらの四角になって迷彩柄に見えていたので、
+      窓はごく控えめにして暗いガラスの塔身に。縦の骨に沿う細い光の筋、約60mごとの細い光の輪、下から上へゆっくり昇る光の脈(約25秒で1回、塔ごとに少しずらす)で見せる。
+      白飛びしないよう明るさは抑え、点滅はしない */
+   totalEmissiveRadiance+=uNight*mix(lv,far*.55,aa)*wc*.16*(1.-smoothstep(.9,.97,vT.z));
    totalEmissiveRadiance+=(1.-uNight)*lit*(1.-aa)*vec3(.9,.95,1.)*.018;
-   totalEmissiveRadiance+=uNight*fin*(1.-aa*.5)*vec3(.82,.9,1.)*.28;
-   totalEmissiveRadiance+=uNight*smoothstep(.9,1.,vT.z)*vec3(.9,.94,1.)*.45;
+   {float ph=fract(uTime*.04+th1(vec2(floor(vModelX*.01),3.)));float pz=vT.z-ph;float pls=exp(-pz*pz*160.)+.35*exp(-pz*pz*12.);
+    float ln=mix(fin,.16*mul+.05,aa);
+    float rf=fract(fl/14.);float ring=(1.-smoothstep(.0,.05,abs(rf-.5)*2.-.9))*step(2.,fl)*(1.-mch);ring=mix(ring,.08,clamp(fwidth(fl/14.)*8.-.5,0.,1.));
+    vec3 cy=vec3(.45,.8,1.);
+    totalEmissiveRadiance+=uNight*cy*(ln*(.22+.55*pls)+ring*(.18+.3*pls))*(1.-gb*.7);
+    totalEmissiveRadiance+=uNight*cy*pls*.05*(1.-mul);}
+   totalEmissiveRadiance+=uNight*smoothstep(.9,1.,vT.z)*vec3(.6,.85,1.)*.38;
    totalEmissiveRadiance+=uNight*gb*vec3(1.,.85,.55)*.12;}`)};return m}
 const towerSites=[328,1180,1171,900].map(siteOf).filter(Boolean);
 const sft=item({p:2,y:2065,name:'しなやかな超高層',fact:'青海ふ頭の倉庫や有明の低い建物のあった場所に建つ超高層(想像)。断面は丸・角の丸い四角・三つ葉で、上へゆるくねじれながら細くなる。外装はガラスと細い方立て、1棟は7階ごとに木を植えたテラス',lab:V(towerSites[0].x,560,towerSites[0].z),view:vw(1200,200,200,-1500,700,1600),sites:towerSites.map(s=>s.b)});
