@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドリル読み上げ試作 chibi-tts</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --ink:#1d1a16; --muted:#6f675c; --line:#ddd4c4;
+    --accent:#b3402a; --accent-ink:#fff7f2; --panel:#fffdf8; --ok:#2e6b4f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    -webkit-text-size-adjust:100%}
+  main{max-width:640px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom))}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin:0 0 8px}
+  h1{font-size:28px;line-height:1.25;margin:0 0 8px;font-weight:800}
+  .lead{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 24px}
+  .lead b{color:var(--ink)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+  .controls .label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-right:2px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .seg button{appearance:none;border:0;background:transparent;padding:9px 16px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 14px}
+  .card .tag{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent);margin:0 0 10px}
+  .card p.text{font-size:17px;line-height:1.85;margin:0 0 16px}
+  .play{display:flex;align-items:center;gap:12px;width:100%;appearance:none;border:0;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:15px 18px;
+    font-size:16px;font-weight:700;text-align:left}
+  .play:active{transform:scale(.99)}
+  .play[disabled]{opacity:.55}
+  .play .tri{flex:0 0 auto;width:0;height:0;border-left:14px solid currentColor;
+    border-top:9px solid transparent;border-bottom:9px solid transparent}
+  .play .sub{margin-left:auto;font-size:12px;font-weight:600;opacity:.85}
+  textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:14px;font-size:16px;line-height:1.7;font-family:inherit;resize:vertical;min-height:84px;margin:0 0 14px}
+  #status{position:sticky;bottom:12px;background:var(--ink);color:#f7f2e9;border-radius:12px;
+    padding:13px 16px;font-size:13px;line-height:1.6;margin-top:20px}
+  #status .ok{color:#9fd8bb;font-weight:700}
+  #status .err{color:#ffb59f;font-weight:700}
+  .note{color:var(--muted);font-size:12px;line-height:1.7;margin:18px 2px 0}
+  .note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">CHIBI-TTS PROTOTYPE</p>
+  <h1>ドリル読み上げ試作</h1>
+  <p class="lead">ブラウザの中だけで動く日本語音声合成 <b>chibi-tts</b> の実機テスト。最初の1回だけモデル約10MBをダウンロードします（2回目からはキャッシュ）。入力した文章はどこにも送られません。</p>
+
+  <div class="controls">
+    <span class="label">声</span>
+    <div class="seg" id="voiceSeg">
+      <button type="button" data-voice="mio" aria-pressed="true">mio</button>
+      <button type="button" data-voice="yamato" aria-pressed="false">yamato</button>
+    </div>
+    <span class="label">速度</span>
+    <div class="seg" id="speedSeg">
+      <button type="button" data-speed="0.9" aria-pressed="false">0.9</button>
+      <button type="button" data-speed="1" aria-pressed="true">1.0</button>
+      <button type="button" data-speed="1.15" aria-pressed="false">1.15</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <p class="tag">問題文の読み上げ</p>
+    <p class="text" data-text>次のうち、危険物の貯蔵所に掲げる標識について、正しいものはどれか。ただし、指定数量の倍数や、火気厳禁の表示に関するものとする。</p>
+    <button class="play" type="button"><span class="tri"></span>問題文を読む<span class="sub"></span></button>
+  </section>
+
+  <section class="card">
+    <p class="tag">解説の読み上げ（数字・単位入り）</p>
+    <p class="text" data-text>指定数量は、ガソリンが200リットル、灯油が1000リットルです。貯蔵量が指定数量以上になると、消防法上の規制を受けます。たとえばガソリン400リットルなら、指定数量の2倍にあたります。</p>
+    <button class="play" type="button"><span class="tri"></span>解説を読む<span class="sub"></span></button>
+  </section>
+
+  <section class="card">
+    <p class="tag">自由入力</p>
+    <textarea id="freeText" placeholder="読ませたい文章を入れてください">今日はいい天気ですね。明日のお台場は、昼過ぎから混みそうです。</textarea>
+    <button class="play" type="button" id="freePlay"><span class="tri"></span>入力した文章を読む<span class="sub"></span></button>
+  </section>
+
+  <div id="status">再生ボタンを押すと、モデル読み込みから計測します。</div>
+
+  <p class="note">音声合成：<a href="https://nyosegawa.com/posts/chibi-tts-and-chibi-yomi/" target="_blank" rel="noopener">chibi-tts / chibi-yomi</a>（Apache-2.0）。問題文・解説は試作用のサンプルです。</p>
+</main>
+
+<script type="module">
+const statusEl = document.getElementById('status');
+let voice = 'mio';
+let speed = 1;
+let speakerPromise = null;
+let audioCtx = null;
+let currentSource = null;
+
+function seg(id, attr, set) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    for (const b of el.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn));
+    set(btn.dataset[attr]);
+  });
+}
+seg('voiceSeg', 'voice', (v) => { voice = v; });
+seg('speedSeg', 'speed', (v) => { speed = Number(v); });
+
+function setStatus(html) { statusEl.innerHTML = html; }
+
+async function loadSpeaker() {
+  if (!speakerPromise) {
+    speakerPromise = (async () => {
+      const t0 = performance.now();
+      setStatus('モデルを読み込み中…（初回は約10MBのダウンロード）');
+      const { load } = await import('https://cdn.jsdelivr.net/npm/chibi-runtime@0.1.0/js/tts.mjs');
+      const speaker = await load('chibi-tts');
+      const sec = ((performance.now() - t0) / 1000).toFixed(1);
+      setStatus(`<span class="ok">読み込み完了</span> ${sec}秒／声：${speaker.voices.join('・')}`);
+      return speaker;
+    })();
+    speakerPromise.catch(() => { speakerPromise = null; });
+  }
+  return speakerPromise;
+}
+
+async function speak(text, btn) {
+  const sub = btn.querySelector('.sub');
+  btn.disabled = true;
+  try {
+    const speaker = await loadSpeaker();
+    setStatus('音声を合成中…');
+    const t0 = performance.now();
+    const { audio, sampleRate } = speaker.speak(text, { voice, speed });
+    const synthSec = (performance.now() - t0) / 1000;
+    const audioSec = audio.length / sampleRate;
+
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    await audioCtx.resume();
+    if (currentSource) { try { currentSource.stop(); } catch {} }
+    const buffer = audioCtx.createBuffer(1, audio.length, sampleRate);
+    buffer.copyToChannel(audio, 0);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(audioCtx.destination);
+    currentSource = src;
+    src.start();
+    sub.textContent = `${audioSec.toFixed(1)}秒`;
+    setStatus(`<span class="ok">再生中</span> 音声${audioSec.toFixed(1)}秒／合成${synthSec.toFixed(2)}秒（${(audioSec / Math.max(synthSec, 0.001)).toFixed(0)}倍速）／声 ${voice}`);
+    src.onended = () => { if (currentSource === src) setStatus('<span class="ok">再生終了</span> 別の文章も試せます。'); };
+  } catch (err) {
+    console.error(err);
+    setStatus(`<span class="err">失敗</span> ${String(err && err.message || err)}`);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+for (const card of document.querySelectorAll('.card')) {
+  const btn = card.querySelector('.play');
+  const textEl = card.querySelector('[data-text]');
+  if (textEl) btn.addEventListener('click', () => speak(textEl.textContent.trim(), btn));
+}
+document.getElementById('freePlay').addEventListener('click', (e) => {
+  const text = document.getElementById('freeText').value.trim();
+  if (text) speak(text, e.currentTarget);
+});
+</script>
+</body>
+</html>
