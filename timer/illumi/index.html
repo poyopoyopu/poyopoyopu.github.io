@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>イルミタイマー 12/19</title>
 <style>
-:root{--bg:#f4f4f6;--surface:#ffffff;--muted-bg:#ececf0;--text:#1c1c1e;--muted:#6b6b70;--border:#d8d8de;--accent:#0a6cff;--on-accent:#ffffff;--soon:#d7263d}
-@media (prefers-color-scheme: dark){:root{--bg:#101012;--surface:#1e1e22;--muted-bg:#2a2a30;--text:#f2f2f5;--muted:#a1a1a8;--border:#3a3a42;--accent:#3d8bff;--on-accent:#ffffff;--soon:#ff4d5e}}
+:root{--bg:#f4f4f6;--surface:#ffffff;--muted-bg:#ececf0;--text:#1c1c1e;--muted:#6b6b70;--border:#d8d8de;--accent:#0a6cff;--on-accent:#ffffff;--soon:#d7263d;--mine:#ffe9a8}
+@media (prefers-color-scheme: dark){:root{--bg:#101012;--surface:#1e1e22;--muted-bg:#2a2a30;--text:#f2f2f5;--muted:#a1a1a8;--border:#3a3a42;--accent:#3d8bff;--on-accent:#ffffff;--soon:#ff4d5e;--mine:#5a4a12}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,sans-serif;padding:14px}
 .dt{max-width:560px;margin:0 auto}
@@ -39,6 +39,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,s
 .dt-ev .r{color:var(--muted);font-size:12px}
 .dt-ev.past{opacity:.38}
 .dt-ev.next{background:var(--muted-bg);border-radius:8px}
+.dt-ev.mine{background:var(--mine);border-radius:8px;font-weight:700}
+.dt-next.mine{border-color:#e0a800;background:var(--mine)}
 .dt-ev .arr{font-size:12px;color:var(--muted)}
 </style>
 </head>
@@ -53,13 +55,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,s
     <div class="dt-after" id="afterBox"></div>
   </div>
   <div class="dt-list" id="list"></div>
-  <div class="dt-note" style="text-align:left;margin-top:10px">※「交代」は運転士交代の発車<br>※最終はテレポート①着→BY</div>
+  <div class="dt-note" style="text-align:left;margin-top:10px">※黄色が私の乗務（②18:01〜19:00／③19:06〜20:07）<br>※「交代」は運転士交代の発車<br>※最終はテレポート①着→BY</div>
   
 </div>
 <script>
 var STOPS=["テレポート①","有明","テレポート②","セントラル","BY"];
-var DATA2=[{"run": "", "stop": 0, "t": "17:00"}, {"run": "", "stop": 1, "t": "17:06"}, {"run": "", "stop": 2, "t": "17:13"}, {"run": "", "stop": 3, "t": "17:18"}, {"run": "", "stop": 0, "t": "17:24"}, {"run": "", "stop": 1, "t": "17:30"}, {"run": "", "stop": 2, "t": "17:37"}, {"run": "", "stop": 3, "t": "17:42"}, {"run": "", "stop": 0, "t": "17:48"}, {"run": "", "stop": 1, "t": "17:54"}, {"run": "交代", "stop": 2, "t": "18:01"}, {"run": "", "stop": 3, "t": "18:06"}, {"run": "", "stop": 0, "t": "18:12"}, {"run": "", "stop": 1, "t": "18:18"}, {"run": "", "stop": 2, "t": "18:25"}, {"run": "", "stop": 3, "t": "18:30"}, {"run": "", "stop": 0, "t": "18:36"}, {"run": "", "stop": 1, "t": "18:42"}, {"run": "", "stop": 2, "t": "18:49"}, {"run": "", "stop": 3, "t": "18:54"}, {"run": "交代", "stop": 0, "t": "19:00"}, {"run": "", "stop": 1, "t": "19:06"}, {"run": "", "stop": 2, "t": "19:13"}, {"run": "", "stop": 3, "t": "19:18"}, {"run": "", "stop": 0, "t": "19:24"}, {"run": "", "stop": 1, "t": "19:30"}, {"run": "", "stop": 2, "t": "19:37"}, {"run": "", "stop": 3, "t": "19:42"}, {"run": "", "stop": 0, "t": "19:48"}, {"run": "", "stop": 1, "t": "19:54"}, {"run": "交代", "stop": 2, "t": "20:01"}, {"run": "", "stop": 3, "t": "20:06"}, {"run": "", "stop": 0, "t": "20:12"}, {"run": "", "stop": 1, "t": "20:18"}, {"run": "", "stop": 2, "t": "20:25"}, {"run": "", "stop": 3, "t": "20:30"}, {"run": "", "stop": 0, "t": "20:36"}, {"run": "", "stop": 1, "t": "20:42"}, {"run": "", "stop": 2, "t": "20:49"}, {"run": "", "stop": 3, "t": "20:54"}, {"run": "交代", "stop": 0, "t": "21:00"}, {"run": "", "stop": 1, "t": "21:06"}, {"run": "", "stop": 2, "t": "21:13"}, {"run": "", "stop": 3, "t": "21:18"}, {"run": "交代", "stop": 0, "t": "21:24"}, {"run": "", "stop": 1, "t": "21:30"}, {"run": "", "stop": 2, "t": "21:37"}, {"run": "", "stop": 3, "t": "21:42"}, {"run": "→BY", "stop": 4, "t": "21:47", "arr": 1}];
-var DATA3=[{"run": "", "stop": 0, "t": "17:06"}, {"run": "", "stop": 1, "t": "17:12"}, {"run": "", "stop": 2, "t": "17:19"}, {"run": "", "stop": 3, "t": "17:24"}, {"run": "", "stop": 0, "t": "17:30"}, {"run": "", "stop": 1, "t": "17:36"}, {"run": "", "stop": 2, "t": "17:43"}, {"run": "", "stop": 3, "t": "17:48"}, {"run": "", "stop": 0, "t": "17:54"}, {"run": "", "stop": 1, "t": "18:00"}, {"run": "交代", "stop": 2, "t": "18:07"}, {"run": "", "stop": 3, "t": "18:12"}, {"run": "", "stop": 0, "t": "18:18"}, {"run": "", "stop": 1, "t": "18:24"}, {"run": "", "stop": 2, "t": "18:31"}, {"run": "", "stop": 3, "t": "18:36"}, {"run": "", "stop": 0, "t": "18:42"}, {"run": "", "stop": 1, "t": "18:48"}, {"run": "", "stop": 2, "t": "18:55"}, {"run": "", "stop": 3, "t": "19:00"}, {"run": "交代", "stop": 0, "t": "19:06"}, {"run": "", "stop": 1, "t": "19:12"}, {"run": "", "stop": 2, "t": "19:19"}, {"run": "", "stop": 3, "t": "19:24"}, {"run": "", "stop": 0, "t": "19:30"}, {"run": "", "stop": 1, "t": "19:36"}, {"run": "", "stop": 2, "t": "19:43"}, {"run": "", "stop": 3, "t": "19:48"}, {"run": "", "stop": 0, "t": "19:54"}, {"run": "", "stop": 1, "t": "20:00"}, {"run": "交代", "stop": 2, "t": "20:07"}, {"run": "", "stop": 3, "t": "20:12"}, {"run": "", "stop": 0, "t": "20:18"}, {"run": "", "stop": 1, "t": "20:24"}, {"run": "", "stop": 2, "t": "20:31"}, {"run": "", "stop": 3, "t": "20:36"}, {"run": "", "stop": 0, "t": "20:42"}, {"run": "", "stop": 1, "t": "20:48"}, {"run": "", "stop": 2, "t": "20:55"}, {"run": "", "stop": 3, "t": "21:00"}, {"run": "交代", "stop": 0, "t": "21:06"}, {"run": "", "stop": 1, "t": "21:12"}, {"run": "", "stop": 2, "t": "21:19"}, {"run": "", "stop": 3, "t": "21:24"}, {"run": "交代", "stop": 0, "t": "21:30"}, {"run": "", "stop": 1, "t": "21:36"}, {"run": "", "stop": 2, "t": "21:43"}, {"run": "", "stop": 3, "t": "21:48"}, {"run": "→BY", "stop": 4, "t": "21:53", "arr": 1}];
+var DATA2=[{"run": "", "stop": 0, "t": "17:00"}, {"run": "", "stop": 1, "t": "17:06"}, {"run": "", "stop": 2, "t": "17:13"}, {"run": "", "stop": 3, "t": "17:18"}, {"run": "", "stop": 0, "t": "17:24"}, {"run": "", "stop": 1, "t": "17:30"}, {"run": "", "stop": 2, "t": "17:37"}, {"run": "", "stop": 3, "t": "17:42"}, {"run": "", "stop": 0, "t": "17:48"}, {"run": "", "stop": 1, "t": "17:54"}, {"run": "交代", "stop": 2, "t": "18:01", "mine": 1}, {"run": "", "stop": 3, "t": "18:06", "mine": 1}, {"run": "", "stop": 0, "t": "18:12", "mine": 1}, {"run": "", "stop": 1, "t": "18:18", "mine": 1}, {"run": "", "stop": 2, "t": "18:25", "mine": 1}, {"run": "", "stop": 3, "t": "18:30", "mine": 1}, {"run": "", "stop": 0, "t": "18:36", "mine": 1}, {"run": "", "stop": 1, "t": "18:42", "mine": 1}, {"run": "", "stop": 2, "t": "18:49", "mine": 1}, {"run": "", "stop": 3, "t": "18:54", "mine": 1}, {"run": "交代", "stop": 0, "t": "19:00"}, {"run": "", "stop": 1, "t": "19:06"}, {"run": "", "stop": 2, "t": "19:13"}, {"run": "", "stop": 3, "t": "19:18"}, {"run": "", "stop": 0, "t": "19:24"}, {"run": "", "stop": 1, "t": "19:30"}, {"run": "", "stop": 2, "t": "19:37"}, {"run": "", "stop": 3, "t": "19:42"}, {"run": "", "stop": 0, "t": "19:48"}, {"run": "", "stop": 1, "t": "19:54"}, {"run": "交代", "stop": 2, "t": "20:01"}, {"run": "", "stop": 3, "t": "20:06"}, {"run": "", "stop": 0, "t": "20:12"}, {"run": "", "stop": 1, "t": "20:18"}, {"run": "", "stop": 2, "t": "20:25"}, {"run": "", "stop": 3, "t": "20:30"}, {"run": "", "stop": 0, "t": "20:36"}, {"run": "", "stop": 1, "t": "20:42"}, {"run": "", "stop": 2, "t": "20:49"}, {"run": "", "stop": 3, "t": "20:54"}, {"run": "交代", "stop": 0, "t": "21:00"}, {"run": "", "stop": 1, "t": "21:06"}, {"run": "", "stop": 2, "t": "21:13"}, {"run": "", "stop": 3, "t": "21:18"}, {"run": "交代", "stop": 0, "t": "21:24"}, {"run": "", "stop": 1, "t": "21:30"}, {"run": "", "stop": 2, "t": "21:37"}, {"run": "", "stop": 3, "t": "21:42"}, {"run": "→BY", "stop": 4, "t": "21:47", "arr": 1}];
+var DATA3=[{"run": "", "stop": 0, "t": "17:06"}, {"run": "", "stop": 1, "t": "17:12"}, {"run": "", "stop": 2, "t": "17:19"}, {"run": "", "stop": 3, "t": "17:24"}, {"run": "", "stop": 0, "t": "17:30"}, {"run": "", "stop": 1, "t": "17:36"}, {"run": "", "stop": 2, "t": "17:43"}, {"run": "", "stop": 3, "t": "17:48"}, {"run": "", "stop": 0, "t": "17:54"}, {"run": "", "stop": 1, "t": "18:00"}, {"run": "交代", "stop": 2, "t": "18:07"}, {"run": "", "stop": 3, "t": "18:12"}, {"run": "", "stop": 0, "t": "18:18"}, {"run": "", "stop": 1, "t": "18:24"}, {"run": "", "stop": 2, "t": "18:31"}, {"run": "", "stop": 3, "t": "18:36"}, {"run": "", "stop": 0, "t": "18:42"}, {"run": "", "stop": 1, "t": "18:48"}, {"run": "", "stop": 2, "t": "18:55"}, {"run": "", "stop": 3, "t": "19:00"}, {"run": "交代", "stop": 0, "t": "19:06", "mine": 1}, {"run": "", "stop": 1, "t": "19:12", "mine": 1}, {"run": "", "stop": 2, "t": "19:19", "mine": 1}, {"run": "", "stop": 3, "t": "19:24", "mine": 1}, {"run": "", "stop": 0, "t": "19:30", "mine": 1}, {"run": "", "stop": 1, "t": "19:36", "mine": 1}, {"run": "", "stop": 2, "t": "19:43", "mine": 1}, {"run": "", "stop": 3, "t": "19:48", "mine": 1}, {"run": "", "stop": 0, "t": "19:54", "mine": 1}, {"run": "", "stop": 1, "t": "20:00", "mine": 1}, {"run": "交代", "stop": 2, "t": "20:07"}, {"run": "", "stop": 3, "t": "20:12"}, {"run": "", "stop": 0, "t": "20:18"}, {"run": "", "stop": 1, "t": "20:24"}, {"run": "", "stop": 2, "t": "20:31"}, {"run": "", "stop": 3, "t": "20:36"}, {"run": "", "stop": 0, "t": "20:42"}, {"run": "", "stop": 1, "t": "20:48"}, {"run": "", "stop": 2, "t": "20:55"}, {"run": "", "stop": 3, "t": "21:00"}, {"run": "交代", "stop": 0, "t": "21:06"}, {"run": "", "stop": 1, "t": "21:12"}, {"run": "", "stop": 2, "t": "21:19"}, {"run": "", "stop": 3, "t": "21:24"}, {"run": "交代", "stop": 0, "t": "21:30"}, {"run": "", "stop": 1, "t": "21:36"}, {"run": "", "stop": 2, "t": "21:43"}, {"run": "", "stop": 3, "t": "21:48"}, {"run": "→BY", "stop": 4, "t": "21:53", "arr": 1}];
 var DATAS={2:DATA2,3:DATA3};
 var cur=2;
 var EV=DATAS[cur];
@@ -95,10 +97,10 @@ function render(){
   var ni=-1;
   for(var i=0;i<EV.length;i++){if(toSec(EV[i].t)>ns){ni=i;break;}}
   var nb=document.getElementById("nextBox"),ab=document.getElementById("afterBox");
-  if(ni<0){nb.classList.remove("soon");nb.innerHTML="<div class='lab'>次の発車</div><div class='stop'>本日の運行は終了</div>";ab.textContent="";}
+  if(ni<0){nb.classList.remove("soon");nb.classList.remove("mine");nb.innerHTML="<div class='lab'>次の発車</div><div class='stop'>本日の運行は終了</div>";ab.textContent="";}
   else{
     var e=EV[ni],d=toSec(e.t)-ns;
-    nb.classList.toggle("soon",d<=60);
+    nb.classList.toggle("soon",d<=60);nb.classList.toggle("mine",!!e.mine&&d>60);
     nb.innerHTML="<div class='lab'>"+(e.brk?"休憩":e.arr?"次の到着":"次の発車")+"（"+e.run+"）</div><div class='row'><div><div class='stop'>"+STOPS[e.stop]+"</div><div class='time'>"+e.t+(e.brk?"":e.arr?" 着":" 発")+"</div></div><div class='cd'>"+fmt(d)+"</div></div>";
     var key=e.t+e.stop;
     if(state.sound&&e.stop===2&&!e.arr&&d<=180&&d>175&&!beeped[key+"p3"]){beeped[key+"p3"]=1;beepPre3();}
@@ -109,7 +111,7 @@ function render(){
   }
   var html="";
   EV.forEach(function(e,i){
-    var cls=(toSec(e.t)<=ns)?"past":(i===ni?"next":"");
+    var cls=((toSec(e.t)<=ns)?"past":(i===ni?"next":""))+(e.mine?" mine":"");
     html+="<div class='dt-ev "+cls+"'><div class='t'>"+e.t+"</div><div class='s'>"+STOPS[e.stop]+(e.arr?" <span class='arr'>到着</span>":"")+"</div><div class='r'>"+e.run+"</div></div>";
   });
   document.getElementById("list").innerHTML=html;
