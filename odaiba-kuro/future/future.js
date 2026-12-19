@@ -949,9 +949,10 @@ function towerEntr(m,cnt,sc){
  if(vs.length<cnt){vs=[];for(let k=0;k<cnt;k++){const t=Math.round(((k/cnt)%1)*NA);vs.push([ar[t][1],ar[t][0]/3600*PI*2])}}
  for(const[r0,a]of vs){const e=new T.Object3D();e.position.set(Math.cos(a)*(r0-.6*sc),.15,Math.sin(a)*(r0-.6*sc));e.rotation.y=PI/2-a;e.scale.setScalar(sc);e.updateMatrix();(ENTM=ENTM||[]).push(new T.Matrix4().multiplyMatrices(m.matrix,e.matrix));const dv=V(Math.cos(a)*r0,0,Math.sin(a)*r0).applyMatrix4(m.matrix);(ENT=ENT||[]).push([dv.x,dv.z])}}
 // 光の材料: 線にそって光の粒が流れる(チューブの芯・輪の縁)
-function flowMat(col,sp,n){return new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night,uC:{value:new T.Color(col)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
- vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform float uT,uN;uniform vec3 uC;varying vec2 vU;void main(){float f=fract(vU.x*${(n||40).toFixed(1)}-uT*${(sp||.6).toFixed(3)});float p=smoothstep(.0,.08,f)*(1.-smoothstep(.12,.5,f));gl_FragColor=vec4(uC*(.25+p*1.4)*(.1+uN*1.),1.);}`})}
+/* v156: 光の流れる輪・線にも遠いほど霞む空気(前は霧の外で、遠くでも同じ明るさのまま浮いて見えた) */
+function flowMat(col,sp,n){return new T.ShaderMaterial({uniforms:fogU({uT:U.time,uN:U.night,uC:{value:new T.Color(col)}}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:true,
+ vertexShader:'varying vec2 vU;'+FOGV+'void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;'+FOGVS+'}',
+ fragmentShader:`uniform float uT,uN;uniform vec3 uC;varying vec2 vU;${FOGP}void main(){float f=fract(vU.x*${(n||40).toFixed(1)}-uT*${(sp||.6).toFixed(3)});float p=smoothstep(.0,.08,f)*(1.-smoothstep(.12,.5,f));gl_FragColor=vec4(uC*(.25+p*1.4)*(.1+uN*1.)*(1.-fogK()*.9),1.);}`})}
 // ガラスのチューブ(空中リニア): 超高層・1000mタワーを結ぶ(v95: 輪の都市は沖へ移したのでつながない)
 // v95: クルーズターミナル・青海ふ頭の前と東京西航路(青海の西岸ぞい)にかかっていたので、東京港の外の沖(中央防波堤のさらに南、位置は推定)へ移す
 const RC={x:FD.x,z:FD.z,R:320};// v96: 遠すぎたので浮かぶ街を囲む形で合体させる(浮かぶ街の縁は半径約208m、輪の内側の水ぎわは半径約294m)
@@ -1423,9 +1424,9 @@ const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに�
  const treeM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});treeM.customProgramCacheKey=()=>'crowd';
  treeM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
  const TRC=['#4f7d3c','#5c8a42','#3f6b36','#6e9548','#7a9a4a','#4a7444'].map(C);
- const wfM=new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,side:T.DoubleSide,
-  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float uT,uN;varying vec2 vU;float h(float x){return fract(sin(x*91.7)*437.5);}void main(){float x=vU.x,y=vU.y;float st=0.;for(int i=0;i<3;i++){float c=floor(x*9.+float(i)*3.1);st+=.5+.5*sin((y*18.+uT*(2.2+h(c)))+h(c)*6.28);}st/=3.;float ed=smoothstep(0.,.25,x)*smoothstep(1.,.75,x);float fade=smoothstep(0.,.55,y);float a=ed*fade*(.25+.45*st);vec3 c=mix(vec3(.85,.93,1.),vec3(.55,.75,1.),uN);gl_FragColor=vec4(c*(1.-uN*.5),a*(1.-uN*.4));}'});
+ const wfM=new T.ShaderMaterial({uniforms:fogU({uT:U.time,uN:U.night}),fog:true,transparent:true,depthWrite:false,side:T.DoubleSide,
+  vertexShader:'varying vec2 vU;'+FOGV+'void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;'+FOGVS+'}',
+  fragmentShader:'uniform float uT,uN;varying vec2 vU;'+FOGP+'float h(float x){return fract(sin(x*91.7)*437.5);}void main(){float x=vU.x,y=vU.y;float st=0.;for(int i=0;i<3;i++){float c=floor(x*9.+float(i)*3.1);st+=.5+.5*sin((y*18.+uT*(2.2+h(c)))+h(c)*6.28);}st/=3.;float ed=smoothstep(0.,.25,x)*smoothstep(1.,.75,x);float fade=smoothstep(0.,.55,y);float a=ed*fade*(.25+.45*st);vec3 c=mix(vec3(.85,.93,1.),vec3(.55,.75,1.),uN);float fk=fogK();gl_FragColor=vec4(mix(c*(1.-uN*.5),fogC(),fk),a*(1.-uN*.4)*(1.-fk*.6));}'});
  for(const[x,y,z,r]of[[250,420,-350,70],[-700,330,900,52],[1250,460,350,58],[2000,360,-700,44]]){const e=new T.Group();
   const top=new T.Mesh(new T.CylinderGeometry(r,r*.97,5,64),wm);top.position.y=-3.5;e.add(top);
   // 上の地面: ゆるい丘と池、池から縁へ流れる小川。草の色にむら、水ぎわは砂
