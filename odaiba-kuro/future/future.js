@@ -514,7 +514,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
    fragmentShader:'uniform float uT,uN;varying vec2 vU;void main(){float s=step(.8,fract(vU.x*12.));float f=fract(vU.y*3.-uT*.5);float a=s*(.25+.9*smoothstep(.75,1.,f));gl_FragColor=vec4(vec3(.55,.85,1.)*a*uN,1.);}'}));g.add(fl);
   const sr=new T.Mesh(mergeC([[new T.CylinderGeometry(4.2,4.2,1.8,24,1,true),'#e2574c'],[new T.CylinderGeometry(4.2,2.4,.4,24).translate(0,-.9,0),'#3a3f45'],[new T.TorusGeometry(4.3,.2,4,32).rotateX(PI/2).translate(0,.9,0),'#f0b445']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3,side:T.DoubleSide}));
   sr.position.set(x0,y0+3,z0);g.add(sr);
-  PK.push(t=>{const c=t%42;let h;if(c<24)h=3+(H-10-3)*(c/24);else if(c<27)h=H-10;else if(c<30.2){const k=c-27;h=Math.max(6,H-10-4.9*k*k)}else if(c<33)h=6-3*(c-30.2)/2.8;else h=3;sr.position.y=y0+Math.max(3,h)})}
+  PK.push(t=>{const c=t%42;let h;if(c<24)h=3+(H-10-3)*(c/24);else if(c<27)h=H-10;else if(c<30.6){/* v155: 前は自由落下のまま下の高さでいきなり止まっていた(時速約100kmから一瞬で0)。本物の落ちる塔と同じく、自由落下のあと下の区間でブレーキをかけて約3Gで減速して止まる(ブレーキの強さは推定) */const k=c-27,D=H-14,df=D*.75,tf=Math.sqrt(df/4.9),v=9.8*tf,ab=29.4,tb=v/ab;h=k<tf?H-10-4.9*k*k:k<tf+tb?H-10-df-(v*(k-tf)-ab/2*(k-tf)*(k-tf)):4}else if(c<33)h=4-(c-30.6)/2.4;else h=3;sr.position.y=y0+Math.max(3,h)})}
  /* 空中ブランコ: まん中の柱(高さ約14m)のかさが回り、24の座席が外へふくらむ。かさは少し傾いて波のように揺れる */
  {const[x0,y0,z0]=plaza(-60,30,11),sw=new T.Group();sw.position.set(x0,y0,z0);g.add(sw);
   sw.add(new T.Mesh(mergeC([[new T.CylinderGeometry(.9,1.3,14,12).translate(0,7,0),'#f3f4f1'],[new T.CylinderGeometry(3.4,3.8,1.2,20).translate(0,.6,0),'#cfd3d6']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3})));
