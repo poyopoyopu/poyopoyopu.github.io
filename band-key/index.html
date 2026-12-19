@@ -33,16 +33,19 @@
 
   <ol>
     <li>iPhoneの「ファイル」アプリを開く</li>
-    <li>「このiPhone内」→「Mi Fitness」フォルダを長押し →「圧縮」</li>
-    <li>下のボタンで、できたzipファイルを選ぶ</li>
+    <li>「このiPhone内」→「Mi Fitness」→「MHWCahe」→（数字のフォルダ）→「VirtualDevice_registerList」の順に開く</li>
+    <li>「manifest.sqlite」を長押し →「コピー」</li>
+    <li>「このiPhone内」など書き込める場所を開いて長押し →「貼り付け」（または共有 →「"ファイル"に保存」）</li>
+    <li>下のボタンで、貼り付けた manifest.sqlite ファイルを選ぶ</li>
     <li>出てきた鍵をコピーして、AstroBoxのAuthKey入力欄に貼る</li>
   </ol>
+  <p class="sub">※ Mi Fitnessフォルダを圧縮したzipが作れる場合は、そのzipを選んでもOKです。</p>
 
   <div class="note">🔒 処理は全部このiPhoneのブラウザの中だけです。選んだファイルの中身はどこにも送信されません（このページの部品読み込み以外、外部通信はありません）。</div>
   <div class="note warn">⚠️ 鍵はバンドのパスワードと同じです。チャットやSNSに貼らないでください。貼るのはAstroBoxの中だけ。</div>
 
-  <label class="pick" for="file">zipファイルを選ぶ</label>
-  <input type="file" id="file" accept=".zip,application/zip">
+  <label class="pick" for="file">manifest.sqlite（またはzip）を選ぶ</label>
+  <input type="file" id="file" accept=".zip,.sqlite,application/zip,application/octet-stream">
   <p id="status"></p>
   <div id="results"></div>
 </main>
@@ -92,7 +95,7 @@ var resultsEl = document.getElementById("results");
 function showCandidates(list, sourceName) {
   resultsEl.innerHTML = "";
   if (!list.length) {
-    statusEl.textContent = "鍵の候補が見つかりませんでした。Mi Fitnessフォルダを圧縮したzipか確認して、もう一度試してください。";
+    statusEl.textContent = "鍵の候補が見つかりませんでした。VirtualDevice_registerList の中の manifest.sqlite か確認して、もう一度試してください。";
     return;
   }
   statusEl.textContent = "候補が " + list.length + " 件見つかりました。上にあるものほど本命です。コピーしてAstroBoxに貼ってください。";
@@ -136,8 +139,25 @@ document.getElementById("file").addEventListener("change", function (ev) {
   statusEl.textContent = "読み込み中…";
   resultsEl.innerHTML = "";
   file.arrayBuffer().then(function (buf) {
-    return JSZip.loadAsync(buf);
-  }).then(function (zip) {
+    var bytes = new Uint8Array(buf);
+    var isZip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b &&
+      (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07);
+    if (!isZip) {
+      // manifest.sqlite 単体: そのまま走査する
+      var list = extractCandidates(bytes);
+      list.forEach(function (c) { c.source = file.name; });
+      return list;
+    }
+    return JSZip.loadAsync(buf).then(function (zip) { return scanZip(zip); });
+  }).then(function (list) {
+    list.sort(function (a, b) { return a.dist - b.dist; });
+    showCandidates(list, list.length ? list[0].source : "");
+  }).catch(function (err) {
+    statusEl.textContent = "ファイルを開けませんでした。manifest.sqlite（またはMi Fitnessフォルダのzip）を選んでください。";
+  });
+});
+
+function scanZip(zip) {
     var names = Object.keys(zip.files).filter(function (n) { return !zip.files[n].dir; });
     // manifest.sqlite を優先し、次に registerList を含むパス、その他全部
     var priority = function (n) {
@@ -162,13 +182,7 @@ document.getElementById("file").addEventListener("change", function (ev) {
       });
     });
     return chain;
-  }).then(function (list) {
-    list.sort(function (a, b) { return a.dist - b.dist; });
-    showCandidates(list, list.length ? list[0].source : "");
-  }).catch(function (err) {
-    statusEl.textContent = "zipを開けませんでした。Mi Fitnessフォルダを圧縮したzipファイルを選んでください。";
-  });
-});
+}
 </script>
 </body>
 </html>
