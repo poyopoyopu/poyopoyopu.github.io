@@ -34,7 +34,7 @@ body.gd-open .hud,body.gd-open .ld,body.gd-open .rail,body.gd-open .mapbtn{trans
 body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inset-bottom))}
 [data-guide].gd-busy{opacity:.7}`;
 
-  let audio, man, bar, cur = -1, only = -1, loading = null;
+  let audio, man, bar, cur = -1, only = -1, stopped = -1, loading = null;
   const $ = (s) => bar.querySelector(s);
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const chAt = (t) => { let k = 0; while (k + 1 < man.chapters.length && man.chapters[k + 1].start <= t + 0.05) k++; return k; };
@@ -61,7 +61,7 @@ body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inse
     audio.preload = "none";
     audio.setAttribute("playsinline", "");
     audio.addEventListener("timeupdate", tick);
-    audio.addEventListener("play", () => { $("#gd-play").textContent = "⏸"; $("#gd-play").setAttribute("aria-label", "一時停止"); });
+    audio.addEventListener("play", () => { stopped = -1; $("#gd-play").textContent = "⏸"; $("#gd-play").setAttribute("aria-label", "一時停止"); });
     audio.addEventListener("pause", () => { $("#gd-play").textContent = "▶"; $("#gd-play").setAttribute("aria-label", "再生"); });
     audio.addEventListener("ended", () => { only = -1; $("#gd-s").textContent = "ご案内は以上です"; });
     audio.addEventListener("error", () => fail("音声を読み込めませんでした。通信を確かめて、もう一度押してください。"));
@@ -134,11 +134,12 @@ body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inse
     const t = audio.currentTime, k = chAt(t), c = man.chapters[k];
     if (only >= 0 && k !== only) {            // 章だけ聞くときは、その章の終わりで止める
       const o = man.chapters[only];
-      audio.pause(); audio.currentTime = o.start + o.dur - 0.05; only = -1;
-      $("#gd-s").textContent = `${label(o)} おわり`; return;
+      // 章の終わりの無音(1.2秒)の中に戻す。次の章の頭に入ると、表示が次の章に切り替わってしまう
+      stopped = only; only = -1; audio.pause(); audio.currentTime = o.start + o.dur - 0.4; return;
     }
     mark(k);
-    $("#gd-s").textContent = `${fmt(t - c.start)} / ${fmt(c.dur)}${only >= 0 ? "(この章だけ)" : `・全体 ${fmt(t)} / ${fmt(man.total)}`}`;
+    if (audio.paused && stopped === k) { $("#gd-s").textContent = "この章はおわり(▶で次の章へ)"; return; }
+    $("#gd-s").textContent = `${fmt(Math.max(0, t - c.start))} / ${fmt(c.dur)}${only >= 0 ? "(この章だけ)" : `・全体 ${fmt(t)} / ${fmt(man.total)}`}`;
     $("#gd-prog").style.width = `${Math.min(100, ((t - c.start) / c.dur) * 100)}%`;
   }
 
