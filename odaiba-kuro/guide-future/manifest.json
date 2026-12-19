@@ -1,0 +1,40 @@
+{
+ "voice": "yamato",
+ "file": "all.m4a",
+ "chapters": [
+  {
+   "id": "00",
+   "title": "今の街",
+   "anchor": "m0",
+   "start": 0,
+   "dur": 30.59,
+   "hash": "9c8e79506a8b5cbf"
+  },
+  {
+   "id": "01",
+   "title": "① 本物の計画どおりの未来",
+   "anchor": "m1",
+   "start": 30.59,
+   "dur": 72.83,
+   "hash": "86ba82443cea16a1"
+  },
+  {
+   "id": "02",
+   "title": "② 想像のSF都市",
+   "anchor": "m2",
+   "start": 103.42,
+   "dur": 63.87,
+   "hash": "9057db788c90ebad"
+  },
+  {
+   "id": "03",
+   "title": "③ 時間で変わる街",
+   "anchor": "m3",
+   "start": 167.29,
+   "dur": 36.78,
+   "hash": "5f4cd94397924e59"
+  }
+ ],
+ "total": 204.06,
+ "bytes": 936981
+}

@@ -1,8 +1,12 @@
 // 音声ガイド。ページに <button data-guide>▶ 音声ガイド</button> と <script src="guide/guide.js" defer></script> を置くだけで動く。
 // 音声(all.m4a、全章を1本につないだもの)と章の目次(manifest.json)は、ボタンを押すまで読み込まない。
 // 1本の <audio> で鳴らすので、iPhoneで画面を消しても次の章へ続けて流れ、ロック画面から一時停止・章送りもできる。
+// ほかの台本を使うときは <script src="guide/guide.js" data-base="guide-future/" data-title="…"> のように、音声のフォルダと名前を指定する。
+// ページから章を鳴らすときは audioGuide.play(章の番号)。章が変わると document に "gd-chapter" イベント(detail.k=章の番号)が出る。
 (() => {
-  const BASE = new URL(".", document.currentScript.src).href;   // guide/ の場所
+  const SC = document.currentScript;
+  const BASE = SC.dataset.base ? new URL(SC.dataset.base, location.href).href : new URL(".", SC.src).href;   // 音声と目次のフォルダ
+  const TITLE = SC.dataset.title || "お台場・有明 過去・現在・未来";
   const SPEEDS = [1, 1.25, 1.5, 0.8];
   const css = `
 #gd-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(4,12,22,.96);border-top:1px solid rgba(95,225,255,.55);
@@ -34,11 +38,11 @@ body.gd-open .hud,body.gd-open .ld,body.gd-open .rail,body.gd-open .mapbtn{trans
 body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inset-bottom))}
 [data-guide].gd-busy{opacity:.7}`;
 
-  let audio, man, bar, cur = -1, only = -1, stopped = -1, loading = null;
+  let audio, man, bar, cur = -1, only = -1, stopped = -1, loading = null, closed = false, want = -1;
   const $ = (s) => bar.querySelector(s);
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const chAt = (t) => { let k = 0; while (k + 1 < man.chapters.length && man.chapters[k + 1].start <= t + 0.05) k++; return k; };
-  const label = (c) => (c.id === "00" ? c.title : `${c.id} ${c.title}`);
+  const label = (c) => (c.id === "00" || /^[①-⑳]/.test(c.title) ? c.title : `${c.id} ${c.title}`);
 
   function setup() {
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
@@ -78,7 +82,7 @@ body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inse
       audio.playbackRate = s; $("#gd-speed").textContent = `${s}倍`;
     });
     $("#gd-close").addEventListener("click", () => {
-      audio.pause(); bar.hidden = true; document.body.classList.remove("gd-open");
+      audio.pause(); bar.hidden = true; document.body.classList.remove("gd-open"); closed = true;
     });
     if ("mediaSession" in navigator) {
       const ms = navigator.mediaSession;
@@ -125,12 +129,13 @@ body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inse
     $("#gd-t").textContent = label(c);
     bar.querySelectorAll("#gd-list li").forEach((li) => li.classList.toggle("on", +li.dataset.k === k));
     if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: `音声ガイド ${label(c)}`, artist: "お台場・有明 過去・現在・未来" });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `音声ガイド ${label(c)}`, artist: TITLE });
     }
+    document.dispatchEvent(new CustomEvent("gd-chapter", { detail: { k } }));
   }
 
   function tick() {
-    if (!man) return;
+    if (!man || want >= 0 || audio.seeking) return;
     const t = audio.currentTime, k = chAt(t), c = man.chapters[k];
     if (only >= 0 && k !== only) {            // 章だけ聞くときは、その章の終わりで止める
       const o = man.chapters[only];
@@ -143,22 +148,42 @@ body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inse
     $("#gd-prog").style.width = `${Math.min(100, ((t - c.start) / c.dur) * 100)}%`;
   }
 
-  async function open(e) {
-    const btn = e.currentTarget;
+  // k を指定すると、その章から鳴らす(続けて流しているときは続けたまま、止まっているときはその章だけ)
+  async function open(btn, k = -1) {
     if (!bar) setup();
-    bar.hidden = false; document.body.classList.add("gd-open");
-    if (!audio.src) {
+    bar.hidden = false; document.body.classList.add("gd-open"); closed = false;
+    if (k >= 0) {
+      const single = audio.paused || only >= 0;
+      if (man) { jump(k, single); return; }
+      // 目次がまだなら、押した瞬間に音を出さずに鳴らし始めて(iPhoneの決まり)、目次が来たらその章へ飛んで音を出す
+      want = k; only = single ? k : -1;
+      if (!audio.src) audio.src = BASE + "all.m4a";
+      audio.muted = true; audio.play().catch(() => {});
+    } else if (!audio.src) {
       // iPhoneは、押した瞬間に再生を始めないと後から鳴らせないので、目次を待たずに頭から流し始める
       audio.src = BASE + "all.m4a";
       audio.play().catch(() => {});
-    } else if (audio.paused) audio.play().catch(() => {});
+    } else { only = -1; if (audio.paused) audio.play().catch(() => {}); }   // ボタンからは、ここから最後まで続けて流す
     if (!man) {
-      btn.classList.add("gd-busy");
-      try { await (loading ??= loadManifest()); mark(chAt(audio.currentTime)); }
-      catch { loading = null; fail("目次を読み込めませんでした。もう一度押してください。"); }
-      btn.classList.remove("gd-busy");
+      btn?.classList.add("gd-busy");
+      try {
+        await (loading ??= loadManifest());
+        if (want >= 0) {
+          const go = () => { const w = want; if (w < 0) return; audio.currentTime = man.chapters[w].start; want = -1; audio.muted = false; mark(w); };
+          audio.readyState >= 1 ? go() : audio.addEventListener("loadedmetadata", go, { once: true });
+        }
+        else mark(chAt(audio.currentTime));
+      }
+      catch { loading = null; want = -1; audio.muted = false; fail("目次を読み込めませんでした。もう一度押してください。"); }
+      btn?.classList.remove("gd-busy");
     }
   }
 
-  document.querySelectorAll("[data-guide]").forEach((b) => b.addEventListener("click", open));
+  // ボタンが後から足されるページ(未来版など)でも効くように、ページ全体で押されたのを拾う
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-guide]"); if (b) open(b); });
+  window.audioGuide = {
+    play: (k) => open(null, k),
+    get closed() { return closed; },      // ✕で閉じたあと(ページ側はこのとき勝手に鳴らさない)
+    get chapter() { return cur; },
+  };
 })();
