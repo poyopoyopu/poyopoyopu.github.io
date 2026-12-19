@@ -227,20 +227,22 @@ function bakeG(c,keep){const by=new Map(),SHF=new Map();for(const o of [...c.chi
  /* v133: 翼のある機体は、曲がるとき内側へ傾く(②の群れと同じ計算、25°まで) */
  evtol.tick=t=>{for(const o of crafts){const u=(t*o.sp+o.ph)%1;o.cv.getPointAt(u,P);o.cv.getPointAt((u+.004)%1,Q2);o.c.position.copy(P);Q2.y=P.y;if(Q2.distanceToSquared(P)>.01){o.c.lookAt(Q2);
   if(!o.lvl){o.cv.getPointAt((u+.008)%1,Q3);const ax=Q2.x-P.x,az=Q2.z-P.z,bx=Q3.x-Q2.x,bz=Q3.z-Q2.z,la=Math.hypot(ax,az)||1,lb=Math.hypot(bx,bz)||1,dt=(ax*bz-az*bx)/(la*lb),sp=o.sp*o.len,ds=.004*o.len;o.c.rotateZ(Math.max(-.44,Math.min(.44,Math.atan(sp*sp*dt/(9.8*ds))))*Math.min(1,Math.max(0,(la/ds-.3)/.4)))}}o.nl.visible=Math.sin(t*6+o.ph*9)>.3}}})();
-const solar=item({p:1,y:2035,name:'次世代ソーラー',fact:'eSGは2035年に次世代型ソーラーセルを街なかへ広げる目標。どの屋根に載るかは発表がないので想像',lab:V(400,120,-200),view:vw(500,0,-300,-450,700,450)});
+const solar=item({p:1,y:2035,name:'次世代ソーラー',fact:'eSGは2035年に次世代型ソーラーセルを街なかへ広げる目標。軽くて曲がるフィルム型のペロブスカイト太陽電池を想定し、屋根に薄いシートを直接貼った姿にした(色と幅は国内メーカーのフィルム型の写真が目安)。どの屋根に載るかは発表がないので想像',lab:V(400,120,-200),view:vw(500,0,-300,-450,700,450)});
 solar.noScale=true;
 // 屋根のソーラー: 大きめの屋根(今の街の建物の上面)にパネルを敷く。どの屋根かは想像
 (()=>{const A=new Int16Array(roofBuf),pos=new Float32Array(A.length);for(let i=0;i<A.length;i++)pos[i]=A[i]/5+(i%3===1?.45:0);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.computeVertexNormals();g.computeBoundingSphere();
- const m=new T.MeshStandardMaterial({color:C('#1d2d55'),roughness:.2,metalness:.55,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.customProgramCacheKey=()=>'solar';
+ /* v152: 次世代型ソーラー(ペロブスカイト)らしく。シリコンの青いパネルと枠をやめ、フィルム型(幅約1mの薄いシートを屋根に直接貼る、架台なし)の黒に近い焦げ茶。
+   シートの中は細い帯状のセルが直列に並ぶので、ごく細い筋。継ぎ目は細い明るい線。積水化学のフィルム型(幅1m)の公開写真の見た目を目安にした */
+ const m=new T.MeshStandardMaterial({color:C('#2b2421'),roughness:.28,metalness:.35,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.customProgramCacheKey=()=>'solar';
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSW=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-  {vec2 q=vSW.xz/vec2(2.2,1.3);vec2 f=abs(fract(q)-.5);float w=max(fwidth(q.x),fwidth(q.y));float fr=mix(smoothstep(.43,.48,max(f.x,f.y)),.25,clamp(w*2.-.3,0.,1.));
-   float cell=mix(smoothstep(.46,.5,abs(fract(q.x*6.)-.5)),0.,clamp(w*12.-.5,0.,1.));
+  {vec2 q=vSW.xz/vec2(1.05,18.);vec2 f=abs(fract(q)-.5);float w=max(fwidth(q.x),fwidth(q.y)*18.);float sm=mix(smoothstep(.465,.49,f.x),.12,clamp(w*3.-.4,0.,1.));
+   float st=mix(smoothstep(.42,.5,abs(fract(q.x*14.)-.5)),0.,clamp(fwidth(q.x)*28.-.5,0.,1.));
    vec2 id=floor(q);float hp=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453);
-   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-cell*.25)*(.88+.22*hp),vec3(.78,.8,.82),fr);metalnessFactor=mix(metalnessFactor,.8,fr);roughnessFactor=mix(roughnessFactor,.35,fr);
-   /* 本物の屋上の太陽光と同じく、点検用の通路(コンクリート)を数列ごとに空ける */
-   float wk=max(step(6.,mod(id.y,7.)),step(11.,mod(id.x,12.)));float dirt=fract(sin(dot(floor(vSW.xz*.7),vec2(7.1,3.7)))*9631.7);
+   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-st*.18)*(.9+.16*hp),vec3(.62,.6,.58),sm*.8);roughnessFactor=mix(roughnessFactor,.5,sm);
+   /* 本物の屋上と同じく、点検用の通路(コンクリート)を数列ごとに空ける */
+   float wk=max(step(9.,mod(id.x,10.)),step(.92,fract(q.y)));float dirt=fract(sin(dot(floor(vSW.xz*.7),vec2(7.1,3.7)))*9631.7);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.49,.47)*(.85+.25*dirt),wk);metalnessFactor=mix(metalnessFactor,0.,wk);roughnessFactor=mix(roughnessFactor,.92,wk);}`)};
  const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;solar.g.add(mesh)})();
 // 臨海地下鉄: 都の事業計画案(2022年11月)。東京・新銀座・新築地・勝どき・晴海・豊洲市場・有明・東京ビッグサイトの7駅(仮称)、約6.1km。晴海からは環状2号線ぞい
