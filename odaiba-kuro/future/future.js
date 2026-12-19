@@ -2980,6 +2980,8 @@ window.FUTF=(dtIn,tIn)=>{
  syncSites();syncRenew();sky.tick(mode!==0,dt);SUN.tick(dt,now/1000);
  // フジテレビ(kuroの手作りの建物と球体展望室)は、光る球の劇場が建つと消える
  if(sphere.k>.5){if(window.FUJI)FUJI.visible=false;if(window.FUJISPH)FUJISPH.visible=false}
+ // 今の客船(kuro)は、未来の大型客船が同じ岸壁に着くと消える(②③)
+ window.FSHIPK=cship.k;
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
  {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const r=CB[i<4?0:1],na=i<4?4:6,ii=i<4?i:i-4;const u=busU(r,t+(ii/na+(i<4?.03:.11))*busT(r));placeAlong(r.c,r.len,u,0,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix);if(i===4)bus.lab.set(Ob.position.x,Ob.position.y+7,Ob.position.z)}
   for(const m of ePal.parts){m.count=nb;m.instanceMatrix.needsUpdate=true}}
