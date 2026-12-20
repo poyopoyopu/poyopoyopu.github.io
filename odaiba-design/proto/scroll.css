@@ -162,3 +162,10 @@ html.pt-scroll #main-screen~div[style*="border-top"],html.pt-scroll body>div[sty
 .pt-sec.pt-on,.pt-reveal.pt-on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#pt-hero .rise{animation:none;opacity:1;transform:none}#pt-hero .h-more span{animation:none}
   html.pt-scroll .hb-fill{transition:none;transform:none;opacity:1}.pt-sec,.pt-reveal{opacity:1;transform:none;transition:none}}
+/* 直し（12/21）：会場の中の小会場（Zepp DiverCity など）も箱をやめる／足もとのリンクも文字だけに／深いところでは街の影を薄く */
+html.pt-scroll #venues-list [data-sid]{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:12px 0 4px!important;margin:12px 0 0!important}
+html.pt-scroll #venues-list [data-sid] div[style*="font-size:12px"]{font-size:15px!important;color:#fff!important}
+html.pt-scroll #venues-list [data-sid] div[style*="border-left"]{border-left:0!important;padding-left:0!important}
+html.pt-scroll #venues-list [data-sid] div[style*="padding-left:20px"]{padding-left:0!important}
+html.pt-scroll #footer a[style]{background:transparent!important;border:0!important;padding:4px 10px 4px 0!important;color:var(--sub)!important}
+#pt-city{opacity:calc(.85 - var(--p) * .45)}
