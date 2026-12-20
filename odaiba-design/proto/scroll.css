@@ -208,3 +208,13 @@ html.pt-scroll #pt-hero #area-tabs{gap:14px!important}
 #pt-hero .rise{opacity:1;transform:none;animation-name:ptNudge} /* 答えはすぐ見せる：消えた状態から出さず、少し動くだけ */
 @keyframes ptNudge{from{transform:translateY(8px)}to{transform:none}}
 html.pt-scroll .hb-fill{transform:scaleY(.3);opacity:.6;transition-duration:.4s}
+/* ===== 背景の描き起こし（12/21・canvas-design「Dusk Cartography」）=====
+   図形の街の影をやめ、レインボーブリッジ・東京タワー・フジテレビの球体・水面の映り込みを描いた絵に。
+   夕焼けの絵→夜景の絵へ、スクロールで入れ替わる。空はCSSのまま（絵の空は透明）。各20〜40KB。 */
+#pt-city,#pt-lights{height:min(44vh,360px);background-size:cover;background-position:50% 100%;background-repeat:no-repeat}
+#pt-city{background-image:url("bg-sunset.webp");opacity:calc(1 - var(--p))}
+#pt-lights{background-image:url("bg-night.webp");opacity:calc(var(--p) * .92)}
+/* 絵の上でもグラフが読めるよう、棒のまわりだけ薄い暗幕（dataviz：背景が棒と張り合わない） */
+html.pt-scroll #pt-hero #hourly-box{background:rgba(12,8,32,.62)!important;border-radius:14px!important;padding:10px 10px 12px!important;margin:6px -10px 0!important;backdrop-filter:blur(2px)}
+#pt-city{opacity:calc(.8 - var(--p) * .8)}
+#pt-lights{opacity:calc(var(--p) * .8)}
