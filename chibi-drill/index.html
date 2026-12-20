@@ -48,12 +48,13 @@
 <main>
   <p class="kicker">CHIBI-TTS PROTOTYPE</p>
   <h1>ドリル読み上げ試作</h1>
-  <p class="lead">ブラウザの中だけで動く日本語音声合成 <b>chibi-tts</b> の実機テスト。最初の1回だけモデル約10MBをダウンロードします（2回目からはキャッシュ）。入力した文章はどこにも送られません。</p>
+  <p class="lead">ブラウザの中だけで動く日本語音声合成 <b>chibi-tts</b> の実機テスト。ムーちゃん声を追加学習したモデルを使っています。最初の1回だけモデル約10MBをダウンロードします（2回目からはキャッシュ）。入力した文章はどこにも送られません。</p>
 
   <div class="controls">
     <span class="label">声</span>
     <div class="seg" id="voiceSeg">
-      <button type="button" data-voice="mio" aria-pressed="true">mio</button>
+      <button type="button" data-voice="muuchan" aria-pressed="true">ムーちゃん</button>
+      <button type="button" data-voice="mio" aria-pressed="false">mio</button>
       <button type="button" data-voice="yamato" aria-pressed="false">yamato</button>
     </div>
     <span class="label">速度</span>
@@ -89,7 +90,7 @@
 
 <script type="module">
 const statusEl = document.getElementById('status');
-let voice = 'mio';
+let voice = 'muuchan';
 let speed = 1;
 let speakerPromise = null;
 let audioCtx = null;
@@ -115,7 +116,8 @@ async function loadSpeaker() {
       const t0 = performance.now();
       setStatus('モデルを読み込み中…（初回は約10MBのダウンロード）');
       const { load } = await import('https://cdn.jsdelivr.net/npm/chibi-runtime@0.1.0/js/tts.mjs');
-      const speaker = await load('chibi-tts');
+      const modelBytes = new Uint8Array(await (await fetch('./chibi-tts-muuchan-int4.gguf')).arrayBuffer());
+      const speaker = await load(modelBytes);
       const sec = ((performance.now() - t0) / 1000).toFixed(1);
       setStatus(`<span class="ok">読み込み完了</span> ${sec}秒／声：${speaker.voices.join('・')}`);
       return speaker;
