@@ -80,7 +80,7 @@
   addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();
   // 時間帯グラフ：見えたら棒を左から順に伸ばす
   var hb=document.getElementById("hourly-box");
-  function stagger(){[].forEach.call(document.querySelectorAll("#hourly-bars .hb-fill"),function(f,i){f.style.transitionDelay=(i*0.045)+"s";});}
+  function stagger(){[].forEach.call(document.querySelectorAll("#hourly-bars .hb-fill"),function(f,i){f.style.transitionDelay=(i*0.025)+"s";});}
   if(hb&&"IntersectionObserver" in window){
     new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){stagger();hb.classList.add("pt-in");}});},{threshold:.35}).observe(hb);
     var bars=document.getElementById("hourly-bars");if(bars)new MutationObserver(function(){stagger();}).observe(bars,{childList:true});
