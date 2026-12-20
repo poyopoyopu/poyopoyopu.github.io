@@ -254,3 +254,4 @@ html.pt-scroll .up-d *{font-size:12px!important}
 /* 夕焼けの絵：空の色を絵の後ろに敷いて、景色として見えるように */
 .pt-scene.pt-dusk{background:linear-gradient(180deg,rgba(74,42,106,0) 0%,rgba(122,50,112,.75) 45%,#c8566a 70%,#e9845f 74%,rgba(30,16,40,0) 100%)}
 .pt-scene.pt-night{background:linear-gradient(180deg,rgba(14,24,64,0) 0%,rgba(14,24,64,.9) 70%,rgba(6,8,20,0) 100%)}
+html.pt-scroll .cap-inline{white-space:nowrap}
