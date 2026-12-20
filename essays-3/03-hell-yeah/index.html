@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「絶対やる」か「やらない」か｜デレク・シヴァーズ 日本語ダイジェスト</title><style>
+:root{--paper:#faf7f0;--ink:#1d1a16;--muted:#7a7264;--accent:#b3541e;--line:#e3dccb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;line-height:2}
+.wrap{max-width:680px;margin:0 auto;padding:0 22px}
+.kicker{font-family:-apple-system,sans-serif;font-size:11px;letter-spacing:.28em;color:var(--accent);text-transform:uppercase}
+header.top{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+h1{font-size:34px;line-height:1.35;margin:14px 0 10px;font-weight:700}
+.byline{color:var(--muted);font-size:14px}
+.player{position:sticky;top:0;background:rgba(250,247,240,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0;z-index:3;font-family:-apple-system,sans-serif}
+.player .row{display:flex;gap:10px;align-items:center}
+button{font-family:inherit;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+button:disabled{opacity:.35}
+#status{color:var(--muted);font-size:12.5px}
+.bar{height:3px;background:var(--line);margin-top:10px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+main{padding:18px 0 30vh}
+.para{font-size:17.5px;margin:0;padding:13px 16px;border-radius:10px;cursor:pointer;color:#4a4438;transition:background .3s,color .3s}
+.para:hover{background:#f1ebdd}
+.para.active{background:#f6e8d8;color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+.para.done{color:#a39a86}
+nav.next{border-top:1px solid var(--line);padding:26px 0 60px;font-family:-apple-system,sans-serif;font-size:14px}
+nav.next a{color:var(--accent);text-decoration:none;font-weight:700}
+.src{color:var(--muted);font-size:12.5px;font-family:-apple-system,sans-serif}
+.toc{padding:10px 0 70px}
+.toc a{display:block;text-decoration:none;color:var(--ink);padding:26px 4px;border-bottom:1px solid var(--line)}
+.toc .no{font-family:-apple-system,sans-serif;color:var(--accent);font-size:12px;letter-spacing:.2em}
+.toc h2{margin:6px 0 4px;font-size:24px}
+.toc p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7}
+</style></head><body>
+<div class="wrap"><header class="top"><div class="kicker">海外の記事 3 / 3</div>
+<h1>「絶対やる」か「やらない」か</h1><div class="byline">デレク・シヴァーズ ・日本語ダイジェスト・ムーちゃん声</div></header>
+<div class="player"><div class="row"><button id="play">▶ 最初から聴く</button><button id="stop" class="ghost" disabled>■ 止める</button><span id="status">段落タップでそこから再生</span></div><div class="bar"><i id="bar"></i></div></div>
+<main><p class="para">「はい」ではなく、「絶対やる」か「やらない」か。デレク・シヴァーズの短い文章です。彼は元ミュージシャンで、CD Babyという音楽販売の会社を作った人です。</p>
+<p class="para">このルールは約束しすぎている人や、あちこちに手を出して散らかっている人のためのものです。</p>
+<p class="para">何かについて「絶対やる」と言っていないなら、やらないと言いなさい。</p>
+<p class="para">やるかどうか決めるとき、「すごい、絶対やりたい」と感じるより少しでも下なら、断るのです。</p>
+<p class="para">ほとんどのことに断ると、人生に余白ができます。本当に大事な、数少ないことに、全力で向き合える余白です。</p>
+<p class="para">彼は自分の例を挙げています。講演の依頼や、会いたいという申し出を、ほとんど断るようになった。最初は失礼かと思ったけど、断ることで、本当にやりたいことに時間を使えるようになった。余白があるから、絶対やる、と言えるものが来たときに、すぐ動けるのです。</p>
+<p class="para">この基準は、「悪くない」を全部落とすことです。悪くない予定、悪くない企画、悪くない誘い。それらが積み重なって、本当にやりたいことの場所を奪います。判断は頭ではなく、最初の反応でします。体が前に出るかどうかです。</p>
+<p class="para">おっちゃんの「見送り」の判断と、これは同じ形です。Xで持ち込まれる手法も、買うかどうか迷うものも、「絶対やる」じゃなければ見送り。ただし例外があります。判定日まで続ける既存の4本は、毎日の気分で判断し直さない。絶対やると決めたものは、数字が出るまでやる。その2つを分けると、このルールは使えます。</p></main>
+<nav class="next"><a href="../">目次へ戻る</a><div class="src" style="margin-top:14px">原文：<a href="https://sive.rs/hellyeah">https://sive.rs/hellyeah</a>（要約とおっちゃん向けの当てはめを含みます）</div></nav>
+</div><script type="module">
+const paras=[...document.querySelectorAll('.para')];
+const status=document.getElementById('status'),playBtn=document.getElementById('play'),stopBtn=document.getElementById('stop'),bar=document.getElementById('bar');
+let speakerPromise=null,audioCtx=null,current=null,token=0;
+async function loadSpeaker(){
+ if(!speakerPromise)speakerPromise=(async()=>{
+  status.textContent='モデルを読み込み中…（初回約10MB）';
+  const{load}=await import('https://cdn.jsdelivr.net/npm/chibi-runtime@0.2.0/js/tts.mjs');
+  const bytes=new Uint8Array(await(await fetch('../../chibi-drill/chibi-tts-muuchan-int4.gguf')).arrayBuffer());
+  const sp=await load(bytes);status.textContent='読み込み完了';return sp;})();
+ return speakerPromise;}
+function setActive(i){paras.forEach((p,j)=>{p.classList.toggle('active',j===i);p.classList.toggle('done',j<i)});
+ bar.style.width=(i<0?100:(i/paras.length*100))+'%';
+ if(i>=0)paras[i].scrollIntoView({behavior:'smooth',block:'center'});}
+async function playFrom(start){const my=++token;playBtn.disabled=true;stopBtn.disabled=false;
+ try{const sp=await loadSpeaker();audioCtx??=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();
+  for(let i=start;i<paras.length;i++){if(my!==token)return;setActive(i);
+   status.textContent='再生中 '+(i+1)+' / '+paras.length;
+   const{audio,sampleRate}=sp.speak(paras[i].textContent,{voice:'muuchan',speed:1});
+   const buf=audioCtx.createBuffer(1,audio.length,sampleRate);buf.copyToChannel(audio,0);
+   await new Promise(res=>{const src=audioCtx.createBufferSource();src.buffer=buf;src.connect(audioCtx.destination);current=src;src.onended=res;src.start();});
+   if(my!==token)return;await new Promise(r=>setTimeout(r,350));}
+  setActive(-1);status.textContent='再生終了';
+ }catch(e){status.textContent='失敗: '+(e.message||e);}
+ finally{if(my===token){playBtn.disabled=false;stopBtn.disabled=true;}}}
+playBtn.onclick=()=>playFrom(0);
+stopBtn.onclick=()=>{token++;if(current)try{current.stop()}catch{}playBtn.disabled=false;stopBtn.disabled=true;status.textContent='止めました';};
+paras.forEach((p,i)=>p.onclick=()=>{if(current)try{current.stop()}catch{}playFrom(i);});
+</script></body></html>
