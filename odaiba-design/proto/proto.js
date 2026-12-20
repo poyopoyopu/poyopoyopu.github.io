@@ -30,20 +30,30 @@
   if(!root.classList.contains("pt-scroll"))return;
   var ms=document.getElementById("main-screen");if(!ms)return;
   var hero=document.createElement("section");hero.id="pt-hero";
-  hero.innerHTML='<div class="h-brand rise d1">OdaibaCrowdForecast</div>'
-    +'<div class="h-date rise d1" id="pt-h-date"></div>'
-    +'<div class="h-q rise d2">今日のお台場・有明は</div>'
+  hero.innerHTML='<div class="h-brand rise d1">お台場混雑予報</div>'
+    +'<div class="h-q rise d1" id="pt-h-q">お台場・有明は</div>'
     +'<div class="h-word rise d2" id="pt-h-word"></div>'
     +'<div class="h-peak rise d3" id="pt-h-peak"></div>'
-    +'<div class="h-sub rise d4" id="pt-h-sub"></div>'
-    +'<div class="h-wx rise d4" id="pt-h-wx"></div>'
-    +'<a class="h-more" href="#header" style="text-decoration:none">時間ごとの混み方<span>↓</span></a>';
+    +'<div class="h-sub rise d3" id="pt-h-sub"></div>'
+    +'<div class="h-wx rise d3" id="pt-h-wx"></div>'
+    +'<div class="h-chart rise d4" id="pt-h-chart"><div class="h-chart-t">時間ごとの混み方</div></div>'
+    +'<a class="h-more" href="#overall-card" style="text-decoration:none">この日の予定を見る<span>↓</span></a>';
   ms.insertBefore(hero,ms.firstChild);
+  var chart=hero.querySelector("#pt-h-chart");
+  ["area-tabs","area-note","hourly-box"].forEach(function(id){var e=document.getElementById(id);if(e)chart.appendChild(e);});
+  var tip=document.createElement("div");tip.id="pt-tip";tip.setAttribute("aria-live","polite");
+  var hbx=document.getElementById("hourly-bars");if(hbx){hbx.parentNode.insertBefore(tip,hbx);
+    hbx.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".hb");if(b)tip.textContent=b.getAttribute("title")||"";});}
   ["pt-city","pt-lights"].forEach(function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);});
+  function fit(){var w=document.getElementById("pt-h-word");if(!w||!w.textContent)return;
+    w.style.fontSize="100px";var need=w.scrollWidth,room=w.parentNode.clientWidth-44;
+    w.style.fontSize=Math.max(36,Math.min(96,Math.floor(100*room/Math.max(need,1)*0.97)))+"px";}
+  addEventListener("resize",fit);
   function txt(id){var e=document.getElementById(id);return e?e.textContent.trim():"";}
   function fill(){ // 一言はページ自身が出した文言をそのまま写す（新しい数字は作らない）
-    document.getElementById("pt-h-date").textContent=txt("date-label");
-    document.getElementById("pt-h-word").textContent=txt("overall-badge");
+    var dl=txt("date-label");document.getElementById("pt-h-q").textContent=(dl?dl+"の":"")+"お台場・有明は";
+    document.getElementById("pt-h-word").textContent=txt("overall-badge");fit();
+    if(tip)tip.textContent="";
     document.getElementById("pt-h-peak").textContent=txt("hourly-peak");
     document.getElementById("pt-h-sub").textContent=txt("overall-action");
     var t=txt("w-temp");document.getElementById("pt-h-wx").textContent=(t&&t.indexOf("--")<0)?[txt("w-emoji"),t,txt("w-desc"),txt("w-minmax")].join("  "):"";
@@ -55,10 +65,9 @@
   function sec(beforeId,t,d){var b=document.getElementById(beforeId);if(!b||!b.parentNode)return;
     var h=document.createElement("div");h.className="pt-sec";h.innerHTML='<div class="s-t"></div>'+(d?'<div class="s-d"></div>':'');
     h.querySelector(".s-t").textContent=t;if(d)h.querySelector(".s-d").textContent=d;b.parentNode.insertBefore(h,b);}
-  sec("overall-card","今日のおもな予定","全体の予測は、この公演・イベントの時間と規模から出しています。");
-  sec("area-tabs","時間ごとの混み方","エリアを選ぶと、その周りだけの見込みに切り替わります。");
+  sec("overall-card","おもな予定","全体の予測は、これらの公演・イベントの時間と規模から出しています。");
   sec("act-box","車と駐車場","");
-  sec("area-info","このあたりのこと","");
+  sec("area-info","お台場・有明の案内","");
   var hd=document.getElementById("content");if(hd){hd.firstElementChild&&hd.firstElementChild.classList.contains("pt-sec")&&(hd.firstElementChild.style.marginTop="8px");}
   if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("pt-on");io.unobserve(e.target);}});},{threshold:.15});
     [].forEach.call(document.querySelectorAll(".pt-sec"),function(x){io.observe(x);});}
@@ -71,7 +80,7 @@
   addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();
   // 時間帯グラフ：見えたら棒を左から順に伸ばす
   var hb=document.getElementById("hourly-box");
-  function stagger(){[].forEach.call(document.querySelectorAll("#hourly-bars .hb-fill"),function(f,i){f.style.transitionDelay=(i*0.045)+"s";});}
+  function stagger(){[].forEach.call(document.querySelectorAll("#hourly-bars .hb-fill"),function(f,i){f.style.transitionDelay=(i*0.025)+"s";});}
   if(hb&&"IntersectionObserver" in window){
     new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){stagger();hb.classList.add("pt-in");}});},{threshold:.35}).observe(hb);
     var bars=document.getElementById("hourly-bars");if(bars)new MutationObserver(function(){stagger();}).observe(bars,{childList:true});
