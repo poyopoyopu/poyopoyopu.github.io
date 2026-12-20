@@ -199,3 +199,5 @@ html.pt-scroll .ha{color:var(--sub)!important;margin-top:4px}
 #pt-tip{min-height:20px;font-size:14px;font-weight:700;color:#fff;margin:6px 0 0}
 html.pt-scroll #pt-hero #hourly-note{margin-top:10px!important}
 .pt-sec .s-d{color:var(--sub)}
+#pt-tag{left:8px;bottom:8px;transform:none;font-size:12px;padding:3px 9px;background:rgba(0,0,0,.6)}
+html.pt-scroll #pt-hero #area-tabs{gap:14px!important}
