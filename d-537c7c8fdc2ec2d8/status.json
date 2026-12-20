@@ -1,17 +1,17 @@
 {
- "updated_at_epoch": 1797755415,
+ "updated_at_epoch": 1797802080,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.52,
-  "load5": 0.63,
-  "load15": 0.3,
+  "load1": 0.16,
+  "load5": 0.24,
+  "load15": 0.18,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7289,
-   "available_mb": 709,
-   "used_pct": 91
+   "used_mb": 7730,
+   "available_mb": 268,
+   "used_pct": 97
   },
   "disk_home": {
    "total_gb": 161.0,
@@ -19,8 +19,8 @@
    "free_gb": 92.3,
    "used_pct": 43
   },
-  "boot_epoch": 1797755069,
-  "uptime_hours": 0.1
+  "boot_epoch": 1797799367,
+  "uptime_hours": 0.8
  },
  "tools": {
   "claude_code": "2.1.322 (Claude Code)",
@@ -46,8 +46,8 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1797715612,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797802012,
+    "last_status": "running"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -78,7 +78,7 @@
     "title": "ART PLAYGROUND SNS週1投稿（Threads＋Instagram・日曜夜）",
     "schedule": "毎週日曜 20:44",
     "group": "ART",
-    "last_run_epoch": 1797335072,
+    "last_run_epoch": 1797767060,
     "last_status": "succeeded"
    },
    {
@@ -102,7 +102,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1797691492,
+    "last_run_epoch": 1797777878,
     "last_status": "succeeded"
    },
    {
@@ -149,14 +149,6 @@
     "id": "flows-event-eve-reminder-20261226",
     "title": "flows 前日リマインド",
     "schedule": "2026-12-26 20:00（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "fridge-trash-remind-20261220",
-    "title": "小型冷蔵庫とゴミ箱を明日出すリマインド",
-    "schedule": "2026-12-20 20:44（1回）",
     "group": "リマインド",
     "last_run_epoch": null,
     "last_status": null
@@ -214,7 +206,7 @@
     "title": "氷河期おじさん 実数ポスト（IG/Threads・20時）",
     "schedule": "毎日 20:00",
     "group": "note",
-    "last_run_epoch": 1797677805,
+    "last_run_epoch": 1797764205,
     "last_status": "succeeded"
    },
    {
@@ -230,7 +222,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1797677546,
+    "last_run_epoch": 1797763946,
     "last_status": "succeeded"
    },
    {
@@ -274,14 +266,6 @@
     "last_status": null
    },
    {
-    "id": "lottery-remind-eb06-preban-20261220",
-    "title": "抽選締切前日リマインド EB-06",
-    "schedule": "2026-12-20 20:00（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "lottery-watch-daily",
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
@@ -302,7 +286,7 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1797697398,
+    "last_run_epoch": 1797783784,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +294,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1797688409,
+    "last_run_epoch": 1797774809,
     "last_status": "succeeded"
    },
    {
@@ -406,7 +390,7 @@
     "title": "note週次チェック（数字の振り返り）",
     "schedule": "毎週日曜 19:44",
     "group": "note",
-    "last_run_epoch": 1797158696,
+    "last_run_epoch": 1797763496,
     "last_status": "succeeded"
    },
    {
@@ -438,15 +422,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1797713977,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797800363,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1797677061,
+    "last_run_epoch": 1797763461,
     "last_status": "succeeded"
    },
    {
@@ -558,8 +542,16 @@
     "title": "サイドチャット週次整理（日曜夜）",
     "schedule": "毎週日曜 22:02",
     "group": "基盤",
-    "last_run_epoch": 1797598935,
+    "last_run_epoch": 1797771735,
     "last_status": "succeeded"
+   },
+   {
+    "id": "snow-commute-check-20261221",
+    "title": "12/21 雪の路面確認（出勤前）",
+    "schedule": "2026-12-21 11:40（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "times-b-reapply-20270102",
@@ -606,16 +598,16 @@
     "title": "運行管理ドリル 種まき（IG/Threads）",
     "schedule": "毎日 18:44",
     "group": "ドリル",
-    "last_run_epoch": null,
-    "last_status": null
+    "last_run_epoch": 1797759847,
+    "last_status": "succeeded"
    },
    {
     "id": "unko-drill-sns-weekly-check",
     "title": "運行管理ドリル SNS週次検証（日曜21時）",
     "schedule": "毎週日曜 21:00",
     "group": "ドリル",
-    "last_run_epoch": 1797163027,
-    "last_status": "failed"
+    "last_run_epoch": 1797767827,
+    "last_status": "succeeded"
    },
    {
     "id": "widget-collect-evening",
@@ -623,7 +615,7 @@
     "schedule": "毎日 17:27",
     "group": "基盤",
     "last_run_epoch": 1797755239,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "xing-kitaimatupu-refresh",
@@ -634,7 +626,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 75,
-  "snapshot_epoch": 1797755406
+  "count": 74,
+  "snapshot_epoch": 1797802077
  }
 }

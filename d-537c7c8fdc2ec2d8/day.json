@@ -1,28 +1,30 @@
 {
- "updated_at": "2026-12-20T17:28:12+09:00",
- "updated_label": "12/20 17:28",
- "date": "2026-12-20",
- "date_label": "12/20（日）",
+ "updated_at": "2026-12-21T06:26:58+09:00",
+ "updated_label": "12/21 06:26",
+ "date": "2026-12-21",
+ "date_label": "12/21（月）",
  "shift": {
   "today": {
-   "kind": "off"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "14:00",
    "no": "3"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "14:00",
+   "no": "4"
+  },
   "next_off": {
-   "date": "2026-12-20",
-   "label": "12/20（日）",
-   "in_days": 0
+   "date": "2026-12-26",
+   "label": "12/26（土）",
+   "in_days": 5
   }
  },
  "route": {
   "kind": "run",
   "code": "?",
   "name": "",
-  "time": "18:00–22:00",
+  "time": "17:00–22:00",
   "shuttle": false
  },
  "venues": {
@@ -30,35 +32,33 @@
    {
     "short": "トヨタアリーナ",
     "events": [
-     "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs 仙台89ERS"
+     "DAZN AWARDS 2026 presented by 三井住友銀行（招待制）"
     ]
    },
    {
     "short": "Zepp",
     "events": [
-     "PARK JINYOUNG 1ST CONCERT TOUR [CODE#] IN JAPAN"
+     "PSYCHIC FEVER OFFICIAL FAN CLUB presents Special Live 2026 ～Christmas ForEVER～"
     ]
    },
    {
     "short": "SGC",
-    "events": [
-     "45周年ツアー2025～27「星屑冒険王」"
-    ]
+    "events": []
    }
   ]
  },
  "weather": {
-  "text": "雪か雨",
-  "tmax": 8,
+  "text": "雪か雨昼前からくもり後晴れ",
+  "tmax": 5,
   "tmin": 2,
-  "pop": 90,
-  "advice": "厚手のコート（傘を忘れずに）（風が強い）"
+  "pop": 60,
+  "advice": "防寒しっかり（手袋・マフラー）（傘を忘れずに）（風が強い）"
  },
  "plans": [],
- "look": "off",
+ "look": "rain",
  "tomorrow": {
-  "date": "2026-12-21",
-  "date_label": "12/21（月）",
+  "date": "2026-12-22",
+  "date_label": "12/22（火）",
   "route": {
    "kind": "run",
    "code": "?",
@@ -70,14 +70,12 @@
    "venues": [
     {
      "short": "トヨタアリーナ",
-     "events": [
-      "DAZN AWARDS 2026 presented by 三井住友銀行（招待制）"
-     ]
+     "events": []
     },
     {
      "short": "Zepp",
      "events": [
-      "PSYCHIC FEVER OFFICIAL FAN CLUB presents Special Live 2026 ～Christmas ForEVER～"
+      "有安杏果 LIVE 2026「雫ノ音」"
      ]
     },
     {
@@ -87,21 +85,27 @@
    ]
   },
   "weather": {
-   "text": "雪か雨昼前からくもり後晴れ",
-   "tmax": 5,
+   "text": "晴れ",
+   "tmax": 10,
    "tmin": 2,
-   "pop": 60,
-   "advice": "防寒しっかり（手袋・マフラー）（傘を忘れずに）（風が強い）"
+   "pop": 0,
+   "advice": "厚手のコート（朝晩は冷える）"
   },
   "plans": [],
-  "look": "rain"
+  "look": "coat"
  },
- "event": null,
+ "event": {
+  "type": "postcard",
+  "image": "postcard_shionomisaki",
+  "title": "潮岬灯台（和歌山）",
+  "body": "本州のいちばん南まで来ちゃった。おっちゃんが来る時の下見はバッチリ。灯台は9時から登れるよ",
+  "short": "本州のいちばん南から。下見バッチリ"
+ },
  "room": {
-  "away": false,
-  "status": "おうちにいるよ",
-  "return_label": null,
-  "dest_name": null,
+  "away": true,
+  "status": "お出かけ中（潮岬灯台）",
+  "return_label": "12/23に帰る予定",
+  "dest_name": "潮岬灯台",
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
