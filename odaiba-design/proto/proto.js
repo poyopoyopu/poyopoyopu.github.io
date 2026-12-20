@@ -36,6 +36,7 @@
     +'<div class="h-word rise d2" id="pt-h-word"></div>'
     +'<div class="h-peak rise d3" id="pt-h-peak"></div>'
     +'<div class="h-sub rise d4" id="pt-h-sub"></div>'
+    +'<div class="h-wx rise d4" id="pt-h-wx"></div>'
     +'<a class="h-more" href="#header" style="text-decoration:none">時間ごとの混み方<span>↓</span></a>';
   ms.insertBefore(hero,ms.firstChild);
   ["pt-city","pt-lights"].forEach(function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);});
@@ -45,10 +46,23 @@
     document.getElementById("pt-h-word").textContent=txt("overall-badge");
     document.getElementById("pt-h-peak").textContent=txt("hourly-peak");
     document.getElementById("pt-h-sub").textContent=txt("overall-action");
+    var t=txt("w-temp");document.getElementById("pt-h-wx").textContent=(t&&t.indexOf("--")<0)?[txt("w-emoji"),t,txt("w-desc"),txt("w-minmax")].join("  "):"";
   }
-  ["overall-badge","hourly-peak","date-label","overall-action"].forEach(function(id){var e=document.getElementById(id);
+  ["overall-badge","hourly-peak","date-label","overall-action","w-temp","w-desc"].forEach(function(id){var e=document.getElementById(id);
     if(e)new MutationObserver(fill).observe(e,{childList:true,subtree:true,characterData:true});});
   fill();
+  // 本文に見出しを差し込み、章立てにする（中身はそのまま）
+  function sec(beforeId,t,d){var b=document.getElementById(beforeId);if(!b||!b.parentNode)return;
+    var h=document.createElement("div");h.className="pt-sec";h.innerHTML='<div class="s-t"></div>'+(d?'<div class="s-d"></div>':'');
+    h.querySelector(".s-t").textContent=t;if(d)h.querySelector(".s-d").textContent=d;b.parentNode.insertBefore(h,b);}
+  sec("overall-card","今日のおもな予定","全体の予測は、この公演・イベントの時間と規模から出しています。");
+  sec("area-tabs","時間ごとの混み方","エリアを選ぶと、その周りだけの見込みに切り替わります。");
+  sec("act-box","車と駐車場","");
+  sec("area-info","このあたりのこと","");
+  var hd=document.getElementById("content");if(hd){hd.firstElementChild&&hd.firstElementChild.classList.contains("pt-sec")&&(hd.firstElementChild.style.marginTop="8px");}
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("pt-on");io.unobserve(e.target);}});},{threshold:.15});
+    [].forEach.call(document.querySelectorAll(".pt-sec"),function(x){io.observe(x);});}
+  else{[].forEach.call(document.querySelectorAll(".pt-sec"),function(x){x.classList.add("pt-on");});}
   // スクロール量→夜の濃さ（ヒーローの下端から「会場別」見出しまでで 0→1）
   var ticking=false;
   function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;
