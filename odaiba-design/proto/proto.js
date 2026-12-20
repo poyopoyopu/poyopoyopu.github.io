@@ -30,36 +30,49 @@
   if(!root.classList.contains("pt-scroll"))return;
   var ms=document.getElementById("main-screen");if(!ms)return;
   var hero=document.createElement("section");hero.id="pt-hero";
-  hero.innerHTML='<div class="h-brand rise d1">お台場混雑予報</div>'
-    +'<div class="h-q rise d1" id="pt-h-q">お台場・有明は</div>'
+  hero.innerHTML='<div class="h-q rise d1" id="pt-h-q">お台場・有明は</div>'
     +'<div class="h-word rise d2" id="pt-h-word"></div>'
     +'<div class="h-peak rise d3" id="pt-h-peak"></div>'
     +'<div class="h-sub rise d3" id="pt-h-sub"></div>'
     +'<div class="h-wx rise d3" id="pt-h-wx"></div>'
     +'<div class="h-chart rise d4" id="pt-h-chart"><div class="h-chart-t">時間ごとの混み方</div></div>'
     +'<a class="h-more" href="#overall-card" style="text-decoration:none">この日の予定を見る<span>↓</span></a>';
-  ms.insertBefore(hero,ms.firstChild);
+  var hdr=document.getElementById("header");
+  ms.insertBefore(hero,hdr?hdr.nextSibling:ms.firstChild); // 上の帯（日付送り・メニュー）の下に一言
+  var tg=document.getElementById("pt-tag");if(tg){tg.classList.add("pt-tag-static");ms.insertBefore(tg,ms.firstChild);}
+  // 景色の絵は文字の後ろに置かず、区切りとして流れの中に置く（夕焼け＝一言の下、夜景＝いちばん下）
+  function scene(cls,src){var d=document.createElement("div");d.className="pt-scene "+cls;d.setAttribute("aria-hidden","true");
+    d.innerHTML='<img src="'+src+'" alt="" width="900" height="540" loading="lazy" decoding="async">';return d;}
+  hero.appendChild(scene("pt-dusk","proto/bg-sunset.webp"));
+  document.body.appendChild(scene("pt-night","proto/bg-night.webp"));
   var chart=hero.querySelector("#pt-h-chart");
   ["area-tabs","area-note","hourly-box"].forEach(function(id){var e=document.getElementById(id);if(e)chart.appendChild(e);});
   var tip=document.createElement("div");tip.id="pt-tip";tip.setAttribute("aria-live","polite");
   var hbx=document.getElementById("hourly-bars");if(hbx){hbx.parentNode.insertBefore(tip,hbx);
     hbx.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".hb");if(b)tip.textContent=b.getAttribute("title")||"";});}
-  ["pt-city","pt-lights"].forEach(function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);});
   function fit(){var w=document.getElementById("pt-h-word");if(!w||!w.textContent)return;
     w.style.fontSize="100px";var need=w.scrollWidth,room=w.parentNode.clientWidth-44;
     w.style.fontSize=Math.max(36,Math.min(96,Math.floor(100*room/Math.max(need,1)*0.97)))+"px";}
   addEventListener("resize",fit);
   function txt(id){var e=document.getElementById(id);return e?e.textContent.trim():"";}
   function fill(){ // 一言はページ自身が出した文言をそのまま写す（新しい数字は作らない）
-    var dl=txt("date-label");document.getElementById("pt-h-q").textContent=(dl?dl+"の":"")+"お台場・有明は";
+    var td=document.getElementById("date-today");var isT=td&&td.style.display!=="none";
+    document.getElementById("pt-h-q").textContent=(isT?"今日":"この日")+"のお台場・有明は";
     document.getElementById("pt-h-word").textContent=txt("overall-badge");fit();
     if(tip)tip.textContent="";
     document.getElementById("pt-h-peak").textContent=txt("hourly-peak");
     document.getElementById("pt-h-sub").textContent=txt("overall-action");
     var t=txt("w-temp");document.getElementById("pt-h-wx").textContent=(t&&t.indexOf("--")<0)?[txt("w-emoji"),t,txt("w-desc"),txt("w-minmax")].join("  "):"";
   }
-  ["overall-badge","hourly-peak","date-label","overall-action","w-temp","w-desc"].forEach(function(id){var e=document.getElementById(id);
-    if(e)new MutationObserver(fill).observe(e,{childList:true,subtree:true,characterData:true});});
+  ["overall-badge","hourly-peak","date-label","date-today","overall-action","w-temp","w-desc"].forEach(function(id){var e=document.getElementById(id);
+    if(e)new MutationObserver(fill).observe(e,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["style"]});});
+  // 時間帯の説明文の言い回しを直す（今のサイトの文言「〜重なるで人が集中」をそのまま出さない）
+  var hn=document.getElementById("hourly-note");
+  function fixNote(){if(!hn)return;var t=hn.textContent,u=t.replace(/来場・退場が重なるで人が集中する/g,"来場と退場が重なって人が集中する")
+      .replace(/開場前の集中で人が集中する/g,"開場前に人が集中する").replace(/終演後の集中で人が集中する/g,"終演後に人が集中する")
+      .replace(/終演後は駅・駐車場が集中します/g,"終演後は駅と駐車場が混み合います");
+    if(u!==t)hn.textContent=u;}
+  if(hn){new MutationObserver(fixNote).observe(hn,{childList:true,subtree:true,characterData:true});fixNote();}
   fill();
   // 本文に見出しを差し込み、章立てにする（中身はそのまま）
   function sec(beforeId,t,d){var b=document.getElementById(beforeId);if(!b||!b.parentNode)return;
