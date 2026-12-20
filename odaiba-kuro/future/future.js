@@ -2830,6 +2830,7 @@ main,nav.top,.hud,.rail,#mapbtn,#mapclose,#mappanel,.mapbtn{display:none!importa
 #fgrab{appearance:none;border:0;background:none;color:#fff;font:inherit;flex:1;min-height:44px;display:flex;align-items:center;gap:10px;padding:4px 0;text-align:start}
 #fgrab b{font-size:16px;flex:1}
 #fgrab span{font-size:13px;opacity:.7}
+#fguide{appearance:none;border:1px solid #ff3d6e;background:rgba(40,8,22,.65);color:#fff;font:inherit;font-size:14px;font-weight:700;padding:0 12px;min-height:40px;border-radius:999px;flex:none}
 #ftour{appearance:none;border:1px solid var(--ac);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;font-weight:700;padding:0 14px;min-height:40px;border-radius:999px;flex:none}
 #fsc{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 #fsheet.min #fsc{display:none}
@@ -2840,6 +2841,7 @@ main,nav.top,.hud,.rail,#mapbtn,#mapclose,#mappanel,.mapbtn{display:none!importa
 .fit b{font-size:15px}
 .fit small{font-size:13px;opacity:.75;line-height:1.4}
 .fit.off{opacity:.35}
+.fit.cur{border-color:var(--ac);background:rgba(95,225,255,.16);box-shadow:inset 0 0 0 1px var(--ac)}
 .fyr{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px}
 .fyr b{font-size:40px;line-height:1.05;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
 .fyr span{font-size:14px;opacity:.8}
@@ -2860,7 +2862,7 @@ body.futour .mapclose{display:none!important}
 </style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="flab"></div><div id="fcap" hidden aria-live="polite"></div>
 <section id="fsheet" aria-label="未来の案"><nav id="ftabs" aria-label="案の切り替え"><button type="button" data-m="0" class="on">今の街</button><button type="button" data-m="1">① 本物の計画</button><button type="button" data-m="2">② SF都市</button><button type="button" data-m="3">③ 時間で変化</button></nav>
-<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button></div><div id="fsc"></div></section>`);
+<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button><button type="button" id="fguide" data-guide aria-label="音声ガイド(4章・約3分半)">♪ 音声ガイド</button></div><div id="fsc"></div></section>`);
 
 /* ---------- 名札(項目だけ。名所の名前は右上の「名前を出す」) ---------- */
 const labelsEl=$('#flab');
@@ -2912,7 +2914,10 @@ let flyAnim=null;
 function offRide(){if(document.body.classList.contains('ridemode')){const b=$('#mapyuri');if(b)b.click()}}
 function fly(v){offRide();const[p1,t1]=viewTo(v);flyAnim={p0:cam.position.clone(),t0:ctl.target.clone(),p1,t1,s:performance.now()}}
 let modeT=0,rySw=2026;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;rySw=2026;$$('#ftabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===i));if(i===3)year=2026;playing=i===3;render();fly(MODES[i].view)}
-$$('#ftabs button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
+/* v159: 音声ガイド(guide-future/、台本4本)。タブを押すとそのタブの章が流れ、♪で4本続けて流せる。✕で閉じたあとはタブを押しても鳴らさない。
+   続けて流しているときは、章が変わると上のタブも合わせて切り替える(ツアー中は切り替えない) */
+$$('#ftabs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;setMode(m);if(window.audioGuide&&!audioGuide.closed)audioGuide.play(m)});
+document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if(k>=0&&k<4&&k!==mode&&!tour)setMode(k)});
 $('#fgrab').onclick=()=>{sheet.classList.toggle('min');$('#fshs').textContent=sheet.classList.contains('min')?'ひらく':'たたむ'};
 
 /* ---------- ツアー: 見どころをカメラが順に回る。画面に触ると止まる ---------- */
@@ -2937,11 +2942,17 @@ function tourList(m){
 let tour=null;
 function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=stopTour}
 function goStop(i){const s=tour.list[i];tour.i=i;const[p1,t1]=viewTo(s.v);
- tour.p0=cam.position.clone();tour.t0=ctl.target.clone();tour.p1=p1;tour.t1=t1;tour.s=-1;tour.y0=year;tour.y1=s.yr||year;showCap()}
+ tour.p0=cam.position.clone();tour.t0=ctl.target.clone();tour.p1=p1;tour.t1=t1;tour.s=-1;tour.y0=year;tour.y1=s.yr||year;showCap();tourCard()}
+/* v163: ツアーが地点を移るたびに、下の一覧も同じ地点の年代カードへ移して目立たせる(依頼「ツアーとここを合わせてくれ」)。
+   カードのない地点(今の街の名所、③の「2026年 今の街」)は、一覧を先頭に戻してどれも目立たせない */
+function tourCard(){const P=PANELS[mode];if(!P)return;P.querySelectorAll('.fit.cur').forEach(b=>b.classList.remove('cur'));if(!tour)return;
+ const it=byName(tour.list[tour.i].name),b=it&&P.querySelector(`.fit[data-i="${ITEMS.indexOf(it)}"]`);
+ const go=y=>sc.scrollTo?sc.scrollTo({top:y,behavior:'smooth'}):(sc.scrollTop=y);if(!b){go(0);return}b.classList.add('cur');
+ const top=sc.scrollTop+b.getBoundingClientRect().top-sc.getBoundingClientRect().top-sc.clientHeight*.3;go(Math.max(0,top))}
 function startTour(){flyAnim=null;offRide();const list=tourList(mode);if(!list.length)return;tour={list,i:0,min:!sheet.classList.contains('min')};
  if(tour.min){sheet.classList.add('min');$('#fshs').textContent='ひらく'}
  if(mode===3)playing=false;cap.hidden=false;tourB.textContent='■ 止める';document.body.classList.add('futour');goStop(0)}
-function stopTour(){if(!tour)return;const t=tour;tour=null;cap.hidden=true;tourB.textContent='▶ ツアー';document.body.classList.remove('futour');
+function stopTour(){if(!tour)return;const t=tour;tour=null;tourCard();cap.hidden=true;tourB.textContent='▶ ツアー';document.body.classList.remove('futour');
  if(t.min){sheet.classList.remove('min');$('#fshs').textContent='たたむ'}syncYear()}
 tourB.onclick=()=>tour?stopTour():startTour();
 FUT.R.domElement.addEventListener('pointerdown',()=>{if(tour)stopTour();flyAnim=null});
