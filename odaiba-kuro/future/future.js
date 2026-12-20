@@ -738,8 +738,10 @@ const SKY=[];
  const tM=new T.MeshStandardMaterial({roughness:.9,vertexColors:true,flatShading:true});tM.customProgramCacheKey=()=>'crowd';
  tM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)\nvColor.xyz=color.xyz*mix(vec3(1.),instanceColor.xyz,step(.99,color.r*color.g*color.b));\n#endif')};
  const BR=[],CB=[],SPATH=[],TCs=['#4d7a3e','#5f8a45','#3f6b3a','#6f9550','#7a8f4a'].map(C),NPT=36,trs=new T.InstancedMesh(tG,tM,NPT*towerSites.length),Mt=new T.Matrix4(),Qt=new T.Quaternion(),Et=new T.Euler();let ti=0;
- const PZ=[],WB=[];towerSites.forEach(s=>{PZ.push(new T.CircleGeometry(70,64).rotateX(-PI/2).translate(s.x,s.y+.15,s.z));
+ const PZ=[],WB=[],PZE=[],PZG=[];towerSites.forEach(s=>{PZ.push(new T.CircleGeometry(70,64).rotateX(-PI/2).translate(s.x,s.y+.15,s.z));
   WB.push(new T.RingGeometry(52.4,59.6,64).rotateX(-PI/2).translate(s.x,s.y+.1,s.z));
+  /* v159: 広場が航空写真の上に円盤を貼っただけに見えていたので、本物の公開空地と同じく外まわりを縁石(高さ約30cm)と幅約3mの植え込みで区切る */
+  PZE.push(new T.CylinderGeometry(70.4,70.6,.6,96,1,true).translate(s.x,s.y+.05,s.z),new T.RingGeometry(70,70.6,96).rotateX(-PI/2).translate(s.x,s.y+.36,s.z));PZG.push(new T.RingGeometry(66.8,70,96).rotateX(-PI/2).translate(s.x,s.y+.3,s.z));
   CB.push([s.x,s.y,s.z]);
   /* 水盤を渡る石の橋(幅6m): 入口の向きごとに1本。広場の外から橋を渡って入口へ歩く人 */
   for(const[dx,dz]of(ENT||[])){if(Math.hypot(dx-s.x,dz-s.z)>90)continue;const an=Math.atan2(dz-s.z,dx-s.x),ca=Math.cos(an),sa=Math.sin(an);BR.push([10.6,.32,6,s.x+ca*56,s.y+.22,s.z+sa*56,-an]);
@@ -747,6 +749,10 @@ const SKY=[];
   for(let k=0;k<NPT;k++){const a=k/NPT*PI*2+.05,k2=.85+rnd()*.35;Mt.compose(V(s.x+Math.cos(a)*65,s.y+.1,s.z+Math.sin(a)*65),Qt.setFromEuler(Et.set(0,rnd()*PI*2,0)),V(k2,k2,k2));trs.setMatrixAt(ti,Mt);trs.setColorAt(ti++,TCs[(rnd()*5)|0])}});
  trs.castShadow=true;g.add(trs);
  /* v132: 広場の石の床4つと水盤4つを、それぞれ1つにまとめて描く */{const p=new T.Mesh(mergeGeometries(PZ),pzM);p.receiveShadow=true;g.add(p,new T.Mesh(mergeGeometries(WB),new T.MeshStandardMaterial({color:C('#2f5b6c'),roughness:.05,metalness:.3})))}
+ {const e=new T.Mesh(mergeGeometries(PZE.map(x=>x.index?x.toNonIndexed():x)),cpM);e.receiveShadow=true;g.add(e);
+  const gm2=new T.MeshStandardMaterial({color:C('#5d7f45'),roughness:.95});gm2.customProgramCacheKey=()=>'pzg';gm2.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPg;').replace('#include <project_vertex>','#include <project_vertex>\nvPg=(modelMatrix*vec4(transformed,1.)).xyz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPg;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float n=fract(sin(dot(floor(vPg.xz*.8),vec2(12.9898,78.233)))*43758.5453);diffuseColor.rgb*=.82+.3*n;}')};
+  const gr=new T.Mesh(mergeGeometries(PZG),gm2);gr.receiveShadow=true;g.add(gr)}
  /* v125: 軽くする: 水盤の縁石(塔ごとに4つ)と石の橋(橋ごとに3つ)を、別々の部品から1つずつのまとめ描きに(見た目は同じ、描く回数が約50回減る) */
  {const o=new T.Object3D(),bm=new T.InstancedMesh(BX,cpM,BR.length);BR.forEach(([w,h,d,x,y,z,ry],i)=>{o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(w,h,d);o.updateMatrix();bm.setMatrixAt(i,o.matrix)});g.add(bm);
   for(const[r0,r1]of[[51.8,52.4],[59.6,60.2]])for(const[ge,dy]of[[new T.CylinderGeometry(r1,r1,.45,64,1,true),.1],[new T.RingGeometry(r0,r1,64).rotateX(-PI/2),.33]]){const im=new T.InstancedMesh(ge,cpM,CB.length);
@@ -991,7 +997,7 @@ const tubes=item({p:2,y:2068,name:'ガラスのチューブ',fact:'超高層ど�
  let ribLod=()=>{};
  {const RB=[];for(const c of cvs){const Lc=c.getLength(),nr=Math.max(2,Math.floor(Lc/9));for(let k=0;k<=nr;k++)RB.push([c,k/nr,k%7===0||k===nr])}
   const P1=V(0,0,0),P2=V(0,0,0),Oo=new T.Object3D();
-  for(const[thick,geo]of[[0,new T.TorusGeometry(5.08,.09,4,22)],[1,new T.TorusGeometry(5.3,.35,5,18)]]){const L2=RB.filter(r=>r[2]==thick),im=new T.InstancedMesh(geo,rm,L2.length);
+  for(const[thick,geo]of[[0,new T.TorusGeometry(5.08,.09,3,18)],[1,new T.TorusGeometry(5.3,.35,4,18)]])/* v159: 細い骨の断面の面数を減らす(太さ18cm・35cmの骨は、近くでも断面の角の数は見分けられない) */{const L2=RB.filter(r=>r[2]==thick),im=new T.InstancedMesh(geo,rm,L2.length);
    L2.forEach(([c,u],i)=>{c.getPointAt(u,P1);c.getPointAt(Math.min(1,u+.002),P2);if(u>=.998)c.getPointAt(.996,P2).sub(P1).negate().add(P1);Oo.position.copy(P1);Oo.lookAt(P2);Oo.updateMatrix();im.setMatrixAt(i,Oo.matrix)});g.add(im)}
   /* v143: 細い骨は、約400mより遠いチューブの分だけ面の少ない同じ輪にする(太さ18cmの輪はその距離では見分けがつかない) */
   {const im=g.children[g.children.length-2],lo=new T.InstancedMesh(new T.TorusGeometry(5.08,.09,3,16),rm,im.count);lo.count=0;im.computeBoundingSphere();lo.boundingSphere=im.boundingSphere.clone();g.add(lo);
@@ -2819,7 +2825,6 @@ main,nav.top,.hud,.rail,#mapbtn,#mapclose,#mappanel,.mapbtn{display:none!importa
 #fgrab{appearance:none;border:0;background:none;color:#fff;font:inherit;flex:1;min-height:44px;display:flex;align-items:center;gap:10px;padding:4px 0;text-align:start}
 #fgrab b{font-size:16px;flex:1}
 #fgrab span{font-size:13px;opacity:.7}
-#fguide{appearance:none;border:1px solid #ff3d6e;background:rgba(40,8,22,.65);color:#fff;font:inherit;font-size:14px;font-weight:700;padding:0 12px;min-height:40px;border-radius:999px;flex:none}
 #ftour{appearance:none;border:1px solid var(--ac);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;font-weight:700;padding:0 14px;min-height:40px;border-radius:999px;flex:none}
 #fsc{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 #fsheet.min #fsc{display:none}
@@ -2850,7 +2855,7 @@ body.futour .mapclose{display:none!important}
 </style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="flab"></div><div id="fcap" hidden aria-live="polite"></div>
 <section id="fsheet" aria-label="未来の案"><nav id="ftabs" aria-label="案の切り替え"><button type="button" data-m="0" class="on">今の街</button><button type="button" data-m="1">① 本物の計画</button><button type="button" data-m="2">② SF都市</button><button type="button" data-m="3">③ 時間で変化</button></nav>
-<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button><button type="button" id="fguide" data-guide aria-label="音声ガイド(4章・約3分半)">♪ 音声ガイド</button></div><div id="fsc"></div></section>`);
+<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button></div><div id="fsc"></div></section>`);
 
 /* ---------- 名札(項目だけ。名所の名前は右上の「名前を出す」) ---------- */
 const labelsEl=$('#flab');
@@ -2902,10 +2907,7 @@ let flyAnim=null;
 function offRide(){if(document.body.classList.contains('ridemode')){const b=$('#mapyuri');if(b)b.click()}}
 function fly(v){offRide();const[p1,t1]=viewTo(v);flyAnim={p0:cam.position.clone(),t0:ctl.target.clone(),p1,t1,s:performance.now()}}
 let modeT=0,rySw=2026;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;rySw=2026;$$('#ftabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===i));if(i===3)year=2026;playing=i===3;render();fly(MODES[i].view)}
-/* v159: 音声ガイド(guide-future/、台本4本)。タブを押すとそのタブの章が流れ、♪で4本続けて流せる。✕で閉じたあとはタブを押しても鳴らさない。
-   続けて流しているときは、章が変わると上のタブも合わせて切り替える(ツアー中は切り替えない) */
-$$('#ftabs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;setMode(m);if(window.audioGuide&&!audioGuide.closed)audioGuide.play(m)});
-document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if(k>=0&&k<4&&k!==mode&&!tour)setMode(k)});
+$$('#ftabs button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
 $('#fgrab').onclick=()=>{sheet.classList.toggle('min');$('#fshs').textContent=sheet.classList.contains('min')?'ひらく':'たたむ'};
 
 /* ---------- ツアー: 見どころをカメラが順に回る。画面に触ると止まる ---------- */
