@@ -926,7 +926,8 @@ const spire=item({p:2,y:2075,name:'1000mタワー',fact:'青海ふ頭の東の�
    [new T.CylinderGeometry(.35,.35,7.3,10).translate(-9.5,3.65,9.8),'#d9dde0'],[new T.CylinderGeometry(.35,.35,7.3,10).translate(9.5,3.65,9.8),'#d9dde0'],[new T.BoxGeometry(6,4,6).translate(0,2,3.6),'#24343e']];
   for(let i=0;i<=9;i++)L.push([new T.BoxGeometry(.14,6.5,.36).translate(-9+i*2,3.25,.42),'#b9c0c5']);L.push([new T.BoxGeometry(18,.25,.36).translate(0,6.4,.42),'#b9c0c5']);
   const eg=mergeC(L),em=pmat();
-  for(const[r0,k]of vs.slice(0,3)){const a=(k+.5)/NA*PI*2,e=new T.Mesh(eg,em);e.position.set(SP.x+Math.cos(a)*(r0-.6),SP.y+.15,SP.z+Math.sin(a)*(r0-.6));e.rotation.y=PI/2-a;e.castShadow=true;g.add(e);SPD.push([a,r0])}}
+  const E3=vs.slice(0,3),ei3=new T.InstancedMesh(eg,em,E3.length),o3=new T.Object3D();ei3.castShadow=true;g.add(ei3);/* v161: 入口3つを1回で描く */
+  E3.forEach(([r0,k],ii)=>{const a=(k+.5)/NA*PI*2;o3.position.set(SP.x+Math.cos(a)*(r0-.6),SP.y+.15,SP.z+Math.sin(a)*(r0-.6));o3.rotation.y=PI/2-a;o3.updateMatrix();ei3.setMatrixAt(ii,o3.matrix);SPD.push([a,r0])})}
  /* 足もとの広場を歩く人: 広場の外の縁から3つの入口へ、入口から外へ。行き先はばらばら */
  const sck=crowd(g,MOB?50:100,()=>{const[a,r0]=SPD[(rnd()*SPD.length)|0],ao=a+rr(-.3,.3),ro=rr(110,145),w=rr(-4,4),A=[SP.x+Math.cos(ao)*ro,SP.z+Math.sin(ao)*ro],B=[SP.x+Math.cos(a)*(r0+3)-Math.sin(a)*w,SP.z+Math.sin(a)*(r0+3)+Math.cos(a)*w];return rnd()<.55?[...A,...B,SP.y+.2]:[...B,...A,SP.y+.2]});
  spire.tick=t=>{sck(t);const f=t%1.5,k=f<.04?f/.04:Math.max(0,1-(f-.04)/.22),nk=U.night.value;tip.visible=k>.01;tip.scale.setScalar(.7+.7*k);tip.material.opacity=k*(1-.55*nk)}/* 頂部の高光度航空障害灯: 白い閃光(約40回/分、赤い灯と同じ1.5秒ごと)。v153: パッと出て消えるのをやめ、一瞬で灯って約0.2秒でふっと消える。夜は昼より暗くする(本物の高光度灯も夜は光度を下げる) */})();
@@ -2799,7 +2800,9 @@ const SUN=(()=>{const rad=PI/180,LAT=35.63,LNG=139.78;
   const ct=MAP.ctl&&MAP.ctl.target?MAP.ctl.target:ctr,dist=cam.position.distanceTo(ct),S=Math.min(350,Math.max(25,dist*.75));
   if(ct.distanceTo(lastC)>S*.2||Math.abs(S-lastS)>lastS*.2)dirty=1;
   const yk=(FUT.S&&(FUT.S.override??FUT.S.year))||0;if(yk!==tick.y){tick.y=yk;dirty=1}
-  if(dirty&&t-lastT>.7){dirty=0;lastT=t;ctr.copy(ct);lastC.copy(ct);lastS=S;try{shadowPass(S)}catch(e){console.error('shadow',e);SU.uShOn.value=0;tick.off=1}}};
+  /* v161: 動かしている間は影の地図を描き直さない(描き直しは街全体をもう1回描くので、iPhoneで動かしている最中に0.7秒ごとのカクつきになっていた)。止めて約0.35秒たったら描き直す */
+  {const cp=cam.position;if(!tick.cp){tick.cp=cp.clone();tick.mv=t}if(cp.distanceToSquared(tick.cp)>1e-6){tick.cp.copy(cp);tick.mv=t}}
+  if(dirty&&t-lastT>.7&&t-tick.mv>.35){dirty=0;lastT=t;ctr.copy(ct);lastC.copy(ct);lastS=S;try{shadowPass(S)}catch(e){console.error('shadow',e);SU.uShOn.value=0;tick.off=1}}};
  // 未来の建物(三次元の普通の材質)にも影: 太陽からの直接の光だけを影で弱める
  if(SU)SU.uVI={value:new T.Matrix4()};
  const SHS='uniform sampler2D uShM;uniform mat4 uShVP,uVI;uniform float uShOn,uShB,uShT;\nfloat futShd2(vec3 p){if(uShOn<.01)return 1.;vec4 c=uShVP*vec4(p,1.);vec3 q=c.xyz/c.w*.5+.5;float f=smoothstep(0.,.06,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));if(f<=0.||q.z>=1.)return 1.;float z=q.z-uShB,s=0.;\n s+=step(z,texture2D(uShM,q.xy+vec2(-.5,-.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(.5,-.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(-.5,.5)*uShT).r);s+=step(z,texture2D(uShM,q.xy+vec2(.5,.5)*uShT).r);return mix(1.,s*.25,f);}\n';
