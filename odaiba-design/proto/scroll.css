@@ -2,14 +2,14 @@
    2026年のトレンド：結論が先／文字は少なく大きく／カードで囲まず文字と余白で区切る（エディトリアル）／スクロールで場面が変わる／控えめに動く文字
    ページの部品（中身・リンク・計算）は今のトップのまま。見た目と並べ方だけを全部作り直す。
    重さ対策：動かすのは opacity と transform だけ。 */
-html.pt-scroll{--p:0;--lv:#ff4d4d;--ink:#fff;--sub:rgba(236,232,255,.74);--mute:rgba(220,214,245,.5);--line:rgba(255,255,255,.14);--acc:#ffc98a;--cool:#9fd8ff;
+html.pt-scroll{--p:0;--lv:#ff4d4d;--ink:#fff;--sub:#e6e6fa;--mute:#c4bddc;--line:rgba(255,255,255,.2);--acc:#f4a261;--cool:#9fd8ff;
   --num:Outfit,'Hiragino Sans','Noto Sans JP',sans-serif}
 html.pt-scroll body{background:#120c30!important;color:var(--ink);font-feature-settings:"palt";-webkit-font-smoothing:antialiased}
 /* ===== 空（夕焼け→夜景）と街 ===== */
 html.pt-scroll body::before,html.pt-scroll body::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none}
 html.pt-scroll body::before{background:
-   radial-gradient(120% 55% at 50% 100%,rgba(255,214,130,.95),rgba(255,130,80,.7) 24%,rgba(226,74,128,.35) 50%,transparent 72%),
-   linear-gradient(180deg,#1d1350 0%,#3d1d66 30%,#8d327d 58%,#e65e78 80%,#ffa060 100%)}
+   radial-gradient(110% 30% at 50% 100%,rgba(255,200,120,.85),rgba(244,120,90,.45) 40%,transparent 75%),
+   linear-gradient(180deg,#1b1238 0%,#2b1e3e 30%,#4a2a6a 55%,#7a3270 78%,#c8566a 94%,#f4a261 100%)}
 html.pt-scroll body::after{opacity:var(--p);will-change:opacity;background:
    radial-gradient(90% 38% at 22% 100%,rgba(255,170,70,.2),transparent 70%),
    radial-gradient(80% 34% at 86% 100%,rgba(90,140,255,.24),transparent 70%),
@@ -21,15 +21,15 @@ html.pt-scroll body::after{opacity:var(--p);will-change:opacity;background:
 #pt-lights{opacity:var(--p);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cg fill='%23ffc46b'%3E%3Crect x='42' y='72' width='3' height='3'/%3E%3Crect x='48' y='84' width='3' height='3'/%3E%3Crect x='120' y='66' width='3' height='3'/%3E%3Crect x='128' y='80' width='3' height='3'/%3E%3Crect x='210' y='52' width='2' height='3'/%3E%3Crect x='300' y='70' width='3' height='3'/%3E%3Crect x='350' y='64' width='3' height='3'/%3E%3Crect x='356' y='78' width='3' height='3'/%3E%3C/g%3E%3Cg fill='%236fe3ff'%3E%3Crect x='90' y='80' width='3' height='3'/%3E%3Crect x='250' y='72' width='3' height='3'/%3E%3Crect x='372' y='86' width='3' height='3'/%3E%3C/g%3E%3Cpath fill='none' stroke='%23fff1c9' stroke-width='1' stroke-dasharray='2 4' d='M150 100 Q200 66 250 100'/%3E%3C/svg%3E")}
 /* ===== ① 開いた瞬間：画面いっぱいの一言 ===== */
 #pt-hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:84px 26px 110px;position:relative;max-width:560px;margin:0 auto}
-#pt-hero .h-brand{font-family:var(--num);font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#ffd9b0;font-weight:500}
-#pt-hero .h-date{font-family:var(--num);font-size:15px;font-weight:700;color:#fff;margin-top:6px;opacity:.92}
-#pt-hero .h-q{font-size:15px;color:var(--sub);margin-top:30px;font-weight:600}
+#pt-hero .h-brand{font-family:var(--num);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:#ffd9b0;font-weight:500}
+#pt-hero .h-date{font-family:var(--num);font-size:16px;font-weight:700;color:#fff;margin-top:6px;opacity:.92}
+#pt-hero .h-q{font-size:16px;color:var(--sub);margin-top:30px;font-weight:600}
 #pt-hero .h-word{font-size:clamp(64px,22vw,116px);font-weight:900;line-height:1;letter-spacing:.02em;margin-top:6px;color:#fff;
   text-shadow:0 0 36px color-mix(in srgb,var(--lv) 75%,transparent),0 2px 0 rgba(0,0,0,.12)}
-#pt-hero .h-peak{font-size:17px;font-weight:700;line-height:1.55;margin-top:18px;color:#fff;max-width:22em}
+#pt-hero .h-peak{font-size:18px;font-weight:700;line-height:1.55;margin-top:18px;color:#fff;max-width:22em}
 #pt-hero .h-peak:empty,#pt-hero .h-sub:empty,#pt-hero .h-wx:empty{display:none}
-#pt-hero .h-sub{font-size:13.5px;line-height:1.75;margin-top:10px;color:var(--sub);max-width:26em}
-#pt-hero .h-wx{font-family:var(--num);font-size:13px;color:#fff;margin-top:22px;opacity:.85}
+#pt-hero .h-sub{font-size:14px;line-height:1.75;margin-top:10px;color:var(--sub);max-width:26em}
+#pt-hero .h-wx{font-family:var(--num);font-size:14px;color:#fff;margin-top:22px;opacity:.85}
 #pt-hero .h-more{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:12px;color:#fff;letter-spacing:.12em;text-decoration:none;opacity:.85}
 #pt-hero .h-more span{display:block;font-size:18px;margin-top:2px;animation:ptBob 2.2s ease-in-out infinite}
 #pt-hero .rise{opacity:0;transform:translateY(14px);animation:ptRise .7s cubic-bezier(.2,.7,.2,1) forwards}
@@ -39,26 +39,26 @@ html.pt-scroll body::after{opacity:var(--p);will-change:opacity;background:
 /* ===== ② 上の帯：細いすりガラス1本。日付送りとメニューだけ ===== */
 html.pt-scroll #header{background:rgba(10,8,30,.5)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);padding:10px 16px 10px!important}
 html.pt-scroll .title-row{margin-bottom:8px!important;gap:8px!important}
-html.pt-scroll #bus-icon{font-size:15px!important}
+html.pt-scroll #bus-icon{font-size:16px!important}
 html.pt-scroll .brand-label{display:none}
 html.pt-scroll .brand-title,html.pt-scroll h1.brand-title{font-size:14px!important;font-weight:800;letter-spacing:.04em;color:#fff!important}
-html.pt-scroll #translate-fab{top:10px!important;min-height:34px!important;font-size:11px!important;padding:0 10px!important;background:rgba(255,255,255,.08)!important;border-color:var(--line)!important}
+html.pt-scroll #translate-fab{top:10px!important;min-height:34px!important;font-size:12px!important;padding:0 10px!important;background:rgba(255,255,255,.08)!important;border-color:var(--line)!important}
 html.pt-scroll .theme-btns{margin-bottom:8px!important;gap:14px!important}
 html.pt-scroll .theme-btn.nav-lnk{background:transparent!important;border:0!important;color:var(--sub)!important;padding:4px 0!important;font-size:12px!important;font-weight:700;border-radius:0}
 html.pt-scroll .theme-btn.nav-lnk img{opacity:.9}
 html.pt-scroll .date-nav{background:transparent!important;border:0;padding:0!important}
 html.pt-scroll .nav-btn{background:transparent!important;border:1px solid var(--line)!important;color:#fff!important;border-radius:999px;font-weight:300;font-size:18px!important;padding:6px 14px!important;min-width:0!important}
-html.pt-scroll .date-label{font-family:var(--num);font-size:15px!important;color:#fff!important}
+html.pt-scroll .date-label{font-family:var(--num);font-size:16px!important;color:#fff!important}
 html.pt-scroll .date-today{background:transparent!important;color:var(--acc)!important;border:1px solid color-mix(in srgb,var(--acc) 60%,transparent)!important;font-weight:800}
-html.pt-scroll #stamp{color:var(--mute)!important;font-size:10px!important}
-html.pt-scroll #main-screen>div[style*="text-align:center"]{color:var(--mute)!important;font-size:10.5px!important;margin:10px 0 0!important}
+html.pt-scroll #stamp{color:var(--mute)!important;font-size:12px!important}
+html.pt-scroll #main-screen>div[style*="text-align:center"]{color:var(--mute)!important;font-size:12px!important;margin:10px 0 0!important}
 /* ===== ③ 本文：カードで囲まない。文字・余白・細い線で区切る ===== */
 html.pt-scroll #content{max-width:560px!important;padding:8px 22px 170px!important;
   background:linear-gradient(180deg,rgba(8,6,26,0) 0,rgba(8,6,26,.38) 120px,rgba(8,6,26,.38) 100%)}
 .pt-sec{margin:46px 0 16px;padding-top:22px;border-top:1px solid var(--line)}
-.pt-sec .s-k{font-family:var(--num);font-size:11px;color:var(--acc);font-weight:500;letter-spacing:.06em}
+.pt-sec .s-k{font-family:var(--num);font-size:12px;color:var(--acc);font-weight:500;letter-spacing:.06em}
 .pt-sec .s-t{font-size:26px;font-weight:800;line-height:1.25;color:#fff;margin-top:4px}
-.pt-sec .s-d{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.7}
+.pt-sec .s-d{font-size:14px;color:var(--sub);margin-top:6px;line-height:1.7}
 /* 箱をやめる：主な部品の背景・枠を消す */
 html.pt-scroll #weather-box,html.pt-scroll .overall-card,html.pt-scroll #hourly-box,html.pt-scroll #split-box,html.pt-scroll #road-box,html.pt-scroll #why-box,
 html.pt-scroll #act-box,html.pt-scroll #area-info .ai-det,html.pt-scroll .quiet-venues,html.pt-scroll #ariake-garden-note,html.pt-scroll #smallworlds-note,
@@ -68,7 +68,7 @@ html.pt-scroll #weather-box{display:none!important} /* ヒーローに写した 
 html.pt-scroll .overall-card{padding:0!important;margin:0!important;display:block!important}
 html.pt-scroll .overall-emoji,html.pt-scroll .overall-top,html.pt-scroll #overall-action{display:none!important} /* ヒーローで出している */
 html.pt-scroll .overall-comment{font-size:16px!important;line-height:1.75!important;font-weight:700!important;color:#fff!important}
-html.pt-scroll #jump-venues{color:var(--acc)!important;text-align:left!important;margin:14px 0 0!important;font-size:12.5px!important;display:inline-block!important}
+html.pt-scroll #jump-venues{color:var(--acc)!important;text-align:left!important;margin:14px 0 0!important;font-size:14px!important;display:inline-block!important}
 /* 予約・案内リンク：1行の矢印リンクに */
 html.pt-scroll #parking-cta-box,html.pt-scroll #travel-box,html.pt-scroll #bus-box,html.pt-scroll #hotel-box{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;
   border-radius:0!important;box-shadow:none!important;padding:16px 0!important;margin:18px 0 0!important}
@@ -80,83 +80,83 @@ html.pt-scroll .hotel-btn{background:transparent!important;border:1px solid var(
 html.pt-scroll a[href="/parking"],html.pt-scroll a[href="/illumination"]{color:var(--acc)!important;text-align:left!important;display:block;margin-top:10px!important}
 /* エリア切替：下線のタブ */
 html.pt-scroll #area-tabs{gap:18px!important;border-bottom:1px solid var(--line);margin-bottom:12px!important}
-html.pt-scroll .area-tab{background:transparent!important;border:0!important;border-radius:0!important;color:var(--sub)!important;padding:8px 0 10px!important;font-size:13px!important;border-bottom:2px solid transparent!important}
+html.pt-scroll .area-tab{background:transparent!important;border:0!important;border-radius:0!important;color:var(--sub)!important;padding:8px 0 10px!important;font-size:14px!important;border-bottom:2px solid transparent!important}
 html.pt-scroll .area-tab.on{color:#fff!important;border-bottom-color:var(--acc)!important}
 html.pt-scroll #area-note{color:var(--mute)!important}
 /* 時間ごと：大きなグラフ、軸の数字を大きく */
 html.pt-scroll #hourly-box{padding:0!important}
 html.pt-scroll #hourly-head{display:block!important;margin-bottom:14px!important}
 html.pt-scroll #hourly-title{display:none!important}
-html.pt-scroll #hourly-peak{font-size:15px!important;font-weight:700;color:#fff!important}
+html.pt-scroll #hourly-peak{font-size:16px!important;font-weight:700;color:#fff!important}
 html.pt-scroll #hourly-bars{height:150px!important;gap:5px!important}
 html.pt-scroll .hb-fill{border-radius:3px!important;transform-origin:bottom;transform:scaleY(.04);opacity:.35;transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s}
 html.pt-scroll #hourly-box.pt-in .hb-fill{transform:none;opacity:1}
 html.pt-scroll .hb-now{outline:1.5px solid #fff;outline-offset:3px;border-radius:4px}
-html.pt-scroll .ha{font-family:var(--num);font-size:11px!important;color:var(--sub)!important}
-html.pt-scroll #hourly-note{font-size:12.5px!important;color:var(--sub)!important;line-height:1.75!important;margin-top:12px!important}
+html.pt-scroll .ha{font-family:var(--num);font-size:12px!important;color:var(--sub)!important}
+html.pt-scroll #hourly-note{font-size:14px!important;color:var(--sub)!important;line-height:1.75!important;margin-top:12px!important}
 /* 内訳：2列の大きな文字 */
 html.pt-scroll #split-box{padding:0!important;margin-top:22px!important}
-html.pt-scroll #split-title{font-size:13px!important;color:var(--sub)!important;font-weight:700}
+html.pt-scroll #split-title{font-size:14px!important;color:var(--sub)!important;font-weight:700}
 html.pt-scroll #split-row{gap:18px!important}
 html.pt-scroll .split-ico{display:none}
 html.pt-scroll .split-item{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
 html.pt-scroll .split-label{font-size:18px!important;font-weight:800;color:#fff!important}
 html.pt-scroll .split-sub{font-size:12px!important;color:var(--sub)!important}
 html.pt-scroll #split-note,html.pt-scroll #road-sub,html.pt-scroll .why-t,html.pt-scroll #act-reason,html.pt-scroll #act-note{color:var(--mute)!important}
-html.pt-scroll #split-note{border-top:0!important;font-size:11px!important}
+html.pt-scroll #split-note{border-top:0!important;font-size:12px!important}
 /* 色つきの札はそのまま（混雑度の色の意味は変えない）。形だけ細く */
-html.pt-scroll .badge,html.pt-scroll .vm-badge,html.pt-scroll .split-badge,html.pt-scroll #road-badge{border-radius:999px!important;font-size:11px!important;padding:3px 11px!important;font-weight:800;letter-spacing:.04em}
+html.pt-scroll .badge,html.pt-scroll .vm-badge,html.pt-scroll .split-badge,html.pt-scroll #road-badge{border-radius:999px!important;font-size:12px!important;padding:3px 11px!important;font-weight:800;letter-spacing:.04em}
 /* 車と駐車場 */
 html.pt-scroll #act-box{padding:0!important}
 html.pt-scroll #act-head{font-size:16px!important}
 html.pt-scroll #road-box{flex-direction:column!important;align-items:flex-start!important;gap:8px!important;padding:0!important}
 html.pt-scroll #road-ico{display:none!important}
 html.pt-scroll #road-title{font-size:18px!important;color:#fff!important}
-html.pt-scroll #road-sub{font-size:13px!important;line-height:1.7!important;color:var(--sub)!important}
+html.pt-scroll #road-sub{font-size:14px!important;line-height:1.7!important;color:var(--sub)!important}
 html.pt-scroll #road-badge{order:-1}
 /* 根拠：細い一覧 */
 html.pt-scroll #why-box{padding:0!important;margin-top:28px!important}
-html.pt-scroll #why-title{font-size:13px!important;color:var(--sub)!important}
-html.pt-scroll .why-item{font-size:13px!important;color:#fff!important;line-height:1.7!important;padding:8px 0;border-bottom:1px solid var(--line);margin:0!important}
+html.pt-scroll #why-title{font-size:14px!important;color:var(--sub)!important}
+html.pt-scroll .why-item{font-size:14px!important;color:#fff!important;line-height:1.7!important;padding:8px 0;border-bottom:1px solid var(--line);margin:0!important}
 /* 会場ごと：箱をやめ、名前を大きく、時刻を数字の書体で */
 html.pt-scroll #venues-head{font-size:26px!important;font-weight:800!important;color:#fff!important;margin:46px 0 6px!important;padding-top:22px;border-top:1px solid var(--line)}
 html.pt-scroll #venues-list .venue-card.venue-card.venue-card{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:18px 0!important;margin:0!important}
 html.pt-scroll #venues-list .venue-card .venue-card{border-bottom:0!important;padding:12px 0 0!important}
-html.pt-scroll .venue-icon{font-size:15px!important;opacity:.9}
-html.pt-scroll .venue-name{font-size:17px!important;font-weight:800!important;color:#fff!important}
-html.pt-scroll .cap-inline{background:transparent!important;color:var(--mute)!important;font-family:var(--num);font-weight:500;font-size:10px!important}
-html.pt-scroll .venue-sub{color:var(--mute)!important;font-size:11px!important}
-html.pt-scroll .venue-right a,html.pt-scroll .sch-btn{background:transparent!important;border:0!important;color:var(--sub)!important;padding:4px 2px!important;font-size:11px!important}
+html.pt-scroll .venue-icon{font-size:16px!important;opacity:.9}
+html.pt-scroll .venue-name{font-size:18px!important;font-weight:800!important;color:#fff!important}
+html.pt-scroll .cap-inline{background:transparent!important;color:var(--mute)!important;font-family:var(--num);font-weight:500;font-size:12px!important}
+html.pt-scroll .venue-sub{color:var(--mute)!important;font-size:12px!important}
+html.pt-scroll .venue-right a,html.pt-scroll .sch-btn{background:transparent!important;border:0!important;color:var(--sub)!important;padding:4px 2px!important;font-size:12px!important}
 html.pt-scroll .chevron,html.pt-scroll .vm-edit{color:var(--mute)!important}
 html.pt-scroll .events-list{margin-top:12px!important;gap:12px!important}
 html.pt-scroll .event-item{border-left:0!important;padding-left:0!important;margin-left:0!important}
 html.pt-scroll .event-name{font-size:14px!important;font-weight:700!important;color:#fff!important;line-height:1.55}
-html.pt-scroll .event-time{font-family:var(--num);font-size:13px!important;color:var(--acc)!important;margin-top:3px!important}
-html.pt-scroll .quiet-venues>summary{color:var(--sub)!important;padding:16px 0!important;font-size:13px!important}
+html.pt-scroll .event-time{font-family:var(--num);font-size:14px!important;color:var(--acc)!important;margin-top:3px!important}
+html.pt-scroll .quiet-venues>summary{color:var(--sub)!important;padding:16px 0!important;font-size:14px!important}
 html.pt-scroll .venue-mini{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important;margin:0!important}
-html.pt-scroll .venue-mini .vm-name{color:#fff!important;font-size:13px!important}
+html.pt-scroll .venue-mini .vm-name{color:#fff!important;font-size:14px!important}
 html.pt-scroll #ariake-note-det{border-bottom:1px solid var(--line)!important}
 html.pt-scroll #ariake-garden-note *,html.pt-scroll #smallworlds-note p{color:var(--sub)!important}
 html.pt-scroll #ariake-garden-note>div:first-child,html.pt-scroll .ticket-head-title,html.pt-scroll .ticket-name{color:#fff!important}
 /* このあたりのこと：読み物の組版 */
 html.pt-scroll #area-info{border-top:0!important;margin:0!important;padding:0!important}
 html.pt-scroll #area-info .ai-h2,html.pt-scroll #area-info h2{font-size:20px!important;font-weight:800!important;color:#fff!important;margin:30px 0 10px!important;line-height:1.35}
-html.pt-scroll #area-info .ai-body,html.pt-scroll #area-info p{font-size:13px!important;line-height:1.85!important;color:var(--sub)!important}
+html.pt-scroll #area-info .ai-body,html.pt-scroll #area-info p{font-size:14px!important;line-height:1.85!important;color:var(--sub)!important}
 html.pt-scroll #area-info a,html.pt-scroll .hist-line{color:var(--acc)!important}
 html.pt-scroll #area-info .ai-det summary{color:#fff!important;font-size:14px!important;padding:14px 0;border-bottom:1px solid var(--line)}
 html.pt-scroll .up-row{border-bottom:1px solid var(--line)!important;padding:12px 0!important}
 html.pt-scroll .up-d{font-family:var(--num);font-size:14px!important;color:#fff!important;width:78px!important}
-html.pt-scroll .up-e{font-size:12.5px!important}
+html.pt-scroll .up-e{font-size:14px!important}
 html.pt-scroll .up-e b{color:#fff!important}
 html.pt-scroll #up-more{background:transparent!important;border:1px solid var(--line)!important;border-radius:999px!important;color:#fff!important}
 html.pt-scroll #history-card{margin:28px 0 0!important}
 /* 遠くから来る人へ */
 html.pt-scroll #prep-head{font-size:26px!important;font-weight:800!important;color:#fff!important;margin:46px 0 6px!important;padding-top:22px!important;border-top:1px solid var(--line)!important}
 /* 足もと */
-html.pt-scroll #footer{color:var(--mute)!important;text-align:left!important;font-size:11px!important;line-height:1.9!important;padding-top:40px!important}
+html.pt-scroll #footer{color:var(--mute)!important;text-align:left!important;font-size:12px!important;line-height:1.9!important;padding-top:40px!important}
 html.pt-scroll #footer a{color:var(--sub)!important}
 html.pt-scroll #main-screen~div[style*="border-top"],html.pt-scroll body>div[style*="border-top:1px solid rgba(255,255,255,0.07)"]{background:transparent!important;color:var(--mute)!important;text-align:left!important;padding:18px 22px 140px!important;max-width:560px;margin:0 auto}
-#pt-tag{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;font-size:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
+#pt-tag{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
 /* 見出しが画面に入ったら、ふわっと出る（1回だけ） */
 .pt-sec,.pt-reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
 .pt-sec.pt-on,.pt-reveal.pt-on{opacity:1;transform:none}
@@ -164,8 +164,38 @@ html.pt-scroll #main-screen~div[style*="border-top"],html.pt-scroll body>div[sty
   html.pt-scroll .hb-fill{transition:none;transform:none;opacity:1}.pt-sec,.pt-reveal{opacity:1;transform:none;transition:none}}
 /* 直し（12/21）：会場の中の小会場（Zepp DiverCity など）も箱をやめる／足もとのリンクも文字だけに／深いところでは街の影を薄く */
 html.pt-scroll #venues-list [data-sid]{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:12px 0 4px!important;margin:12px 0 0!important}
-html.pt-scroll #venues-list [data-sid] div[style*="font-size:12px"]{font-size:15px!important;color:#fff!important}
+html.pt-scroll #venues-list [data-sid] div[style*="font-size:12px"]{font-size:16px!important;color:#fff!important}
 html.pt-scroll #venues-list [data-sid] div[style*="border-left"]{border-left:0!important;padding-left:0!important}
 html.pt-scroll #venues-list [data-sid] div[style*="padding-left:20px"]{padding-left:0!important}
 html.pt-scroll #footer a[style]{background:transparent!important;border:0!important;padding:4px 10px 4px 0!important;color:var(--sub)!important}
 #pt-city{opacity:calc(.85 - var(--p) * .45)}
+/* ===== 見やすさ直し（12/21・スキルで点検） =====
+   impeccable / design-critique：1画面目に答え（一言・ピーク・時間ごとの棒）まで入れる。一言は必ず1行。
+   accessibility-review：文字は AA（4.5:1）以上。空を暗めにし、文字の下に薄い暗幕を敷く。
+   design-system：文字の大きさは 12/14/16/18/20/26 と一言だけ。色は --ink/--sub/--mute/--acc/--line の5つだけ。
+   theme-factory：Sunset Boulevard と Midnight Galaxy を混ぜた「Odaiba Dusk」。
+   dataviz：棒は上だけ丸く、下に基準線、「今」に印、触ると時刻と混み方を出す。 */
+html.pt-scroll #main-screen{background:linear-gradient(180deg,rgba(10,6,30,.42),rgba(10,6,30,.42))}
+html.pt-scroll #content{background:transparent!important}
+#pt-hero{min-height:0;display:block;padding:26px 22px 30px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#pt-hero .h-brand{font-family:inherit;font-size:12px;letter-spacing:.12em;text-transform:none;color:var(--acc);font-weight:800}
+#pt-hero .h-q{font-size:16px;color:var(--sub);margin-top:14px;font-weight:700}
+#pt-hero .h-word{white-space:nowrap;font-size:clamp(40px,15vw,88px);line-height:1.08;letter-spacing:0;margin-top:4px}
+#pt-hero .h-peak{font-size:16px;line-height:1.6;margin-top:12px}
+#pt-hero .h-sub{font-size:14px;color:var(--sub);margin-top:6px}
+#pt-hero .h-wx{font-size:14px;margin-top:10px;opacity:1;color:var(--sub)}
+#pt-hero .h-chart{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+#pt-hero .h-chart-t{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
+#pt-hero .h-more{position:static;display:inline-block;margin-top:20px;text-align:left;font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.04em}
+#pt-hero .h-more span{display:inline-block;font-size:16px;margin:0 0 0 6px}
+html.pt-scroll #pt-hero #area-tabs{margin-bottom:8px!important}
+html.pt-scroll #pt-hero #hourly-head{display:none!important} /* ピークは上の一言の下に出している */
+html.pt-scroll #pt-hero #hourly-bars{height:120px!important;border-bottom:1px solid var(--line);padding-top:22px;box-sizing:content-box}
+html.pt-scroll .hb{position:relative;cursor:pointer}
+html.pt-scroll .hb-fill{border-radius:4px 4px 0 0!important}
+html.pt-scroll .hb-now{outline:2px solid #fff!important;outline-offset:2px;border-radius:4px}
+html.pt-scroll .hb-now::after{content:"今";position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:12px;font-weight:800;color:#fff}
+html.pt-scroll .ha{color:var(--sub)!important;margin-top:4px}
+#pt-tip{min-height:20px;font-size:14px;font-weight:700;color:#fff;margin:6px 0 0}
+html.pt-scroll #pt-hero #hourly-note{margin-top:10px!important}
+.pt-sec .s-d{color:var(--sub)}
