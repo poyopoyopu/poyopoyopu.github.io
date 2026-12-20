@@ -205,3 +205,5 @@ html.pt-scroll #pt-hero #area-tabs{gap:14px!important}
 #pt-hero .rise{animation-duration:.4s}
 #pt-hero .d1,#pt-hero .d2{animation-delay:0s}#pt-hero .d3,#pt-hero .d4{animation-delay:.08s}
 #pt-hero .h-brand{margin-top:22px}
+#pt-hero .rise{opacity:1;transform:none;animation-name:ptNudge} /* 答えはすぐ見せる：消えた状態から出さず、少し動くだけ */
+@keyframes ptNudge{from{transform:translateY(8px)}to{transform:none}}
