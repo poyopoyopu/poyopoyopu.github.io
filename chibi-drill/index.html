@@ -115,7 +115,7 @@ async function loadSpeaker() {
     speakerPromise = (async () => {
       const t0 = performance.now();
       setStatus('モデルを読み込み中…（初回は約10MBのダウンロード）');
-      const { load } = await import('https://cdn.jsdelivr.net/npm/chibi-runtime@0.1.0/js/tts.mjs');
+      const { load } = await import('https://cdn.jsdelivr.net/npm/chibi-runtime@0.2.0/js/tts.mjs');
       const modelBytes = new Uint8Array(await (await fetch('./chibi-tts-muuchan-int4.gguf')).arrayBuffer());
       const speaker = await load(modelBytes);
       const sec = ((performance.now() - t0) / 1000).toFixed(1);
