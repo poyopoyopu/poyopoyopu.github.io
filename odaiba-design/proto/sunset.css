@@ -1,0 +1,75 @@
+/* A 夕焼け：夕焼けグラデーション＋すりガラス（2026年のトレンド：大胆な色の面・Liquid Glass風の半透明） */
+html.pt-sunset{--ink:#fff;--sub:rgba(255,240,232,.78);--mute:rgba(255,230,220,.58);--glass:rgba(255,255,255,.12);--glass2:rgba(40,12,48,.34);--line:rgba(255,255,255,.24);--hi:#ffd6a0;--lv:#ff4d4d}
+html.pt-sunset body{background:#1a1040!important;color:var(--ink);font-feature-settings:"palt"}
+/* 空：上は群青、下へ向かって紫→桃→橙。太陽の光だまりと水平線 */
+html.pt-sunset body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(120% 60% at 50% 108%,rgba(255,214,120,.95) 0%,rgba(255,140,70,.75) 22%,rgba(236,72,120,.45) 46%,rgba(120,40,140,0) 70%),
+   linear-gradient(180deg,#140d3a 0%,#2b1756 26%,#6a2a78 52%,#c2427a 74%,#ff7a4a 92%,#ffb36b 100%)}
+/* 水平線のビル影（レインボーブリッジとビルのシルエット） */
+html.pt-sunset body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-1;pointer-events:none;opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath fill='%231a0b2e' d='M0 120V92h14V78h10v14h8V64h16v28h6V84h12V70l8-6 8 6v22h10V58h18v34h6V80h20v12h10V66h6V50h6v16h8v26h14V74h12v18h22V60h20v32h10V82h14V70h10v22h12V56h16v36h8V76h10v16h12v28z'/%3E%3Cpath fill='none' stroke='%231a0b2e' stroke-width='2' d='M150 96 Q200 60 250 96 M150 96 Q200 74 250 96'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+html.pt-sunset #main-screen{position:relative}
+/* ヘッダー：すりガラス */
+html.pt-sunset #header{background:linear-gradient(180deg,rgba(20,10,50,.55),rgba(20,10,50,.25))!important;border-bottom:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);padding:16px 18px 12px}
+html.pt-sunset .brand-label{font-family:Outfit,sans-serif;font-weight:500;letter-spacing:.32em;font-size:9.5px;color:#ffc79a!important;text-transform:uppercase}
+html.pt-sunset .brand-title{font-size:24px!important;font-weight:800;letter-spacing:-.01em;background:linear-gradient(90deg,#fff 0%,#ffe0c2 45%,#ff9ec4 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html.pt-sunset .theme-btn.nav-lnk{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html.pt-sunset .date-nav{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:6px}
+html.pt-sunset .nav-btn{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important;border-radius:16px;font-weight:300;font-size:26px;padding:8px 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+html.pt-sunset .date-label{font-size:17px;font-weight:800;color:#fff!important}
+html.pt-sunset .date-today{background:linear-gradient(90deg,#ff9a56,#ff5e8a)!important;color:#fff!important;border:0!important;font-weight:800}
+html.pt-sunset #stamp,html.pt-sunset .date-verified{color:var(--mute)!important}
+html.pt-sunset #main-screen>div[style*="text-align:center"]{color:var(--mute)!important}
+html.pt-sunset #translate-fab{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html.pt-sunset #content{padding:16px 16px 140px}
+/* カード共通：すりガラス */
+html.pt-sunset #weather-box,html.pt-sunset .overall-card,html.pt-sunset #hourly-box,html.pt-sunset #split-box,html.pt-sunset #road-box,html.pt-sunset #why-box,
+html.pt-sunset .venue-card,html.pt-sunset .quiet-venues,html.pt-sunset #area-info .ai-det,html.pt-sunset #act-box{
+  background:var(--glass)!important;border:1px solid var(--line)!important;border-radius:22px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -12px rgba(30,0,40,.45)}
+html.pt-sunset #weather-box,html.pt-sunset .overall-card,html.pt-sunset #hourly-box{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+html.pt-sunset .venue-card,html.pt-sunset #why-box,html.pt-sunset .quiet-venues{background:var(--glass2)!important}
+html.pt-sunset #weather-box{padding:10px 16px}
+html.pt-sunset .weather-temp{font-family:Outfit,sans-serif;font-weight:700;font-size:22px}
+html.pt-sunset .weather-sub,html.pt-sunset .weather-minmax{color:var(--sub)!important}
+/* 全体予測：一目でわかる大見出し（TL;DR） */
+html.pt-sunset .overall-card{padding:20px 18px!important;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+html.pt-sunset .overall-card::before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--lv) 0%,transparent 70%);opacity:.45;pointer-events:none}
+html.pt-sunset .overall-emoji img{width:44px;height:44px}
+html.pt-sunset .overall-top{flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:10px}
+html.pt-sunset .overall-lbl{font-size:11px!important;letter-spacing:.18em;color:var(--sub)!important}
+html.pt-sunset #overall-badge{font-size:40px!important;font-weight:800;padding:0!important;background:none!important;color:#fff!important;letter-spacing:.02em;line-height:1.1;text-shadow:0 2px 24px rgba(255,120,80,.55)}
+html.pt-sunset .overall-comment{font-size:15px!important;line-height:1.6;font-weight:700}
+html.pt-sunset #overall-action{color:var(--sub)!important;border-top-color:rgba(255,255,255,.18)!important;font-size:12.5px}
+html.pt-sunset #jump-venues{color:#ffe0c2!important}
+/* 広告カード：暖色ガラス */
+html.pt-sunset #parking-cta-box{background:linear-gradient(120deg,rgba(255,160,90,.22),rgba(255,94,138,.18))!important;border:1px solid rgba(255,210,170,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important;border-radius:20px!important}
+html.pt-sunset #travel-box,html.pt-sunset #bus-box,html.pt-sunset #hotel-box{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.24)!important;border-radius:18px}
+html.pt-sunset a[href="/parking"],html.pt-sunset a[href="/illumination"]{color:#ffe0c2!important}
+/* エリア切替 */
+html.pt-sunset .area-tab{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important;border-radius:999px}
+html.pt-sunset .area-tab.on{background:#fff!important;color:#7a2260!important;border-color:#fff!important}
+html.pt-sunset #area-note{color:var(--sub)!important}
+/* 時間帯グラフ：棒を太く丸く */
+html.pt-sunset #hourly-title{font-size:13px;color:#fff!important}
+html.pt-sunset #hourly-bars{height:84px;gap:4px}
+html.pt-sunset .hb-fill{border-radius:6px!important;opacity:.95}
+html.pt-sunset .hb-now{outline:2px solid #fff;outline-offset:2px;border-radius:7px}
+html.pt-sunset .ha,html.pt-sunset #hourly-note,html.pt-sunset #split-note,html.pt-sunset .split-sub,html.pt-sunset #road-sub,html.pt-sunset .why-t{color:var(--sub)!important}
+html.pt-sunset #split-title,html.pt-sunset #road-title,html.pt-sunset .split-label,html.pt-sunset #why-title{color:#fff!important}
+html.pt-sunset #why-box{padding:14px 16px}
+/* 会場 */
+html.pt-sunset #venues-head{font-size:15px!important;color:#fff!important;letter-spacing:.04em;margin:22px 2px 10px!important}
+html.pt-sunset .venue-card{padding:14px 16px!important;margin-bottom:10px;border-left:0!important}
+html.pt-sunset .venue-name{font-size:14px!important}
+html.pt-sunset .event-time,html.pt-sunset .venue-sub{color:#ffd6a0!important}
+html.pt-sunset .badge,html.pt-sunset .vm-badge,html.pt-sunset .split-badge,html.pt-sunset #road-badge{border-radius:999px!important;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset}
+html.pt-sunset .venue-mini{background:rgba(255,255,255,.07)!important;border-radius:14px!important}
+html.pt-sunset #area-info{border-top-color:rgba(255,255,255,.18)!important}
+html.pt-sunset #area-info .ai-body{color:rgba(255,240,232,.8)!important}
+html.pt-sunset #area-info .ai-body a,html.pt-sunset .hist-line{color:#ffd6a0!important}
+html.pt-sunset .up-d{color:#ffd6a0!important}
+html.pt-sunset .up-row{border-bottom-color:rgba(255,255,255,.12)!important}
+html.pt-sunset #footer{color:var(--mute)!important}
+#pt-tag{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;font-size:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none;letter-spacing:.04em}

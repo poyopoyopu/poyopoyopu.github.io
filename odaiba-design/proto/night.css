@@ -1,0 +1,74 @@
+/* B 夜景：ダークモード＋大きな文字＋街の灯りの光（2026年のトレンド：ダークモード、特大タイポ、発光アクセント） */
+html.pt-night{--bg:#04060d;--card:rgba(14,18,34,.82);--line:rgba(160,190,255,.12);--ink:#f3f6ff;--sub:#9aa6c4;--mute:#66718f;--amber:#ffc46b;--cyan:#6fe3ff;--lv:#ff4d4d}
+html.pt-night body{background:var(--bg)!important;color:var(--ink);font-feature-settings:"palt"}
+/* 夜空：上は深い紺、下に街明かりのにじみ */
+html.pt-night body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(90% 40% at 20% 100%,rgba(255,170,70,.22),transparent 70%),
+   radial-gradient(80% 35% at 85% 100%,rgba(90,140,255,.22),transparent 70%),
+   radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.7),transparent),
+   radial-gradient(1px 1px at 68% 9%,rgba(255,255,255,.6),transparent),
+   radial-gradient(1px 1px at 86% 26%,rgba(255,255,255,.5),transparent),
+   radial-gradient(1px 1px at 38% 31%,rgba(255,255,255,.4),transparent),
+   linear-gradient(180deg,#03040a 0%,#070b1c 55%,#0d1430 100%)}
+/* 街並みのシルエットと窓明かり */
+html.pt-night body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:150px;z-index:-1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 150' preserveAspectRatio='none'%3E%3Cpath fill='%23060914' d='M0 150V108h18V86h14v22h8V70h22v38h6V94h16V76l10-8 10 8v32h12V60h24v48h8V90h26v18h12V74h8V48h8v26h10v34h16V84h16v24h26V64h24v44h12V92h18V78h12v30h14V58h20v50h10V84h12v24h8v42z'/%3E%3Cg fill='%23ffc46b' opacity='.85'%3E%3Crect x='46' y='80' width='3' height='3'/%3E%3Crect x='54' y='92' width='3' height='3'/%3E%3Crect x='128' y='70' width='3' height='3'/%3E%3Crect x='136' y='84' width='3' height='3'/%3E%3Crect x='128' y='96' width='3' height='3'/%3E%3Crect x='214' y='60' width='2' height='3'/%3E%3Crect x='262' y='76' width='3' height='3'/%3E%3Crect x='272' y='90' width='3' height='3'/%3E%3Crect x='352' y='68' width='3' height='3'/%3E%3Crect x='360' y='84' width='3' height='3'/%3E%3C/g%3E%3Cg fill='%236fe3ff' opacity='.8'%3E%3Crect x='96' y='84' width='3' height='3'/%3E%3Crect x='190' y='84' width='3' height='3'/%3E%3Crect x='300' y='96' width='3' height='3'/%3E%3Crect x='384' y='94' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat;opacity:.95}
+html.pt-night #header{background:rgba(4,6,13,.78)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:16px 18px 12px}
+html.pt-night .brand-label{font-family:Outfit,sans-serif;font-weight:500;letter-spacing:.34em;font-size:9.5px;color:var(--amber)!important;text-transform:uppercase}
+html.pt-night .brand-title{font-size:25px!important;font-weight:800;letter-spacing:-.01em;color:#fff!important}
+html.pt-night .theme-btn.nav-lnk{background:transparent!important;border:1px solid rgba(255,255,255,.16)!important;color:#dfe6ff!important;border-radius:10px}
+html.pt-night .date-nav{background:transparent!important;border:1px solid var(--line);border-radius:14px;padding:6px}
+html.pt-night .nav-btn{background:transparent!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;border-radius:10px;font-weight:300;font-size:26px}
+html.pt-night .date-label{font-family:Outfit,'Hiragino Sans',sans-serif;font-size:18px;font-weight:700;color:#fff!important;letter-spacing:.02em}
+html.pt-night .date-today{background:transparent!important;color:var(--amber)!important;border:1px solid rgba(255,196,107,.6)!important;font-weight:800}
+html.pt-night #stamp,html.pt-night #main-screen>div[style*="text-align:center"]{color:var(--mute)!important}
+html.pt-night #content{padding:18px 16px 170px}
+/* カード：黒に細い線。光るのは数字と色だけ */
+html.pt-night #weather-box,html.pt-night .overall-card,html.pt-night #hourly-box,html.pt-night #split-box,html.pt-night #road-box,html.pt-night #why-box,
+html.pt-night .venue-card,html.pt-night .quiet-venues,html.pt-night #area-info .ai-det,html.pt-night #act-box{
+  background:var(--card)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:none}
+html.pt-night #weather-box{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:4px 2px 12px}
+html.pt-night .weather-temp{font-family:Outfit,sans-serif;font-weight:300;font-size:30px;letter-spacing:-.02em}
+html.pt-night .weather-sub,html.pt-night .weather-minmax{color:var(--sub)!important}
+/* 全体予測：特大の文字が混雑度の色で光る */
+html.pt-night .overall-card{padding:22px 18px 18px!important;flex-direction:column;gap:4px;position:relative;overflow:hidden;
+  border-color:color-mix(in srgb,var(--lv) 45%,transparent)!important;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--lv) 22%,transparent),transparent 60%),var(--card)!important}
+html.pt-night .overall-emoji{position:absolute;right:16px;top:18px;opacity:.9}
+html.pt-night .overall-emoji img{width:38px;height:38px}
+html.pt-night .overall-top{flex-direction:column;align-items:flex-start;gap:0;margin-bottom:12px}
+html.pt-night .overall-lbl{font-size:10.5px!important;letter-spacing:.3em;color:var(--sub)!important}
+html.pt-night #overall-badge{font-size:52px!important;font-weight:800;padding:0!important;background:none!important;color:var(--lv)!important;line-height:1.05;letter-spacing:.02em;
+  text-shadow:0 0 18px color-mix(in srgb,var(--lv) 70%,transparent),0 0 46px color-mix(in srgb,var(--lv) 40%,transparent)}
+html.pt-night .overall-comment{font-size:14.5px!important;line-height:1.65;font-weight:700;color:#fff!important}
+html.pt-night #overall-action{color:var(--sub)!important;border-top-color:var(--line)!important;font-size:12.5px}
+html.pt-night #jump-venues{color:var(--cyan)!important}
+html.pt-night #parking-cta-box{background:linear-gradient(90deg,rgba(111,227,255,.10),rgba(111,227,255,.02))!important;border:1px solid rgba(111,227,255,.35)!important;box-shadow:0 0 22px -6px rgba(111,227,255,.35)!important;border-radius:14px!important}
+html.pt-night #travel-box,html.pt-night #bus-box,html.pt-night #hotel-box{background:var(--card)!important;border-color:var(--line)!important}
+html.pt-night a[href="/parking"],html.pt-night a[href="/illumination"]{color:var(--amber)!important}
+html.pt-night .area-tab{background:transparent!important;border-color:rgba(255,255,255,.16)!important;color:#c9d2ee!important;border-radius:10px}
+html.pt-night .area-tab.on{background:#fff!important;color:#05070f!important;border-color:#fff!important}
+html.pt-night #area-note{color:var(--sub)!important}
+/* 時間帯グラフ：光る棒 */
+html.pt-night #hourly-title{font-size:13px;color:#fff!important;letter-spacing:.04em}
+html.pt-night #hourly-bars{height:92px;gap:3px}
+html.pt-night .hb-fill{border-radius:3px!important;box-shadow:0 0 12px -2px currentColor;filter:saturate(1.2) brightness(1.08)}
+html.pt-night .hb-now{outline:1.5px solid var(--amber);outline-offset:2px}
+html.pt-night .ha{font-family:Outfit,sans-serif;color:var(--mute)!important}
+html.pt-night #hourly-note,html.pt-night #split-note,html.pt-night .split-sub,html.pt-night #road-sub,html.pt-night .why-t{color:var(--sub)!important}
+html.pt-night #split-title,html.pt-night #road-title,html.pt-night .split-label,html.pt-night #why-title{color:#fff!important}
+html.pt-night #why-box{padding:14px 16px}
+/* 会場：左に細い光の線 */
+html.pt-night #venues-head{font-size:15px!important;color:#fff!important;margin:24px 2px 10px!important;letter-spacing:.06em}
+html.pt-night .venue-card{border-left:2px solid var(--amber)!important;padding:13px 15px!important}
+html.pt-night .venue-name{font-size:14px!important}
+html.pt-night .event-time,html.pt-night .venue-sub{color:var(--amber)!important}
+html.pt-night .badge,html.pt-night .vm-badge,html.pt-night .split-badge,html.pt-night #road-badge{border-radius:6px!important;letter-spacing:.04em}
+html.pt-night .venue-mini{background:rgba(255,255,255,.03)!important;border-radius:10px!important}
+html.pt-night #area-info{border-top-color:var(--line)!important}
+html.pt-night #area-info .ai-body{color:#b7c1dc!important}
+html.pt-night #area-info .ai-body a,html.pt-night .hist-line{color:var(--cyan)!important}
+html.pt-night .up-d{color:var(--amber)!important;font-family:Outfit,'Hiragino Sans',sans-serif}
+html.pt-night .up-row{border-bottom-color:var(--line)!important}
+#pt-tag{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;font-size:10px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;pointer-events:none;letter-spacing:.04em}
