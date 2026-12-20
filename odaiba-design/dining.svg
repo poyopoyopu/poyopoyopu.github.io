@@ -1,0 +1,6 @@
+<!-- Fork and knife based on Material Icons "restaurant" (c) Google, Apache License 2.0. Recolored and placed on a rounded square. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">飲食店</title>
+  <rect x="6" y="6" width="88" height="88" rx="18" fill="#35C9E8"/>
+  <path transform="translate(50 50) scale(2.9) translate(-12 -12)" fill="#0B1030" d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>
+</svg>

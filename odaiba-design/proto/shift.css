@@ -1,0 +1,88 @@
+/* C 時間で変わる：夕方は夕焼け、夜は夜景（2026年のトレンド：ベントグリッド、時間に合わせて変わる色、細かな動き） */
+html.pt-shift{--t:.9s;--lv:#ff4d4d}
+html.pt-shift[data-phase="sunset"]{--ink:#fff;--sub:rgba(255,238,228,.8);--mute:rgba(255,228,214,.6);--tile:rgba(255,255,255,.13);--tile2:rgba(60,16,60,.3);--line:rgba(255,255,255,.24);--acc:#ffd29a;--acc2:#ff7aa6}
+html.pt-shift[data-phase="night"]{--ink:#f3f6ff;--sub:#9fb0d6;--mute:#6b7799;--tile:rgba(16,22,44,.78);--tile2:rgba(16,22,44,.6);--line:rgba(150,180,255,.14);--acc:#ffc46b;--acc2:#6fe3ff}
+html.pt-shift body{background:#0a0b1e!important;color:var(--ink);font-feature-settings:"palt"}
+html.pt-shift body::before,html.pt-shift body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;transition:opacity 1.6s ease}
+html.pt-shift body::before{background:
+   radial-gradient(130% 55% at 50% 105%,rgba(255,210,120,.9),rgba(255,120,80,.6) 25%,rgba(220,70,130,.3) 50%,transparent 72%),
+   linear-gradient(180deg,#1a1048 0%,#3a1b62 30%,#8a2f7c 58%,#e2577a 80%,#ff9a5a 100%)}
+html.pt-shift body::after{background:
+   radial-gradient(90% 40% at 25% 100%,rgba(255,170,70,.2),transparent 70%),
+   radial-gradient(80% 35% at 85% 100%,rgba(90,140,255,.24),transparent 70%),
+   radial-gradient(1px 1px at 14% 16%,#fff,transparent),radial-gradient(1px 1px at 72% 10%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 46% 28%,rgba(255,255,255,.5),transparent),
+   linear-gradient(180deg,#03040b 0%,#081030 60%,#101a44 100%);opacity:0}
+html.pt-shift[data-phase="night"] body::after{opacity:1}
+/* 街並み（夕方は影、夜は窓が灯る） */
+html.pt-shift #main-screen::after{content:"";position:fixed;left:0;right:0;bottom:0;height:130px;z-index:-1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cpath fill='%2312082a' d='M0 130V96h16V78h12v18h8V64h18v32h6V86h14V70l9-7 9 7v26h11V58h20v38h8V82h22v14h11V68h7V46h7v22h9v28h15V78h14v18h24V62h22v34h11V86h16V74h11v22h13V56h18v40h9V80h11v16h10v34z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;opacity:.7}
+html.pt-shift[data-phase="night"] #main-screen::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cpath fill='%23050812' d='M0 130V96h16V78h12v18h8V64h18v32h6V86h14V70l9-7 9 7v26h11V58h20v38h8V82h22v14h11V68h7V46h7v22h9v28h15V78h14v18h24V62h22v34h11V86h16V74h11v22h13V56h18v40h9V80h11v16h10v34z'/%3E%3Cg fill='%23ffc46b'%3E%3Crect x='42' y='72' width='3' height='3'/%3E%3Crect x='120' y='66' width='3' height='3'/%3E%3Crect x='128' y='80' width='3' height='3'/%3E%3Crect x='210' y='52' width='2' height='3'/%3E%3Crect x='300' y='70' width='3' height='3'/%3E%3Crect x='350' y='64' width='3' height='3'/%3E%3C/g%3E%3Cg fill='%236fe3ff'%3E%3Crect x='90' y='80' width='3' height='3'/%3E%3Crect x='250' y='72' width='3' height='3'/%3E%3Crect x='372' y='86' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat;opacity:1}
+html.pt-shift #header{background:color-mix(in srgb,var(--tile2) 80%,transparent)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);padding:16px 18px 12px;transition:background var(--t)}
+html.pt-shift .brand-label{font-family:Outfit,sans-serif;letter-spacing:.32em;font-size:9.5px;color:var(--acc)!important;text-transform:uppercase;font-weight:500}
+html.pt-shift .brand-title{font-size:24px!important;font-weight:800;color:#fff!important}
+html.pt-shift .theme-btn.nav-lnk{background:var(--tile)!important;border:1px solid var(--line)!important;color:#fff!important;border-radius:12px}
+html.pt-shift .date-nav{background:transparent!important;border:1px solid var(--line);border-radius:18px;padding:6px}
+html.pt-shift .nav-btn{background:var(--tile)!important;border:1px solid var(--line)!important;color:#fff!important;border-radius:14px;font-weight:300}
+html.pt-shift .date-label{font-size:17px;font-weight:800;color:#fff!important}
+html.pt-shift .date-today{background:var(--acc)!important;color:#1a0b2e!important;border:0!important;font-weight:800}
+html.pt-shift #stamp,html.pt-shift #main-screen>div[style*="text-align:center"]{color:var(--mute)!important}
+/* ベントグリッド：大きな結論タイル＋小さなタイル2つ */
+html.pt-shift #content{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 14px 160px;align-items:stretch}
+html.pt-shift #content>*{grid-column:1/-1;order:3;margin-bottom:0!important;min-width:0}
+html.pt-shift #content>.overall-card{order:1}
+html.pt-shift #content>#weather-box,html.pt-shift #content>#road-box{grid-column:span 1;order:2}
+html.pt-shift #weather-box,html.pt-shift .overall-card,html.pt-shift #hourly-box,html.pt-shift #split-box,html.pt-shift #road-box,html.pt-shift #why-box,
+html.pt-shift .venue-card,html.pt-shift .quiet-venues,html.pt-shift #area-info .ai-det,html.pt-shift #act-box{
+  background:var(--tile)!important;border:1px solid var(--line)!important;border-radius:24px!important;transition:background var(--t),border-color var(--t),transform .2s ease}
+html.pt-shift .overall-card,html.pt-shift #hourly-box{backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+html.pt-shift .venue-card:active,html.pt-shift .overall-card:active{transform:scale(.985)}
+html.pt-shift #weather-box{flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px!important}
+html.pt-shift .weather-info{flex-direction:column;align-items:flex-start;gap:2px}
+html.pt-shift .weather-emoji{font-size:24px}
+html.pt-shift .weather-temp{font-family:Outfit,sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em}
+html.pt-shift .weather-sub,html.pt-shift .weather-minmax{color:var(--sub)!important;margin-left:0!important}
+html.pt-shift #road-box{flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px!important}
+html.pt-shift #road-badge{order:-1;font-size:12px!important;padding:3px 12px!important}
+html.pt-shift #road-ico{display:none}
+html.pt-shift #road-title{color:#fff!important;font-size:12px}
+html.pt-shift #road-sub{color:var(--sub)!important;font-size:10.5px}
+/* 結論タイル */
+html.pt-shift .overall-card{padding:20px 18px!important;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+html.pt-shift .overall-card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--lv),transparent 70%);opacity:.35;pointer-events:none}
+html.pt-shift .overall-emoji{position:absolute;right:16px;top:18px}
+html.pt-shift .overall-emoji img{width:40px;height:40px}
+html.pt-shift .overall-top{flex-direction:column;align-items:flex-start;gap:0;margin-bottom:10px}
+html.pt-shift .overall-lbl{font-size:10.5px!important;letter-spacing:.28em;color:var(--sub)!important}
+html.pt-shift #overall-badge{font-size:46px!important;font-weight:800;padding:0!important;background:none!important;color:#fff!important;line-height:1.08;text-shadow:0 0 28px var(--lv)}
+html.pt-shift .overall-comment{font-size:14.5px!important;line-height:1.65;font-weight:700}
+html.pt-shift #overall-action{color:var(--sub)!important;border-top-color:var(--line)!important;font-size:12.5px}
+html.pt-shift #jump-venues{color:var(--acc)!important;margin:0 4px!important}
+html.pt-shift #parking-cta-box{background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 22%,transparent),color-mix(in srgb,var(--acc2) 16%,transparent))!important;border:1px solid color-mix(in srgb,var(--acc) 50%,transparent)!important;border-radius:22px!important;box-shadow:none!important}
+html.pt-shift #travel-box,html.pt-shift #bus-box,html.pt-shift #hotel-box{background:var(--tile)!important;border-color:var(--line)!important;border-radius:20px}
+html.pt-shift a[href="/parking"],html.pt-shift a[href="/illumination"]{color:var(--acc)!important}
+html.pt-shift .area-tab{background:var(--tile)!important;border-color:var(--line)!important;color:#fff!important;border-radius:999px}
+html.pt-shift .area-tab.on{background:#fff!important;color:#2a1450!important;border-color:#fff!important}
+html.pt-shift #area-note{color:var(--sub)!important;margin:0 4px!important}
+html.pt-shift #hourly-title,html.pt-shift #split-title,html.pt-shift .split-label,html.pt-shift #why-title{color:#fff!important}
+html.pt-shift #hourly-bars{height:84px;gap:4px}
+html.pt-shift .hb-fill{border-radius:5px!important}
+html.pt-shift .hb-now{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+html.pt-shift .ha,html.pt-shift #hourly-note,html.pt-shift #split-note,html.pt-shift .split-sub,html.pt-shift .why-t{color:var(--sub)!important}
+html.pt-shift #why-box{padding:14px 16px}
+html.pt-shift #venues-head{font-size:15px!important;color:#fff!important;margin:14px 4px 0!important}
+html.pt-shift #venues-list{display:grid;gap:8px}
+html.pt-shift .venue-card{margin:0!important;padding:14px 16px!important;border-left:0!important}
+html.pt-shift .event-time,html.pt-shift .venue-sub{color:var(--acc)!important}
+html.pt-shift .badge,html.pt-shift .vm-badge,html.pt-shift .split-badge,html.pt-shift #road-badge{border-radius:999px!important}
+html.pt-shift .venue-mini{background:rgba(255,255,255,.06)!important;border-radius:14px!important}
+html.pt-shift #area-info{border-top-color:var(--line)!important}
+html.pt-shift #area-info .ai-body{color:var(--sub)!important}
+html.pt-shift #area-info .ai-body a,html.pt-shift .hist-line{color:var(--acc)!important}
+html.pt-shift .up-d{color:var(--acc)!important}
+html.pt-shift .up-row{border-bottom-color:var(--line)!important}
+/* 試作用の切替ボタン */
+#pt-switch{position:fixed;right:12px;bottom:36px;z-index:9999;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2)}
+#pt-switch button{border:0;background:transparent;color:#fff;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;font-family:inherit}
+#pt-switch button.on{background:#fff;color:#1a0b2e}
+#pt-tag{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;font-size:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
+@media (prefers-reduced-motion:reduce){html.pt-shift *{transition:none!important}}
