@@ -1471,8 +1471,10 @@ const isle=item({p:2,y:2078,name:'空に浮かぶ島',fact:'高さ300〜450mに�
   const cg=cn.geometry,pa=cg.attributes.position,at=[];for(let i=0;i<pa.count;i++){const x2=pa.getX(i),y2=pa.getY(i),z2=pa.getZ(i);at.push(Math.atan2(z2,x2)*r/3.6,y2+r*.85,(y2+r*.85)/(r*1.7))}cg.setAttribute('aT',new T.Float32BufferAttribute(at,3));
   /* 縁の柵: 本物の屋上庭園・展望台と同じく、地面のきわに高さ1.2mのガラスの柵と金属の笠木、約2mごとの支柱 */
   {const ey=hgt(r*.985,0);const gl=new T.Mesh(new T.CylinderGeometry(r*.985,r*.985,1.2,96,1,true),IGL||(IGL=new T.MeshStandardMaterial({color:C('#cfefff'),roughness:.05,metalness:.3,transparent:true,opacity:.25,depthWrite:false,side:T.DoubleSide})));gl.position.y=ey+.6;e.add(gl);
-   const hr=new T.Mesh(new T.TorusGeometry(r*.985,.07,4,96),M.steel);hr.rotation.x=PI/2;hr.position.y=ey+1.22;e.add(hr);
-   const NP=Math.round(PI*2*r/2),po=new T.InstancedMesh(new T.BoxGeometry(.06,1.2,.06),M.steel,NP),o3=new T.Object3D();for(let k=0;k<NP;k++){const a=k/NP*PI*2;o3.position.set(Math.cos(a)*r*.985,ey+.6,Math.sin(a)*r*.985);o3.rotation.y=-a;o3.updateMatrix();po.setMatrixAt(k,o3.matrix)}e.add(po)}
+   /* v162: 柵の笠木と支柱は同じ材料なので1つの形にまとめて1回で描く(島ごとに2回→1回、見た目は同じ) */
+   const RG=[new T.TorusGeometry(r*.985,.07,4,96).rotateX(PI/2).translate(0,ey+1.22,0).toNonIndexed()],NP=Math.round(PI*2*r/2),bx0=new T.BoxGeometry(.06,1.2,.06).toNonIndexed();
+   for(let k=0;k<NP;k++){const a=k/NP*PI*2;RG.push(bx0.clone().rotateY(-a).translate(Math.cos(a)*r*.985,ey+.6,Math.sin(a)*r*.985))}
+   RG.forEach(x=>x.deleteAttribute('uv'));e.add(new T.Mesh(mergeGeometries(RG),M.steel))}
   const rim=new T.Mesh(new T.TorusGeometry(r+.6,.9,6,96),flowMat(0x9fe8ff,.2,50.));rim.rotation.x=PI/2;rim.position.y=-3;e.add(rim);
   const beam=new T.Mesh(new T.ConeGeometry(r*.5,y*.9,32,1,true),glow(0x9fe8ff,.06));beam.position.y=-5-r*1.7-y*.45+r*.85;e.add(beam);NIGHT.push([beam,.06*.75]);
   /* v128: 小さな塔3棟を1つにまとめて描く(軽くする) */
