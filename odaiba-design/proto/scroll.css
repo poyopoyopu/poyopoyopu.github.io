@@ -1,0 +1,72 @@
+/* D 一言→スクロールで夕焼けから夜景へ（2026年のトレンド：結論が先・文字は少なく・スクロールで場面が変わる・控えめに動く文字）
+   開いた瞬間は画面いっぱいに「今日の一言」だけ。下へ進むほど空が夕焼けから夜景へ変わる。
+   重さ対策：動かすのは opacity と transform だけ。背景の切り替えは2枚の重ね合わせの濃さを変えるだけ。 */
+html.pt-scroll{--p:0;--lv:#ff4d4d;--ink:#fff;--sub:rgba(236,232,255,.78);--mute:rgba(220,214,245,.56);--tile:rgba(14,12,36,.52);--line:rgba(255,255,255,.16);--acc:#ffc98a}
+html.pt-scroll body{background:#120c30!important;color:var(--ink);font-feature-settings:"palt"}
+/* 空：夕焼け（下）と夜景（上に重ねて濃さ=スクロール量） */
+html.pt-scroll body::before,html.pt-scroll body::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none}
+html.pt-scroll body::before{background:
+   radial-gradient(120% 55% at 50% 100%,rgba(255,214,130,.95),rgba(255,130,80,.7) 24%,rgba(226,74,128,.35) 50%,transparent 72%),
+   linear-gradient(180deg,#1d1350 0%,#3d1d66 30%,#8d327d 58%,#e65e78 80%,#ffa060 100%)}
+html.pt-scroll body::after{opacity:var(--p);will-change:opacity;background:
+   radial-gradient(90% 38% at 22% 100%,rgba(255,170,70,.22),transparent 70%),
+   radial-gradient(80% 34% at 86% 100%,rgba(90,140,255,.26),transparent 70%),
+   radial-gradient(1px 1px at 14% 16%,#fff,transparent),radial-gradient(1px 1px at 72% 10%,rgba(255,255,255,.8),transparent),
+   radial-gradient(1px 1px at 46% 26%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 88% 34%,rgba(255,255,255,.5),transparent),
+   linear-gradient(180deg,#03040b 0%,#081030 60%,#111c48 100%)}
+/* 街並み：影は常に、窓明かりは夜に近づくほど灯る */
+#pt-city,#pt-lights{position:fixed;left:0;right:0;bottom:0;height:130px;z-index:-2;pointer-events:none;background-repeat:no-repeat;background-position:bottom;background-size:100% 100%}
+#pt-city{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cpath fill='%23090615' d='M0 130V96h16V78h12v18h8V64h18v32h6V86h14V70l9-7 9 7v26h11V58h20v38h8V82h22v14h11V68h7V46h7v22h9v28h15V78h14v18h24V62h22v34h11V86h16V74h11v22h13V56h18v40h9V80h11v16h10v34z'/%3E%3Cpath fill='none' stroke='%23090615' stroke-width='2' d='M150 100 Q200 66 250 100 M150 100 Q200 80 250 100'/%3E%3C/svg%3E");opacity:.85}
+#pt-lights{opacity:var(--p);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cg fill='%23ffc46b'%3E%3Crect x='42' y='72' width='3' height='3'/%3E%3Crect x='48' y='84' width='3' height='3'/%3E%3Crect x='120' y='66' width='3' height='3'/%3E%3Crect x='128' y='80' width='3' height='3'/%3E%3Crect x='210' y='52' width='2' height='3'/%3E%3Crect x='300' y='70' width='3' height='3'/%3E%3Crect x='350' y='64' width='3' height='3'/%3E%3Crect x='356' y='78' width='3' height='3'/%3E%3C/g%3E%3Cg fill='%236fe3ff'%3E%3Crect x='90' y='80' width='3' height='3'/%3E%3Crect x='250' y='72' width='3' height='3'/%3E%3Crect x='372' y='86' width='3' height='3'/%3E%3C/g%3E%3Cpath fill='none' stroke='%23fff1c9' stroke-width='1' stroke-dasharray='2 4' d='M150 100 Q200 66 250 100'/%3E%3C/svg%3E")}
+/* ① 開いた瞬間：画面いっぱいの一言 */
+#pt-hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:72px 26px 96px;position:relative}
+#pt-hero .h-brand{font-family:Outfit,sans-serif;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#ffd9b0;font-weight:500}
+#pt-hero .h-date{font-size:15px;font-weight:700;color:#fff;margin-top:6px;opacity:.92}
+#pt-hero .h-q{font-size:15px;color:var(--sub);margin-top:28px;font-weight:600}
+#pt-hero .h-word{font-size:clamp(64px,22vw,112px);font-weight:900;line-height:1;letter-spacing:.02em;margin-top:6px;color:#fff;
+  text-shadow:0 0 36px color-mix(in srgb,var(--lv) 75%,transparent),0 2px 0 rgba(0,0,0,.12)}
+#pt-hero .h-peak{font-size:17px;font-weight:700;line-height:1.55;margin-top:16px;color:#fff;max-width:22em}
+#pt-hero .h-peak:empty{display:none}
+#pt-hero .h-sub{font-size:13px;line-height:1.7;margin-top:10px;color:var(--sub);max-width:26em}
+#pt-hero .h-sub:empty{display:none}
+#pt-hero .h-more{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:12px;color:var(--sub);letter-spacing:.12em}
+#pt-hero .h-more span{display:block;font-size:18px;margin-top:2px;animation:ptBob 2.2s ease-in-out infinite}
+/* 控えめに動く文字：開いたとき1回だけ下からふわっと */
+#pt-hero .rise{opacity:0;transform:translateY(14px);animation:ptRise .7s cubic-bezier(.2,.7,.2,1) forwards}
+#pt-hero .d1{animation-delay:.05s}#pt-hero .d2{animation-delay:.15s}#pt-hero .d3{animation-delay:.28s}#pt-hero .d4{animation-delay:.4s}
+@keyframes ptRise{to{opacity:1;transform:none}}
+@keyframes ptBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* ② ヘッダーはヒーローの後ろから出てくる（すりガラス） */
+html.pt-scroll #header{background:rgba(16,12,40,.55)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+html.pt-scroll .brand-label{color:var(--acc)!important;font-family:Outfit,sans-serif;letter-spacing:.3em;text-transform:uppercase;font-size:9px}
+html.pt-scroll .theme-btn.nav-lnk{background:rgba(255,255,255,.1)!important;border:1px solid var(--line)!important;color:#fff!important;border-radius:12px}
+html.pt-scroll .date-nav{background:transparent!important;border:1px solid var(--line);border-radius:16px}
+html.pt-scroll .nav-btn{background:rgba(255,255,255,.1)!important;border:1px solid var(--line)!important;color:#fff!important;border-radius:12px;font-weight:300}
+html.pt-scroll .date-today{background:var(--acc)!important;color:#2a1240!important;border:0!important;font-weight:800}
+html.pt-scroll #stamp,html.pt-scroll #main-screen>div[style*="text-align:center"]{color:var(--mute)!important}
+/* ヒーローで言ったことは下で繰り返さない：全体予測カードは控えめに */
+html.pt-scroll .overall-card{background:var(--tile)!important;border:1px solid var(--line)!important;border-radius:20px!important}
+html.pt-scroll #overall-badge{box-shadow:none}
+/* カード共通（夕焼けでも夜景でも読める濃いガラス） */
+html.pt-scroll #weather-box,html.pt-scroll #hourly-box,html.pt-scroll #split-box,html.pt-scroll #road-box,html.pt-scroll #why-box,
+html.pt-scroll .venue-card,html.pt-scroll .quiet-venues,html.pt-scroll #area-info .ai-det,html.pt-scroll #act-box{
+  background:var(--tile)!important;border:1px solid var(--line)!important;border-radius:20px!important}
+html.pt-scroll .venue-card{border-left:0!important}
+html.pt-scroll .weather-sub,html.pt-scroll .weather-minmax,html.pt-scroll .ha,html.pt-scroll #hourly-note,html.pt-scroll #split-note,
+html.pt-scroll .split-sub,html.pt-scroll #road-sub,html.pt-scroll .why-t,html.pt-scroll #area-note,html.pt-scroll #area-info .ai-body{color:var(--sub)!important}
+html.pt-scroll #hourly-title,html.pt-scroll #split-title,html.pt-scroll #road-title,html.pt-scroll .split-label,html.pt-scroll #why-title,html.pt-scroll #venues-head{color:#fff!important}
+html.pt-scroll .event-time,html.pt-scroll .venue-sub,html.pt-scroll .up-d,html.pt-scroll #jump-venues,html.pt-scroll a[href="/parking"],html.pt-scroll a[href="/illumination"],
+html.pt-scroll #area-info .ai-body a,html.pt-scroll .hist-line{color:var(--acc)!important}
+html.pt-scroll .area-tab{background:rgba(255,255,255,.1)!important;border-color:var(--line)!important;color:#fff!important;border-radius:999px}
+html.pt-scroll .area-tab.on{background:#fff!important;color:#2a1450!important;border-color:#fff!important}
+html.pt-scroll #parking-cta-box{background:linear-gradient(120deg,rgba(255,180,110,.2),rgba(255,110,150,.14))!important;border:1px solid rgba(255,210,170,.4)!important;border-radius:18px!important;box-shadow:none!important}
+html.pt-scroll #travel-box,html.pt-scroll #bus-box,html.pt-scroll #hotel-box{background:var(--tile)!important;border-color:var(--line)!important;border-radius:18px}
+html.pt-scroll .up-row,html.pt-scroll #area-info{border-color:var(--line)!important}
+html.pt-scroll #content{padding-bottom:150px}
+/* ③ 時間帯の混み方：画面に入ると棒が左から順に伸びる（時間が進んでいく見せ方） */
+html.pt-scroll #hourly-bars{height:96px;gap:4px}
+html.pt-scroll .hb-fill{border-radius:5px!important;transform-origin:bottom;transform:scaleY(.04);opacity:.35;transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s}
+html.pt-scroll #hourly-box.pt-in .hb-fill{transform:none;opacity:1}
+html.pt-scroll .hb-now{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+#pt-tag{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;font-size:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#pt-hero .rise{animation:none;opacity:1;transform:none}#pt-hero .h-more span{animation:none}html.pt-scroll .hb-fill{transition:none;transform:none;opacity:1}}
