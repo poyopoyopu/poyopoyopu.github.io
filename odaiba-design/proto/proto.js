@@ -30,36 +30,49 @@
   if(!root.classList.contains("pt-scroll"))return;
   var ms=document.getElementById("main-screen");if(!ms)return;
   var hero=document.createElement("section");hero.id="pt-hero";
-  hero.innerHTML='<div class="h-brand rise d1">お台場混雑予報</div>'
-    +'<div class="h-q rise d1" id="pt-h-q">お台場・有明は</div>'
+  hero.innerHTML='<div class="h-q rise d1" id="pt-h-q">お台場・有明は</div>'
     +'<div class="h-word rise d2" id="pt-h-word"></div>'
     +'<div class="h-peak rise d3" id="pt-h-peak"></div>'
     +'<div class="h-sub rise d3" id="pt-h-sub"></div>'
     +'<div class="h-wx rise d3" id="pt-h-wx"></div>'
     +'<div class="h-chart rise d4" id="pt-h-chart"><div class="h-chart-t">時間ごとの混み方</div></div>'
     +'<a class="h-more" href="#overall-card" style="text-decoration:none">この日の予定を見る<span>↓</span></a>';
-  ms.insertBefore(hero,ms.firstChild);
+  var hdr=document.getElementById("header");
+  ms.insertBefore(hero,hdr?hdr.nextSibling:ms.firstChild); // 上の帯（日付送り・メニュー）の下に一言
+  var tg=document.getElementById("pt-tag");if(tg){tg.classList.add("pt-tag-static");ms.insertBefore(tg,ms.firstChild);}
+  // 景色の絵は文字の後ろに置かず、区切りとして流れの中に置く（夕焼け＝一言の下、夜景＝いちばん下）
+  function scene(cls,src){var d=document.createElement("div");d.className="pt-scene "+cls;d.setAttribute("aria-hidden","true");
+    d.innerHTML='<img src="'+src+'" alt="" width="900" height="540" loading="lazy" decoding="async">';return d;}
+  hero.appendChild(scene("pt-dusk","proto/bg-sunset.webp"));
+  document.body.appendChild(scene("pt-night","proto/bg-night.webp"));
   var chart=hero.querySelector("#pt-h-chart");
   ["area-tabs","area-note","hourly-box"].forEach(function(id){var e=document.getElementById(id);if(e)chart.appendChild(e);});
   var tip=document.createElement("div");tip.id="pt-tip";tip.setAttribute("aria-live","polite");
   var hbx=document.getElementById("hourly-bars");if(hbx){hbx.parentNode.insertBefore(tip,hbx);
     hbx.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".hb");if(b)tip.textContent=b.getAttribute("title")||"";});}
-  ["pt-city","pt-lights"].forEach(function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);});
   function fit(){var w=document.getElementById("pt-h-word");if(!w||!w.textContent)return;
     w.style.fontSize="100px";var need=w.scrollWidth,room=w.parentNode.clientWidth-44;
     w.style.fontSize=Math.max(36,Math.min(96,Math.floor(100*room/Math.max(need,1)*0.97)))+"px";}
   addEventListener("resize",fit);
   function txt(id){var e=document.getElementById(id);return e?e.textContent.trim():"";}
   function fill(){ // 一言はページ自身が出した文言をそのまま写す（新しい数字は作らない）
-    var dl=txt("date-label");document.getElementById("pt-h-q").textContent=(dl?dl+"の":"")+"お台場・有明は";
+    var td=document.getElementById("date-today");var isT=td&&td.style.display!=="none";
+    document.getElementById("pt-h-q").textContent=(isT?"今日":"この日")+"のお台場・有明は";
     document.getElementById("pt-h-word").textContent=txt("overall-badge");fit();
     if(tip)tip.textContent="";
     document.getElementById("pt-h-peak").textContent=txt("hourly-peak");
     document.getElementById("pt-h-sub").textContent=txt("overall-action");
     var t=txt("w-temp");document.getElementById("pt-h-wx").textContent=(t&&t.indexOf("--")<0)?[txt("w-emoji"),t,txt("w-desc"),txt("w-minmax")].join("  "):"";
   }
-  ["overall-badge","hourly-peak","date-label","overall-action","w-temp","w-desc"].forEach(function(id){var e=document.getElementById(id);
-    if(e)new MutationObserver(fill).observe(e,{childList:true,subtree:true,characterData:true});});
+  ["overall-badge","hourly-peak","date-label","date-today","overall-action","w-temp","w-desc"].forEach(function(id){var e=document.getElementById(id);
+    if(e)new MutationObserver(fill).observe(e,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["style"]});});
+  // 時間帯の説明文の言い回しを直す（今のサイトの文言「〜重なるで人が集中」をそのまま出さない）
+  var hn=document.getElementById("hourly-note");
+  function fixNote(){if(!hn)return;var t=hn.textContent,u=t.replace(/来場・退場が重なるで人が集中する/g,"来場と退場が重なって人が集中する")
+      .replace(/開場前の集中で人が集中する/g,"開場前に人が集中する").replace(/終演後の集中で人が集中する/g,"終演後に人が集中する")
+      .replace(/終演後は駅・駐車場が集中します/g,"終演後は駅と駐車場が混み合います");
+    if(u!==t)hn.textContent=u;}
+  if(hn){new MutationObserver(fixNote).observe(hn,{childList:true,subtree:true,characterData:true});fixNote();}
   fill();
   // 本文に見出しを差し込み、章立てにする（中身はそのまま）
   function sec(beforeId,t,d){var b=document.getElementById(beforeId);if(!b||!b.parentNode)return;
@@ -85,4 +98,63 @@
     new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){stagger();hb.classList.add("pt-in");}});},{threshold:.35}).observe(hb);
     var bars=document.getElementById("hourly-bars");if(bars)new MutationObserver(function(){stagger();}).observe(bars,{childList:true});
   }else if(hb){hb.classList.add("pt-in");}
+})();
+
+/* D案：短くまとめる（12/21・2回目の通し直し）
+   会場は混む順に上位3つだけ見せて残りは「ほかの会場も見る」、長い読み物は畳む。中身とリンクは消さない。
+   薄い文字はAA（4.5:1）に届くまで明るくする。 */
+(function(){
+  var root=document.documentElement;
+  if(!root.classList.contains("pt-scroll"))return;
+  var RANK={"非常に混雑":4,"混雑":3,"やや混雑":2,"普通":1,"空き":0};
+  function fold(nodes,title,cls){if(!nodes.length||!nodes[0].parentNode)return null;
+    var d=document.createElement("details");d.className="pt-fold"+(cls?" "+cls:"");
+    var sm=document.createElement("summary");sm.textContent=title;d.appendChild(sm);
+    nodes[0].parentNode.insertBefore(d,nodes[0]);nodes.forEach(function(n){d.appendChild(n);});return d;}
+  // 会場：混む順に並べて上位3つ
+  var list=document.getElementById("venues-list"),btn=null,open=false,busy=false;
+  function rank(card){var r=card.querySelector(".venue-row .venue-right .badge");return r&&RANK[r.textContent.trim()]!=null?RANK[r.textContent.trim()]:-1;}
+  function arrange(){if(!list||busy)return;busy=true;
+    var cards=[].filter.call(list.children,function(c){return c.classList.contains("venue-card");});
+    cards.map(function(c,i){return {c:c,r:rank(c),i:i};}).sort(function(a,b){return b.r-a.r||a.i-b.i;})
+      .forEach(function(o,k){o.c.style.order=k;o.c.classList.toggle("pt-hide",!open&&k>=3);});
+    [].forEach.call(list.children,function(c){if(!c.classList.contains("venue-card")){c.style.order=900;c.classList.toggle("pt-hide",!open);}});
+    var rest=Math.max(0,cards.length-3);
+    if(!btn){btn=document.createElement("button");btn.type="button";btn.id="pt-more-venues";
+      btn.addEventListener("click",function(){open=!open;arrange();});list.parentNode.insertBefore(btn,list.nextSibling);}
+    btn.style.display=rest?"":"none";btn.textContent=open?"閉じる ▴":"ほかの会場も見る（"+rest+"）▾";
+    setTimeout(function(){busy=false;},0);}
+  if(list){new MutationObserver(function(){setTimeout(arrange,0);}).observe(list,{childList:true});arrange();}
+  // 根拠は畳む
+  var why=document.getElementById("why-box");if(why)fold([why],"この予測の根拠");
+  var sp=document.getElementById("split-box");if(sp)fold([sp],"駅・歩道と会場周辺の内訳");
+  // 読み物：展示の案内はそれぞれ、今後2週間はまとめて、情報源も畳む
+  var ai=document.getElementById("area-info");
+  if(ai){
+    [].slice.call(ai.querySelectorAll(":scope > .ai-body:not(#upcoming-list)")).forEach(function(b){var h=b.querySelector("h2");fold([b],h?h.textContent:"案内");});
+    var kids=[].slice.call(ai.children),h2=kids.filter(function(k){return k.tagName==="H2"&&/今後2週間/.test(k.textContent);})[0];
+    if(h2){var grp=[],i=kids.indexOf(h2)+1;
+      for(;i<kids.length;i++){var k=kids[i];if(k.tagName==="DETAILS"||k.classList.contains("ai-src"))break;grp.push(k);}
+      var mb=document.getElementById("up-more");if(mb)grp.push(mb);
+      var d=fold(grp,h2.textContent);h2.style.display="none";}
+    var src=ai.querySelector(":scope > .ai-src");if(src)fold([src],"このページの情報源");
+  }
+  // 足もと：調査した情報源の一覧を畳む
+  var ft=document.getElementById("footer");
+  if(ft){var ns=[],n=ft.firstChild;while(n&&!(n.nodeType===3&&/OdaibaCrowdForecast/.test(n.textContent))){ns.push(n);n=n.nextSibling;}
+    if(ns.length)fold(ns,"調査した情報源");}
+  // 薄い文字をAAまで明るくする（背景は濃い紺〜紫。文字色だけを見て判定）
+  function lum(r,g,b){return [r,g,b].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}).reduce(function(a,v,i){return a+v*[.2126,.7152,.0722][i];},0);}
+  var BG=lum(28,18,52);
+  function fixContrast(){var all=document.querySelectorAll("#main-screen *, body > div");
+    for(var i=0;i<all.length;i++){var e=all[i];if(!e.firstChild||e.closest("#pt-tag"))continue;
+      var hasText=false;for(var c=e.firstChild;c;c=c.nextSibling){if(c.nodeType===3&&c.textContent.trim()){hasText=true;break;}}
+      if(!hasText)continue;var cs=getComputedStyle(e);var m=cs.color.match(/[\d.]+/g);if(!m)continue;
+      var a=m[3]!=null?+m[3]:1,op=+cs.opacity;var r=+m[0],g=+m[1],b=+m[2];
+      var k=a*op;r=r*k+28*(1-k);g=g*k+18*(1-k);b=b*k+52*(1-k);
+      var L=lum(r,g,b),cr=(Math.max(L,BG)+.05)/(Math.min(L,BG)+.05);
+      if(cr<4.5){e.style.setProperty("color","#c4bddc","important");if(op<1)e.style.setProperty("opacity","1","important");}}}
+  var t=null;function later(){clearTimeout(t);t=setTimeout(fixContrast,250);}
+  new MutationObserver(later).observe(document.getElementById("main-screen")||document.body,{childList:true,subtree:true});
+  later();
 })();

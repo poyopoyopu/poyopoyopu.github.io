@@ -13,12 +13,8 @@ html.pt-scroll body::before{background:
 html.pt-scroll body::after{opacity:var(--p);will-change:opacity;background:
    radial-gradient(90% 38% at 22% 100%,rgba(255,170,70,.2),transparent 70%),
    radial-gradient(80% 34% at 86% 100%,rgba(90,140,255,.24),transparent 70%),
-   radial-gradient(1px 1px at 14% 16%,#fff,transparent),radial-gradient(1px 1px at 72% 10%,rgba(255,255,255,.8),transparent),
-   radial-gradient(1px 1px at 46% 26%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 88% 34%,rgba(255,255,255,.5),transparent),
    linear-gradient(180deg,#03040b 0%,#070c26 60%,#0e1840 100%)}
 #pt-city,#pt-lights{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-2;pointer-events:none;background-repeat:no-repeat;background-position:bottom;background-size:100% 100%}
-#pt-city{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cpath fill='%23090615' d='M0 130V96h16V78h12v18h8V64h18v32h6V86h14V70l9-7 9 7v26h11V58h20v38h8V82h22v14h11V68h7V46h7v22h9v28h15V78h14v18h24V62h22v34h11V86h16V74h11v22h13V56h18v40h9V80h11v16h10v34z'/%3E%3Cpath fill='none' stroke='%23090615' stroke-width='2' d='M150 100 Q200 66 250 100 M150 100 Q200 80 250 100'/%3E%3C/svg%3E");opacity:.85}
-#pt-lights{opacity:var(--p);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cg fill='%23ffc46b'%3E%3Crect x='42' y='72' width='3' height='3'/%3E%3Crect x='48' y='84' width='3' height='3'/%3E%3Crect x='120' y='66' width='3' height='3'/%3E%3Crect x='128' y='80' width='3' height='3'/%3E%3Crect x='210' y='52' width='2' height='3'/%3E%3Crect x='300' y='70' width='3' height='3'/%3E%3Crect x='350' y='64' width='3' height='3'/%3E%3Crect x='356' y='78' width='3' height='3'/%3E%3C/g%3E%3Cg fill='%236fe3ff'%3E%3Crect x='90' y='80' width='3' height='3'/%3E%3Crect x='250' y='72' width='3' height='3'/%3E%3Crect x='372' y='86' width='3' height='3'/%3E%3C/g%3E%3Cpath fill='none' stroke='%23fff1c9' stroke-width='1' stroke-dasharray='2 4' d='M150 100 Q200 66 250 100'/%3E%3C/svg%3E")}
 /* ===== ① 開いた瞬間：画面いっぱいの一言 ===== */
 #pt-hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:84px 26px 110px;position:relative;max-width:560px;margin:0 auto}
 #pt-hero .h-brand{font-family:var(--num);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:#ffd9b0;font-weight:500}
@@ -168,7 +164,7 @@ html.pt-scroll #venues-list [data-sid] div[style*="font-size:12px"]{font-size:16
 html.pt-scroll #venues-list [data-sid] div[style*="border-left"]{border-left:0!important;padding-left:0!important}
 html.pt-scroll #venues-list [data-sid] div[style*="padding-left:20px"]{padding-left:0!important}
 html.pt-scroll #footer a[style]{background:transparent!important;border:0!important;padding:4px 10px 4px 0!important;color:var(--sub)!important}
-#pt-city{opacity:calc(.85 - var(--p) * .45)}
+
 /* ===== 見やすさ直し（12/21・スキルで点検） =====
    impeccable / design-critique：1画面目に答え（一言・ピーク・時間ごとの棒）まで入れる。一言は必ず1行。
    accessibility-review：文字は AA（4.5:1）以上。空を暗めにし、文字の下に薄い暗幕を敷く。
@@ -212,11 +208,91 @@ html.pt-scroll .hb-fill{transform:scaleY(.3);opacity:.6;transition-duration:.4s}
    図形の街の影をやめ、レインボーブリッジ・東京タワー・フジテレビの球体・水面の映り込みを描いた絵に。
    夕焼けの絵→夜景の絵へ、スクロールで入れ替わる。空はCSSのまま（絵の空は透明）。各20〜40KB。 */
 #pt-city,#pt-lights{height:min(44vh,360px);background-size:cover;background-position:50% 100%;background-repeat:no-repeat}
-#pt-city{background-image:url("bg-sunset.webp");opacity:calc(1 - var(--p))}
-#pt-lights{background-image:url("bg-night.webp");opacity:calc(var(--p) * .92)}
 /* 絵の上でもグラフが読めるよう、棒のまわりだけ薄い暗幕（dataviz：背景が棒と張り合わない） */
 html.pt-scroll #pt-hero #hourly-box{background:rgba(12,8,32,.62)!important;border-radius:14px!important;padding:10px 10px 12px!important;margin:6px -10px 0!important;backdrop-filter:blur(2px)}
-#pt-city{opacity:calc(.8 - var(--p) * .8)}
-#pt-lights{opacity:calc(var(--p) * .8)}
 /* いちばん下の注意書きが夜景の明かりに重ならないよう、絵の高さぶん下を空ける */
 html.pt-scroll #main-screen~div[style*="border-top"],html.pt-scroll body>div[style*="border-top:1px solid rgba(255,255,255,0.07)"]{padding-bottom:calc(min(44vh,360px) + 24px)!important}
+/* ===== 全体の通し直し（12/21・iPhoneの画面での指摘） =====
+   1 試作の札は流れの中（いちばん上）に置き、何にも重ねない
+   2 上の帯（店名・日付送り・メニュー）はページのいちばん上に1つだけ。一言はその下
+   3 景色の絵は文字の後ろに敷かず、区切りの絵として流れの中に置く（夕焼け＝一言の下、夜景＝いちばん下）
+   4 余白を詰める */
+#pt-city,#pt-lights{display:none!important}
+html.pt-scroll #pt-tag.pt-tag-static{position:static;transform:none;display:block;width:max-content;margin:8px 16px 0;font-size:12px;padding:3px 10px;background:rgba(0,0,0,.45);border-radius:999px}
+html.pt-scroll #header{position:relative!important;top:auto!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid var(--line)!important;padding:10px 18px 12px!important;max-width:560px;margin:0 auto}
+html.pt-scroll .title-row{margin:0 0 10px!important;padding-right:84px}
+html.pt-scroll #bus-icon{font-size:16px!important}
+html.pt-scroll .brand-title,html.pt-scroll h1.brand-title{font-size:16px!important;letter-spacing:.06em}
+html.pt-scroll .theme-btns{gap:8px!important;margin:0 0 12px!important;padding-bottom:2px}
+html.pt-scroll .theme-btn.nav-lnk{background:rgba(255,255,255,.07)!important;border:1px solid var(--line)!important;border-radius:999px!important;color:#fff!important;padding:6px 12px!important;font-size:12px!important}
+html.pt-scroll .date-nav{display:flex;align-items:center;gap:10px}
+html.pt-scroll .nav-btn{width:40px;height:40px;padding:0!important;display:flex;align-items:center;justify-content:center}
+html.pt-scroll .date-center{flex:1;text-align:center}
+html.pt-scroll #today-btn-wrap button{background:transparent!important;border:1px solid var(--line)!important;color:var(--acc)!important}
+html.pt-scroll #translate-fab{top:46px!important}
+html.pt-scroll #main-screen>div[style*="text-align:center"]{text-align:left!important;max-width:560px;margin:14px auto 0!important;padding:0 22px;color:var(--mute)!important;font-size:12px!important;line-height:1.7}
+#pt-hero{padding:18px 22px 0}
+#pt-hero .h-q{margin-top:0}
+#pt-hero .h-more{margin:16px 0 0}
+.pt-scene{position:relative;margin:18px -22px 0;line-height:0;pointer-events:none}
+.pt-scene img{display:block;width:100%;height:auto}
+.pt-scene.pt-night{max-width:560px;margin:0 auto}
+html.pt-scroll #content{padding:4px 22px 24px!important}
+.pt-sec{margin:30px 0 12px;padding-top:16px}
+html.pt-scroll #venues-head,html.pt-scroll #prep-head{margin:30px 0 6px!important;padding-top:16px!important}
+html.pt-scroll #area-info .ai-h2,html.pt-scroll #area-info h2{margin:22px 0 8px!important}
+html.pt-scroll #footer{padding-top:24px!important}
+html.pt-scroll #main-screen~div[style*="border-top"],html.pt-scroll body>div[style*="border-top:1px solid rgba(255,255,255,0.07)"]{padding:16px 22px 20px!important}
+/* 会場名が途中で折れないよう、名前を1行目、リンクと札を2行目に */
+html.pt-scroll #venues-list .venue-row{flex-wrap:wrap!important;row-gap:6px}
+html.pt-scroll #venues-list .venue-row>.venue-left{flex:1 1 100%!important}
+html.pt-scroll #venues-list .venue-row>.venue-right{width:100%;justify-content:flex-start!important;padding-left:24px}
+/* 今後2週間の一覧：日付の下の混雑の札を読める大きさに */
+html.pt-scroll .up-d *{font-size:12px!important}
+/* 夕焼けの絵：空の色を絵の後ろに敷いて、景色として見えるように */
+.pt-scene.pt-dusk{background:linear-gradient(180deg,rgba(74,42,106,0) 0%,rgba(122,50,112,.75) 45%,#c8566a 70%,#e9845f 74%,rgba(30,16,40,0) 100%)}
+.pt-scene.pt-night{background:linear-gradient(180deg,rgba(14,24,64,0) 0%,rgba(14,24,64,.9) 70%,rgba(6,8,20,0) 100%)}
+html.pt-scroll .cap-inline{white-space:nowrap}
+html.pt-scroll #venues-list [data-sid] [style*="font-size:10"],html.pt-scroll #venues-list [data-sid] [style*="font-size:11"],html.pt-scroll #venues-list [data-sid] [style*="font-size:9"]{font-size:12px!important}
+html.pt-scroll #footer a{white-space:nowrap}
+/* ===== 2回目の通し直し（12/21）===== */
+/* 1 メニューは2段に折り返して全部見せる。翻訳ボタンは店名の行の右端に収める */
+html.pt-scroll .theme-btns{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px}
+html.pt-scroll #translate-fab{position:absolute!important;top:42px!important;right:16px!important}
+html.pt-scroll #header{position:relative!important}
+html.pt-scroll #area-tabs{flex-wrap:wrap!important;column-gap:16px!important;row-gap:2px}
+html.pt-scroll #pt-hero #hourly-bars{padding-top:26px}
+/* 3 会場名：アイコンは1行目にそろえ、定員は名前の下の行に */
+html.pt-scroll .venue-left{align-items:flex-start!important}
+html.pt-scroll .venue-icon{margin-top:2px}
+html.pt-scroll .cap-inline{display:block!important;margin:2px 0 0!important;padding:0!important}
+html.pt-scroll #venues-list [data-sid]>div:first-child{align-items:flex-start!important}
+/* 5 畳み */
+#venues-list{display:flex!important;flex-direction:column}
+#venues-list .pt-hide{display:none!important}
+#pt-more-venues{display:block;width:100%;margin:14px 0 0;padding:12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:700 14px/1 inherit;cursor:pointer}
+details.pt-fold{border-bottom:1px solid var(--line);margin:0}
+details.pt-fold>summary{list-style:none;cursor:pointer;padding:14px 0;font-size:16px;font-weight:800;color:#fff;display:flex;justify-content:space-between;align-items:center}
+details.pt-fold>summary::-webkit-details-marker{display:none}
+details.pt-fold>summary::after{content:"▾";color:var(--acc);font-size:14px;margin-left:12px}
+details.pt-fold[open]>summary::after{content:"▴"}
+html.pt-scroll #why-box{margin-top:0!important}
+html.pt-scroll #why-title{display:none!important}
+html.pt-scroll #footer details.pt-fold>summary{font-size:14px;font-weight:700;color:var(--sub)}
+html.pt-scroll #area-info .pt-fold .ai-h2{display:none!important}
+html.pt-scroll #pt-hero #area-tabs{flex-wrap:nowrap!important;column-gap:10px!important;justify-content:space-between}
+html.pt-scroll #pt-hero .area-tab{font-size:13px!important;white-space:nowrap;padding:8px 0 9px!important}
+html.pt-scroll #split-title{display:none!important}
+html.pt-scroll #split-box{margin-top:0!important}
+/* 元からある畳み（主要会場・判定基準）も同じ見た目に */
+html.pt-scroll #area-info .ai-det{border-bottom:1px solid var(--line)!important}
+html.pt-scroll #area-info .ai-det>summary{list-style:none;padding:14px 0!important;font-size:16px!important;font-weight:800;color:#fff!important;border-bottom:0!important;display:flex;justify-content:space-between}
+html.pt-scroll #area-info .ai-det>summary::-webkit-details-marker{display:none}
+html.pt-scroll #area-info .ai-det>summary::after{content:"▾";color:var(--acc);font-size:14px}
+html.pt-scroll #area-info .ai-det[open]>summary::after{content:"▴"}
+html.pt-scroll #area-info .ai-det>summary::before,html.pt-scroll #ariake-note-det>summary::before{content:none!important;display:none!important}
+html.pt-scroll #area-info .ai-det>summary{text-align:left!important;justify-content:space-between!important;padding-left:0!important}
+html.pt-scroll #ariake-note-det>summary{list-style:none;display:flex!important;justify-content:space-between!important;padding:14px 0!important;font-size:16px!important;font-weight:800;color:#fff!important;text-align:left}
+html.pt-scroll #ariake-note-det>summary::-webkit-details-marker{display:none}
+html.pt-scroll #ariake-note-det>summary::after{content:"▾";color:var(--acc);font-size:14px;margin-left:12px}
+html.pt-scroll #ariake-note-det[open]>summary::after{content:"▴"}
