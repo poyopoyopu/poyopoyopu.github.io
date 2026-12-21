@@ -168,9 +168,11 @@
   if(hd){var nav=document.createElement("div");nav.id="e-nav";[".theme-btns",".date-nav","#today-btn-wrap"].forEach(function(q){var e=hd.querySelector(q);if(e)nav.appendChild(e);});hd.parentNode.insertBefore(nav,hd.nextSibling);}
   // 文節で折る：ことばの切れ目ごとに折れない塊にする（助詞・かな・記号は前の語につなぐ）
   var SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter("ja",{granularity:"word"}):null;
-  function phr(t){if(!SEG)return null;var out=[];[].forEach.call(SEG.segment(t),function(x){var s=x.segment;
-      if(out.length&&(/^[\u3041-\u309f\u30fc、。・，．,.!！?？）)」』〜～ー:：%％]+$/.test(s)||/[（(「『]$/.test(out[out.length-1])||/^[0-9０-９]+$/.test(s)&&/[0-9０-９:：]$/.test(out[out.length-1])))out[out.length-1]+=s;else out.push(s);});return out;}
-  function wrapPh(el){if(!el||!SEG)return;var tn=[].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim();});
+  var RX=/[\u30a0-\u30fa\u30fc-\u30ff\uff66-\uff9f]+|[\u3400-\u9fff\u3005\u3006]+[\u3041-\u309f]*|[\u3041-\u309f]+|[A-Za-z0-9\uff10-\uff19\uff21-\uff5a]+|\s+|[^]/g;
+  function segs(t){if(SEG)return [].map.call(SEG.segment(t),function(x){return x.segment;});return t.match(RX)||[];}
+  function phr(t){var out=[];segs(t).forEach(function(s){
+      if(out.length&&(/^[\u3041-\u309f\u30fc、。・，．,.!！?？）)」』〜～ー:：%％]+$|^頃$/.test(s)||/[（(「『]$/.test(out[out.length-1])||/^[0-9０-９]+$/.test(s)&&/[0-9０-９:：]$/.test(out[out.length-1])))out[out.length-1]+=s;else out.push(s);});return out;}
+  function wrapPh(el){if(!el)return;var tn=[].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim();});
     tn.forEach(function(n){var ps=phr(n.nodeValue);if(!ps||ps.length<2)return;var f=document.createDocumentFragment();ps.forEach(function(s){if(/^\s+$/.test(s)){f.appendChild(document.createTextNode(s));return;}var sp=document.createElement("span");sp.className="e-ph";sp.textContent=s;f.appendChild(sp);});n.parentNode.replaceChild(f,n);});}
   function phAll(){["e-peak","e-sub","hourly-note","area-note","road-sub","road-title"].forEach(function(id){wrapPh(document.getElementById(id));});
     [].forEach.call(document.querySelectorAll("html.pt-e .overall-comment,html.pt-e .venue-name,html.pt-e .venue-sub,html.pt-e .vm-name"),wrapPh);}
