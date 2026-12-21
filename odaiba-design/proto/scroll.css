@@ -284,3 +284,9 @@ html.pt-scroll #pt-hero #area-tabs{flex-wrap:nowrap!important;column-gap:10px!im
 html.pt-scroll #pt-hero .area-tab{font-size:13px!important;white-space:nowrap;padding:8px 0 9px!important}
 html.pt-scroll #split-title{display:none!important}
 html.pt-scroll #split-box{margin-top:0!important}
+/* 元からある畳み（主要会場・判定基準）も同じ見た目に */
+html.pt-scroll #area-info .ai-det{border-bottom:1px solid var(--line)!important}
+html.pt-scroll #area-info .ai-det>summary{list-style:none;padding:14px 0!important;font-size:16px!important;font-weight:800;color:#fff!important;border-bottom:0!important;display:flex;justify-content:space-between}
+html.pt-scroll #area-info .ai-det>summary::-webkit-details-marker{display:none}
+html.pt-scroll #area-info .ai-det>summary::after{content:"▾";color:var(--acc);font-size:14px}
+html.pt-scroll #area-info .ai-det[open]>summary::after{content:"▴"}

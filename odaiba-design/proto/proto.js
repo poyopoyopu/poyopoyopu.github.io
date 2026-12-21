@@ -131,7 +131,7 @@
   // 読み物：展示の案内はそれぞれ、今後2週間はまとめて、情報源も畳む
   var ai=document.getElementById("area-info");
   if(ai){
-    [].slice.call(ai.querySelectorAll(":scope > .ai-body")).forEach(function(b){var h=b.querySelector("h2");fold([b],h?h.textContent:"案内");});
+    [].slice.call(ai.querySelectorAll(":scope > .ai-body:not(#upcoming-list)")).forEach(function(b){var h=b.querySelector("h2");fold([b],h?h.textContent:"案内");});
     var kids=[].slice.call(ai.children),h2=kids.filter(function(k){return k.tagName==="H2"&&/今後2週間/.test(k.textContent);})[0];
     if(h2){var grp=[],i=kids.indexOf(h2)+1;
       for(;i<kids.length;i++){var k=kids[i];if(k.tagName==="DETAILS"||k.classList.contains("ai-src"))break;grp.push(k);}
