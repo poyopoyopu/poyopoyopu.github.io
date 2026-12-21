@@ -1,23 +1,23 @@
 {
- "updated_at": "2026-12-21T17:27:35+09:00",
- "updated_label": "12/21 17:27",
- "date": "2026-12-21",
- "date_label": "12/21（月）",
+ "updated_at": "2026-12-22T06:27:08+09:00",
+ "updated_label": "12/22 06:27",
+ "date": "2026-12-22",
+ "date_label": "12/22（火）",
  "shift": {
   "today": {
    "kind": "work",
    "start": "14:00",
-   "no": "3"
+   "no": "4"
   },
   "tomorrow": {
    "kind": "work",
-   "start": "14:00",
-   "no": "4"
+   "start": "14:30",
+   "no": "8"
   },
   "next_off": {
    "date": "2026-12-26",
    "label": "12/26（土）",
-   "in_days": 5
+   "in_days": 4
   }
  },
  "route": {
@@ -31,14 +31,12 @@
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": [
-     "DAZN AWARDS 2026 presented by 三井住友銀行（招待制）"
-    ]
+    "events": []
    },
    {
     "short": "Zepp",
     "events": [
-     "PSYCHIC FEVER OFFICIAL FAN CLUB presents Special Live 2026 ～Christmas ForEVER～"
+     "有安杏果 LIVE 2026「雫ノ音」"
     ]
    },
    {
@@ -48,17 +46,17 @@
   ]
  },
  "weather": {
-  "text": "くもり夜晴れ",
-  "tmax": 4,
+  "text": "晴れ",
+  "tmax": 10,
   "tmin": 2,
-  "pop": 10,
-  "advice": "防寒しっかり（手袋・マフラー）"
+  "pop": 0,
+  "advice": "厚手のコート（朝晩は冷える）"
  },
  "plans": [],
  "look": "coat",
  "tomorrow": {
-  "date": "2026-12-22",
-  "date_label": "12/22（火）",
+  "date": "2026-12-23",
+  "date_label": "12/23（水）",
   "route": {
    "kind": "run",
    "code": "?",
@@ -75,7 +73,7 @@
     {
      "short": "Zepp",
      "events": [
-      "有安杏果 LIVE 2026「雫ノ音」"
+      "MONAKI「クリスマスやで☆しらんけど」"
      ]
     },
     {
@@ -85,22 +83,16 @@
    ]
   },
   "weather": {
-   "text": "晴れ",
-   "tmax": 10,
-   "tmin": 1,
-   "pop": 0,
-   "advice": "厚手のコート（朝晩は冷える）"
+   "text": "晴れ昼前から時々くもり",
+   "tmax": 12,
+   "tmin": 4,
+   "pop": 10,
+   "advice": "上着必須（ジャケット・コート）（朝晩は冷える）"
   },
   "plans": [],
   "look": "coat"
  },
- "event": {
-  "type": "postcard",
-  "image": "postcard_shionomisaki",
-  "title": "潮岬灯台（和歌山）",
-  "body": "本州のいちばん南まで来ちゃった。おっちゃんが来る時の下見はバッチリ。灯台は9時から登れるよ",
-  "short": "本州のいちばん南から。下見バッチリ"
- },
+ "event": null,
  "room": {
   "away": true,
   "status": "お出かけ中（潮岬灯台）",
