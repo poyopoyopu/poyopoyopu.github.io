@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ドリル読み上げ試作 chibi-tts</title>
+<title>ドリル読み上げ・声で答える試作 chibi</title>
 <style>
   :root{
     --bg:#f4f1ea; --ink:#1d1a16; --muted:#6f675c; --line:#ddd4c4;
@@ -42,6 +42,13 @@
   #status .err{color:#ffb59f;font-weight:700}
   .note{color:var(--muted);font-size:12px;line-height:1.7;margin:18px 2px 0}
   .note a{color:var(--accent)}
+  .words{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .words button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:700;color:var(--muted);cursor:pointer}
+  .words button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+  .mic{background:var(--ok)}
+  .tally{font-size:13px;color:var(--muted);line-height:1.8;margin:12px 2px 0;white-space:pre-wrap}
+  .reset{appearance:none;border:0;background:none;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;padding:6px 0}
+
 </style>
 </head>
 <body>
@@ -81,6 +88,23 @@
     <p class="tag">自由入力</p>
     <textarea id="freeText" placeholder="読ませたい文章を入れてください">今日はいい天気ですね。明日のお台場は、昼過ぎから混みそうです。</textarea>
     <button class="play" type="button" id="freePlay"><span class="tri"></span>入力した文章を読む<span class="sub"></span></button>
+  </section>
+
+
+  <section class="card">
+    <p class="tag">声で答える試作 chibi-asr（本番未搭載）</p>
+    <p class="text" style="font-size:15px">答えの言葉を選んで、マイクボタンを押してその言葉を言ってください。初回だけ認識モデル約30MBをダウンロードします。音声はどこにも送られません。</p>
+    <div class="words" id="wordSeg">
+      <button type="button" data-word="イチ" aria-pressed="true">イチ</button>
+      <button type="button" data-word="ニ" aria-pressed="false">ニ</button>
+      <button type="button" data-word="サン" aria-pressed="false">サン</button>
+      <button type="button" data-word="ヨン" aria-pressed="false">ヨン</button>
+      <button type="button" data-word="マル" aria-pressed="false">マル</button>
+      <button type="button" data-word="バツ" aria-pressed="false">バツ</button>
+    </div>
+    <button class="play mic" type="button" id="micBtn"><span class="tri"></span><span id="micLabel">声で答える（初回 約30MB）</span><span class="sub" id="micSub"></span></button>
+    <p class="tally" id="tally"></p>
+    <button class="reset" type="button" id="tallyReset">計測をリセット</button>
   </section>
 
   <div id="status">再生ボタンを押すと、モデル読み込みから計測します。</div>
@@ -167,6 +191,128 @@ for (const card of document.querySelectorAll('.card')) {
 document.getElementById('freePlay').addEventListener('click', (e) => {
   const text = document.getElementById('freeText').value.trim();
   if (text) speak(text, e.currentTarget);
+});
+
+// ---- chibi-asr 声で答える試作 ----
+const DICT = {
+  'イチ':['イチ','いち','1','一'],
+  'ニ':['ニ','に','2','二'],
+  'サン':['サン','さん','3','三'],
+  'ヨン':['ヨン','よん','シ','し','4','四'],
+  'マル':['マル','まる','○','◯','〇'],
+  'バツ':['バツ','ばつ','×','✕','✗'],
+};
+let targetWord = 'イチ';
+let recognizerPromise = null;
+let tally = {};
+try { tally = JSON.parse(localStorage.getItem('chibi-asr-tally') || '{}'); } catch {}
+function renderTally() {
+  const lines = Object.keys(DICT).map(w => {
+    const t = tally[w] || {hit:0,total:0};
+    const rate = t.total ? Math.round(t.hit/t.total*100)+'%' : '-';
+    return `${w}: ${t.hit}/${t.total} (${rate})`;
+  });
+  const all = Object.values(tally).reduce((a,t)=>({hit:a.hit+t.hit,total:a.total+t.total}),{hit:0,total:0});
+  document.getElementById('tally').textContent =
+    '計測（各20回が目安）\n' + lines.join('　') +
+    `\n合計: ${all.hit}/${all.total}` + (all.total ? ` (${Math.round(all.hit/all.total*100)}%)` : '');
+}
+renderTally();
+document.getElementById('tallyReset').addEventListener('click', () => {
+  tally = {}; localStorage.removeItem('chibi-asr-tally'); renderTally();
+});
+seg('wordSeg','word',(v)=>{ targetWord = v; });
+
+async function loadRecognizer() {
+  if (!recognizerPromise) {
+    recognizerPromise = (async () => {
+      const t0 = performance.now();
+      setStatus('認識モデルを読み込み中…（初回は約30MBのダウンロード）');
+      const { load } = await import('https://cdn.jsdelivr.net/npm/chibi-runtime@0.2.0/js/asr.mjs');
+      const rec = await load('chibi-asr');
+      const sec = (performance.now()-t0)/1000;
+      setStatus(`<span class="ok">認識モデル読み込み完了</span> ${sec.toFixed(1)}秒`);
+      document.getElementById('micLabel').textContent = '声で答える';
+      return rec;
+    })();
+    recognizerPromise.catch(()=>{ recognizerPromise = null; });
+  }
+  return recognizerPromise;
+}
+
+function normalize(t){ return String(t||'').replace(/[\s_、。！？!?・]/g,''); }
+function judge(word, kana, sel) {
+  const cands = [normalize(kana), normalize(sel)];
+  return DICT[word].some(v => cands.some(c => c === v || c.startsWith(v)));
+}
+
+async function recordOnce() {
+  const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096,1,1);
+  const chunks = [];
+  let heard = false, silentMs = 0;
+  const started = performance.now();
+  return await new Promise((resolve) => {
+    proc.onaudioprocess = (e) => {
+      const data = e.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(data));
+      let sum = 0; for (let i=0;i<data.length;i++) sum += data[i]*data[i];
+      const rms = Math.sqrt(sum/data.length);
+      const ms = data.length / ctx.sampleRate * 1000;
+      if (rms > 0.02) { heard = true; silentMs = 0; }
+      else if (heard) silentMs += ms;
+      const elapsed = performance.now() - started;
+      if ((heard && silentMs > 800) || elapsed > 5000) {
+        proc.disconnect(); src.disconnect();
+        stream.getTracks().forEach(t=>t.stop());
+        const rate = ctx.sampleRate;
+        ctx.close();
+        resolve({chunks, rate});
+      }
+    };
+    src.connect(proc); proc.connect(ctx.destination);
+  });
+}
+
+function to16kInt16(chunks, rate) {
+  const total = chunks.reduce((a,c)=>a+c.length,0);
+  const buf = new Float32Array(total);
+  let off = 0; for (const c of chunks) { buf.set(c,off); off += c.length; }
+  const ratio = rate / 16000;
+  const out = new Int16Array(Math.floor(total / ratio));
+  for (let i=0;i<out.length;i++) {
+    const v = buf[Math.floor(i*ratio)] || 0;
+    out[i] = Math.max(-32768, Math.min(32767, Math.round(v*32767)));
+  }
+  return out;
+}
+
+document.getElementById('micBtn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  try {
+    const rec = await loadRecognizer();
+    setStatus(`「${targetWord}」と言ってください…（話し終わると自動で判定）`);
+    const {chunks, rate} = await recordOnce();
+    setStatus('認識中…');
+    const t0 = performance.now();
+    const result = JSON.parse(rec.recognize(to16kInt16(chunks, rate)));
+    const sec = ((performance.now()-t0)/1000).toFixed(2);
+    const hit = judge(targetWord, result.kana, result.sel);
+    tally[targetWord] ??= {hit:0,total:0};
+    tally[targetWord].total++; if (hit) tally[targetWord].hit++;
+    localStorage.setItem('chibi-asr-tally', JSON.stringify(tally));
+    renderTally();
+    setStatus(hit
+      ? `<span class="ok">正解</span> 「${targetWord}」／認識: ${result.sel||''}（${result.kana||''}）／${sec}秒`
+      : `<span class="err">不一致</span> 目標「${targetWord}」／認識: ${result.sel||'(空)'}（${result.kana||''}）／${sec}秒`);
+  } catch (err) {
+    console.error(err);
+    setStatus(`<span class="err">失敗</span> ${String(err && err.message || err)}（マイク許可を確認）`);
+  } finally { btn.disabled = false; }
 });
 </script>
 </body>
