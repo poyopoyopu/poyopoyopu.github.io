@@ -13,8 +13,6 @@ html.pt-scroll body::before{background:
 html.pt-scroll body::after{opacity:var(--p);will-change:opacity;background:
    radial-gradient(90% 38% at 22% 100%,rgba(255,170,70,.2),transparent 70%),
    radial-gradient(80% 34% at 86% 100%,rgba(90,140,255,.24),transparent 70%),
-   radial-gradient(1px 1px at 14% 16%,#fff,transparent),radial-gradient(1px 1px at 72% 10%,rgba(255,255,255,.8),transparent),
-   radial-gradient(1px 1px at 46% 26%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 88% 34%,rgba(255,255,255,.5),transparent),
    linear-gradient(180deg,#03040b 0%,#070c26 60%,#0e1840 100%)}
 #pt-city,#pt-lights{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-2;pointer-events:none;background-repeat:no-repeat;background-position:bottom;background-size:100% 100%}
 /* ===== ① 開いた瞬間：画面いっぱいの一言 ===== */
@@ -257,3 +255,28 @@ html.pt-scroll .up-d *{font-size:12px!important}
 html.pt-scroll .cap-inline{white-space:nowrap}
 html.pt-scroll #venues-list [data-sid] [style*="font-size:10"],html.pt-scroll #venues-list [data-sid] [style*="font-size:11"],html.pt-scroll #venues-list [data-sid] [style*="font-size:9"]{font-size:12px!important}
 html.pt-scroll #footer a{white-space:nowrap}
+/* ===== 2回目の通し直し（12/21）===== */
+/* 1 メニューは2段に折り返して全部見せる。翻訳ボタンは店名の行の右端に収める */
+html.pt-scroll .theme-btns{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px}
+html.pt-scroll #translate-fab{position:absolute!important;top:42px!important;right:16px!important}
+html.pt-scroll #header{position:relative!important}
+html.pt-scroll #area-tabs{flex-wrap:wrap!important;column-gap:16px!important;row-gap:2px}
+html.pt-scroll #pt-hero #hourly-bars{padding-top:26px}
+/* 3 会場名：アイコンは1行目にそろえ、定員は名前の下の行に */
+html.pt-scroll .venue-left{align-items:flex-start!important}
+html.pt-scroll .venue-icon{margin-top:2px}
+html.pt-scroll .cap-inline{display:block!important;margin:2px 0 0!important;padding:0!important}
+html.pt-scroll #venues-list [data-sid]>div:first-child{align-items:flex-start!important}
+/* 5 畳み */
+#venues-list{display:flex!important;flex-direction:column}
+#venues-list .pt-hide{display:none!important}
+#pt-more-venues{display:block;width:100%;margin:14px 0 0;padding:12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:700 14px/1 inherit;cursor:pointer}
+details.pt-fold{border-bottom:1px solid var(--line);margin:0}
+details.pt-fold>summary{list-style:none;cursor:pointer;padding:14px 0;font-size:16px;font-weight:800;color:#fff;display:flex;justify-content:space-between;align-items:center}
+details.pt-fold>summary::-webkit-details-marker{display:none}
+details.pt-fold>summary::after{content:"▾";color:var(--acc);font-size:14px;margin-left:12px}
+details.pt-fold[open]>summary::after{content:"▴"}
+html.pt-scroll #why-box{margin-top:0!important}
+html.pt-scroll #why-title{display:none!important}
+html.pt-scroll #footer details.pt-fold>summary{font-size:14px;font-weight:700;color:var(--sub)}
+html.pt-scroll #area-info .pt-fold .ai-h2{display:none!important}

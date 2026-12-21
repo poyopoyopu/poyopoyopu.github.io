@@ -99,3 +99,61 @@
     var bars=document.getElementById("hourly-bars");if(bars)new MutationObserver(function(){stagger();}).observe(bars,{childList:true});
   }else if(hb){hb.classList.add("pt-in");}
 })();
+
+/* D案：短くまとめる（12/21・2回目の通し直し）
+   会場は混む順に上位3つだけ見せて残りは「ほかの会場も見る」、長い読み物は畳む。中身とリンクは消さない。
+   薄い文字はAA（4.5:1）に届くまで明るくする。 */
+(function(){
+  var root=document.documentElement;
+  if(!root.classList.contains("pt-scroll"))return;
+  var RANK={"非常に混雑":4,"混雑":3,"やや混雑":2,"普通":1,"空き":0};
+  function fold(nodes,title,cls){if(!nodes.length||!nodes[0].parentNode)return null;
+    var d=document.createElement("details");d.className="pt-fold"+(cls?" "+cls:"");
+    var sm=document.createElement("summary");sm.textContent=title;d.appendChild(sm);
+    nodes[0].parentNode.insertBefore(d,nodes[0]);nodes.forEach(function(n){d.appendChild(n);});return d;}
+  // 会場：混む順に並べて上位3つ
+  var list=document.getElementById("venues-list"),btn=null,open=false,busy=false;
+  function rank(card){var r=card.querySelector(".venue-row .venue-right .badge");return r&&RANK[r.textContent.trim()]!=null?RANK[r.textContent.trim()]:-1;}
+  function arrange(){if(!list||busy)return;busy=true;
+    var cards=[].filter.call(list.children,function(c){return c.classList.contains("venue-card");});
+    cards.map(function(c,i){return {c:c,r:rank(c),i:i};}).sort(function(a,b){return b.r-a.r||a.i-b.i;})
+      .forEach(function(o,k){o.c.style.order=k;o.c.classList.toggle("pt-hide",!open&&k>=3);});
+    [].forEach.call(list.children,function(c){if(!c.classList.contains("venue-card")){c.style.order=900;c.classList.toggle("pt-hide",!open);}});
+    var rest=Math.max(0,cards.length-3);
+    if(!btn){btn=document.createElement("button");btn.type="button";btn.id="pt-more-venues";
+      btn.addEventListener("click",function(){open=!open;arrange();});list.parentNode.insertBefore(btn,list.nextSibling);}
+    btn.style.display=rest?"":"none";btn.textContent=open?"閉じる ▴":"ほかの会場も見る（"+rest+"）▾";
+    setTimeout(function(){busy=false;},0);}
+  if(list){new MutationObserver(function(){setTimeout(arrange,0);}).observe(list,{childList:true});arrange();}
+  // 根拠は畳む
+  var why=document.getElementById("why-box");if(why)fold([why],"この予測の根拠");
+  // 読み物：展示の案内はそれぞれ、今後2週間はまとめて、情報源も畳む
+  var ai=document.getElementById("area-info");
+  if(ai){
+    [].slice.call(ai.querySelectorAll(":scope > .ai-body")).forEach(function(b){var h=b.querySelector("h2");fold([b],h?h.textContent:"案内");});
+    var kids=[].slice.call(ai.children),h2=kids.filter(function(k){return k.tagName==="H2"&&/今後2週間/.test(k.textContent);})[0];
+    if(h2){var grp=[],i=kids.indexOf(h2)+1;
+      for(;i<kids.length;i++){var k=kids[i];if(k.tagName==="DETAILS"||k.classList.contains("ai-src"))break;grp.push(k);}
+      var mb=document.getElementById("up-more");if(mb)grp.push(mb);
+      var d=fold(grp,h2.textContent);h2.style.display="none";}
+    var src=ai.querySelector(":scope > .ai-src");if(src)fold([src],"このページの情報源");
+  }
+  // 足もと：調査した情報源の一覧を畳む
+  var ft=document.getElementById("footer");
+  if(ft){var ns=[],n=ft.firstChild;while(n&&!(n.nodeType===3&&/OdaibaCrowdForecast/.test(n.textContent))){ns.push(n);n=n.nextSibling;}
+    if(ns.length)fold(ns,"調査した情報源");}
+  // 薄い文字をAAまで明るくする（背景は濃い紺〜紫。文字色だけを見て判定）
+  function lum(r,g,b){return [r,g,b].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}).reduce(function(a,v,i){return a+v*[.2126,.7152,.0722][i];},0);}
+  var BG=lum(28,18,52);
+  function fixContrast(){var all=document.querySelectorAll("#main-screen *, body > div");
+    for(var i=0;i<all.length;i++){var e=all[i];if(!e.firstChild||e.closest("#pt-tag"))continue;
+      var hasText=false;for(var c=e.firstChild;c;c=c.nextSibling){if(c.nodeType===3&&c.textContent.trim()){hasText=true;break;}}
+      if(!hasText)continue;var cs=getComputedStyle(e);var m=cs.color.match(/[\d.]+/g);if(!m)continue;
+      var a=m[3]!=null?+m[3]:1,op=+cs.opacity;var r=+m[0],g=+m[1],b=+m[2];
+      var k=a*op;r=r*k+28*(1-k);g=g*k+18*(1-k);b=b*k+52*(1-k);
+      var L=lum(r,g,b),cr=(Math.max(L,BG)+.05)/(Math.min(L,BG)+.05);
+      if(cr<4.5){e.style.setProperty("color","#c4bddc","important");if(op<1)e.style.setProperty("opacity","1","important");}}}
+  var t=null;function later(){clearTimeout(t);t=setTimeout(fixContrast,250);}
+  new MutationObserver(later).observe(document.getElementById("main-screen")||document.body,{childList:true,subtree:true});
+  later();
+})();
