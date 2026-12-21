@@ -198,3 +198,5 @@ html.pt-e .src-badge{background:#fff!important;border:1px solid var(--sub)!impor
 html.pt-e .up-e b{color:var(--ink)!important}
 html.pt-e .up-d{flex-shrink:0;white-space:nowrap;font-size:12px!important;width:auto!important;min-width:64px}
 html.pt-e .up-d .up-lv{display:block!important;width:max-content;white-space:nowrap;margin-top:4px!important}
+/* 点検2回目の直し（さらに続き）：折りたたみ見出し・広告の説明・フッターも文節で折る */
+.e-phw{flex:1;min-width:0}
