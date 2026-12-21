@@ -185,6 +185,7 @@
     +'<div class="e-sub" id="e-sub"></div><div class="e-wx" id="e-wx"></div>'
     +'<button type="button" class="e-toggle" id="e-tg" aria-expanded="false">時間ごとの混み方<span>▾</span></button><div id="e-hours"><div id="e-rows"></div></div>';
   ct.insertBefore(card,ct.firstChild);
+  if(tg)ct.insertBefore(tg,card);
   var hours=card.querySelector("#e-hours");
   ["area-tabs","area-note"].forEach(function(id){var e=document.getElementById(id);if(e)hours.insertBefore(e,hours.firstChild===null?null:card.querySelector("#e-rows"));});
   var hb=document.getElementById("hourly-box");if(hb)hours.appendChild(hb);
