@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-21T06:26:58+09:00",
- "updated_label": "12/21 06:26",
+ "updated_at": "2026-12-21T17:27:35+09:00",
+ "updated_label": "12/21 17:27",
  "date": "2026-12-21",
  "date_label": "12/21（月）",
  "shift": {
@@ -48,14 +48,14 @@
   ]
  },
  "weather": {
-  "text": "雪か雨昼前からくもり後晴れ",
-  "tmax": 5,
+  "text": "くもり夜晴れ",
+  "tmax": 4,
   "tmin": 2,
-  "pop": 60,
-  "advice": "防寒しっかり（手袋・マフラー）（傘を忘れずに）（風が強い）"
+  "pop": 10,
+  "advice": "防寒しっかり（手袋・マフラー）"
  },
  "plans": [],
- "look": "rain",
+ "look": "coat",
  "tomorrow": {
   "date": "2026-12-22",
   "date_label": "12/22（火）",
@@ -87,7 +87,7 @@
   "weather": {
    "text": "晴れ",
    "tmax": 10,
-   "tmin": 2,
+   "tmin": 1,
    "pop": 0,
    "advice": "厚手のコート（朝晩は冷える）"
   },
