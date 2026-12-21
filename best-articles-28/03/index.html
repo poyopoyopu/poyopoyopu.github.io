@@ -113,4 +113,30 @@ document.getElementById('speeds').onclick=e=>{
   audio.playbackRate=parseFloat(b.dataset.r);
   for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',String(x===b));
 };
+
+// MediaSession: lock-screen / Control Center controls (keeps playing when locked)
+if ('mediaSession' in navigator) {
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: document.querySelector('h1').textContent.trim(),
+      artist: 'ムーちゃん（chibi-tts読み上げ）',
+      album: '最高の記事28選'
+    });
+    const ms = navigator.mediaSession;
+    ms.setActionHandler('play', () => audio.play());
+    ms.setActionHandler('pause', () => audio.pause());
+    ms.setActionHandler('seekbackward', d => { audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 10)); });
+    ms.setActionHandler('seekforward', d => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + (d.seekOffset || 10)); });
+    ms.setActionHandler('seekto', d => { if (d.seekTime != null) audio.currentTime = d.seekTime; });
+    ms.setActionHandler('stop', () => { audio.pause(); audio.currentTime = 0; });
+  } catch (e) {}
+  audio.addEventListener('play', () => { navigator.mediaSession.playbackState = 'playing'; });
+  audio.addEventListener('pause', () => { navigator.mediaSession.playbackState = 'paused'; });
+  audio.addEventListener('timeupdate', () => {
+    try {
+      if (audio.duration && isFinite(audio.duration))
+        navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: audio.playbackRate });
+    } catch (e) {}
+  });
+}
 </script></body></html>
