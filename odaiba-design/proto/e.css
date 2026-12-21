@@ -188,3 +188,9 @@ html.pt-e #e-nav #today-btn-wrap button{background:#fff!important;color:var(--pi
 html.pt-e .e-vmeta .cap-inline{display:inline!important;margin:0!important}
 html.pt-e .venue-name{font-size:15px!important}
 html.pt-e .venue-mini .vm-name{word-break:keep-all}
+/* 点検2回目の直し（続き）：駐車場の見出しを1つの文として流す／根拠の札も灰色の縁取りに */
+html.pt-e #act-det summary{display:block!important}
+html.pt-e #act-head{color:var(--ink)!important;font-size:14px!important}
+html.pt-e #act-chev{float:right;margin:3px 0 0 8px;color:var(--pink)}
+html.pt-e #act-head>span:not(#act-chev){color:var(--pink)!important}
+html.pt-e .src-badge{background:#fff!important;border:1px solid var(--sub)!important;color:var(--sub)!important;font-size:11px!important}

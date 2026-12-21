@@ -168,14 +168,14 @@
   if(hd){var nav=document.createElement("div");nav.id="e-nav";[".theme-btns",".date-nav","#today-btn-wrap"].forEach(function(q){var e=hd.querySelector(q);if(e)nav.appendChild(e);});hd.parentNode.insertBefore(nav,hd.nextSibling);}
   // 文節で折る：ことばの切れ目ごとに折れない塊にする（助詞・かな・記号は前の語につなぐ）
   var SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter("ja",{granularity:"word"}):null;
-  var RX=/[\u30a0-\u30fa\u30fc-\u30ff\uff66-\uff9f]+|[\u3400-\u9fff\u3005\u3006]+[\u3041-\u309f]*|[\u3041-\u309f]+|[A-Za-z0-9\uff10-\uff19\uff21-\uff5a]+|\s+|[^]/g;
-  function segs(t){return t.match(RX)||[];}
+  var RX=/[\u30a0-\u30fa\u30fc-\u30ff\uff66-\uff9f]+|[\u3400-\u9fff\u3005\u3006]+[\u3041-\u309f]*|[\u3041-\u309f]+|[A-Za-z0-9\uff10-\uff19\uff21-\uff5a]+|\s+|[^]/gu;
+  function segs(t){var a=t.match(RX)||[];for(var i=0;i<a.length-1;i++){var m=a[i].match(/^(.*(?:[^\u3041-\u309f]|[にをはがでともへの])|)([おご])$/);if(m&&/^[\u3400-\u9fff]/.test(a[i+1])){a[i+1]=m[2]+a[i+1];a[i]=m[1];}}return a.filter(function(x){return x!=="";});}
   function phr(t){var out=[];segs(t).forEach(function(s){
       if(out.length&&(/^[\u3041-\u309f\u30fc、。・，．,.!！?？）)」』〜～ー:：%％]+$|^頃$/.test(s)||/[（(「『]$/.test(out[out.length-1])||/^[0-9０-９\u3400-\u9fff]/.test(s)&&/[0-9０-９:：〜～]$/.test(out[out.length-1])&&!/[〜～]$/.test(out[out.length-1])))out[out.length-1]+=s;else out.push(s);});return out;}
   function wrapPh(el){if(!el)return;var tn=[].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim();});
-    tn.forEach(function(n){var ps=phr(n.nodeValue);if(!ps||ps.length<2)return;var f=document.createDocumentFragment();ps.forEach(function(s){if(/^\s+$/.test(s)){f.appendChild(document.createTextNode(s));return;}var sp=document.createElement("span");sp.className="e-ph";sp.textContent=s;f.appendChild(sp);});n.parentNode.replaceChild(f,n);});}
+    tn.forEach(function(n){var v=n.nodeValue.replace(/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])\uFE0F?\u200D?|\uFE0F/gu,"");if(v!==n.nodeValue){n.nodeValue=v.replace(/^\s+/,"");}var ps=phr(n.nodeValue);if(!ps||ps.length<2)return;var f=document.createDocumentFragment();ps.forEach(function(s){if(/^\s+$/.test(s)){f.appendChild(document.createTextNode(s));return;}var sp=document.createElement("span");sp.className="e-ph";sp.textContent=s;f.appendChild(sp);});n.parentNode.replaceChild(f,n);});}
   function phAll(){["e-peak","e-sub","hourly-note","area-note","road-sub","road-title"].forEach(function(id){wrapPh(document.getElementById(id));});
-    [].forEach.call(document.querySelectorAll("html.pt-e .overall-comment,html.pt-e .venue-name,html.pt-e .venue-sub,html.pt-e .vm-name"),wrapPh);}
+    [].forEach.call(document.querySelectorAll("html.pt-e .overall-comment,html.pt-e .venue-name,html.pt-e .venue-sub,html.pt-e .vm-name,html.pt-e .event-name,html.pt-e .event-time,html.pt-e #act-head,html.pt-e #act-head>span:not(#act-chev),html.pt-e #act-reason,html.pt-e .act-row>div"),wrapPh);}
   // 細い線のアイコン（ピンク1色・作り起こし）
   var P='<svg viewBox="0 0 32 32" fill="none" stroke="#c9354d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
   var IC={
