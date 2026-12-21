@@ -1,0 +1,202 @@
+/* E案：明るい天気アプリ風（12/21）
+   水色の地・白いカード・濃紺の文字・差し色はピンク1色。数字と一言を大きく細く。カードを押すと中身が開く。
+   色は5つだけ：--bg 水色 / --card 白 / --ink 濃紺 / --sub 灰青 / --pink。文字はすべて4.5:1以上。 */
+html.pt-e{--bg:#dcebf0;--card:#fff;--ink:#1d3a4a;--sub:#4f6873;--pink:#c9354d;--blue:#2f7d93;--bar:#2f6f82;--line:#d6e4ea;
+  --f:'Hiragino Sans','Noto Sans JP',sans-serif;--n:Outfit,'Hiragino Sans',sans-serif}
+html.pt-e body{background:var(--bg)!important;color:var(--ink)!important;font-family:var(--f);-webkit-font-smoothing:antialiased;font-feature-settings:"palt"}
+html.pt-e body *{text-shadow:none!important}
+/* 上の細いバー */
+html.pt-e #header{position:sticky!important;top:0;z-index:20;background:var(--bar)!important;border:0!important;backdrop-filter:none!important;padding:8px 14px 8px!important;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+html.pt-e .title-row{margin:0 0 6px!important;gap:8px!important;padding-right:80px}
+html.pt-e #bus-icon,html.pt-e .brand-label{display:none!important}
+html.pt-e .brand-title,html.pt-e h1.brand-title{font-size:16px!important;font-weight:700!important;color:#fff!important;letter-spacing:.06em;margin:0}
+html.pt-e #translate-fab{position:absolute!important;top:6px!important;right:12px!important;min-height:32px!important;padding:0 10px!important;font-size:12px!important;background:transparent!important;border:1px solid rgba(255,255,255,.7)!important;color:#fff!important}
+html.pt-e .theme-btns{flex-wrap:wrap!important;overflow:visible!important;gap:4px 14px!important;margin:0 0 6px!important}
+html.pt-e .theme-btn.nav-lnk{background:transparent!important;border:0!important;color:#fff!important;padding:4px 0!important;font-size:13px!important;font-weight:600!important}
+html.pt-e .theme-btn.nav-lnk img,html.pt-e .pt-ic-nav{display:none}
+html.pt-e .date-nav{background:transparent!important;border:0!important;padding:0!important;display:flex;align-items:center;gap:8px}
+html.pt-e .nav-btn{background:transparent!important;border:1px solid rgba(255,255,255,.7)!important;color:#fff!important;border-radius:999px!important;width:34px;height:34px;padding:0!important;font-size:18px!important;min-width:0!important}
+html.pt-e .date-center{flex:1;text-align:center}
+html.pt-e .date-label{color:#fff!important;font-size:15px!important}
+html.pt-e .date-today{background:#fff!important;color:var(--bar)!important;border:0!important;font-weight:700}
+html.pt-e #stamp{color:#e9f3f6!important;font-size:12px!important}
+html.pt-e #today-btn-wrap button{background:#fff!important;color:var(--bar)!important;border:0!important}
+html.pt-e #main-screen>div[style*="text-align:center"]{color:var(--sub)!important;font-size:12px!important;margin:10px 16px 0!important;text-align:left!important}
+/* 本文 */
+html.pt-e #content{max-width:560px;margin:0 auto;padding:10px 10px 24px!important;background:transparent!important}
+.e-card,html.pt-e .overall-card,html.pt-e #act-box,html.pt-e #road-box,html.pt-e .e-fold,html.pt-e #area-info,html.pt-e #venues-list .venue-card.venue-card.venue-card,html.pt-e #footer,html.pt-e #parking-cta-box,html.pt-e #travel-box,html.pt-e #bus-box,html.pt-e #hotel-box{
+  background:var(--card)!important;border:0!important;border-radius:6px!important;box-shadow:0 1px 2px rgba(29,58,74,.08)!important;color:var(--ink)!important}
+html.pt-e #weather-box,html.pt-e .overall-emoji,html.pt-e .overall-top,html.pt-e #overall-action,html.pt-e #hourly-head,html.pt-e #hourly-bars,html.pt-e #hourly-axis{display:none!important}
+/* 1日のカード */
+#e-day{padding:16px 16px 0;margin:0 0 10px;overflow:hidden}
+#e-day .e-top{display:flex;gap:12px;align-items:flex-start}
+#e-day .e-main{flex:1;min-width:0}
+#e-day .e-q{font-size:12px;color:var(--sub);font-weight:600}
+#e-day .e-word{font-size:56px;font-weight:300;line-height:1.1;color:var(--ink);white-space:nowrap;letter-spacing:-.01em;margin-top:2px}
+#e-day .e-peak{font-size:13px;font-weight:700;color:var(--pink);margin-top:6px;line-height:1.5}
+#e-day .e-side{text-align:center;flex-shrink:0;width:74px}
+#e-day .e-side svg{width:40px;height:40px;display:block;margin:2px auto 6px}
+#e-day .e-pill{display:inline-block;background:var(--pink);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+#e-day .e-dnum{font-family:var(--n);font-weight:300;font-size:40px;line-height:1;color:var(--blue);margin-top:6px}
+#e-day .e-dw{font-size:13px;font-weight:700;color:var(--blue);margin-top:2px}
+#e-day .e-sub{font-size:14px;color:var(--sub);line-height:1.7;margin:10px 0 0}
+#e-day .e-wx{font-size:13px;color:var(--sub);margin-top:6px}
+#e-day .e-wx:empty,#e-day .e-sub:empty{display:none}
+.e-toggle{display:flex;justify-content:space-between;align-items:center;width:calc(100% + 32px);margin:14px -16px 0;padding:12px 16px;border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);font:700 14px var(--f);cursor:pointer}
+.e-toggle span{color:var(--pink)}
+#e-hours{display:none;background:#eef6f8;margin:0 -16px;padding:4px 16px 12px}
+#e-day.open #e-hours{display:block}
+.e-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.e-row:last-child{border-bottom:0}
+.e-time{font-family:var(--n);font-weight:500;font-size:13px;background:var(--pink);color:#fff;border-radius:999px;padding:3px 10px;min-width:44px;text-align:center}
+.e-row.now .e-time{outline:2px solid var(--ink);outline-offset:2px}
+.e-meter{flex:1;height:6px;border-radius:3px;background:#d6e4ea;overflow:hidden}
+.e-meter i{display:block;height:100%;background:var(--pink);border-radius:3px}
+.e-lv{width:64px;text-align:right;font-size:13px;font-weight:700;color:var(--ink)}
+html.pt-e #area-tabs{display:flex!important;gap:14px!important;margin:8px 0 2px!important;border-bottom:1px solid var(--line);flex-wrap:nowrap!important;justify-content:space-between}
+html.pt-e .area-tab{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:var(--sub)!important;padding:8px 0!important;font-size:13px!important;white-space:nowrap}
+html.pt-e .area-tab.on{color:var(--pink)!important;border-bottom-color:var(--pink)!important;font-weight:700}
+html.pt-e .area-tab *{display:none}
+html.pt-e #area-note{color:var(--sub)!important;font-size:12px!important;margin:6px 0 4px!important}
+html.pt-e #hourly-box{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+html.pt-e #hourly-note{color:var(--sub)!important;font-size:13px!important;line-height:1.7!important;margin-top:8px!important}
+/* おもな予定 */
+html.pt-e .overall-card{display:block!important;padding:14px 16px!important;margin:0 0 10px!important}
+html.pt-e .overall-card::before{content:"おもな予定";display:block;font-size:12px;font-weight:700;color:var(--pink);margin-bottom:4px}
+html.pt-e .overall-comment{font-size:15px!important;line-height:1.7!important;font-weight:600!important;color:var(--ink)!important}
+html.pt-e #jump-venues{color:var(--pink)!important;text-align:left!important;font-size:13px!important;font-weight:700;margin:0 0 10px 4px!important}
+/* 予約などのリンク：白い帯 */
+html.pt-e #parking-cta-box,html.pt-e #travel-box,html.pt-e #bus-box,html.pt-e #hotel-box{padding:12px 14px!important;margin:0 0 8px!important}
+html.pt-e #parking-cta-box *,html.pt-e #travel-box *,html.pt-e #bus-box *,html.pt-e #hotel-box *{color:var(--ink)!important}
+html.pt-e #parking-cta-box div div:last-child,html.pt-e #travel-sub,html.pt-e #bus-sub,html.pt-e #hotel-sub{color:var(--sub)!important}
+html.pt-e .pr-chip{background:transparent!important;border:1px solid var(--sub)!important;color:var(--sub)!important}
+html.pt-e .hotel-btn{background:#fff!important;border:1px solid var(--pink)!important;color:var(--pink)!important;border-radius:999px!important}
+html.pt-e a[href="/parking"],html.pt-e a[href="/illumination"],html.pt-e a[href="/history-map"]{color:var(--pink)!important;font-size:13px!important}
+html.pt-e a[href="/parking"] *,html.pt-e a[href="/illumination"] *{color:var(--pink)!important}
+/* 車と駐車場 */
+html.pt-e #act-box{padding:12px 16px!important;margin:0 0 10px!important}
+html.pt-e #act-box *{color:var(--ink)!important}
+html.pt-e #road-box{padding:12px 16px!important;margin:0 0 10px!important;display:flex;gap:12px;align-items:center}
+html.pt-e #road-ico{display:none!important}
+html.pt-e #road-title{color:var(--ink)!important;font-size:15px!important}
+html.pt-e #road-sub{color:var(--sub)!important;font-size:13px!important;line-height:1.6!important}
+/* 混雑度の札：ピンク1色で、強さは塗り／縁取りで */
+html.pt-e .badge,html.pt-e .vm-badge,html.pt-e .split-badge,html.pt-e #road-badge,html.pt-e .up-lv{background:#fff!important;color:var(--pink)!important;border:1.5px solid var(--pink)!important;border-radius:999px!important;font-size:12px!important;font-weight:700!important;padding:2px 9px!important}
+html.pt-e .e-hot{background:var(--pink)!important;color:#fff!important}
+html.pt-e .e-calm{color:var(--sub)!important;border-color:var(--sub)!important}
+/* 会場カード */
+html.pt-e #venues-head{font-size:13px!important;font-weight:700!important;color:var(--pink)!important;margin:18px 4px 8px!important}
+html.pt-e #venues-list{display:flex!important;flex-direction:column;gap:8px}
+html.pt-e #venues-list .venue-card.venue-card.venue-card{padding:12px 14px!important;margin:0!important}
+html.pt-e .venue-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+html.pt-e .venue-left{align-items:center!important;gap:10px!important}
+html.pt-e .venue-icon{font-size:0!important;width:30px;height:30px;flex-shrink:0;display:inline-flex}
+html.pt-e .venue-icon svg{width:30px;height:30px}
+html.pt-e .venue-name{font-size:15px!important;font-weight:700!important;color:var(--ink)!important;line-height:1.35}
+html.pt-e .cap-inline{display:block!important;background:transparent!important;color:var(--sub)!important;font-family:var(--n);font-size:12px!important;font-weight:400;margin:1px 0 0!important;padding:0!important}
+html.pt-e .venue-sub{color:var(--sub)!important;font-size:12px!important}
+html.pt-e .venue-right{gap:6px!important}
+html.pt-e .venue-right a,html.pt-e .sch-btn,html.pt-e .chevron,html.pt-e .vm-edit{display:none!important}
+html.pt-e .events-list,html.pt-e #venues-list [data-sid]{display:none!important}
+html.pt-e .venue-card.e-open .events-list,html.pt-e .venue-card.e-open [data-sid]{display:block!important}
+html.pt-e .events-list{margin:10px 0 0!important;padding:8px 0 0!important;border-top:1px solid var(--line)}
+html.pt-e .event-item{border-left:0!important;padding:4px 0 4px 40px!important;margin:0!important}
+html.pt-e .event-name{color:var(--ink)!important;font-size:14px!important;font-weight:600!important;line-height:1.5}
+html.pt-e .event-time{color:var(--pink)!important;font-size:13px!important}
+html.pt-e #venues-list [data-sid]{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;margin:10px 0 0!important;padding:10px 0 0!important}
+html.pt-e #venues-list [data-sid] *{color:var(--ink)!important}
+html.pt-e #venues-list [data-sid] [style*="font-size:10"],html.pt-e #venues-list [data-sid] [style*="font-size:11"],html.pt-e #venues-list [data-sid] [style*="font-size:9"]{font-size:12px!important}
+.e-vbtn{flex-shrink:0;border:0;background:transparent;color:var(--pink);font:700 13px var(--f);padding:6px 0 6px 6px;cursor:pointer}
+.e-vlinks{display:none;gap:16px;padding:8px 0 0 40px}
+html.pt-e .venue-card.e-open .e-vlinks{display:flex}
+.e-vlinks a,.e-vlinks button{color:var(--pink)!important;font:700 13px var(--f);background:none;border:0;padding:4px 0;text-decoration:none;cursor:pointer}
+html.pt-e .quiet-venues,html.pt-e #ariake-note-det{background:var(--card)!important;border:0!important;border-radius:6px!important;margin:8px 0 0!important}
+html.pt-e .quiet-venues>summary{color:var(--ink)!important;font-size:14px!important;padding:12px 14px!important}
+html.pt-e .quiet-venues *{color:var(--ink)}
+html.pt-e .venue-mini{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+#e-more{display:block;width:100%;margin:8px 0 0;padding:12px;border:1.5px solid var(--pink);background:#fff;color:var(--pink);border-radius:999px;font:700 14px var(--f);cursor:pointer}
+#venues-list .e-hide{display:none!important}
+/* 畳み */
+details.e-fold{margin:0 0 8px;padding:0 16px}
+details.e-fold>summary{list-style:none;cursor:pointer;padding:13px 0;font-size:15px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;gap:10px}
+details.e-fold>summary::-webkit-details-marker{display:none}
+details.e-fold>summary::after{content:"▾";color:var(--pink)}
+details.e-fold[open]>summary::after{content:"▴"}
+details.e-fold[open]{padding-bottom:12px}
+html.pt-e #area-info{padding:4px 16px!important;margin:0 0 8px!important}
+html.pt-e #area-info h2,html.pt-e #area-info .ai-h2{color:var(--ink)!important;font-size:15px!important}
+html.pt-e #area-info .ai-body,html.pt-e #area-info .ai-body[style]{background:transparent!important;border:0!important;padding:0!important}
+html.pt-e #area-info p,html.pt-e #area-info li,html.pt-e #area-info .ai-body,html.pt-e #area-info .up-e{color:var(--ink)!important;font-size:13px!important;line-height:1.75!important}
+html.pt-e #area-info a{color:var(--pink)!important}
+html.pt-e #area-info .ai-det{border-top:1px solid var(--line)}
+html.pt-e #area-info .ai-det>summary{list-style:none;padding:13px 0!important;font-size:15px!important;font-weight:700;color:var(--ink)!important;display:flex;justify-content:space-between}
+html.pt-e #area-info .ai-det>summary::-webkit-details-marker{display:none}
+html.pt-e #area-info .ai-det>summary::before{content:none!important}
+html.pt-e #area-info .ai-det>summary::after{content:"▾";color:var(--pink)}
+html.pt-e #area-info .ai-det[open]>summary::after{content:"▴"}
+html.pt-e #area-info details.e-fold{padding:0;border-top:1px solid var(--line);margin:0;box-shadow:none!important}
+html.pt-e #area-info details.e-fold:first-child{border-top:0}
+html.pt-e .up-row{border-bottom:1px solid var(--line)!important}
+html.pt-e .up-d{color:var(--ink)!important}
+html.pt-e #up-more{background:#fff!important;border:1.5px solid var(--pink)!important;color:var(--pink)!important;border-radius:999px!important}
+html.pt-e #why-box,html.pt-e #split-box{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+html.pt-e #why-box *,html.pt-e #split-box *{color:var(--ink)!important}
+html.pt-e #why-title,html.pt-e #split-title{display:none!important}
+html.pt-e .why-item{border-bottom:1px solid var(--line);padding:8px 0;font-size:13px!important;line-height:1.6}
+html.pt-e .split-ico{display:none}
+html.pt-e #prep-head{color:var(--pink)!important;font-size:13px!important;font-weight:700;margin:18px 4px 8px!important}
+html.pt-e #footer{padding:12px 16px!important;margin:10px 0 0!important;color:var(--sub)!important;font-size:12px!important;line-height:1.9!important;text-align:left!important}
+html.pt-e #footer a{color:var(--pink)!important;background:transparent!important;border:0!important;padding:4px 10px 4px 0!important;white-space:nowrap}
+html.pt-e #footer details.e-fold{padding:0;margin:0;box-shadow:none!important}
+html.pt-e #footer details.e-fold>summary{font-size:13px;color:var(--sub)}
+html.pt-e body>div[style*="border-top:1px solid rgba(255,255,255,0.07)"],html.pt-e #main-screen~div[style*="border-top"]{background:transparent!important;color:var(--sub)!important;text-align:left!important;max-width:560px;margin:0 auto;padding:12px 18px 24px!important;border:0!important;font-size:12px!important}
+html.pt-e #pt-tag{position:static;transform:none;display:block;width:max-content;margin:6px 12px;font-size:12px;padding:2px 10px;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--sub)}
+html.pt-e #edit-screen,html.pt-e #edit-screen *{color:var(--ink)}
+html.pt-e #edit-screen{background:var(--bg)!important}
+/* 点検1回目の直し */
+html.pt-e #pt-tag{margin:0 2px 8px}
+html.pt-e #translate-fab{top:8px!important}
+html.pt-e #ariake-note-det{padding:0 14px!important}
+html.pt-e #ariake-note-det>summary{list-style:none!important;padding:13px 0!important;font-size:15px!important;font-weight:700;color:var(--ink)!important;display:flex;justify-content:space-between}
+html.pt-e #ariake-note-det>summary::-webkit-details-marker{display:none}
+html.pt-e #ariake-note-det>summary::before{content:none!important}
+html.pt-e #ariake-note-det>summary::after{content:"▾";color:var(--pink)}
+html.pt-e #ariake-note-det[open]>summary::after{content:"▴"}
+html.pt-e #parking-cta-box img,html.pt-e a[href="/parking"] img,html.pt-e #travel-box>span:first-child,html.pt-e #bus-box>span:first-child{display:none!important}
+html.pt-e #area-info .ai-body .ai-body{box-shadow:none!important}
+html.pt-e #area-info .ai-det,html.pt-e #area-info .ai-det[style]{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+html.pt-e #area-info details.e-fold{background:transparent!important}
+/* 根拠の中の色つきの札・点もピンク1色に */
+html.pt-e #why-box span[style*="background"],html.pt-e #why-box span[style*="border"]{background:#fff!important;border:1px solid var(--sub)!important;color:var(--sub)!important}
+html.pt-e #why-box .why-item>span:first-child[style*="color"],html.pt-e #why-box [style*="color:#ff"],html.pt-e #why-box [style*="color:#f"]{color:var(--pink)!important}
+/* 点検2回目の直し（12/21）：上は細い水色のバー（タイトルだけ固定）、メニューと日付送りはカードの上へ／文節で折る／会場の札は名前の下へ */
+html.pt-e #header{background:#c4e2ec!important;padding:9px 14px!important;box-shadow:0 1px 0 rgba(29,58,74,.12)}
+html.pt-e #header .title-row{margin:0!important;padding-right:84px}
+html.pt-e #header .brand-title,html.pt-e #header h1.brand-title{color:var(--ink)!important;font-size:15px!important;line-height:1.3}
+html.pt-e #translate-fab{top:5px!important;min-height:30px!important;border-color:var(--ink)!important;color:var(--ink)!important}
+#e-nav{max-width:560px;margin:0 auto;padding:6px 12px 0}
+html.pt-e #e-nav .theme-btns{display:flex!important;flex-wrap:wrap!important;gap:2px 16px!important;margin:0 2px 6px!important;padding:0!important}
+html.pt-e #e-nav .theme-btn.nav-lnk{color:var(--ink)!important;font-size:13px!important;padding:6px 0!important;text-decoration:none}
+html.pt-e #e-nav .date-nav{background:#fff!important;border-radius:6px!important;padding:6px 8px!important;box-shadow:0 1px 2px rgba(29,58,74,.08)}
+html.pt-e #e-nav .nav-btn{border-color:var(--sub)!important;color:var(--ink)!important;width:32px;height:32px}
+html.pt-e #e-nav .date-label{color:var(--ink)!important}
+html.pt-e #e-nav .date-today{background:var(--pink)!important;color:#fff!important}
+html.pt-e #e-nav #stamp{color:var(--sub)!important}
+html.pt-e #e-nav #today-btn-wrap button{background:#fff!important;color:var(--pink)!important;border:1.5px solid var(--pink)!important}
+.e-ph{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.e-vmeta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+html.pt-e .e-vmeta .cap-inline{display:inline!important;margin:0!important}
+html.pt-e .venue-name{font-size:15px!important}
+html.pt-e .venue-mini .vm-name{word-break:keep-all}
+/* 点検2回目の直し（続き）：駐車場の見出しを1つの文として流す／根拠の札も灰色の縁取りに */
+html.pt-e #act-det summary{display:block!important}
+html.pt-e #act-head{color:var(--ink)!important;font-size:14px!important}
+html.pt-e #act-chev{float:right;margin:3px 0 0 8px;color:var(--pink)}
+html.pt-e #act-head>b,html.pt-e #act-head>b *{color:var(--pink)!important}
+html.pt-e .src-badge{background:#fff!important;border:1px solid var(--sub)!important;color:var(--sub)!important;font-size:11px!important}
+/* 今後2週間：会場名が白で消えていたのを濃紺に、札を1行に */
+html.pt-e .up-e b{color:var(--ink)!important}
+html.pt-e .up-d{flex-shrink:0;white-space:nowrap;font-size:12px!important;width:auto!important;min-width:64px}
+html.pt-e .up-d .up-lv{display:block!important;width:max-content;white-space:nowrap;margin-top:4px!important}
+/* 点検2回目の直し（さらに続き）：折りたたみ見出し・広告の説明・フッターも文節で折る */
+.e-phw{flex:1;min-width:0}
