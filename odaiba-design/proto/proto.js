@@ -175,7 +175,7 @@
   function wrapPh(el){if(!el)return;var tn=[].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim();});
     tn.forEach(function(n){var v=n.nodeValue.replace(/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])\uFE0F?\u200D?|\uFE0F/gu,"");if(v!==n.nodeValue){n.nodeValue=v.replace(/^\s+/,"");}var ps=phr(n.nodeValue);if(!ps||ps.length<2)return;var f=document.createDocumentFragment();ps.forEach(function(s){if(/^\s+$/.test(s)){f.appendChild(document.createTextNode(s));return;}var sp=document.createElement("span");sp.className="e-ph";sp.textContent=s;f.appendChild(sp);});n.parentNode.replaceChild(f,n);});}
   function phAll(){["e-peak","e-sub","hourly-note","area-note","road-sub","road-title"].forEach(function(id){wrapPh(document.getElementById(id));});
-    [].forEach.call(document.querySelectorAll("html.pt-e .overall-comment,html.pt-e .venue-name,html.pt-e .venue-sub,html.pt-e .vm-name,html.pt-e .event-name,html.pt-e .event-time,html.pt-e #act-head,html.pt-e #act-head>span:not(#act-chev),html.pt-e #act-reason,html.pt-e .act-row>div"),wrapPh);}
+    [].forEach.call(document.querySelectorAll("html.pt-e .overall-comment,html.pt-e .venue-name,html.pt-e .venue-sub,html.pt-e .vm-name,html.pt-e .event-name,html.pt-e .event-time,html.pt-e #act-head,html.pt-e #act-head>b,html.pt-e #act-reason,html.pt-e .act-row>div"),wrapPh);}
   // 細い線のアイコン（ピンク1色・作り起こし）
   var P='<svg viewBox="0 0 32 32" fill="none" stroke="#c9354d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
   var IC={
