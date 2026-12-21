@@ -127,6 +127,7 @@
   if(list){new MutationObserver(function(){setTimeout(arrange,0);}).observe(list,{childList:true});arrange();}
   // 根拠は畳む
   var why=document.getElementById("why-box");if(why)fold([why],"この予測の根拠");
+  var sp=document.getElementById("split-box");if(sp)fold([sp],"駅・歩道と会場周辺の内訳");
   // 読み物：展示の案内はそれぞれ、今後2週間はまとめて、情報源も畳む
   var ai=document.getElementById("area-info");
   if(ai){
