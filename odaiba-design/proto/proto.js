@@ -162,7 +162,7 @@
 (function(){
   var root=document.documentElement;if(!root.classList.contains("pt-e"))return;
   var ms=document.getElementById("main-screen"),ct=document.getElementById("content");if(!ms||!ct)return;
-  var tg=document.getElementById("pt-tag");if(tg)ms.insertBefore(tg,ms.firstChild);
+  var tg=document.getElementById("pt-tag");if(tg)ct.insertBefore(tg,ct.firstChild);
   // 細い線のアイコン（ピンク1色・作り起こし）
   var P='<svg viewBox="0 0 32 32" fill="none" stroke="#c9354d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
   var IC={
@@ -250,4 +250,11 @@
     setTimeout(function(){busy=false;},0);}
   if(list){new MutationObserver(function(){setTimeout(dress,0);}).observe(list,{childList:true});dress();}
   var rb=document.getElementById("road-badge");if(rb)new MutationObserver(function(){tone(rb);}).observe(rb,{childList:true,characterData:true,subtree:true});
+  // 絵文字は使わない（文字から外す。アイコンはピンクの線画だけ）
+  var EMO=/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])\uFE0F?\u200D?|\uFE0F|[▸•]/gu, keep=/𝕏/;
+  function strip(rootEl){var w=document.createTreeWalker(rootEl,NodeFilter.SHOW_TEXT),n,ch=[];while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))continue;
+      var t=n.nodeValue;if(EMO.test(t)){EMO.lastIndex=0;var u=t.replace(EMO,"").replace(/^\s+/,n.previousSibling?" ":"");if(u!==t)ch.push([n,u]);}EMO.lastIndex=0;}
+    ch.forEach(function(x){x[0].nodeValue=x[1];});}
+  var st=null;function later(){clearTimeout(st);st=setTimeout(function(){strip(ms);var bt=document.querySelector("body>div[style*='border-top']");if(bt)strip(bt);},120);}
+  new MutationObserver(later).observe(ms,{childList:true,subtree:true,characterData:true});later();
 })();
