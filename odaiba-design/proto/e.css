@@ -166,3 +166,6 @@ html.pt-e #parking-cta-box img,html.pt-e a[href="/parking"] img,html.pt-e #trave
 html.pt-e #area-info .ai-body .ai-body{box-shadow:none!important}
 html.pt-e #area-info .ai-det,html.pt-e #area-info .ai-det[style]{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
 html.pt-e #area-info details.e-fold{background:transparent!important}
+/* 根拠の中の色つきの札・点もピンク1色に */
+html.pt-e #why-box span[style*="background"],html.pt-e #why-box span[style*="border"]{background:#fff!important;border:1px solid var(--sub)!important;color:var(--sub)!important}
+html.pt-e #why-box .why-item>span:first-child[style*="color"],html.pt-e #why-box [style*="color:#ff"],html.pt-e #why-box [style*="color:#f"]{color:var(--pink)!important}
