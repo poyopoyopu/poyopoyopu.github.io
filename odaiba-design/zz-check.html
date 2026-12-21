@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">
+<style>body{margin:0;background:#222;color:#ccc;font:12px sans-serif}#w{display:flex;gap:12px;padding:4px 8px}.c{width:393px}.c b{display:block;height:16px}iframe{border:0;width:393px;height:852px;display:block;background:#000}</style>
+<div id="w"></div>
+<script>
+var N=4,STEP=800,lvl="",set=0,opn=false,w=document.getElementById('w'),fr=[];
+for(var i=0;i<N;i++){var c=document.createElement('div');c.className='c';c.innerHTML='<b></b><iframe></iframe>';w.appendChild(c);fr.push(c);}
+function load(){fr.forEach(function(c,i){var f=c.querySelector('iframe'),lab=c.querySelector('b'),scr=set*N+i;lab.textContent='画面'+(scr+1)+' 読込中';
+  f.onload=function(){setTimeout(function(){var d=f.contentDocument;if(lvl){var b=d.getElementById('overall-badge');if(b)b.textContent=lvl;}
+    if(opn){var mv=d.getElementById('e-more');if(mv)mv.click();var dc=d.getElementById('e-tg');if(dc)dc.click();[].forEach.call(d.querySelectorAll('.e-vbtn'),function(x){x.click();});[].forEach.call(d.querySelectorAll('details.e-fold'),function(x){x.open=true;});}
+    f.contentWindow.scrollTo({top:scr*STEP,behavior:'instant'});
+    setTimeout(function(){lab.textContent='画面'+(scr+1)+'  y='+f.contentWindow.scrollY+' / 全体'+d.documentElement.scrollHeight+(lvl?'  '+lvl:'');},300);},3500);};
+  f.src='proto-e.html?t='+Date.now()+'_'+i;});}
+addEventListener('keydown',function(e){var k=e.key;
+  if(k>='a'&&k<='h'){set=k.charCodeAt(0)-97;load();}
+  if(k==='1'){lvl='';} if(k==='2'){lvl='やや混雑';} if(k==='3'){lvl='非常に混雑';} if(k==='4'){lvl='混雑';} if(k==='o'){opn=true;} if(k==='c2'){}});
+</script>
