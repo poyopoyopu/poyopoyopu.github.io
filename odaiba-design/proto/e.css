@@ -196,5 +196,5 @@ html.pt-e #act-head>b,html.pt-e #act-head>b *{color:var(--pink)!important}
 html.pt-e .src-badge{background:#fff!important;border:1px solid var(--sub)!important;color:var(--sub)!important;font-size:11px!important}
 /* 今後2週間：会場名が白で消えていたのを濃紺に、札を1行に */
 html.pt-e .up-e b{color:var(--ink)!important}
-html.pt-e .up-d{flex-shrink:0;white-space:nowrap;font-size:12px!important}
+html.pt-e .up-d{flex-shrink:0;white-space:nowrap;font-size:12px!important;width:auto!important;min-width:64px}
 html.pt-e .up-d .up-lv{display:block!important;width:max-content;white-space:nowrap;margin-top:4px!important}
