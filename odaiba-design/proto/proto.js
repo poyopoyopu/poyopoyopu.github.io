@@ -169,7 +169,7 @@
   // 文節で折る：ことばの切れ目ごとに折れない塊にする（助詞・かな・記号は前の語につなぐ）
   var SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter("ja",{granularity:"word"}):null;
   var RX=/[\u30a0-\u30fa\u30fc-\u30ff\uff66-\uff9f]+|[\u3400-\u9fff\u3005\u3006]+[\u3041-\u309f]*|[\u3041-\u309f]+|[A-Za-z0-9\uff10-\uff19\uff21-\uff5a]+|\s+|[^]/g;
-  function segs(t){if(SEG)return [].map.call(SEG.segment(t),function(x){return x.segment;});return t.match(RX)||[];}
+  function segs(t){if(SEG)return Array.from(SEG.segment(t),function(x){return x.segment;});return t.match(RX)||[];}
   function phr(t){var out=[];segs(t).forEach(function(s){
       if(out.length&&(/^[\u3041-\u309f\u30fc、。・，．,.!！?？）)」』〜～ー:：%％]+$|^頃$/.test(s)||/[（(「『]$/.test(out[out.length-1])||/^[0-9０-９]+$/.test(s)&&/[0-9０-９:：]$/.test(out[out.length-1])))out[out.length-1]+=s;else out.push(s);});return out;}
   function wrapPh(el){if(!el)return;var tn=[].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim();});
