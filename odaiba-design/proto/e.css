@@ -169,3 +169,22 @@ html.pt-e #area-info details.e-fold{background:transparent!important}
 /* 根拠の中の色つきの札・点もピンク1色に */
 html.pt-e #why-box span[style*="background"],html.pt-e #why-box span[style*="border"]{background:#fff!important;border:1px solid var(--sub)!important;color:var(--sub)!important}
 html.pt-e #why-box .why-item>span:first-child[style*="color"],html.pt-e #why-box [style*="color:#ff"],html.pt-e #why-box [style*="color:#f"]{color:var(--pink)!important}
+/* 点検2回目の直し（12/21）：上は細い水色のバー（タイトルだけ固定）、メニューと日付送りはカードの上へ／文節で折る／会場の札は名前の下へ */
+html.pt-e #header{background:#c4e2ec!important;padding:9px 14px!important;box-shadow:0 1px 0 rgba(29,58,74,.12)}
+html.pt-e #header .title-row{margin:0!important;padding-right:84px}
+html.pt-e #header .brand-title,html.pt-e #header h1.brand-title{color:var(--ink)!important;font-size:15px!important;line-height:1.3}
+html.pt-e #translate-fab{top:5px!important;min-height:30px!important;border-color:var(--ink)!important;color:var(--ink)!important}
+#e-nav{max-width:560px;margin:0 auto;padding:6px 12px 0}
+html.pt-e #e-nav .theme-btns{display:flex!important;flex-wrap:wrap!important;gap:2px 16px!important;margin:0 2px 6px!important;padding:0!important}
+html.pt-e #e-nav .theme-btn.nav-lnk{color:var(--ink)!important;font-size:13px!important;padding:6px 0!important;text-decoration:none}
+html.pt-e #e-nav .date-nav{background:#fff!important;border-radius:6px!important;padding:6px 8px!important;box-shadow:0 1px 2px rgba(29,58,74,.08)}
+html.pt-e #e-nav .nav-btn{border-color:var(--sub)!important;color:var(--ink)!important;width:32px;height:32px}
+html.pt-e #e-nav .date-label{color:var(--ink)!important}
+html.pt-e #e-nav .date-today{background:var(--pink)!important;color:#fff!important}
+html.pt-e #e-nav #stamp{color:var(--sub)!important}
+html.pt-e #e-nav #today-btn-wrap button{background:#fff!important;color:var(--pink)!important;border:1.5px solid var(--pink)!important}
+.e-ph{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.e-vmeta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+html.pt-e .e-vmeta .cap-inline{display:inline!important;margin:0!important}
+html.pt-e .venue-name{font-size:15px!important}
+html.pt-e .venue-mini .vm-name{word-break:keep-all}

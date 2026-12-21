@@ -71,7 +71,7 @@
   function fixNote(){if(!hn)return;var t=hn.textContent,u=t.replace(/来場・退場が重なるで人が集中する/g,"来場と退場が重なって人が集中する")
       .replace(/開場前の集中で人が集中する/g,"開場前に人が集中する").replace(/終演後の集中で人が集中する/g,"終演後に人が集中する")
       .replace(/終演後は駅・駐車場が集中します/g,"終演後は駅と駐車場が混み合います");
-    if(u!==t)hn.textContent=u;}
+    if(u!==t)hn.textContent=u;wrapPh(hn);}
   if(hn){new MutationObserver(fixNote).observe(hn,{childList:true,subtree:true,characterData:true});fixNote();}
   fill();
   // 本文に見出しを差し込み、章立てにする（中身はそのまま）
@@ -123,7 +123,7 @@
     if(!btn){btn=document.createElement("button");btn.type="button";btn.id="pt-more-venues";
       btn.addEventListener("click",function(){open=!open;arrange();});list.parentNode.insertBefore(btn,list.nextSibling);}
     btn.style.display=rest?"":"none";btn.textContent=open?"閉じる ▴":"ほかの会場も見る（"+rest+"）▾";
-    setTimeout(function(){busy=false;},0);}
+    phAll();setTimeout(function(){busy=false;},0);}
   if(list){new MutationObserver(function(){setTimeout(arrange,0);}).observe(list,{childList:true});arrange();}
   // 根拠は畳む
   var why=document.getElementById("why-box");if(why)fold([why],"この予測の根拠");
@@ -163,6 +163,17 @@
   var root=document.documentElement;if(!root.classList.contains("pt-e"))return;
   var ms=document.getElementById("main-screen"),ct=document.getElementById("content");if(!ms||!ct)return;
   var tg=document.getElementById("pt-tag");if(tg)ct.insertBefore(tg,ct.firstChild);
+  // 上のバーはタイトルだけ（固定）。メニューと日付送りはカードの上へ
+  var hd=document.getElementById("header");
+  if(hd){var nav=document.createElement("div");nav.id="e-nav";[".theme-btns",".date-nav","#today-btn-wrap"].forEach(function(q){var e=hd.querySelector(q);if(e)nav.appendChild(e);});hd.parentNode.insertBefore(nav,hd.nextSibling);}
+  // 文節で折る：ことばの切れ目ごとに折れない塊にする（助詞・かな・記号は前の語につなぐ）
+  var SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter("ja",{granularity:"word"}):null;
+  function phr(t){if(!SEG)return null;var out=[];[].forEach.call(SEG.segment(t),function(x){var s=x.segment;
+      if(out.length&&(/^[\u3041-\u309f\u30fc、。・，．,.!！?？）)」』〜～ー:：%％]+$/.test(s)||/[（(「『]$/.test(out[out.length-1])||/^[0-9０-９]+$/.test(s)&&/[0-9０-９:：]$/.test(out[out.length-1])))out[out.length-1]+=s;else out.push(s);});return out;}
+  function wrapPh(el){if(!el||!SEG)return;var tn=[].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim();});
+    tn.forEach(function(n){var ps=phr(n.nodeValue);if(!ps||ps.length<2)return;var f=document.createDocumentFragment();ps.forEach(function(s){if(/^\s+$/.test(s)){f.appendChild(document.createTextNode(s));return;}var sp=document.createElement("span");sp.className="e-ph";sp.textContent=s;f.appendChild(sp);});n.parentNode.replaceChild(f,n);});}
+  function phAll(){["e-peak","e-sub","hourly-note","area-note","road-sub","road-title"].forEach(function(id){wrapPh(document.getElementById(id));});
+    [].forEach.call(document.querySelectorAll("html.pt-e .overall-comment,html.pt-e .venue-name,html.pt-e .venue-sub,html.pt-e .vm-name"),wrapPh);}
   // 細い線のアイコン（ピンク1色・作り起こし）
   var P='<svg viewBox="0 0 32 32" fill="none" stroke="#c9354d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
   var IC={
@@ -200,7 +211,7 @@
     document.getElementById("e-sub").textContent=txt("overall-action");
     var dl=txt("date-label"),m=dl.match(/(\d+)日[（(](.)[）)]/);document.getElementById("e-dnum").textContent=m?m[1]:"";document.getElementById("e-dw").textContent=m?m[2]+"曜":"";
     var t=txt("w-temp");document.getElementById("e-wx").textContent=(t&&t.indexOf("--")<0)?["天気",t,txt("w-desc"),txt("w-minmax")].join("  "):"";
-    rows();}
+    rows();phAll();}
   function rows(){var box=document.getElementById("e-rows");var bars=document.querySelectorAll("#hourly-bars .hb");var h="";
     [].forEach.call(bars,function(b){var m=(b.getAttribute("title")||"").match(/^(\d+)時\s*(.*)$/);if(!m)return;var lv=m[2],r=RANK[lv];
       h+='<div class="e-row'+(b.classList.contains("hb-now")?' now':'')+'"><span class="e-time">'+("0"+m[1]).slice(-2)+':00</span><span class="e-meter"><i style="width:'+((r==null?0:r+1)*25)+'%"></i></span><span class="e-lv">'+lv+'</span></div>';});
@@ -210,7 +221,7 @@
   addEventListener("resize",fit);fill();
   // 時間帯の説明文の言い回し（試作の表示だけ）
   var hn=document.getElementById("hourly-note");
-  function fixNote(){if(!hn)return;var t=hn.textContent,u=t.replace(/来場・退場が重なるで人が集中する/g,"来場と退場が重なって人が集中する").replace(/開場前の集中で人が集中する/g,"開場前に人が集中する").replace(/終演後の集中で人が集中する/g,"終演後に人が集中する").replace(/終演後は駅・駐車場が集中します/g,"終演後は駅と駐車場が混み合います");if(u!==t)hn.textContent=u;}
+  function fixNote(){if(!hn)return;var t=hn.textContent,u=t.replace(/来場・退場が重なるで人が集中する/g,"来場と退場が重なって人が集中する").replace(/開場前の集中で人が集中する/g,"開場前に人が集中する").replace(/終演後の集中で人が集中する/g,"終演後に人が集中する").replace(/終演後は駅・駐車場が集中します/g,"終演後は駅と駐車場が混み合います");if(u!==t)hn.textContent=u;wrapPh(hn);}
   if(hn){new MutationObserver(fixNote).observe(hn,{childList:true,subtree:true,characterData:true});fixNote();}
   // 畳み
   function fold(nodes,title){nodes=nodes.filter(Boolean);if(!nodes.length||!nodes[0].parentNode)return null;var d=document.createElement("details");d.className="e-fold e-card";
@@ -241,14 +252,16 @@
       var lk=document.createElement("div");lk.className="e-vlinks";
       [].forEach.call(c.querySelectorAll(".venue-row .venue-right a"),function(a){var x=a.cloneNode(true);x.removeAttribute("style");x.textContent=/公式/.test(a.textContent)?"公式サイト ↗":a.textContent;lk.appendChild(x);});
       var sb=c.querySelector(".venue-row .sch-btn");if(sb){var y=document.createElement("button");y.type="button";y.textContent="会場の予定一覧";y.addEventListener("click",function(ev){ev.stopPropagation();sb.click();});lk.appendChild(y);}
-      c.appendChild(lk);});
-    function rk(c){var r=c.querySelector(".venue-row .venue-right .badge");var t=r?r.textContent.trim():"";return RANK[t]!=null?RANK[t]:-1;}
+      c.appendChild(lk);
+      var nm=c.querySelector(".venue-row .venue-name"),bd=c.querySelector(".venue-row .venue-right .badge");
+      if(nm&&bd){var mt=document.createElement("div");mt.className="e-vmeta";mt.appendChild(bd);var cp=nm.querySelector(".cap-inline");if(cp)mt.appendChild(cp);nm.parentNode.insertBefore(mt,nm.nextSibling);}});
+    function rk(c){var r=c.querySelector(".venue-row .badge");var t=r?r.textContent.trim():"";return RANK[t]!=null?RANK[t]:-1;}
     cards.map(function(c,i){return{c:c,r:rk(c),i:i};}).sort(function(a,b){return b.r-a.r||a.i-b.i;}).forEach(function(o,k){o.c.style.order=k;o.c.classList.toggle("e-hide",!open&&k>=3);});
     [].forEach.call(list.children,function(c){if(!c.classList.contains("venue-card")){c.style.order=900;c.classList.toggle("e-hide",!open);}});
     var rest=Math.max(0,cards.length-3);
     if(!more){more=document.createElement("button");more.type="button";more.id="e-more";more.addEventListener("click",function(){open=!open;dress();});list.parentNode.insertBefore(more,list.nextSibling);}
     more.style.display=rest?"":"none";more.textContent=open?"閉じる ▴":"ほかの会場も見る（"+rest+"）▾";
-    setTimeout(function(){busy=false;},0);}
+    phAll();setTimeout(function(){busy=false;},0);}
   if(list){new MutationObserver(function(){setTimeout(dress,0);}).observe(list,{childList:true});dress();}
   var rb=document.getElementById("road-badge");if(rb)new MutationObserver(function(){tone(rb);}).observe(rb,{childList:true,characterData:true,subtree:true});
   // 絵文字は使わない（文字から外す。アイコンはピンクの線画だけ）
