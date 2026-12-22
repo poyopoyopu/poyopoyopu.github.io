@@ -1558,10 +1558,12 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
  const RL=rail.getLength(),TW=.2,UP=new THREE.Vector3(0,1,0);
  // v178:芝浦ふ頭駅の前後は、上りと下りの線路が左右に離れて、間に首都高を支える白い柱と島式のホームがある(前面展望の動画、Wikimedia Commons「Yurikamome Line (Shimbashi to Toyosu) Train POV.webm」鐘建坪、2025年8月、CC BY 4.0)。
  // SPL(s)=線路1本ごとに外へ寄る量(単位10m)。広げた所は線路の中心どうしが約9.4m
- const SPM=.27,SPZ=[285.5,297,336,350],SPL=s=>{const e=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));return s<=SPZ[0]||s>=SPZ[3]?0:SPM*e((s-SPZ[0])/(SPZ[1]-SPZ[0]))*e((SPZ[3]-s)/(SPZ[3]-SPZ[2]))};window.YSPL=SPL;
+ // v179:同じ動画で全駅を見ると、竹芝だけがホームが両側にある形で、ほかは全部、線路の間にホームがある島式だった。各駅の前後約120mで線路を離す(新橋と豊洲は線の端まで離れたまま)
+ const SPM=.27,SPZ=[],SPL=s=>{for(const z of SPZ)if(s>z[0]&&s<z[3]){const e=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));return SPM*e((s-z[0])/(z[1]-z[0]))*e((z[3]-s)/(z[3]-z[2]))}return 0};window.YSPL=SPL;
  // v82:レインボーブリッジ下段の路面を作り込む。PLATEAUの写真は近くで見るとにじんで汚いので、ゆりかもめの線を中心に、実物の並び(真ん中にゆりかもめ・両側に一般道の片側2車線・外側に遊歩道)で面を作って上にかぶせる。
  // v83:ゆりかもめの全線(新橋〜豊洲)も同じように、軌道(コンクリートの床・タイヤの通る帯・両脇の低い壁)を作ってかぶせる。寸法は実物の目安(複線で幅約9m)、細かい形はイメージ。?nodeck で出さない
  const STX=[[-2.95,2.95],[-2.65,3.55],[-3.22,2.94],[-3.06,3.16],[-2.95,2.95],[-2.88,2.95],[-3.56,2.69],[-2.68,3.45],[-3.62,2.56],[-3.49,2.69],[-2.65,3.57],[-3.34,3.32],[-3.95,2.3],[-3.47,2.79],[-3.2,3.01],[-3.58,2.95]];// v87:駅の写真の箱の前後の端(駅の中心から線路に沿って、単位10m)
+ [5.908,36.558,0,220.086,0,690.539,771.04,832.339,917.271,1015.129,1125.541,1191.641,1266.233,1341.934,1394.002,1467.487].forEach((c,k)=>{if(k===4)SPZ.push([285.5,297,336,350]);else if(c){const a=c+Math.min(STX[k][0],-2.95)-.3,b=c+Math.max(STX[k][1],2.95)+.3;SPZ.push([k===0?-99:a-11.7,k===0?-98:a,k===15?1e4:b,k===15?2e4:b+11.7])}});
  if(!Q.has('nodeck')){const DECK=window.RBDECK=new THREE.Group();
   const B=(u0,u1)=>{const P=[],C=[],n=Math.max(2,Math.ceil((u1-u0)*RL/.25)),S=[],p=new THREE.Vector3(),t=new THREE.Vector3();let cum=0;
    for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n;rail.getPointAt(u,p);rail.getTangentAt(u,t);const sx=-t.z,sz=t.x,l=Math.hypot(sx,sz)||1;if(i)cum+=Math.hypot(p.x-S[i-1][0],p.z-S[i-1][2]);S.push([p.x,p.y,p.z,sx/l,sz/l,cum,u,SPL(u*RL)])}
@@ -1626,7 +1628,7 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
   // ほかの全線:軌道だけ。駅のホームの所(前後約60m)は脇の壁を出さない。有明〜豊洲は2006年3月から
   {const uA=(()=>{const sp=rail.getSpacedPoints(4000);let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-156.8)**2+(p.z+50.43)**2;if(d<bd){bd=d;b=i}});return b/4000})();
    const stU=[[-146.22,-393.63],[-144.95,-366.47],[-127.40,-267.06],[-153.00,-213.18],[-164.95,-130.58],[25.33,1.00],[-41.53,45.75],[-26.42,95.74],[31.13,138.37],[47.32,58.78],[139.07,-2.45],[156.80,-50.43],[115.72,-112.54],[88.49,-175.44],[128.39,-208.72],[175.80,-264.38]].map(([x,z])=>{const sp=rail.getSpacedPoints(4000);let b=0,bd=1e9;sp.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i}});return b/4000});
-   const nearSt=u=>stU.some((v,k)=>{if(k===4)return false;/* v178:芝浦ふ頭は島式なので、外側の壁は駅の中も続く */const d=(u-v)*RL,X=STX[k];return d>Math.min(X[0],-2.95)-.3&&d<Math.max(X[1],2.95)+.3});// v87:駅の作り込みの長さに合わせる
+   const nearSt=u=>stU.some((v,k)=>{if(k!==2)return false;/* v178:芝浦ふ頭は島式なので、外側の壁は駅の中も続く */const d=(u-v)*RL,X=STX[k];return d>Math.min(X[0],-2.95)-.3&&d<Math.max(X[1],2.95)+.3});// v87:駅の作り込みの長さに合わせる
    [[0,RB0,1995.8],[RB1,uA,1995.8],[uA,1,2006.2]].forEach(([u0,u1,yr])=>{const k=B(u0,u1);track(k);[-1,1].forEach(g=>{k.wall(g*.42,g*.45,-.006,.09,WAL,nearSt);k.side(g*.45,-.17,-.006,CON)});
     const m=new THREE.Mesh(k.geo(),dm);DECK.add(m);things.push({f:y=>{m.visible=y>yr}})})}
   // v178:芝浦ふ頭駅の前後で首都高を支える白い柱。写真のデータには床だけがあって柱が無く、道路が宙に浮いていた。動画では、線路の間に約40mおきの四角い太い柱が立ち、上が左右へ大きく曲がって広がる。床の端の位置と高さは、このページの床を測った値([線路の位置, 床の左端, 左の高さ, 右端, 右の高さ]、線路の高さから)
@@ -1662,7 +1664,7 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
    const pm=lookMat('float pn=fract(sin(dot(floor(vW.xz*90.+vW.y*70.),vec2(12.9,78.2)))*43758.5);t=vec3(.62,.62,.60)*(.92+.08*pn)*(.84+.16*smoothstep(-.3,.6,n.y));'),pg=new THREE.Group(),p=new THREE.Vector3(),t=new THREE.Vector3();
    const um=u0+(1-u0)*.45;rail.getPointAt(um,p);rail.getTangentAt(um,t);const l=Math.hypot(t.x,t.z)||1,tx=t.x/l,tz=t.z/l,yb=p.y-.40,yc=yb-.32,g0=.2;
    const bx=(w,h,d,x,y,rz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),pm);o.position.set(x,y,0);o.rotation.z=rz||0;pg.add(o)};
-   bx(.26,yc-g0,.26,0,(yc+g0)/2);[-1,1].forEach(g=>{const dx=.30*g,dy=yb-.06-yc,L=Math.hypot(dx,dy);bx(.18,L,.22,dx/2,yc+dy/2,-Math.atan2(dx,dy))});bx(.98,.08,.26,0,yb-.04);
+   bx(.26,yc-g0,.26,0,(yc+g0)/2);[-1,1].forEach(g=>{const dx=(.30+SPM)*g,dy=yb-.06-yc,L=Math.hypot(dx,dy);bx(.18,L,.22,dx/2,yc+dy/2,-Math.atan2(dx,dy))});bx(.98+2*SPM,.08,.26,0,yb-.04);
    pg.position.set(p.x,0,p.z);pg.rotation.y=Math.atan2(-tx,-tz);DECK.add(pg);window.TY123=[+p.x.toFixed(1),+p.z.toFixed(1),+p.y.toFixed(2)];
    things.push({f:y=>{const v=y>2006.2;m.visible=v;pg.visible=v}})}
   // v124:市場前駅の下の元データの白い箱を消したので、駅を支える白っぽいコンクリートの柱(1本柱+上の梁)を駅の前後に2か所足す。柱の形は豊洲側の高架と同じ考え方の目安(写真での位置確認はしていない)
@@ -1753,7 +1755,7 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
   const p=new THREE.Vector3(),t=new THREE.Vector3(),c0=new THREE.Vector3(),t0=new THREE.Vector3();
   // v91:元の駅の建物(写真)は線路の片側に最大5mほど広い。そのはみ出しが「写真と駅のずれ」に見えていたので、駅の箱を元の建物の幅(線路からの横位置、単位10m)に合わせ、広い側は外壁と屋根を延ばす
   const EXT=[[-.715,.715],[-1.3,.715],[-.9,1.0],[-.715,.9],[-.86,.86],[-.715,1.2],[-1.2,.715],[-.715,1.0],[-.9,.8],[-1.2,.715],[-1.0,.9],[-.9,1.7],[-.715,1.2],[-.715,1.3],[-.715,1.1],[-.8,1.3]];
-  YST.forEach((st,k)=>{const yr=k>=12?2006.2:st[3],G=get(grp,yr),GL=get(glass,yr),sC=st.u*RL,X=STX[k],EX=EXT[k],sA=Math.max(-sC+.02,Math.min(X[0],-2.95)-.06),sB=Math.min(RL-sC-.02,Math.max(X[1],2.95)+.06);
+  YST.forEach((st,k)=>{const yr=k>=12?2006.2:st[3],G=get(grp,yr),GL=get(k===2?glI:glass,yr),sC=st.u*RL,X=STX[k],EX=k===2?EXT[k]:[Math.min(-.86,EXT[k][0]),Math.max(.86,EXT[k][1])],sA=Math.max(-sC+.02,Math.min(X[0],-2.95)-.06),sB=Math.min(RL-sC-.02,Math.max(X[1],2.95)+.06);
    const n=Math.max(4,Math.ceil((sB-sA)/.2)),S=[];for(let i=0;i<=n;i++){const s=sA+(sB-sA)*i/n;rail.getPointAt((sC+s)/RL,p);rail.getTangentAt((sC+s)/RL,t);const l=Math.hypot(t.x,t.z)||1;S.push([p.x,p.y,p.z,-t.z/l,t.x/l,s])}
    const pt=(a,o,y)=>[a[0]+a[3]*o,a[1]+y,a[2]+a[4]*o];
    const q=(g,A,B,C2,D,c,e)=>{[A,B,C2,B,D,C2].forEach(v=>{g.P.push(v[0],v[1],v[2]);g.C.push(c[0],c[1],c[2]);g.E.push(e||0)})};
@@ -1765,11 +1767,31 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
    const post=(s,o0,o1,y0,y1,w,c,e)=>{let i=Math.min(n-1,Math.max(0,Math.floor((s-sA)/(sB-sA)*n)));const a=S[i],b=S[i+1],f=(s-a[5])/(b[5]-a[5]),m=a.map((v,j)=>v+(b[j]-v)*f),dx=b[0]-a[0],dz=b[2]-a[2],dl=Math.hypot(dx,dz)||1,ux=dx/dl*w/2,uz=dz/dl*w/2;
     const P0=(o,y,k2)=>[m[0]+m[3]*o+ux*k2,m[1]+y,m[2]+m[4]*o+uz*k2];
     q(G,P0(o0,y0,-1),P0(o0,y0,1),P0(o0,y1,-1),P0(o0,y1,1),c,e);q(G,P0(o1,y0,-1),P0(o1,y0,1),P0(o1,y1,-1),P0(o1,y1,1),c,e);q(G,P0(o0,y0,-1),P0(o1,y0,-1),P0(o0,y1,-1),P0(o1,y1,-1),c,e);q(G,P0(o0,y0,1),P0(o1,y0,1),P0(o0,y1,1),P0(o1,y1,1),c,e)};
-   const PLF=[.54,.54,.53],TAC=[.8,.68,.22],EDG=[.5,.5,.49],CONC=[.47,.48,.49],WAL=[.74,.75,.76],UPW=k===15?[.36,.38,.40]:[.82,.83,.84],GLO=[.3,.38,.46],GLI=[.42,.5,.58],MUL=[.6,.62,.64],RF=k===15?[.28,.30,.33]:[.7,.72,.74],CEI=[.72,.72,.7],LAM=[.95,.95,.9],DR=[.26,.29,.33],PST=[.72,.74,.76];
+   const PLF=k===2?[.24,.235,.22]:[.54,.54,.53],TAC=[.8,.68,.22],EDG=[.5,.5,.49],CONC=[.47,.48,.49],WAL=k===2?[.36,.345,.32]:[.74,.75,.76],UPW=k===15?[.36,.38,.40]:k===2?[.34,.325,.30]:[.82,.83,.84],GLO=[.3,.38,.46],GLI=k===2?[.30,.35,.38]:[.42,.5,.58],MUL=[.6,.62,.64],RF=k===15?[.28,.30,.33]:[.7,.72,.74],CEI=[.72,.72,.7],LAM=[.95,.95,.9],DR=[.26,.29,.33],PST=k===2?[.40,.385,.36]:[.72,.74,.76];
    // v178:芝浦ふ頭駅は島式。線路の間にホーム、白い枠のガラスのホームドア、枝分かれした柱、外へ張り出す折れた屋根(下は濃い灰色)。外側は壁が無く、海側の景色が開けている(上と同じ動画の 7分4秒〜7分15秒)
    const bar=(A,B2,w,c,e)=>{const d=[B2[0]-A[0],B2[1]-A[1],B2[2]-A[2]],l=Math.hypot(...d)||1;d.forEach((v,i)=>d[i]=v/l);const h=Math.abs(d[1])>.9?[1,0,0]:[0,1,0],x=[d[1]*h[2]-d[2]*h[1],d[2]*h[0]-d[0]*h[2],d[0]*h[1]-d[1]*h[0]],xl=Math.hypot(...x)||1;x.forEach((v,i)=>x[i]=v/xl*w/2);const y=[d[1]*x[2]-d[2]*x[1],d[2]*x[0]-d[0]*x[2],d[0]*x[1]-d[1]*x[0]];const K=[[1,1],[1,-1],[-1,-1],[-1,1]],V=(P0,i)=>P0.map((v,j)=>v+x[j]*K[i%4][0]+y[j]*K[i%4][1]);for(let i=0;i<4;i++)q(G,V(A,i),V(A,i+1),V(B2,i),V(B2,i+1),c,e)};
-   const island=()=>{const PE=.332,HT=.335,GL=get(glI,yr),WHT=[.50,.53,.54],DK=[.13,.14,.155],TR=[.50,.52,.53],SKY=[.62,.70,.76],GRY=[.60,.61,.61],at2=s=>{const i=Math.min(n-1,Math.max(0,Math.floor((s-sA)/(sB-sA)*n))),a=S[i],b=S[i+1],f=(s-a[5])/(b[5]-a[5]);return a.map((v,j)=>v+(b[j]-v)*f)};
-    strip(-PE,PE,PH,[.36,.36,.355],3);strip(-PE,PE,-.17,CONC);[S[0],S[n]].forEach(a=>{cap(a,-PE,PE,-.17,PH,CONC);q(GL,pt(a,-PE,PH),pt(a,PE,PH),pt(a,-PE,HT),pt(a,PE,HT),[1,1,1]);cap(a,-PE,PE,HT-.02,HT+.02,WHT)});
+   // v179:アーチの屋根の駅。[はり(1=見える 0=なめらかな板), 外側の柱(0=なし 1=まっすぐ+斜め 2=逆V字 3=太い逆V字), 屋根の端, 裏の色, 柱の色]
+   const AR={0:[0,0,.60,[.33,.336,.336]],1:[0,1,.80,[.198,.204,.209],[.36,.374,.382]],3:[1,1,.80,[.22,.212,.201],[.403,.396,.382]],5:[1,0,.68,[.11,.113,.11]],12:[0,2,.80,[.275,.27,.253],[.446,.432,.403]],13:[0,2,.80,[.182,.182,.182],[.374,.374,.367]],14:[0,2,.80,[.182,.182,.179],[.374,.367,.353]],15:[0,3,.80,[.242,.237,.226],[.432,.41,.389]]}[k]||[1,1,.80,[.116,.113,.107],[.36,.36,.353]];
+   const arch=at2=>{const [rib,col,EO,CC,PC]=AR,ay=o=>.68-.18*(o/EO)**2,M=12,NA=10,MT=[.40,.41,.42],RC=CC.map(v=>v*1.5+.07),TR=[.33,.345,.35],R=[];for(let i=0;i<=M;i++)R.push(at2(sA+(sB-sA)*i/M));
+    for(let j=0;j<NA;j++){const o0=-EO+2*EO*j/NA,o1=-EO+2*EO*(j+1)/NA,om=Math.abs(o0+o1)/2,sky=k===10&&om>.2&&om<.4;for(let i=0;i<M;i++){const x=R[i],y=R[i+1];q(G,pt(x,o0,ay(o0)),pt(x,o1,ay(o1)),pt(y,o0,ay(o0)),pt(y,o1,ay(o1)),sky?[.62,.70,.76]:CC,sky?4:0);q(G,pt(x,o0,ay(o0)+.024),pt(x,o1,ay(o1)+.024),pt(y,o0,ay(o0)+.024),pt(y,o1,ay(o1)+.024),MT)}
+     [R[0],R[M]].forEach(x=>q(G,pt(x,o0,ay(o0)-.004),pt(x,o1,ay(o1)-.004),pt(x,o0,ay(o0)+.028),pt(x,o1,ay(o1)+.028),TR))}
+    [-1,1].forEach(g=>{for(let i=0;i<M;i++)q(G,pt(R[i],g*EO,.488),pt(R[i],g*EO,.530),pt(R[i+1],g*EO,.488),pt(R[i+1],g*EO,.530),TR);
+     // 屋根のはり
+     if(rib){const nr=Math.round((sB-sA)/.3),W=[.10,.34,.58,EO-.01];for(let i=0;i<=nr;i++){const a=at2(Math.min(sB-.01,Math.max(sA+.01,sA+(sB-sA)*i/nr)));for(let j=0;j<3;j++)bar(pt(a,g*W[j],ay(W[j])-.008),pt(a,g*W[j+1],ay(W[j+1])-.008),.016,RC)}}
+     // ホームの柱と、屋根へ枝分かれする細い棒
+     const nc=Math.round((sB-sA)/.9);for(let i=0;i<nc;i++){const w=(sB-sA)/nc,sm=sA+w*(i+.5),m=at2(sm),a=at2(sm-w*.42),b=at2(sm+w*.42);
+      if(col>1||k===0||k===1){post(sm,g*.262,g*.284,PH,ay(.27),.024,TR);if(k===1)[[a,.46],[b,.46],[a,.12],[b,.12]].forEach(([x,o])=>bar(pt(m,g*.273,.40),pt(x,g*o,ay(o)-.004),.011,TR))}
+      else{post(sm,g*.262,g*.286,PH,.40,.026,TR);bar(pt(m,g*.274,.385),pt(m,g*.274,.415),.042,TR);[[a,.10],[b,.10],[a,.46],[b,.46],[a,.27],[b,.27]].forEach(([x,o])=>bar(pt(m,g*.274,.40),pt(x,g*o,ay(o)-.008),.012,RC))}}
+     // 外側の壁の上に並ぶ柱
+     if(col){const w=col===3?.05:.028,np=Math.round((sB-sA-.3)/.75),at=s=>at2(Math.min(sB-.02,Math.max(sA+.02,s))),yt=ay(.72);for(let i=0;i<=np;i++){const s=sA+.12+(sB-sA-.6)*i/np;
+      if(col===1){bar(pt(at(s),g*.712,.09),pt(at(s),g*.712,yt),w,PC);bar(pt(at(s+.40),g*.712,.09),pt(at(s+.035),g*.712,yt),w,PC)}
+      else{const h=col===3?.19:.15;bar(pt(at(s),g*.712,.09),pt(at(s+h-w*.5),g*.712,yt),w,PC);bar(pt(at(s+2*h),g*.712,.09),pt(at(s+h+w*.5),g*.712,yt),w,PC)}}}
+     // 元の駅の建物(写真)の、線路より下に残した部分の上をふさぐ
+     strip(g*.45,g>0?EX[1]:EX[0],-.172,CONC);side(g>0?EX[1]:EX[0],-.20,-.172,CONC)});
+    // 屋根の上のガラスの三角の塔
+    if(rib&&k!==3)(k===10||k===11?[-1.1,1.1]:[0]).forEach(s=>{const a=at2(s-.11),b=at2(s+.11),m=at2(s),y=.70,t0=pt(m,0,y+.15),c4=[pt(a,-.11,y),pt(b,-.11,y),pt(b,.11,y),pt(a,.11,y)];for(let i=0;i<4;i++)q(G,c4[i],c4[(i+1)%4],t0,t0,[.40,.47,.52],4)})};
+   const island=()=>{const PE=.332,HT=.335,GL=get(glI,yr),WHT=[.34,.36,.37],DK=[.13,.14,.155],TR=[.50,.52,.53],SKY=[.62,.70,.76],GRY=[.36,.37,.37],at2=s=>{const i=Math.min(n-1,Math.max(0,Math.floor((s-sA)/(sB-sA)*n))),a=S[i],b=S[i+1],f=(s-a[5])/(b[5]-a[5]);return a.map((v,j)=>v+(b[j]-v)*f)};
+    strip(-PE,PE,PH,[.21,.21,.205],3);strip(-PE,PE,-.17,CONC);[S[0],S[n]].forEach(a=>{cap(a,-PE,PE,-.17,PH,CONC);q(GL,pt(a,-PE,PH),pt(a,PE,PH),pt(a,-PE,HT),pt(a,PE,HT),[1,1,1]);cap(a,-PE,PE,HT-.02,HT+.02,WHT)});
     // 真ん中の階段・エレベーターの囲い
     const box=(s0,s1,w,h,c,ge)=>{[-1,1].forEach(g=>{side(g*w,PH,.13,WAL,0,[s0,s1]);side(g*w,.13,h-.03,c,ge,[s0,s1]);side(g*w,h-.03,h,WHT,0,[s0,s1])});strip(-w,w,h,WHT,0,[s0,s1]);[s0,s1].forEach(s=>cap(at2(s),-w,w,PH,h,GRY))};
     box(-1.9,-.6,.13,.32,GLI,4);box(.5,1.0,.11,.36,GRY,0);box(1.35,2.3,.13,.32,GLI,4);
@@ -1777,6 +1799,7 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
      // ホームドア
      side(O(PE),HT-.03,HT+.03,WHT);side(O(PE-.02),HT-.03,HT+.03,WHT);strip(O(PE-.02),O(PE),HT-.03,WHT);strip(O(PE-.02),O(PE),HT+.03,WHT);side(O(PE),PH,PH+.012,WHT);side(O(PE-.006),PH,HT-.03,[1,1,1],0,null,GL);strip(O(PE-.10),O(PE-.07),HT+.04,LAM,2);
      for(let s=sA+.02,i=0;s<sB-.02;s+=.15,i++)post(s,O(PE-.012),O(PE+.003),PH,HT-.03,i%3?.008:.02,WHT);
+     if(k===4){
      // 折れた屋根:真ん中の谷→山(明かり取り)→外の低い先。約5mごとに外の先が少し上下する
      const N2=Math.round((sB-sA)/.5);for(let i=0;i<N2;i++){const s0=sA+(sB-sA)*i/N2,s1=sA+(sB-sA)*(i+1)/N2,sm=(s0+s1)/2,a=at2(s0),m=at2(sm),b=at2(s1),R=(x,o,y)=>pt(x,O(o),y);
       [[a,m,.0,.03],[m,b,.03,.0]].forEach(([x,y,h0,h1])=>{q(G,R(x,.0,.45),R(x,.21,.545+h0),R(y,.0,.45),R(y,.21,.545+h1),DK);q(G,R(x,.21,.545+h0),R(x,.31,.55+h0),R(y,.21,.545+h1),R(y,.31,.55+h1),SKY,4);q(G,R(x,.31,.55+h0),R(x,.61,.455+h0*.6),R(y,.31,.55+h1),R(y,.61,.455+h1*.6),DK);
@@ -1785,8 +1808,9 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
       bar(R(a,.0,.448),R(a,.21,.54),.012,TR);bar(R(a,.21,.54),R(a,.61,.45),.012,TR);
       if(i===N2-1){bar(R(b,.0,.448),R(b,.21,.54),.012,TR);bar(R(b,.21,.54),R(b,.61,.45),.012,TR)}
       if(i%2===0){post(sm,O(.262),O(.286),PH,.37,.024,TR);const h=R(m,.274,.375);bar(R(m,.274,.36),R(m,.274,.392),.04,TR);[[a,.05,.47],[b,.05,.47],[a,.5,.48],[b,.5,.48],[a,.24,.54],[b,.24,.54]].forEach(([x,o,y])=>bar(h,R(x,o,y),.011,WHT))}}
-     for(let s=sA;s<sB-.1;s+=.6)bar(pt(at2(s),O(.612),.452),pt(at2(Math.min(sB,s+.6)),O(.612),.452),.012,TR)})};
-   if(k===4)island();else{[-1,1].forEach(g=>{const O=o=>g*o;
+     for(let s=sA;s<sB-.1;s+=.6)bar(pt(at2(s),O(.612),.452),pt(at2(Math.min(sB,s+.6)),O(.612),.452),.012,TR)}});if(k!==4)arch(at2,box)};
+
+   if(k!==2)island();else{[-1,1].forEach(g=>{const O=o=>g*o;
     // ホーム:上面・点字ブロック・ホームの縁・下の面
     strip(O(OD),O(OW),PH,PLF,3);strip(O(.36),O(.378),PH+.0006,TAC,3);side(O(.335),-.006,PH,EDG);strip(O(.45),O(OB),-.17,CONC);side(O(OB),-.17,PH,CONC);
     // 奥の壁:下の帯・窓の帯・上の帯(外側と内側の面)
@@ -1805,9 +1829,11 @@ function cutAomi(sc){const A=[59.7,14.22],d=[.8296,-.5584],v=new THREE.Vector3()
     const E=g>0?EX[1]:-EX[0];if(E>OB+.03){[[E,GLO,1]].forEach(([o,gc,ge])=>{side(O(o),-.17,PH,CONC);side(O(o),PH,.12,WAL);side(O(o),.12,.37,gc,ge);side(O(o),.37,RT,UPW)});
      strip(O(OB),O(E),-.17,CONC);for(let s=Math.ceil(sA/.3)*.3;s<sB-.05;s+=.3)post(s,O(E),O(E+.006),.12,.37,.012,MUL);[S[0],S[n]].forEach(a=>cap(a,O(OB),O(E),-.17,RT,WAL))}});
    // 屋根はゆるいかまぼこ形(真ん中が約40cm高い)。天井は平ら
-   {const rl=Math.min(-OR,EX[0]-.015),rh=Math.max(OR,EX[1]+.015),oc=(rl+rh)/2,hw=(rh-rl)/2,NA=Math.max(10,Math.round((rh-rl)/.15)),ay=o=>RT+(k===15?.14:.04)*(1-((o-oc)/hw)**2)/* v123:豊洲は銀色のかまぼこ屋根(鉄道チャンネルの写真)なので高く、色も銀色に */;for(let j=0;j<NA;j++){const o0=rl+(rh-rl)*j/NA,o1=rl+(rh-rl)*(j+1)/NA;for(let i=0;i<n;i++){const a=S[i],b=S[i+1];q(G,pt(a,o0,ay(o0)),pt(a,o1,ay(o1)),pt(b,o0,ay(o0)),pt(b,o1,ay(o1)),RF)}
-     [S[0],S[n]].forEach(a=>q(G,pt(a,o0,CE),pt(a,o1,CE),pt(a,o0,ay(o0)),pt(a,o1,ay(o1)),RF))}}
-   strip(-OR,OR,CE,CEI)}
+   {const rl=Math.min(-OR,EX[0]-.015),rh=Math.max(OR,EX[1]+.015),oc=(rl+rh)/2,hw=(rh-rl)/2,NA=Math.max(10,Math.round((rh-rl)/.15)),ya=o=>CE+.19*Math.max(0,1-(o/OR)**2)/* v179:竹芝は線路の上が高いアーチの天井(動画の3分54秒〜4分) */,ay=o=>RT+.19*(1-((o-oc)/hw)**2)/* v123:豊洲は銀色のかまぼこ屋根(鉄道チャンネルの写真)なので高く、色も銀色に */;for(let j=0;j<NA;j++){const o0=rl+(rh-rl)*j/NA,o1=rl+(rh-rl)*(j+1)/NA;for(let i=0;i<n;i++){const a=S[i],b=S[i+1];q(G,pt(a,o0,ay(o0)),pt(a,o1,ay(o1)),pt(b,o0,ay(o0)),pt(b,o1,ay(o1)),RF)}
+     [S[0],S[n]].forEach(a=>q(G,pt(a,o0,ya(o0)),pt(a,o1,ya(o1)),pt(a,o0,ay(o0)),pt(a,o1,ay(o1)),RF))}
+   const CB2=[.22,.21,.195],RC=[.42,.405,.38],W=[-.73,-.55,-.36,-.18,0,.18,.36,.55,.73];for(let j=0;j<8;j++){const sk=j===1||j===6;for(let i=0;i<n;i++){const a=S[i],b=S[i+1];q(G,pt(a,W[j],ya(W[j])),pt(a,W[j+1],ya(W[j+1])),pt(b,W[j],ya(W[j])),pt(b,W[j+1],ya(W[j+1])),sk?[.66,.73,.78]:CB2,sk?4:0)}}
+   const nr=Math.round((sB-sA)/.35);for(let i=0;i<=nr;i++){const a=S[Math.round(i/nr*n)];for(let j=1;j<7;j++)bar(pt(a,W[j],ya(W[j])-.008),pt(a,W[j+1],ya(W[j+1])-.008),.015,RC)}
+   for(let i=1;i<n-1;i+=4)[-1,1].forEach(g=>{const m=S[i],a=S[Math.max(0,i-2)],b=S[Math.min(n,i+2)];bar(pt(m,g*.40,CE-.05),pt(m,g*.40,CE+.01),.04,RC);[[a,.2],[b,.2],[a,.55],[b,.55]].forEach(([x,o])=>bar(pt(m,g*.40,CE),pt(x,g*o,ya(o)-.008),.012,RC))})}}
    // 写真の建物を描かない範囲(下の描き方に渡す)。駅の真ん中の向きを基準に、線路の横のずれと高さを2次式で近似
    rail.getPointAt(st.u,c0);rail.getTangentAt(st.u,t0);const tl=Math.hypot(t0.x,t0.z),tx=t0.x/tl,tz=t0.z/tl;const A=[[0,0,0],[0,0,0],[0,0,0]],bo=[0,0,0],by=[0,0,0];
    S.forEach(a=>{const dx=a[0]-c0.x,dz=a[2]-c0.z,s=dx*tx+dz*tz,o=-dx*tz+dz*tx,f=[1,s,s*s];for(let i=0;i<3;i++){for(let j=0;j<3;j++)A[i][j]+=f[i]*f[j];bo[i]+=f[i]*o;by[i]+=f[i]*a[1]}});
@@ -1836,9 +1862,14 @@ st.fit=err});
    vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
    fragmentShader:`uniform float uF,uDay;uniform vec3 uFog;uniform vec4 uRC;varying vec3 w;void main(){if(uRC.w>.5&&w.y>uRC.y-.25&&length(w.xz-uRC.xz)<5.)discard;vec3 V=normalize(cameraPosition-w);vec3 cr=cross(dFdx(w),dFdy(w));vec3 n=normalize(cr);float fr=.25+.75*pow(1.-abs(dot(V,n)),3.);
    vec3 c=mix(vec3(.16,.22,.27),vec3(.66,.75,.8),uDay);float a=mix(.16,.22,uDay)+.35*fr;float d=length(w-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF));gl_FragColor=vec4(c,a);}`});
-  const mk=(m,mat,ro)=>m.forEach((g,yr)=>{const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(g.P,3));if(g.C.length&&mat===sm2){bg.setAttribute('color',new THREE.Float32BufferAttribute(g.C,3));bg.setAttribute('e',new THREE.Float32BufferAttribute(g.E,1))}
+  const mk=(m,mat,ro)=>m.forEach((g,yr)=>{const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(g.P,3));if(g.C.length&&mat===sm2){bg.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(g.C.map(v=>Math.round(Math.min(1,v)*255))),3,true));bg.setAttribute('e',new THREE.BufferAttribute(new Uint8Array(g.E),1))/* v179:色は1バイトずつ(重さを減らす) */}
    const me=new THREE.Mesh(bg,mat);dropCPU(me);if(ro)me.renderOrder=ro;scene.add(me);things.push({f:y=>{me.visible=y>yr}})});
   mk(grp,sm2);mk(glass,gm2,3);{const g3=gm2.clone();g3.uniforms=gm2.uniforms;g3.fragmentShader=gm2.fragmentShader.replace('mix(.16,.22,uDay)+.35*fr','.05+.22*fr').replace('vec3(.66,.75,.8)','vec3(.46,.55,.60)');mk(glI,g3,3);glI.clear()}/* v178:芝浦ふ頭のガラスは透き通って見えるので薄く *//* v142:作ったら元の数の並びは捨てる */grp.clear();glass.clear();window.STFIT=YST.map(s=>s[0]+' '+s.fit.toFixed(3))}
+ // v179:ホームの端の青い駅名の看板(駅番号と駅名。動画の各駅の入り口)。下の白い帯の模様は駅ごとに違うが、ここでは波の形でそろえた
+ if(!Q.has('nodeck')){const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');x.textAlign='center';YST.forEach((s,k)=>{const X=(k%4)*128,Y=(k>>2)*128;x.fillStyle='#1766c4';x.fillRect(X,Y,128,128);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(X+64,Y+22,16,0,7);x.stroke();x.fillStyle='#fff';x.font='bold 9px sans-serif';x.fillText('U',X+64,Y+17);x.font='bold 16px sans-serif';x.fillText(String(k+1).padStart(2,'0'),X+64,Y+32);let f=26;const nm=s[0];do x.font='bold '+f+'px sans-serif';while(x.measureText(nm).width>120&&--f>7);x.fillText(nm,X+64,Y+66);x.fillRect(X,Y+82,128,46);x.strokeStyle='#1766c4';x.lineWidth=1.5;x.save();x.beginPath();x.rect(X,Y+82,128,46);x.clip();for(let r=0;r<4;r++)for(let c=-1;c<9;c++)for(const d of[4,8]){x.beginPath();x.arc(X+c*18+(r%2)*9,Y+97+r*12,d,Math.PI,0);x.stroke()}x.restore()});
+  const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;const p=new THREE.Vector3(),t=new THREE.Vector3(),mt=new THREE.MeshBasicMaterial({map:tx}),V=[[],[]],UV=[[],[]];
+  YST.forEach((s,k)=>{const sC=s.u*RL;[-1,1].forEach(e=>{const S=Math.min(RL-.03,Math.max(.03,sC+(e<0?Math.min(STX[k][0],-2.95)-.085:Math.max(STX[k][1],2.95)+.085)));rail.getPointAt(S/RL,p);rail.getTangentAt(S/RL,t);const l=Math.hypot(t.x,t.z),oc=k===2?e*.53:0,rx=-t.z/l*-e,rz=t.x/l*-e,cx=p.x-t.z/l*oc,cz=p.z+t.x/l*oc,W=.105,A=[cx-rx*W,p.y+.125,cz-rz*W],B=[cx+rx*W,p.y+.125,cz+rz*W],C=[A[0],p.y+.325,A[2]],D=[B[0],p.y+.325,B[2]],u=(k%4)/4,v=1-(k>>2)/4,i=k>=12?1:0;[A,B,D,A,D,C].forEach(q=>V[i].push(...q));UV[i].push(u,v-.25,u+.25,v-.25,u+.25,v,u,v-.25,u+.25,v,u,v)})});
+  [1995.83,2006.24].forEach((yr,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V[i],3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV[i],2));const m=new THREE.Mesh(g,mt);scene.add(m);things.push({f:y=>{m.visible=y>yr;mt.color.setScalar(.45+.4*DAY.value)}})})}
  const uAri=YST[11].u,P=new THREE.Vector3(),T=new THREE.Vector3(),T2=new THREE.Vector3(),Lf=new THREE.Vector3();
  // 線路の上の位置(0〜1)と、進む向き(+1=新橋→豊洲、-1=豊洲→新橋)から、その向きの線路(左側)の点と進行方向を出す
  const at=(u,d,p,tg)=>{u=Math.min(1,Math.max(0,u));rail.getPointAt(u,p);rail.getTangentAt(u,tg);Lf.set(tg.z,0,-tg.x).normalize();const sp=SPL(u*RL);p.addScaledVector(Lf,(TW+sp)*d);if(sp>0){const e=.05;tg.addScaledVector(Lf,d*(SPL(u*RL+e)-SPL(u*RL-e))/(2*e)).normalize()}if(d<0)tg.negate();return p};
@@ -2052,7 +2083,7 @@ st.fit=err});
   const stS=YST.map((s,k)=>[s.u*RL+Math.min(STX[k][0],-2.95)-.1,s.u*RL+Math.max(STX[k][1],2.95)+.1]);
   // 区間(線路の位置、単位10m)。芝浦側のループの終わりごろに金網の柵、続いて囲い。橋の主な部分は板の屋根。台場側のカーブの先で囲いが終わる
   const FL=[388,396],CG=[396,619.6],LOW=[619.6,633.6],BR=[437.6,527.6],WB=[.3*RL_OLD,.415*RL_OLD],inn=(s,r)=>s>=r[0]&&s<r[1];
-  const mask=s=>{const sp=SPL(s),pf=s>stS[4][0]&&s<stS[4][1],st=!pf&&stS.some(r=>s>r[0]&&s<r[1]),nr=sp>.06||stS.some(r=>s>r[0]-9&&s<r[1]+9),cage=inn(s,CG),b=inn(s,BR);let m=1;const on=k=>{m+=2**k};
+  const mask=s=>{const sp=SPL(s),pf=stS.some((r,k)=>k!==2&&s>r[0]&&s<r[1]),st=s>stS[2][0]&&s<stS[2][1],nr=sp>.06||(s>stS[2][0]-9&&s<stS[2][1]+9),cage=inn(s,CG),b=inn(s,BR);let m=1;const on=k=>{m+=2**k};
    if(!st)on(1);if(!nr)on(2);if(nr&&!st&&sp<=0)on(3);if(sp>.06&&!pf){on(13);on(14)}if(inn(s,[FL[0],LOW[1]]))on(4);if(cage)on(5);if(inn(s,FL))on(6);if(inn(s,LOW))on(7);if(cage&&!b)on(8);if(b)on(9);if(inn(s,[345,388])||inn(s,[634.6,665.6]))on(10);if(!st)on(inn(s,WB)?11:12);return m};
   {const p=new THREE.Vector3(),t=new THREE.Vector3();for(let i=0;i<N;i++){const s=Math.min(RL,i*DS);rail.getPointAt(s/RL,p);rail.getTangentAt(s/RL,t);const l=Math.hypot(t.x,t.z)||1,o=i*8;D[o]=p.x;D[o+1]=p.y;D[o+2]=p.z;D[o+3]=mask(s);D[o+4]=-t.z/l;D[o+5]=t.x/l;D[o+6]=inn(s,BR)?.27:inn(s,CG)?.86:1;D[o+7]=inn(s,CG)&&!inn(s,BR)?1:-SPL(s)}}
   const TX=new THREE.DataTexture(D,TW2*2,TH,THREE.RGBAFormat,THREE.FloatType);TX.needsUpdate=true;
