@@ -1,23 +1,23 @@
 {
- "updated_at": "2026-12-22T17:27:33+09:00",
- "updated_label": "12/22 17:27",
- "date": "2026-12-22",
- "date_label": "12/22（火）",
+ "updated_at": "2026-12-23T06:27:05+09:00",
+ "updated_label": "12/23 06:27",
+ "date": "2026-12-23",
+ "date_label": "12/23（水）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "14:00",
-   "no": "4"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "14:30",
    "no": "8"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "14:30",
+   "no": "7"
+  },
   "next_off": {
    "date": "2026-12-26",
    "label": "12/26（土）",
-   "in_days": 4
+   "in_days": 3
   }
  },
  "route": {
@@ -36,7 +36,7 @@
    {
     "short": "Zepp",
     "events": [
-     "有安杏果 LIVE 2026「雫ノ音」"
+     "MONAKI「クリスマスやで☆しらんけど」"
     ]
    },
    {
@@ -46,34 +46,29 @@
   ]
  },
  "weather": {
-  "text": "晴れ夜遅くくもり",
-  "tmax": 10,
-  "tmin": 2,
-  "pop": 0,
-  "advice": "厚手のコート（朝晩は冷える）"
+  "text": "晴れ昼過ぎからくもり所により夜遅く雨",
+  "tmax": 13,
+  "tmin": 13,
+  "pop": 20,
+  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
  },
  "plans": [],
- "look": "coat",
+ "look": "rain",
  "tomorrow": {
-  "date": "2026-12-23",
-  "date_label": "12/23（水）",
-  "route": {
-   "kind": "run",
-   "code": "?",
-   "name": "",
-   "time": "17:00–22:00",
-   "shuttle": false
-  },
+  "date": "2026-12-24",
+  "date_label": "12/24（木）",
   "venues": {
    "venues": [
     {
      "short": "トヨタアリーナ",
-     "events": []
+     "events": [
+      "≠ME GRAND CONCERT"
+     ]
     },
     {
      "short": "Zepp",
      "events": [
-      "MONAKI「クリスマスやで☆しらんけど」"
+      "藍井エイル EIR AOI LIVE TOUR 2026-2027 “UNBOUND”"
      ]
     },
     {
@@ -83,21 +78,36 @@
    ]
   },
   "weather": {
-   "text": "晴れ昼前から時々くもり所により夜遅く雨",
-   "tmax": 12,
-   "tmin": 4,
-   "pop": 20,
+   "text": "くもり後晴れ明け方まで雨",
+   "tmax": 13,
+   "tmin": 5,
+   "pop": 50,
    "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）"
   },
-  "plans": [],
+  "plans": [
+   {
+    "time": "11:30",
+    "title": "Meet your Muse（六本木ヒルズアリーナ）"
+   },
+   {
+    "time": "12:00",
+    "title": "Claudeの無料リセットを使う(25日16:59まで)"
+   }
+  ],
   "look": "rain"
  },
- "event": null,
+ "event": {
+  "type": "drop",
+  "image": "drop_stars",
+  "title": "星を見るムーちゃん",
+  "body": "望遠鏡で星空観察中。流れ星はまだ来ない",
+  "short": "星空観察中。流れ星はまだ"
+ },
  "room": {
-  "away": true,
-  "status": "お出かけ中（潮岬灯台）",
-  "return_label": "12/23に帰る予定",
-  "dest_name": "潮岬灯台",
+  "away": false,
+  "status": "ただいま！おみやげが増えたよ",
+  "return_label": null,
+  "dest_name": null,
   "souvenirs": [
    {
     "image": "postcard_shionomisaki",
@@ -122,8 +132,19 @@
    {
     "image": "postcard_shionomisaki",
     "name": "灯台の置物"
+   },
+   {
+    "image": "postcard_shionomisaki",
+    "name": "灯台の置物"
    }
   ],
-  "count": 6
- }
+  "count": 7
+ },
+ "stale": [
+  "route"
+ ],
+ "errors": [
+  "route: Remote end closed connection without response",
+  "tomorrow.route: Remote end closed connection without response"
+ ]
 }
