@@ -1333,21 +1333,43 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*`+(Q.has('oldwhite')
   const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));b.setIndex(ix);b.computeVertexNormals();return b};
  const ringG=(k0,k1,y)=>{const p=[],ix=[];for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[a,b]=ep(s,k0),[c,d]=ep(s,k1);p.push(a,y,b,c,y,d);if(i){const q=i*2;ix.push(q-2,q-1,q,q-1,q+1,q)}}const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setIndex(ix);b.computeVertexNormals();return b};
  const A=new THREE.Group();g.add(A);
- A.add(new THREE.Mesh(wallG(.955,G0,G0+.6,1),glsM));            // 足元のガラス
- A.add(new THREE.Mesh(ringG(.955,.985,G0+.6),eaveM));
- A.add(new THREE.Mesh(wallG(.985,G0+.6,WT,1),louM));            // 縦ルーバーの壁
- A.add(new THREE.Mesh(wallG(1.0,WT-.12,RE,1),eaveM));           // 軒
- A.add(new THREE.Mesh(ringG(.985,1.0,WT-.12),eaveM));
+ // v182:運転席からの動画(2025年8月、Wikimedia Commons)を見て、壁・軒・窓・文字を本物に寄せた。
+ // 軒は外へせり出す茶色い天井と銀の縁、壁は縦のひだがある灰色、西は軒下まで黒いガラスに白い館名、東寄りに大きな窓と横桟。高さは建築計画の28mのまま
+ const wlM=D2(M({c:0xb3b8bc,e:0x30363c,ei:.2,ro:.75})),sofM=D2(M({c:0x9a7458,e:0x3a2a1e,ei:.3,ro:.6})),lipM=D2(M({c:0xc3c9ce,e:0x3c444c,ei:.2,ro:.35,me:.5})),blkM=D2(M({c:0x12161b,e:0x6a4a26,ei:.28,ro:.2,me:.4})),K0=.957,LB=G0+2.42;wlM.flatShading=true;
+ // ひだの壁:半径を細かく出し入れする。端では0に戻す
+ const fold=(a,b,k,amp,y0,y1,m)=>{const n=Math.max(8,Math.round((b-a)*(amp?46:20))),p=[],ix=[];for(let i=0;i<=n;i++){const q=a+(b-a)*i/n,e=Math.min(1,i/6,(n-i)/6),[x,z]=ep(q,k+(amp?(i%2?amp:-amp)*e:0));p.push(x,y0,z,x,y1,z);if(i){const c=i*2;ix.push(c-2,c-1,c,c-1,c+1,c)}}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g2.setIndex(ix);g2.computeVertexNormals();A.add(new THREE.Mesh(g2,m))};
+ const S0=5.77,S1=6.3,T2=Math.PI*2;
+ fold(5.25,S0,K0,.0045,G0,LB,wlM);fold(S1,T2+4.2,K0,.0045,G0,LB,wlM);fold(4.2,5.25,K0,0,G0,LB,wlM);
+ fold(S0,S1,K0,0,G0,G0+1.5,wlM);fold(S0,S1,K0-.012,0,G0+1.5,LB,blkM);
+ [S0,S1].forEach(q=>{const [x,z]=ep(q,K0),[x2,z2]=ep(q,K0-.012),b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute([x,G0+1.5,z,x2,G0+1.5,z2,x,LB,z,x2,LB,z2],3));b.setIndex([0,1,2,1,3,2]);b.computeVertexNormals();A.add(new THREE.Mesh(b,wlM))});
+ {// 軒:茶色い天井(斜め)と銀の縁
+  const rg=(k0,y0,k1,y1,m)=>{const p=[],ix=[];for(let i=0;i<=N;i++){const q=i/N*T2,[a,b]=ep(q,k0),[c,d]=ep(q,k1);p.push(a,y0,b,c,y1,d);if(i){const u=i*2;ix.push(u-2,u-1,u,u-1,u+1,u)}}const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setIndex(ix);b.computeVertexNormals();A.add(new THREE.Mesh(b,m))};
+  rg(K0-.012,LB,.978,LB+.035,sofM);rg(.978,LB+.035,1.0,RE-.09,sofM);rg(1.0,RE-.09,1.004,RE-.02,lipM);rg(1.004,RE-.02,.985,RE+.02,lipM)}
+ // 東寄りの大きな窓(縦の桟)と、その上の横桟。足元の暗いくぼみ
+ {const wT=cvT(256,128,(x,w,h)=>{x.fillStyle='#4e6572';x.fillRect(0,0,w,h);x.fillStyle='rgba(150,180,195,.35)';for(let i=0;i<9;i++){x.save();x.translate(20+i*27,h*.5);x.rotate(.5+i*.07);x.fillRect(-3,-70,5,150);x.restore()}x.fillStyle='#0c1116';for(let i=0;i<=16;i++)x.fillRect(i*16-1,0,2,h);x.fillRect(0,h*.45,w,2);x.fillRect(0,0,w,5);x.fillRect(0,h-5,w,5)}),
+   lT=cvT(16,64,(x,w,h)=>{x.fillStyle='#8d959b';x.fillRect(0,0,w,h);x.fillStyle='#4a525a';for(let i=0;i<8;i++)x.fillRect(0,i*8,w,3)}),wM=D2(M({map:wT,e:0x7a5a34,ei:.4,ro:.25,me:.05})),lM=D2(M({map:lT,e:0x20262c,ei:.2,ro:.6}));
+  wM.emissiveMap=wT;wM.userData.ei=1.1;
+  const pan=(a,b,k,y0,y1,m)=>{const n=8,p=[],uv=[],ix=[];for(let i=0;i<=n;i++){const [x,z]=ep(b+(a-b)*i/n,k);p.push(x,y0,z,x,y1,z);uv.push(i/n,0,i/n,1);if(i){const c=i*2;ix.push(c-2,c-1,c,c-1,c+1,c)}}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g2.setIndex(ix);g2.computeVertexNormals();A.add(new THREE.Mesh(g2,m))};
+  pan(4.6,4.83,K0+.003,G0+.6,G0+1.62,wM);pan(4.6,4.83,K0+.003,G0+1.62,G0+2.2,lM);
+  pan(4.9,5.2,K0+.003,G0,G0+.34,darkM);pan(4.45,4.75,K0+.003,G0,G0+.3,darkM);
+  // 館名(黒いガラスの上、軒のすぐ下)
+  const tT=cvT(1024,80,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#fff';x.font='900 96px "Zen Kaku Gothic New",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TOYOTA ARENA TOKYO',w/2,h/2+4,w-12)}),tM=D2(M({map:tT,e:0xffffff,ei:.5,ro:.6}));tM.emissiveMap=tT;tM.alphaTest=.4;
+  pan(5.785,5.985,K0-.006,LB-.2,LB-.085,tM);
+  // 黒いガラスの中ほどの横の帯と、テラスへの出入口の白い縁
+  pan(S0,S1,K0-.009,G0+2.02,G0+2.05,darkM)}
  {// 緩いドームの屋根(写真の青灰色、東西の継ぎ目)
   const R=20,p=[],uv=[],ix=[];for(let j=0;j<=R;j++){const k=j/R;for(let i=0;i<=N;i++){const s=i/N*Math.PI*2,[x,z]=ep(s,k);p.push(x,RE+(RC-RE)*(1-k*k),z);uv.push((x-EC[0])/3+.5,(z-EC[1])/3+.5);if(j&&i){const a=j*(N+1)+i,b=a-1,c=a-(N+1),d=c-1;ix.push(d,c,b,c,a,b)}}}
   const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));b.setIndex(ix);b.computeVertexNormals();A.add(new THREE.Mesh(b,roofM))}
- A.add(new THREE.Mesh(ringG(.97,1.0,RE+.01),eaveM));              // 屋根のふちの白い見切り
  // 屋上の設備(写真で見える位置):北西の天窓と、東側の機械類
  const onRoof=(x0,z0,w,d,h,m,rot=-.6)=>{const x=x0-.79,z=z0+1.05;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,roofY(x,z)+h/2-.02,z);b.rotation.y=rot;A.add(b)};
  onRoof(59.7,31.1,1.3,.45,.06,darkM,-.5);onRoof(65.6,31.8,.4,.5,.18,boxM);onRoof(66.7,33.5,.45,.55,.18,boxM);onRoof(67.2,34.5,.4,.5,.16,boxM);onRoof(67.5,35.5,.3,.35,.14,boxM);
  onRoof(65.6,39.3,.9,.5,.12,darkM,-.6);onRoof(66.4,38.6,.5,.4,.12,darkM,-.6);
- // 正面(南西、三角の棟との間)の黒いガラスの入口
- {const s=2.35,[x,z]=ep(s,.99),[x2,z2]=ep(s,1.2),b=new THREE.Mesh(new THREE.BoxGeometry(2.4,WT-G0-.1,.5),glsM);b.position.set(x,G0+(WT-G0-.1)/2,z);b.lookAt(x2,G0+(WT-G0-.1)/2,z2);A.add(b)}
+ // v182:屋上の南東の機械の列と手すり、東の灰色の塔屋、白い丸いアンテナ(動画で見える位置)
+ {const at=(q,k,w,h,d,m,y=0)=>{const [x,z]=ep(q,k),b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,roofY(x,z)+h/2+y-.02,z);b.lookAt(EC[0],roofY(x,z)+h/2+y-.02,EC[1]);A.add(b);return b};
+  for(let i=0;i<7;i++)at(4.62+i*.07,.9,.4,.1,.3,i%2?boxM:darkM,.02);at(4.12,.93,.8,.62,.6,wlM);
+  const ds=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),boxM),[dx,dz]=ep(5.14,.88);ds.position.set(dx,roofY(dx,dz)+.14,dz);A.add(ds);
+  const p=[];for(let i=0;i<12;i++){const a=ep(4.6+i*.045,.94),b=ep(4.6+(i+1)*.045,.94),y=RE+.2;p.push(a[0],y,a[1],b[0],y,b[1],a[0],y-.16,a[1],a[0],y,a[1])}
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));A.add(new THREE.LineSegments(lg,tr(new THREE.LineBasicMaterial({color:0xaab2b8}),.7)))}
  // 平面形から押し出す(世界座標のまま)
  const shp=pts=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));return sh};
  const ext=(sh,h,y,ms)=>{const e=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(-Math.PI/2);e.translate(0,y,0);
@@ -1361,9 +1383,27 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*`+(Q.has('oldwhite')
   const m=ext(sh,TH,G0,[paveM,triWM]);g.add(m);
   const ed=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:14}).rotateX(-Math.PI/2).translate(0,G0+TH,0),wallM);g.add(ed)}
  // 南の棟(屋上はネットで囲ったコート)。v166:南東の角が道路ぞいの並木の列に乗って、斜めから見ると道をふさいで見えていた(依頼「トヨタアリーナが道塞いでるな」)。2023年春の都の航空写真の並木の列から約5m内側まで角を下げた(トレースの誤差±5mの中)
- {const S=[[55.68, 41.87], [59.46, 41.77], [61.99, 42.25], [63.73, 43.32], [64.32, 45.26], Q.has('no166')?[61.99, 48.13]:[61.67, 47.65], [57.91, 47.4], [56.55, 46.33], [55.19, 45.6], [55.0, 42.93]],h=TH;g.add(ext(shp(S),h,G0,[netM,wallM]));
-  const fr=[];for(let i=0;i<S.length;i++){const [a,b]=S[i],[c,d]=S[(i+1)%S.length];fr.push(new THREE.Vector3(a,G0+h+.35,b),new THREE.Vector3(c,G0+h+.35,d));fr.push(new THREE.Vector3(a,G0+h,b),new THREE.Vector3(a,G0+h+.35,b))}
-  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr),tr(new THREE.LineBasicMaterial({color:0xf2f4f6}),.45)))}
+ // v182:南東の角を動画に合わせて(屋上のある高い部分は約50m手前まで)、その先は低い白いひさしにした。ふちは黒っぽい帯とガラスの手すり、線路側に芝生と木、東の端に白い階段の箱
+ {const S=[[55.68,41.87],[59.46,41.77],[61.99,42.25],[63.2,42.9],[57.91,47.4],[56.55,46.33],[55.19,45.6],[55.0,42.93]],h=TH,Y=G0+h;g.add(ext(shp(S),h,G0,[netM,wlM]));
+  const strip=(P,y0,y1,m,k=0)=>{const p=[];for(let i=0;i<P.length-1;i++){const [a,b]=P[i],[c,d]=P[i+1],l=Math.hypot(c-a,d-b)||1,ox=-(d-b)/l*k,oz=(c-a)/l*k;p.push(a+ox,y0,b+oz,c+ox,y0,d+oz,c+ox,y1,d+oz,a+ox,y0,b+oz,c+ox,y1,d+oz,a+ox,y1,b+oz)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.computeVertexNormals();g.add(new THREE.Mesh(q,m))};
+  const R=[...S.slice(3),S[0]],pgM=D2(M({c:0x3b4148,e:0x14181c,ei:.2,ro:.7})),grM=D2(M({c:0xa9c4cc,e:0x26343a,ei:.2,ro:.2}));grM.userData.base=.35;grM.opacity=.35;
+  strip(R,Y-.17,Y+.05,pgM,.03);strip(R,Y-.17,Y+.05,pgM,-.03);strip(R,Y+.05,Y+.13,grM);
+  const L=(t,o)=>[57.91+5.29*t-.65*o,47.4-4.5*t-.76*o];// 線路側のふちに沿った座標(t:0〜1、o:内側へ)
+  {const q=[L(.03,.08),L(.97,.08),L(.92,.62),L(.05,.62)];g.add(flatS(shp(q),Y+.02,lawnM))}
+  // コートの柵(細い柱と横桟)
+  {const p=[],F2=[L(.1,.75),L(.74,.75),L(.74,2.4),L(.1,2.4),L(.1,.75)];for(let i=0;i<4;i++){const a=F2[i],b=F2[i+1],n=i%2?5:9;for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;p.push(x,Y,z,x,Y+.42,z)}for(const y of[.2,.42])p.push(a[0],Y+y,a[1],b[0],Y+y,b[1])}
+   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.add(new THREE.LineSegments(lg,tr(new THREE.LineBasicMaterial({color:0x8d969d}),.75)))}
+  {const b=new THREE.Mesh(new THREE.BoxGeometry(.8,.4,.42),boxM),q=L(.86,.3);b.position.set(q[0],Y+.22,q[1]);b.rotation.y=Math.atan2(4.5,5.29);g.add(b)}
+  // 東の低い白いひさしと柱
+  {const C2=[[63.2,42.95],[63.75,43.6],[61,45.95],[60.45,45.3]];g.add(ext(shp(C2),.05,G0+.42,[boxM,boxM]));for(const [x,z] of[[63.6,43.6],[62.7,44.4],[61.8,45.15],[61,45.8]]){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.42,.05),boxM);b.position.set(x,G0+.21,z);g.add(b)}}
+  // 木:テラスの若木と、線路側の敷地の並木
+  const T=[];for(const [t,o,k] of[[.06,.3,.5],[.16,.35,.75],[.24,.3,.45],[.33,.4,.8],[.45,.3,.45],[.55,.35,.5],[.66,.3,.55]])T.push([...L(t,o),Y,k]);for(const t of[.02,.05,.1])T.push([63.4+t*4,43.4+t*7,G0+.47,.55]);
+  for(let i=0;i<20;i++){const t=i/19,x=57.5+12.6*t,z=48.45-8.35*t;T.push([x+Math.sin(i*7.1)*.14,z+Math.cos(i*5.3)*.14,G0+.06,1.05+.35*Math.sin(i*3.7)])}
+  const ic=new THREE.IcosahedronGeometry(.2,1),pa=ic.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),k=.7+.42*Math.abs(Math.sin(x*431+y*287+z*199));pa.setXYZ(i,x*k,y*k*1.15,z*k);const l=Math.hypot(x,y,z);ic.attributes.normal.setXYZ(i,x/l*k,y/l*k,z/l*k)}
+  const tm=M({c:0xb4c89a,e:0x1c3414,ei:.35,ro:.95}),im=new THREE.InstancedMesh(ic,tm,T.length*5),m4=new THREE.Matrix4(),ck=M({c:0x5b4a3a,e:0x1a140e,ei:.2,ro:.9}),it=new THREE.InstancedMesh(new THREE.CylinderGeometry(.012,.016,.3,5),ck,T.length),co=new THREE.Color();
+  T.forEach(([x,z,y,k],i)=>{for(let n=0;n<5;n++){const a=i*1.7+n*1.57,r=n?.13*k:0,q=(n?.62+.16*Math.sin(i*3.1+n*2.3):.8)*k;m4.makeRotationY(a*2.3).scale(new THREE.Vector3(q,q*.92,q)).setPosition(x+Math.cos(a)*r,y+(n?.33+.06*Math.sin(i+n*1.9):.45)*k,z+Math.sin(a)*r);im.setMatrixAt(i*5+n,m4);im.setColorAt(i*5+n,co.setHSL(.26+.03*Math.sin(i*2.1),.42,.62+.12*Math.sin(i*5.3+n*2.7)))}
+   m4.makeScale(k,k,k).setPosition(x,y+.15*k,z);it.setMatrixAt(i,m4)});
+  im.computeBoundingSphere();it.computeBoundingSphere();g.add(im,it)}
  // 北東の小棟(OSM way 1120987245の輪郭)。高さはイメージ
  g.add(ext(shp([[66.66, 23.82], [67.07, 23.56], [67.91, 24.82], [67.96, 24.89], [67.55, 25.16], [67.5, 25.09]]),.6,G0,[boxM,wallM]));
  scene.add(g);const an=anchor(61.9,0,36.6);label('arena','TOYOTA ARENA TOKYO',an,4.2);
@@ -1447,39 +1487,54 @@ float d=length(vW-cameraPosition);c=mix(c,uFog,1.-exp(-d*uF*`+(Q.has('oldwhite')
   list.push(strip(72,u=>v3(u*T,.9,TOP+.12),u=>v3(u*T,0,TOP+.12),kr));
   for(let i=0;i<26;i++){const th=i*2.4,k=.18+.62*((i*7)%13)/13,q=pt(th,k),t=new THREE.Mesh(new THREE.IcosahedronGeometry(.22+(i%3)*.06,0),kt);t.position.set(q[0],TOP+.28,q[1]);t.userData.y0=TOP+.28;list.push(t)}
   add(list,2025.95,9999,[117.2,0,'konami','コナミクリエイティブフロント東京ベイ',6]);let kup=false;things.push({f:()=>{if(!kup&&window.DEM){kup=true;let h=0;for(let i=0;i<24;i++){const q=pt(i/24*T,1);h=Math.max(h,demH(q[0],q[1])??0)}list.forEach(m=>m.position.y=(m.userData.y0||0)+h)}}})}}
-// TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
-// 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。外観は実物の写真を見て寄せた(2026-12-08):
-// 銀色のパネルの層が外へ傾いて張り出しながら積み重なり、層の間は暗く引っ込む。2階はガラスのロビーと大きな庇、層の縁に青い光の線
-{const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;return m};
- const pnl=D2(stdM(0xd3d7db,0x55606c,.22,.55,.05)),dark=D2(stdM(0x1b2129,0x0a0d12,.3,.7,.2)),gls=D2(stdM(0x2c3846,0x8a5a2a,.55,.15,.6)),blue=D2(stdM(0x3a63ff,0x2f5cff,1.6,.4,.1)),org=D2(stdM(0xf0a028,0xd08018,1.1,.4,.1)),park=D2(stdM(0x6f8a52,0x16301a,.35,.95,0)),deck=D2(stdM(0x9c8c7a,0x2a2016,.3,.9,0)),tree=stdM(0x3d5536,0x0c2a16,.4,.9,0);
- const C=[106.6,7.3],P0=[[100.2,3.6],[107.9,15.3],[112.6,12.3]],SP=[[113,11.1],[111.8,8.5],[109.7,5.9],[108.4,2.1],[106.5,-.7]];
- const sc=(p,k)=>[C[0]+(p[0]-C[0])*k,-(C[1]+(p[1]-C[1])*k)];
- const dpS=k=>{const s=new THREE.Shape();s.moveTo(...sc(P0[0],k));s.lineTo(...sc(P0[1],k));s.lineTo(...sc(P0[2],k));s.splineThru(SP.map(p=>new THREE.Vector2(...sc(p,k))));s.lineTo(...sc(P0[0],k));return s};
- let R1=dpS(1).getPoints(10);if(R1[0].distanceTo(R1[R1.length-1])<1e-4)R1.pop();
- const cap=(k,y)=>{const e=new THREE.ShapeGeometry(dpS(k),10);e.rotateX(-Math.PI/2);e.translate(0,y,0);return e.toNonIndexed()};
- // 下の縁(k0)から上の縁(k1)へ傾く層。k1>k0で外へ張り出す
- const loft=(k0,k1,y0,y1,m,line=0)=>{const P=[],n=R1.length,at=(i,k,y)=>{const p=R1[i%n];return[C[0]+(p.x-C[0])*k,y,C[1]+(-p.y-C[1])*k]};
-  for(let i=0;i<n;i++){const a=at(i,k0,y0),b=at(i+1,k0,y0),c=at(i+1,k1,y1),d=at(i,k1,y1);P.push(...a,...b,...c,...a,...c,...d)}
-  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
-  const geo=line?sg:mergeG([sg,cap(k1,y1),cap(k0,y0)]);geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m))};
- const mergeG=gs=>{let n=0;gs.forEach(x=>n+=x.attributes.position.count);const a=new Float32Array(n*3);let o=0;gs.forEach(x=>{a.set(x.attributes.position.array,o);o+=x.attributes.position.array.length});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(a,3));return r};
- loft(.95,.95,0,.62,gls);            // 1階のガラス
- loft(.97,1.0,.62,.92,pnl);          // 2階の床(デッキ)
- loft(.94,.94,.92,1.55,gls);         // 2階のガラスのロビー
- loft(.96,1.07,1.55,2.08,pnl);       // 大きな庇
- loft(1.07,1.072,2.06,2.1,org,1);     // 庇の縁のオレンジの線
- loft(.9,.9,2.08,2.42,dark);         // 引っ込んだ暗い帯
- loft(.92,1.0,2.42,2.98,pnl);loft(1.0,1.002,2.96,3.0,blue,1);
- loft(.88,.88,2.98,3.2,dark);
- loft(.88,.95,3.2,3.72,pnl);loft(.95,.952,3.68,3.72,blue,1);
- loft(.93,.93,3.72,3.76,deck);       // 5階あたりの屋外テラス(木のデッキ)
- // 上の箱:長い辺(街区の向き)にそろえ、北側(ゆりかもめの反対)に寄せる
- const U=new THREE.Group();U.position.set(C[0]-.55*2.3,0,C[1]-.835*2.3);U.rotation.y=GRID;g.add(U);
- const bx=(w,d,h,y,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.y=y+h/2;U.add(b);return b};
- bx(6.6,7.2,.62,3.72,pnl);bx(6.3,6.9,.22,4.34,dark);bx(6.8,7.4,.62,4.56,pnl);bx(6.84,7.44,.03,4.56,blue);
- bx(6.0,6.6,.03,5.18,park);bx(1.2,1.6,.3,5.18,pnl).position.x=1.8;
- [[-1.5,-2.6],[1.6,-2],[-.4,2.7],[2.6,.8],[-2.6,1.6],[.6,-2.9]].forEach(([dx,dz])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.6),park);p.position.set(C[0]+dx*1.2+1.6,3.79,C[1]+dz*1.2+2.4);g.add(p)});
- const an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,6.2);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
+// TOKYO DREAM PARK(有明南H区画、旧アニヴェルセル東京ベイ跡、2026年3月開業)。輪郭は© OpenStreetMap contributors(way 671323718、ムーちゃん抽出 2026-12-08)。
+// 建築面積約1.03万㎡、高さ51.79m(建築計画のお知らせ、ムーちゃん調べ)。
+// v182で作り直し:運転席からの動画(2025年8月、工事の終わりごろ。Wikimedia Commons)に写った線路側と西側を、線路の位置から計算して高さと形を読み取った(誤差は数m)。
+// 斜めの灰色の帯が角を回って線路側へ伸び、間はガラス。その上に黒い横桟の箱が段々に引っ込み、いちばん上は斜めの屋根。北側と東側は写っていないので、同じ帯を回した推測
+{const g=new THREE.Group(),D2=m=>{m.side=THREE.DoubleSide;return m},P1=[107.9,15.3],W=(u,v)=>[P1[0]+.843*u-.538*v,P1[1]-.538*u-.843*v];// u:線路にそう向き、v:線路から離れる向き
+ const cvT=(w,h,f,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ const pT=cvT(256,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=['#c3c9cd','#bfc5ca','#c6cbcf','#c1c7cb'][i*3%4];x.fillRect(i*32,0,32,h);x.fillStyle='rgba(70,80,90,.45)';x.fillRect(i*32,0,1,h)}},.5,1),
+  gT=cvT(128,64,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#5d7a88');q.addColorStop(.6,'#93abb5');q.addColorStop(1,'#5f7a80');x.fillStyle=q;x.fillRect(0,0,w,h);x.fillStyle='rgba(12,16,20,.9)';for(let i=0;i<8;i++)x.fillRect(i*16,0,2,h)},1,2.2),
+  lT=cvT(64,64,(x,w,h)=>{x.fillStyle='#4a535c';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle='#6b7680';x.fillRect(0,i*8,w,2);x.fillStyle='#2c333a';x.fillRect(0,i*8+5,w,3)}},1,1.6);
+ const mt=(c,e,ei,ro,me,t)=>{const m=D2(stdM(c,e,ei,ro,me));if(t)m.map=t;return m};
+ const pnl=mt(0xffffff,0x39424a,.2,.6,.05,pT),wal=mt(0xaeb5ba,0x30383f,.2,.75,.03),gls=mt(0xffffff,0x8a5a2a,.5,.25,.05,gT),lou=mt(0xffffff,0x10151a,.25,.6,.2,lT),dark=mt(0x1b2129,0x0a0d12,.3,.7,.2),park=mt(0x6f8a52,0x16301a,.35,.95,0),deck=mt(0x9c8c7a,0x2a2016,.3,.9,0),blue=mt(0x6f86d8,0x2f5cff,1.4,.4,.1),org=mt(0xe0a050,0xd08018,1,.4,.1),rail=mt(0xb4ccd4,0x26343a,.2,.2,.1);rail.userData.base=.35;rail.opacity=.35;gls.emissiveMap=gT;gls.userData.ei=.9;
+ // 上下の縁の点と高さを別々に決められる筒。蓋つき
+ const pr=(B,T,yb,yt,m,o={})=>{const n=B.length,p=[],uv=[],hb=(q,i)=>typeof yb==='function'?yb(q[0],q[1]):yb,ht=q=>typeof yt==='function'?yt(q[0],q[1]):yt;let L=0;
+  const V=(q,y,a)=>{const w=W(q[0],q[1]);p.push(w[0],y,w[1]);uv.push(a,y)};
+  for(let i=0;i<(o.open?n-1:n);i++){const k=(i+1)%n,l=Math.hypot(T[k][0]-T[i][0],T[k][1]-T[i][1]),a=[B[i],hb(B[i]),L],b=[B[k],hb(B[k]),L+l],c=[T[k],ht(T[k]),L+l],d=[T[i],ht(T[i]),L];V(...a);V(...b);V(...c);V(...a);V(...c);V(...d);L+=l}
+  const cap=(P,h)=>{const v=P.map(q=>new THREE.Vector2(q[0],q[1]));for(const t of THREE.ShapeUtils.triangulateShape(v,[]))for(const i of t)V(P[i],h(P[i]),P[i][0])};
+  if(!o.open){if(o.top!==0)cap(T,ht);if(o.bot!==0)cap(B,hb)}
+  const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(p,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));e.computeVertexNormals();const q=new THREE.Mesh(e,m);g.add(q);return q};
+ // 東側のゆるい曲線(OSMの輪郭)。kだけ外へ出す
+ const EV=new THREE.CatmullRomCurve3([[5.57,0],[6.56,.8],[6.95,3.63],[6.57,6.96],[7.5,10.86],[7.43,14.1]].map(q=>new THREE.Vector3(q[0],0,q[1]))).getPoints(18).map(q=>[q.x,q.z]);
+ const est=k=>EV.map(([u,v],i)=>[u+k*Math.min(1,.35+i/4),v-(i<3?k*(1-i/3):0)]);
+ const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),li=(P,v)=>{for(let i=1;i<P.length;i++)if(v<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*cl((v-a[0])/(b[0]-a[0]))}return P[P.length-1][1]};
+ const wT=v=>li([[0,3.66],[1,3.66],[2.8,3.54],[7,3.15],[14,2.75]],v),wB=v=>li([[0,3.27],[2.8,2.86],[7,2.45],[14,2.15]],v);
+ const t1=(u,v)=>{const k=cl(u/5.5);return wT(v)*(1-k)+3.78*k},b1=(u,v)=>{const k=cl(u/5.5);return wB(v)*(1-k)+3.37*k};
+ // ガラスの本体、西の壁、北の壁
+ {const q=[[.1,.12],...est(-.16),[.4,14],[.4,3.4],[.1,3.4]];pr(q,q,.45,3.45,gls,{bot:0,top:0})}
+ {const q=[[0,.45],[.2,.45],[.2,14],[-.2,14]];pr(q,q,.45,(u,v)=>wB(v)+.05,wal,{bot:0})}
+ {const q=[[-.2,14.02],[7.4,14.16],[7.4,13.9],[-.2,13.8]];pr(q,q,.45,2.9,wal,{bot:0})}
+ for(const [v,y] of[[2.4,2.45],[2.4,1.74],[5.2,1.74],[8.2,1.74]]){const q=[[-.1,v],[.1,v],[.1,v+.36],[-.1,v+.36]];pr(q,q,y,y+.15,dark)}
+ // いちばん上の斜めの帯(角を回る)
+ {const WV=[0,1,2.8,4.9,7,10.5,14],q=[...WV.slice(1).reverse().map(v=>[-.07,v]),[-.07,-.06],...est(.06)];q.push(q[q.length-1][0]>0?[7.4,14.2]:[7.4,14.2]);const T=q;pr(q,T,b1,t1,pnl);
+  const e=q.slice(0,-1);pr(e,e,(u,v)=>b1(u,v)-.012,b1,blue,{open:1})}
+ // まん中の帯(西の途中から始まり、線路側へ張り出す)
+ {const T=[[.3,1.05],[-.16,1.05],[-.16,-.14],[.45,-.3],...est(.24),[.3,14]],B=[[.3,1.05],[-.14,1.05],[-.14,-.08],[.4,-.2],...est(.12),[.3,14]],h=(a,b)=>(u=>a+(b-a)*cl(u/5.6));pr(B,T,h(2.4,2.53),h(2.82,2.92),pnl);
+  const e=T.slice(1,-1);pr(e,e,h(2.82,2.92),h(2.92,3.02),rail,{open:1});const f=B.slice(1,-1);pr(f,f,h(2.388,2.518),h(2.4,2.53),blue,{open:1})}
+ // 下の帯(2階の床)
+ {const T=[[.3,.45],[-.08,.45],[-.08,-.1],[.4,-.2],...est(.16),[.3,14]],B=[[.3,.45],[-.06,.45],[-.06,-.05],[.35,-.12],...est(.06),[.3,14]];pr(B,T,1.77,2.0,pnl);const f=B.slice(1,-1);pr(f,f,1.757,1.77,org,{open:1})}
+ // 黒い横桟の箱(西寄り)と、その奥の本体、線路側の屋上の庭(DREAM TERRACE)
+ {const q=[[.25,1.9],[1.6,1.95],[1.7,5],[1.7,13.8],[.25,13.8]];pr(q,q,2.5,4.14,lou,{bot:0});const e=[[.25,5.2],...q.slice(0,3)];pr(e,e,4.14,4.25,rail,{open:1});
+  const b=[[1.6,4],[6.35,4],[6.1,7],[6.9,10.9],[6.9,13.8],[1.6,13.8]];pr(b,b,3.4,4.14,lou,{bot:0});
+  const d=[[1.75,.35],[5.7,.35],[6.3,1.2],[6.5,3.6],[6.2,3.98],[1.75,3.98]];pr(d,d,3.5,3.86,deck,{bot:0});pr(d.slice(0,4),d.slice(0,4),3.86,3.97,rail,{open:1});for(const [a,b,c,f] of[[2,3.4,.55,1.1],[3.8,5.4,.55,1.2],[2,2.7,1.7,3.4],[3.3,5,2.4,3.3],[5.4,6.1,1.7,3.3]]){const h=[[a,c],[b,c],[b,f],[a,f]];pr(h,h,3.85,3.91,park,{bot:0})}
+  const T=[];for(let i=0;i<20;i++)T.push([2.1+i*.19,i%3?.8:2.9-(i%2)*.2]);const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.11,1),park,T.length),m4=new THREE.Matrix4();T.forEach(([u,v],i)=>{const w=W(u,v),k=.7+.5*Math.abs(Math.sin(i*2.7));m4.makeScale(k,k*1.2,k).setPosition(w[0],3.93+.08*k,w[1]);im.setMatrixAt(i,m4)});im.computeBoundingSphere();g.add(im)}
+ // 上の段:灰色の斜めの箱、斜め屋根の黒い箱、白い箱
+ {const B=[[.9,3.55],[3.6,3.55],[3.6,4.4],[.9,4.4]],T=[[.9,3.38],[3.6,3.38],[3.6,4.4],[.9,4.4]];pr(B,T,4.12,(u,v)=>4.72+(v-3.38)*.4,pnl,{bot:0})}
+ {const q=[[.32,4.3],[5,4.3],[5,6],[5,9.6],[.32,9.6],[.32,6]];pr(q,q,4.1,(u,v)=>li([[4.3,5.25],[6,5.63],[9.6,5.63]],v),lou,{bot:0})}
+ {const q=[[.2,6.1],[3.8,6.1],[3.8,13.6],[.2,13.6]],Q0=[[.2,6.25],...q.slice(1)];pr(Q0,q,4.95,5.645,pnl);const e=[[.22,6.9],[3.7,6.9],[3.7,13.55],[.22,13.55]];pr(e,e,4.1,4.84,wal,{bot:0})}
+ {const q=[[3.8,9.6],[6.6,9.6],[6.7,13.5],[3.8,13.5]];pr(q,q,4.1,5.2,wal,{bot:0});for(let i=0;i<4;i++){const h=[[4.2+i*.6,10.4],[4.6+i*.6,10.4],[4.6+i*.6,12.6],[4.2+i*.6,12.6]];pr(h,h,5.2,5.36,dark,{bot:0})}}
+ const C=[106.6,7.3],an=new THREE.Object3D();an.position.set(C[0],0,C[1]);g.add(an);scene.add(g);label('dream','TOKYO DREAM PARK',an,6.2);things.push({f:y=>setFade(g,on(y,2026.24,null))})}
 
 // 幻の世界都市博 v140: 公式の事業ガイド(1994年)のゾーンの説明から置いた。線の位置は目安
 {const grp=new THREE.Group();scene.add(grp);
