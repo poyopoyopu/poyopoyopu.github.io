@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1798014520,
+ "updated_at_epoch": 1798061348,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.59,
-  "load5": 0.34,
-  "load15": 0.18,
+  "load1": 0.11,
+  "load5": 0.09,
+  "load15": 0.1,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7483,
-   "available_mb": 515,
-   "used_pct": 94
+   "used_mb": 7600,
+   "available_mb": 398,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 72.0,
+   "used_gb": 72.1,
    "free_gb": 88.8,
    "used_pct": 45
   },
-  "boot_epoch": 1798013662,
-  "uptime_hours": 0.2
+  "boot_epoch": 1798059427,
+  "uptime_hours": 0.5
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -42,12 +42,20 @@
     "last_status": "succeeded"
    },
    {
+    "id": "aflac-draw-retry-20261224",
+    "title": "アフラック抽選 12/24分 再試行",
+    "schedule": "2026-12-24 15:28（1回）",
+    "group": "暮らし",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "ai-usage-collect",
     "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1797974812,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798061212,
+    "last_status": "running"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -98,11 +106,19 @@
     "last_status": "succeeded"
    },
    {
+    "id": "brox-threads-post-20261224",
+    "title": "Brox Panel Threads投稿",
+    "schedule": "2026-12-24 20:05（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "chat-log-drive-nightly",
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1797950692,
+    "last_run_epoch": 1798037092,
     "last_status": "succeeded"
    },
    {
@@ -150,7 +166,7 @@
     "title": "無料クーポンX毎日抽選（深夜・ファミマ他）",
     "schedule": "毎日 04:51",
     "group": "暮らし",
-    "last_run_epoch": 1797969071,
+    "last_run_epoch": 1798055471,
     "last_status": "failed"
    },
    {
@@ -246,7 +262,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1797936746,
+    "last_run_epoch": 1798023146,
     "last_status": "succeeded"
    },
    {
@@ -294,7 +310,7 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1797956587,
+    "last_run_epoch": 1798042998,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +318,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1797947609,
+    "last_run_epoch": 1798034009,
     "last_status": "succeeded"
    },
    {
@@ -438,15 +454,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1797973163,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798059564,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1797936261,
+    "last_run_epoch": 1798022649,
     "last_status": "succeeded"
    },
    {
@@ -518,6 +534,14 @@
     "title": "放送大学2027年度第1学期 締切前の再確認（2/21）",
     "schedule": "2027-02-21 09:52（1回）",
     "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "pain-point-affiliate-daily",
+    "title": "悩み×アフィ案件 毎朝巡回（X・知恵袋）",
+    "schedule": "毎日 08:44",
+    "group": "ASP",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -606,7 +630,7 @@
     "title": "運行管理ドリル 種まき（IG/Threads）",
     "schedule": "毎日 18:44",
     "group": "ドリル",
-    "last_run_epoch": 1797932641,
+    "last_run_epoch": 1798019040,
     "last_status": "succeeded"
    },
    {
@@ -623,7 +647,7 @@
     "schedule": "毎日 17:27",
     "group": "基盤",
     "last_run_epoch": 1798014439,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "xing-kitaimatupu-refresh",
@@ -634,7 +658,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 75,
-  "snapshot_epoch": 1798014512
+  "count": 78,
+  "snapshot_epoch": 1798061346
  }
 }

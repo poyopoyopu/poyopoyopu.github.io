@@ -1,42 +1,44 @@
 {
- "updated_at": "2026-12-23T17:27:28+09:00",
- "updated_label": "12/23 17:27",
- "date": "2026-12-23",
- "date_label": "12/23（水）",
+ "updated_at": "2026-12-24T06:27:05+09:00",
+ "updated_label": "12/24 06:27",
+ "date": "2026-12-24",
+ "date_label": "12/24（木）",
  "shift": {
   "today": {
    "kind": "work",
    "start": "14:30",
-   "no": "8"
+   "no": "7"
   },
   "tomorrow": {
    "kind": "work",
-   "start": "14:30",
-   "no": "7"
+   "start": "14:00",
+   "no": "3"
   },
   "next_off": {
    "date": "2026-12-26",
    "label": "12/26（土）",
-   "in_days": 3
+   "in_days": 2
   }
  },
  "route": {
   "kind": "run",
   "code": "?",
   "name": "",
-  "time": "17:00–22:00",
+  "time": "17:00–20:00",
   "shuttle": false
  },
  "venues": {
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": []
+    "events": [
+     "≠ME GRAND CONCERT"
+    ]
    },
    {
     "short": "Zepp",
     "events": [
-     "MONAKI「クリスマスやで☆しらんけど」"
+     "藍井エイル EIR AOI LIVE TOUR 2026-2027 “UNBOUND”"
     ]
    },
    {
@@ -46,17 +48,22 @@
   ]
  },
  "weather": {
-  "text": "くもり夜遅く雨",
-  "tmax": 12,
-  "tmin": 4,
-  "pop": 50,
-  "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）"
+  "text": "晴れ時々くもり明け方まで雨",
+  "tmax": 16,
+  "tmin": 6,
+  "pop": 20,
+  "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）（風が強い）"
  },
- "plans": [],
+ "plans": [
+  {
+   "time": "12:00",
+   "title": "Claudeの無料リセットを使う(25日16:59まで)"
+  }
+ ],
  "look": "rain",
  "tomorrow": {
-  "date": "2026-12-24",
-  "date_label": "12/24（木）",
+  "date": "2026-12-25",
+  "date_label": "12/25（金）",
   "route": {
    "kind": "run",
    "code": "?",
@@ -69,13 +76,13 @@
     {
      "short": "トヨタアリーナ",
      "events": [
-      "≠ME GRAND CONCERT"
+      "≒JOY 全国ツアー2026「この夏 全部 全部 僕にください」"
      ]
     },
     {
      "short": "Zepp",
      "events": [
-      "藍井エイル EIR AOI LIVE TOUR 2026-2027 “UNBOUND”"
+      "女王蜂 単独公演『アヴちゃん聖誕祭2026～COSMIC GAL～』"
      ]
     },
     {
@@ -85,30 +92,28 @@
    ]
   },
   "weather": {
-   "text": "くもり後晴れ明け方まで雨",
-   "tmax": 16,
-   "tmin": 7,
-   "pop": 70,
-   "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）（風が強い）"
+   "text": "くもり朝から夕方雨",
+   "tmax": 9,
+   "tmin": 5,
+   "pop": 90,
+   "advice": "厚手のコート（傘を忘れずに）"
   },
   "plans": [
    {
-    "time": "12:00",
-    "title": "Claudeの無料リセットを使う(25日16:59まで)"
+    "time": "",
+    "title": "クリスマス"
+   },
+   {
+    "time": "",
+    "title": "1030歯医者"
    }
   ],
   "look": "rain"
  },
- "event": {
-  "type": "drop",
-  "image": "drop_stars",
-  "title": "星を見るムーちゃん",
-  "body": "望遠鏡で星空観察中。流れ星はまだ来ない",
-  "short": "星空観察中。流れ星はまだ"
- },
+ "event": null,
  "room": {
   "away": false,
-  "status": "ただいま！おみやげが増えたよ",
+  "status": "おうちにいるよ",
   "return_label": null,
   "dest_name": null,
   "souvenirs": [
