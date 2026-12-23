@@ -1,0 +1,23 @@
+// 試運転の結果(part*.json)を「場所・症状・ひどさ・スクショ」の一覧にまとめる。
+// 使い方: node report.js --out 出力先 [--shots 1](写真も撮る。run.js と同じ --three が要る)
+const fs=require('fs'),path=require('path'),A={};process.argv.slice(2).forEach((a,i,v)=>{if(a.startsWith('--'))A[a.slice(2)]=v[i+1]});
+const OUT=path.resolve(A.out||'out'),P=fs.readdirSync(OUT).filter(f=>/^part\d+\.json$/.test(f)).map(f=>JSON.parse(fs.readFileSync(path.join(OUT,f))));P.sort((a,b)=>a.part-b.part);
+const M=P[0].meta,ST=M.stops.map(s=>[s[0],s[2]]),YS=Object.keys(P[0].eras).map(Number).sort((a,b)=>a-b);
+const where=s=>{let i=0;while(i<ST.length-1&&ST[i+1][1]<s)i++;const near=ST.reduce((a,b)=>Math.abs(b[1]-s)<Math.abs(a[1]-s)?b:a);if(Math.abs(near[1]-s)<6)return near[0]+'駅';const a=ST[i],b=ST[i+1]||ST[i];return `${a[0]}〜${b[0]}の間(${a[0]}駅から${Math.round((s-a[1])*10/10)*10}m)`};
+const F=[];// {t:種類, s, e, d, y:Set, v:大きさ, txt, sev, x,z,h, who}
+const add=(o,gap=1.5)=>{const q=F.find(f=>f.t===o.t&&f.k===o.k&&f.d===o.d&&o.s<=f.e+gap&&o.e>=f.s-gap&&(o.x==null||Math.hypot(f.x-o.x,f.z-o.z)<3));if(!q){o.y=new Set([o.yr]);F.push(o);return}q.s=Math.min(q.s,o.s);q.e=Math.max(q.e,o.e);q.y.add(o.yr);q.n=(q.n||1)+1;if(Math.abs(o.v)>Math.abs(q.v)){for(const k of ['v','x','z','h','who','at','b','sz','m2'])q[k]=o[k]}};
+const NAME=[[/FURN191/,'信号・標識・街灯の部品'],[/RBDECK/,'高架の床'],[/BRID|YURIB/,'橋・高架の古いデータ'],[/@1092/,'有明駅まわりの駅舎'],[/@1998|STFIT/,'駅のホーム・柱'],[/TREE|1168|2063/,'木'],[/3282/,'走っている車'],[/LAMP|SEG/,'街灯'],[/LOD2|CITYT|bid/,'ビル'],[/SHIO180/,'汐留の道'],[/ROAD18/,'道の板'],[/TERR|603/,'地面'],[/SKY/,'歩行者デッキ']];
+const nm=w=>{const l=(w&&w[0]&&w[0][0])||'';const q=NAME.find(n=>n[0].test(l));return q?q[1]:'部品'};
+for(const p of P)for(const y of YS){const E=p.eras[y];if(!E)continue;
+ {const by={1:[],'-1':[]};E.hit.forEach(h=>by[h.d].push(h));for(const d of [1,-1]){let g=[];const fl=()=>{if(!g.length)return;const w=g.reduce((a,b)=>b.n>a.n?b:a);if(w.n<=20){g=[];return}/* 5cm四方の点が20個以下(=ごく薄いかすり)は数えない */const c=g.find(x=>x.who)||w;add({t:'接触',k:nm(c.who),d,s:g[0].s,e:g[g.length-1].s+.3,v:w.n,at:w.s,b:w.b,who:c.who,yr:y});g=[]};by[d].forEach(h=>{if(g.length&&h.s-g[g.length-1].s>.7)fl();g.push(h)});fl()}}
+ for(const [k,d] of [['a',1],['b',-1]]){let g=[];const fl=()=>{if(g.length>1){const w=g.reduce((a,b)=>Math.abs(b.q)>Math.abs(a.q)?b:a);add({t:'線路と床のずれ',k:w.q>0?'高い':'低い',d,s:g[0].s,e:g[g.length-1].s,v:w.q,at:w.s,yr:y})}g=[]};E.deck.forEach(r=>{const v=r[k].slice(0,3).filter(v=>v!=null&&v<.02).map(v=>v),q=v.reduce((a,b)=>Math.abs(b+.004)>Math.abs(a+.004)?b:a,-.004);if(q>-.03)return;if(g.length&&r.s-g[g.length-1].s>.35)fl();g.push({s:r.s,q})});fl()}
+ E.road.forEach(r=>{const w=(r.who&&r.who[0]&&r.who[0][0])||'',n=nm(r.who);if(r.k===1){if(/木|街灯|走っている車/.test(n)||/FURN|並べた/.test(w))return}const T={1:'道をふさぐ',2:'道の穴',3:'地面の穴',4:'道の段差',5:'道の上に建物',6:'街の道の段差',7:'線路の下の地面の段差'}[r.k];if(r.k===5&&(/並べた/.test(w)||/木|街灯|走っている車/.test(n)))return;add({t:T,k:r.k===1||r.k===5?n:'',s:r.s-2,e:r.s+2,at:r.s,x:r.x,z:r.z,h:r.h,v:r.k===3?r.m2:r.dm,m2:r.m2,sz:r.sz,who:r.who,yr:y})});
+ (E.roots||[]).forEach(r=>add({t:'道の中に立つ物',k:nm([[r[0]]]),s:r[4],e:r[4],at:r[4],x:r[1],z:r[3],h:r[2],v:1,who:[[r[0]]],yr:y},.5));}
+// 柱のない長い区間。駅の下や、柱が帯から外れた所まで拾ってしまい当てにならないので、--pil 1 の時だけ出す(要改良)
+if(A.pil)for(const y of YS){const L=[].concat(...P.map(p=>(p.eras[y]||{}).pil||[])).sort((a,b)=>a-b);for(let i=1;i<L.length;i++)if(L[i]-L[i-1]>6)add({t:'柱がない',k:'',s:L[i-1],e:L[i],at:(L[i]+L[i-1])/2,v:(L[i]-L[i-1])*10,yr:y})}
+// 線の形:折れ・急坂
+(P[0].line||[]).forEach((Q,di)=>{const d=di?-1:1,n=Q.length,wr=x=>Math.atan2(Math.sin(x),Math.cos(x)),hd=i=>Math.atan2(Q[i+1][0]-Q[i][0],Q[i+1][2]-Q[i][2]);const run=(f,lim,t,k)=>{let g=[];const fl=()=>{if(g.length){const w=g.reduce((a,b)=>Math.abs(b[1])>Math.abs(a[1])?b:a);add({t,k,d,s:g[0][0],e:g[g.length-1][0],at:w[0],v:w[1],yr:YS[YS.length-1]})}g=[]};for(let i=20;i<n-22;i++){const v=f(i);if(Math.abs(v)<lim)continue;if(g.length&&i/10-g[g.length-1][0]>.5)fl();g.push([i/10,v])}fl()};
+ run(i=>wr(hd(i+1)-hd(i))*57.3-(wr(hd(i+9)-hd(i-8))*57.3/17),.9,'急な折れ','');run(i=>10/Math.max(1e-6,Math.abs(wr(hd(i+5)-hd(i-5))))<44?10/Math.abs(wr(hd(i+5)-hd(i-5))):0,1,'急すぎる曲線','');
+ run(i=>(Q[i+10][1]-Q[i-10][1])/Math.hypot(Q[i+10][0]-Q[i-10][0],Q[i+10][2]-Q[i-10][2])*100,5.3,'急坂','');run(i=>((Q[i+5][1]-Q[i][1])-(Q[i][1]-Q[i-5][1]))/.5*100,1.5,'坂の折れ','')});
+module.exports={F,M,ST,YS,P,where,nm,OUT,A};
+if(require.main===module){const c={};F.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:a.s-b.s).forEach(f=>{c[f.t]=(c[f.t]||0)+1;console.log(f.t,f.k||'',f.d||'',f.s.toFixed(1)+'-'+f.e.toFixed(1),where(f.at),'v='+(+f.v).toFixed(2),f.m2?'m2='+f.m2:'',f.b?JSON.stringify(f.b):'',f.x!=null?`(${f.x},${f.z})`:'',[...f.y].map(y=>Math.floor(y)).join('/'),(f.who||[]).map(w=>w[0]).slice(0,2).join(' | '))});console.log(c)}
