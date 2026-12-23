@@ -22,7 +22,7 @@ const log=m=>console.log(`[${PI}/${PN}] ${((Date.now()-T0)/1000).toFixed(0)}s ${
 (async()=>{
  await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:640,height:400}});const errs=[];
- p.on('pageerror',e=>errs.push(e.message.slice(0,300)));
+ p.on('pageerror',e=>errs.push(e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text().slice(0,300))});
  await p.route(u=>u.hostname!=='localhost',r=>{const m=new URL(r.request().url()).pathname.match(/three@0\.160\.0\/(.*)/),f=m&&path.join(THREE_DIR,m[1]);return f&&fs.existsSync(f)?r.fulfill({path:f,headers:{'access-control-allow-origin':'*'},contentType:f.endsWith('.wasm')?'application/wasm':'text/javascript'}):r.abort()});
  await p.route('**/odaiba-kuro/test.html*',r=>r.fulfill({body:patch(fs.readFileSync(PAGE,'utf8')),contentType:'text/html; charset=utf-8'}));
  await p.addInitScript(()=>{window.__NR=true});
@@ -39,7 +39,7 @@ const log=m=>console.log(`[${PI}/${PN}] ${((Date.now()-T0)/1000).toFixed(0)}s ${
  for(const y of ERAS){
   const E=res.eras[y]={};await p.evaluate(y=>PROBE.era(y),y);
   if(PI===0)E.ride=await p.evaluate(y=>PROBE.ride(y),y);
-  if(A.js){const o=await p.evaluate(fs.readFileSync(A.js,'utf8'));(o.pics||[]).forEach((u,i)=>fs.writeFileSync(path.join(OUT,'pic'+i+'.jpg'),Buffer.from(u.split(',')[1],'base64')));delete o.pics;console.log(JSON.stringify(o));process.exit(0)}const end=Math.min(z,await p.evaluate(y=>PROBE.end(y),y));E.hit=[];E.deck=[];E.road=[];E.pil=[];E.ys=[];E.t=[0,0,0];
+  if(A.js){const o=await p.evaluate(fs.readFileSync(A.js,'utf8'));(o.pics||[]).forEach((u,i)=>fs.writeFileSync(path.join(OUT,'pic'+i+'.jpg'),Buffer.from(u.split(',')[1],'base64')));delete o.pics;o.errs=errs;console.log(JSON.stringify(o));process.exit(0)}const end=Math.min(z,await p.evaluate(y=>PROBE.end(y),y));E.hit=[];E.deck=[];E.road=[];E.pil=[];E.ys=[];E.t=[0,0,0];
   for(let s=a;s<end;s+=10){const r=await p.evaluate(([s,e,y])=>PROBE.seg(s,e,y),[s,Math.min(end,s+10),y]);E.hit.push(...r.hit);E.deck.push(...r.deck);E.road.push(...r.road);E.pil.push(...r.pil);E.ys.push(...r.ys);r.t.forEach((v,i)=>E.t[i]+=v)}
   if(PI===0&&y>2023)E.roots=await p.evaluate(()=>PROBE.roots().map(r=>[...r,...PROBE.nearS(r[1],r[3])]));
   log(`${y}年 接触${E.hit.length} 床${E.deck.length} 道${E.road.length} 時間${E.t.map(v=>(v/1000).toFixed(0))}`);
