@@ -33,7 +33,11 @@ p{margin:.55em 0}a{color:var(--aqua)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* v175:運転台 */
 .mapcab{top:calc(194px + env(safe-area-inset-top))!important}.mapcab.on{background:rgba(255,170,60,.95);color:#1a0d00;border-color:#ffaa3c}
-body:not(.ridemode) .mapcab{display:none!important}
+/* v210:乗っている間は、下の年のつまみの所に「ながめる/運転する」を出す。運転中は右上の「運転をやめる」でながめるに戻る */
+body:not(.cabmode) .mapcab{display:none!important}
+.rseg{display:none}body.ridemode .mappanel .row{display:none}body.ridemode .rseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:460px;margin:0 auto;padding:4px;border-radius:16px;background:rgba(8,16,28,.92);border:1px solid rgba(255,255,255,.22)}body.ridemode .mappanel .hint{text-align:center;margin-top:8px}
+.rseg button{height:48px;border:0;border-radius:12px;background:transparent;color:#dfe8f2;font:800 16px "Zen Kaku Gothic New",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rseg button.on{background:rgba(157,255,106,.92);color:#06140a}.rseg #rdrive{background:rgba(255,170,60,.95);color:#1a0d00}
+@media(max-height:500px) and (orientation:landscape){body.cabmode #mapcab,body.cabmode .mapyuri,body.cabmode .mapday,body.cabmode .mapnm{top:calc(10px + env(safe-area-inset-top))!important}body.cabmode .mapcab{right:12px}body.cabmode .mapyuri{right:138px}body.cabmode .mapday{right:222px}body.cabmode .mapnm{right:320px}}
 #cab{display:none;position:fixed;inset:0;z-index:7;pointer-events:none;font-family:"Zen Kaku Gothic New",sans-serif;color:#e9eef4}
 body.cabmode #cab{display:block}
 body.cabmode .mappanel,body.cabmode .mapspd,body.cabmode .maplab,body.cabmode .mapward,body.cabmode #tbadge{display:none!important}
@@ -169,8 +173,8 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <div class="cpan cright"><div class="clims"><div><span class="lb">制限</span><b id="cablim">60</b></div><div><span class="lb">目安</span><b class="g" id="cabvt">0</b></div><i id="cabahead"></i></div><div class="cspd"><b id="cabspd">0</b><span>km/h</span></div><div class="cnotch" id="cabnotch">N</div></div></div>
 <div class="crow2"><div class="clev" id="cablev" role="slider" aria-label="マスコン(上が加速、下がブレーキ)"><div class="in"><span class="tk p" style="top:0">P4</span><span class="tk" style="top:33.3%">N</span><span class="tk b" style="top:91.7%">B7</span><span class="tk b" style="top:100%">EB</span></div><div class="in" id="cabticks"><span class="ln" style="top:0.00%"></span><span class="ln" style="top:8.33%"></span><span class="ln" style="top:16.67%"></span><span class="ln" style="top:25.00%"></span><span class="ln" style="top:33.33%"></span><span class="ln" style="top:41.67%"></span><span class="ln" style="top:50.00%"></span><span class="ln" style="top:58.33%"></span><span class="ln" style="top:66.67%"></span><span class="ln" style="top:75.00%"></span><span class="ln" style="top:83.33%"></span><span class="ln" style="top:91.67%"></span><span class="ln" style="top:100.00%"></span><i id="cabknob"></i></div></div>
 <div class="cbtns"><button id="cabup" type="button">加速</button><button id="cabn" type="button">惰行</button><button id="cabdn" type="button">減速</button><button id="cabdoorb" type="button">ドア開閉</button><button id="cabhorn" type="button">警笛</button><button id="cabeb" type="button">非常</button></div></div>
-<div class="crow3"><div class="cseg" id="cabmode"><button type="button" data-m="ato" class="on">自動</button><button type="button" data-m="help">手動・補助あり</button><button type="button" data-m="free">補助なし</button></div><button id="cabview" type="button">視点 運転席</button><button id="cabx" type="button">×1</button><button id="cabsnd" type="button">音 オン</button><button id="cabhide" type="button">運転台を隠す</button></div></div></div>
-<div class="mappanel" id="mappanel"><div class="row"><button class="mplay" id="mplay" type="button" aria-label="自動で再生">▶&#xFE0E;</button><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
+<div class="crow3"><div class="cseg" id="cabmode"><button type="button" data-m="ato">自動</button><button type="button" data-m="help" class="on">手動・補助あり</button><button type="button" data-m="free">補助なし</button></div><button id="cabview" type="button">視点 運転席</button><button id="cabx" type="button">×1</button><button id="cabsnd" type="button">音 オン</button><button id="cabhide" type="button">運転台を隠す</button></div></div></div>
+<div class="mappanel" id="mappanel"><div class="row"><button class="mplay" id="mplay" type="button" aria-label="自動で再生">▶&#xFE0E;</button><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="rseg" role="group" aria-label="ゆりかもめの乗り方"><button type="button" id="rlook" class="on" aria-pressed="true">ながめる</button><button type="button" id="rdrive" aria-pressed="false">運転する</button></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
 <div class="rail" aria-hidden="true"><i></i><span style="left:0">1850</span><span style="left:15%">1985</span><span style="left:57.5%">2010</span><span style="left:100%">2045</span><b id="dot"></b></div>
 
 <style>
@@ -2254,7 +2258,7 @@ st.fit=err});
    const ang=Math.atan2(hd.x,hd.z);
    if(hOld){let da=Math.atan2(Math.sin(ang-RIDE.ha),Math.cos(ang-RIDE.ha))*kh;RIDE.ha+=da;tgt.y=prev.y+(tgt.y-prev.y)*k;tmp.subVectors(cam.position,prev).applyAxisAngle(UP,da);cam.position.copy(tgt).add(tmp)}else{RIDE.ha=ang;cam.position.add(tmp.subVectors(tgt,prev))}
    c.target.copy(tgt);prev.copy(tgt);hOld=1;window.RCU&&RCU.value.set(cam.position.x,cam.position.y,cam.position.z,1);
-   const hn=document.getElementById('mhint');const tx=p.at?`${name(p.at)}駅に停車中`+(p.next?`　次は ${name(p.next)}`:''):`次は ${name(p.next)}`;const full='ゆりかもめ　'+tx+'(1本指で見回す・2本指で寄る・右上の「運転する」で運転台)';if(!CAB.on&&hn&&hn.textContent!==full)hn.textContent=full};
+   const hn=document.getElementById('mhint');const tx=p.at?`${name(p.at)}駅に停車中`+(p.next?`　次は ${name(p.next)}`:''):`次は ${name(p.next)}`;const full='ゆりかもめ　'+tx+'(1本指で見回す・2本指で寄る)';if(!CAB.on&&hn&&hn.textContent!==full)hn.textContent=full};
   const off=()=>{if(!RIDE.on)return;CAB.stop(false);RIDE.on=false;window.RCU&&(RCU.value.w=0);ybtn.classList.remove('on');ybtn.textContent='ゆりかもめに乗る';document.body.classList.remove('ridemode');const c=MAP.ctl;c.minDistance=6;c.maxDistance=900;c.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
    tmp.subVectors(cam.position,c.target).setLength(14);cam.position.copy(c.target).add(tmp);c.update();hide(NT)};
   RIDE.off=off;
@@ -2270,7 +2274,7 @@ st.fit=err});
  // v175:運転台(依頼「このくらい作り込める？」→「両方やって」2026-12-21)。本物のゆりかもめは無人の自動運転なので「もし運転できたら」の体験。
  // 最高速度60km/h・駅の並び・最小曲線半径45mは公開資料。加速(3.5km/h/s)・減速(常用4.0/非常4.5km/h/s)は同じ種類の新交通の一般的な値で目安。
  // 制限速度は公表されていないので、線の曲がり具合(前後15mの向きの変わり方から出した半径)と横の加速度1.2m/s²から出した目安。坂は線の高さから(最大50‰で頭打ち)。音はすべてこのページで合成(録音なし)
- {const CB=window.CAB={on:false,view:'cab',mode:'ato',v:0,n:0,bk:null,s:0,d:1,tg:null,st:'run',door:false,tm:0,mult:1,snd:true,yaw:0,pit:0,assist:''};
+ {const CB=window.CAB={on:false,view:'cab',mode:'help',v:0,n:0,bk:null,s:0,d:1,tg:null,st:'run',door:false,tm:0,mult:1,snd:true,yaw:0,pit:0,assist:''};
   const HALF=NC*(CL+CG)/2,KMH=3.6,AMAX=3.5/KMH,BMAX=4.0/KMH,BEB=4.5/KMH,BP=3.0/KMH,NOTCH=[4,3,2,1,0,-1,-2,-3,-4,-5,-6,-7,-8];
   const NS=Math.ceil(RL)+1,RAW=new Float32Array(NS),LIM=new Float32Array(NS),GR=new Float32Array(NS);
   {const a0=new THREE.Vector3(),a1=new THREE.Vector3(),q0=new THREE.Vector3(),q1=new THREE.Vector3();
@@ -2392,12 +2396,12 @@ st.fit=err});
    cam.updateProjectionMatrix()};
   CB.start=()=>{if(!RIDE.on)return;auInit();const y=Math.max(1996.2,S.override??S.shown),p=RIDE.cur||RS.pos(RIDE.tau);CB.y=y;CB.s=p.s;CB.d=p.d;
    const p2=RS.pos(RIDE.tau+.1);CB.v=Math.max(0,Math.min(60/KMH,(p2.s-p.s)*p.d/.1*10*(RIDE.fast?1:1)));CB.n=0;CB.bk=null;CB.door=false;CB.yaw=CB.pit=0;
-   const st=stopsFor(y);if(p.at){CB.tg=p.at;CB.s=stopS(p.at,p.d);CB.v=0;CB.st='dwell';CB.door=true;CB.tm=8}else{CB.tg=nextStop(st,CB.s,CB.d);CB.st='run'}
-   CB.on=true;CB.jt=null;document.body.classList.add('cabmode');$('mapcab').textContent='運転をやめる';$('mapcab').classList.add('on');setMode(CB.mode);setView()};
+   const st=stopsFor(y);if(p.at){CB.tg=p.at;CB.s=stopS(p.at,p.d);CB.v=0;CB.st='dwell';CB.door=true;CB.tm=CB.mode==='ato'?8:-3}else{CB.tg=nextStop(st,CB.s,CB.d);CB.st='run'}
+   CB.on=true;CB.jt=null;document.body.classList.add('cabmode');$('mapcab').textContent='運転をやめる';$('mapcab').classList.add('on');setMode(CB.mode);if(CB.mode!=='ato')say(CB.door?'「ドア開閉」で閉めて「加速」で発車':'左のレバーか「加速」「減速」で運転',6);setView()};
   CB.stop=keep=>{if(!CB.on)return;CB.on=false;horn(false);if(AU.mg)AU.mg.gain.value=0,AU.rg.gain.value=0;document.body.classList.remove('cabmode','cabview');$('mapcab').textContent='運転する';$('mapcab').classList.remove('on');
    const c=MAP.ctl;c.maxPolarAngle=1.48;c.enabled=true;unproj();if(keep&&RIDE.on){RIDE.s=CB.s;RIDE.d=CB.d;RIDE.re(CB.y||(S.override??S.shown));CB.view='roof';setView()}CB.view='cab';$('cabview').textContent='視点 運転席'};
   {const nb=$('mapnm'),set=v=>{document.body.classList.toggle('nmoff',v);nb.textContent=v?'名前を出す':'名前を消す';try{localStorage.setItem('odbNmOff',v?'1':'')}catch(e){}};let v0=false;try{v0=localStorage.getItem('odbNmOff')==='1'}catch(e){}set(v0);nb.addEventListener('click',e=>{e.stopPropagation();set(!document.body.classList.contains('nmoff'))})}
-  $('mapcab').addEventListener('click',e=>{e.stopPropagation();if(CB.on)CB.stop(true);else CB.start()});if(Q.has('no175'))$('mapcab').style.display='none'}
+  $('mapcab').addEventListener('click',e=>{e.stopPropagation();if(CB.on)CB.stop(true);else CB.start()});bt('rdrive',()=>CB.start());if(Q.has('no175'))$('mapcab').style.display=$('rdrive').style.display='none'}
  // v176:ゆりかもめの線路ぎわ。乗っている間だけ、電車の後ろ150m〜前500mに、走行路・真ん中の白い板・案内レール・電車線・側壁・中央の通路と手すり・レインボーブリッジ前後の白い鉄骨の囲い(柱・金網・格子の屋根)を出す。
  // 形・色・区間の境目は、ウィキメディア・コモンズの前面展望の動画「Yurikamome Line (Shimbashi to Toyosu) Train POV.webm」(鐘建坪、2025年8月16日、CC BY 4.0)を見て合わせた。寸法は画面の見え方からの目安。
  // 重さ対策:5m分の部品を1組だけ作り、線路の位置の表(25cmおき、約0.2MB)を見て画面側で並べる。全線分の形は持たない。?no176 で出さない
