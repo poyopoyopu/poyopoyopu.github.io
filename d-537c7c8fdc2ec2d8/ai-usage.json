@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-19T13:28:10+09:00",
- "updated_label": "12/19 13:28",
+ "updated_at": "2026-12-24T08:45:52+09:00",
+ "updated_label": "12/24 08:45",
  "services": [
   {
    "id": "codex",
@@ -13,7 +13,7 @@
    "reset_credit_expires_epoch": 1798258931,
    "reset_credit_expires_label": "12/26 13:22",
    "sub": null,
-   "stale": false
+   "stale": true
   },
   {
    "id": "claude_code",
@@ -28,17 +28,21 @@
     "remaining_pct": 88,
     "reset_epoch": 1797658800
    },
-   "stale": false
+   "stale": true
   },
   {
    "id": "muse",
    "name": "ムーちゃん",
    "window_label": "週間",
-   "remaining_pct": 84,
+   "remaining_pct": 0,
    "reset_epoch": 1798185600,
    "reset_label": "12/25 17:00",
    "sub": null,
    "stale": false
   }
+ ],
+ "errors": [
+  "codex: HTTPError: HTTP Error 401: Unauthorized",
+  "claude_code: HTTPError: HTTP Error 401: Unauthorized"
  ]
 }
