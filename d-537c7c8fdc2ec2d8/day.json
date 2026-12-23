@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-23T06:27:05+09:00",
- "updated_label": "12/23 06:27",
+ "updated_at": "2026-12-23T17:27:28+09:00",
+ "updated_label": "12/23 17:27",
  "date": "2026-12-23",
  "date_label": "12/23（水）",
  "shift": {
@@ -46,17 +46,24 @@
   ]
  },
  "weather": {
-  "text": "晴れ昼過ぎからくもり所により夜遅く雨",
-  "tmax": 13,
-  "tmin": 13,
-  "pop": 20,
-  "advice": "上着必須（ジャケット・コート）（傘を忘れずに）"
+  "text": "くもり夜遅く雨",
+  "tmax": 12,
+  "tmin": 4,
+  "pop": 50,
+  "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）"
  },
  "plans": [],
  "look": "rain",
  "tomorrow": {
   "date": "2026-12-24",
   "date_label": "12/24（木）",
+  "route": {
+   "kind": "run",
+   "code": "?",
+   "name": "",
+   "time": "17:00–20:00",
+   "shuttle": false
+  },
   "venues": {
    "venues": [
     {
@@ -79,16 +86,12 @@
   },
   "weather": {
    "text": "くもり後晴れ明け方まで雨",
-   "tmax": 13,
-   "tmin": 5,
-   "pop": 50,
-   "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）"
+   "tmax": 16,
+   "tmin": 7,
+   "pop": 70,
+   "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）（風が強い）"
   },
   "plans": [
-   {
-    "time": "11:30",
-    "title": "Meet your Muse（六本木ヒルズアリーナ）"
-   },
    {
     "time": "12:00",
     "title": "Claudeの無料リセットを使う(25日16:59まで)"
@@ -139,12 +142,5 @@
    }
   ],
   "count": 7
- },
- "stale": [
-  "route"
- ],
- "errors": [
-  "route: Remote end closed connection without response",
-  "tomorrow.route: Remote end closed connection without response"
- ]
+ }
 }

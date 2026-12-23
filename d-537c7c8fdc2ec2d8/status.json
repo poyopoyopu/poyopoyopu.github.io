@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1797974900,
+ "updated_at_epoch": 1798014520,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.25,
-  "load5": 0.12,
-  "load15": 0.1,
+  "load1": 0.59,
+  "load5": 0.34,
+  "load15": 0.18,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7661,
-   "available_mb": 337,
-   "used_pct": 96
+   "used_mb": 7483,
+   "available_mb": 515,
+   "used_pct": 94
   },
   "disk_home": {
    "total_gb": 161.0,
    "used_gb": 72.0,
-   "free_gb": 88.9,
+   "free_gb": 88.8,
    "used_pct": 45
   },
-  "boot_epoch": 1797972978,
-  "uptime_hours": 0.5
+  "boot_epoch": 1798013662,
+  "uptime_hours": 0.2
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -42,20 +42,12 @@
     "last_status": "succeeded"
    },
    {
-    "id": "aflac-draw-retry-20261223",
-    "title": "アフラック抽選 12/23分 再試行",
-    "schedule": "2026-12-23 15:28（1回）",
-    "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "ai-usage-collect",
     "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
     "last_run_epoch": 1797974812,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -102,7 +94,7 @@
     "title": "最高の記事28選 1日1本ダイジェスト",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797897026,
+    "last_run_epoch": 1797983426,
     "last_status": "succeeded"
    },
    {
@@ -274,22 +266,6 @@
     "last_status": null
    },
    {
-    "id": "kindle-matome-watch-daily",
-    "title": "Kindleまとめ買い 高還元新着チェック（毎朝）",
-    "schedule": "毎日 09:44",
-    "group": "見張り",
-    "last_run_epoch": 1797900291,
-    "last_status": "succeeded"
-   },
-   {
-    "id": "kindle-week2-decision-20261223",
-    "title": "Kindle第2週 買うか見送りか判定（12/23朝）",
-    "schedule": "2026-12-23 09:58（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "kyotophonie-2027-ticket-check-20270126",
     "title": "KYOTOPHONIE 2027 チケット発売前チェック",
     "schedule": "2027-01-26 10:33（1回）",
@@ -302,7 +278,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797893077,
+    "last_run_epoch": 1797979477,
     "last_status": "succeeded"
    },
    {
@@ -328,6 +304,14 @@
     "group": "基盤",
     "last_run_epoch": 1797947609,
     "last_status": "succeeded"
+   },
+   {
+    "id": "meta-glasses-muse-japan-watch",
+    "title": "Metaグラス Muse日本対応の見張り（週1）",
+    "schedule": "毎週月曜 08:50",
+    "group": "見張り",
+    "last_run_epoch": null,
+    "last_status": null
    },
    {
     "id": "meute-lottery-deadline-reminder",
@@ -358,7 +342,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797893428,
+    "last_run_epoch": 1797979828,
     "last_status": "succeeded"
    },
    {
@@ -374,7 +358,7 @@
     "title": "Museメール確認（毎日）",
     "schedule": "毎日 09:44",
     "group": "基盤",
-    "last_run_epoch": 1797900291,
+    "last_run_epoch": 1797986691,
     "last_status": "succeeded"
    },
    {
@@ -414,7 +398,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797903860,
+    "last_run_epoch": 1797990958,
     "last_status": "succeeded"
    },
    {
@@ -455,7 +439,7 @@
     "schedule": "毎日 06:00",
     "group": "お台場",
     "last_run_epoch": 1797973163,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -494,23 +478,23 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797893077,
-    "last_status": "succeeded"
+    "last_run_epoch": 1797979477,
+    "last_status": "failed"
    },
    {
     "id": "odaiba-pr-premerge-check-1044",
     "title": "お台場サイト PRマージ前チェック（水曜10:44）",
     "schedule": "毎週水曜 10:44",
     "group": "お台場",
-    "last_run_epoch": 1797385440,
-    "last_status": "failed"
+    "last_run_epoch": 1797990240,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-weekly-update-create",
     "title": "お台場サイト 週次更新PR作成（水曜9:44）",
     "schedule": "毎週水曜 09:44",
     "group": "お台場",
-    "last_run_epoch": 1797381894,
+    "last_run_epoch": 1797986661,
     "last_status": "succeeded"
    },
    {
@@ -526,7 +510,7 @@
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1797813899,
+    "last_run_epoch": 1797986699,
     "last_status": "succeeded"
    },
    {
@@ -542,7 +526,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797901098,
+    "last_run_epoch": 1797987498,
     "last_status": "succeeded"
    },
    {
@@ -614,8 +598,8 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797894598,
-    "last_status": "failed"
+    "last_run_epoch": 1797976608,
+    "last_status": "succeeded"
    },
    {
     "id": "unko-drill-seeding-daily",
@@ -638,7 +622,7 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（夕方）",
     "schedule": "毎日 17:27",
     "group": "基盤",
-    "last_run_epoch": 1797928039,
+    "last_run_epoch": 1798014439,
     "last_status": "running"
    },
    {
@@ -650,7 +634,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 77,
-  "snapshot_epoch": 1797974894
+  "count": 75,
+  "snapshot_epoch": 1798014512
  }
 }
