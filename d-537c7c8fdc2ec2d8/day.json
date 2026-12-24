@@ -1,23 +1,21 @@
 {
- "updated_at": "2026-12-24T17:27:26+09:00",
- "updated_label": "12/24 17:27",
- "date": "2026-12-24",
- "date_label": "12/24（木）",
+ "updated_at": "2026-12-25T06:27:02+09:00",
+ "updated_label": "12/25 06:27",
+ "date": "2026-12-25",
+ "date_label": "12/25（金）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "14:30",
-   "no": "7"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "14:00",
    "no": "3"
   },
+  "tomorrow": {
+   "kind": "off"
+  },
   "next_off": {
    "date": "2026-12-26",
    "label": "12/26（土）",
-   "in_days": 2
+   "in_days": 1
   }
  },
  "route": {
@@ -31,12 +29,14 @@
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": []
+    "events": [
+     "≒JOY 全国ツアー2026「この夏 全部 全部 僕にください」"
+    ]
    },
    {
     "short": "Zepp",
     "events": [
-     "藍井エイル EIR AOI LIVE TOUR 2026-2027 “UNBOUND”"
+     "女王蜂 単独公演『アヴちゃん聖誕祭2026～COSMIC GAL～』"
     ]
    },
    {
@@ -46,22 +46,31 @@
   ]
  },
  "weather": {
-  "text": "晴れ時々くもり明け方まで雨",
-  "tmax": 16,
+  "text": "雨朝晩くもり",
+  "tmax": 8,
   "tmin": 6,
-  "pop": 20,
-  "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）（風が強い）"
+  "pop": 90,
+  "advice": "厚手のコート（傘を忘れずに）（風が強い）"
  },
- "plans": [],
+ "plans": [
+  {
+   "time": "",
+   "title": "クリスマス"
+  },
+  {
+   "time": "",
+   "title": "1030歯医者"
+  }
+ ],
  "look": "rain",
  "tomorrow": {
-  "date": "2026-12-25",
-  "date_label": "12/25（金）",
+  "date": "2026-12-26",
+  "date_label": "12/26（土）",
   "route": {
    "kind": "run",
    "code": "?",
    "name": "",
-   "time": "17:00–20:00",
+   "time": "17:00–22:00",
    "shuttle": false
   },
   "venues": {
@@ -69,14 +78,12 @@
     {
      "short": "トヨタアリーナ",
      "events": [
-      "≒JOY 全国ツアー2026「この夏 全部 全部 僕にください」"
+      "東京サンロッカーズ vs 茨城ロボッツ"
      ]
     },
     {
      "short": "Zepp",
-     "events": [
-      "女王蜂 単独公演『アヴちゃん聖誕祭2026～COSMIC GAL～』"
-     ]
+     "events": []
     },
     {
      "short": "SGC",
@@ -85,23 +92,23 @@
    ]
   },
   "weather": {
-   "text": "くもり朝から夕方雨",
-   "tmax": 9,
-   "tmin": 6,
-   "pop": 90,
-   "advice": "厚手のコート（傘を忘れずに）（風が強い）"
+   "text": "晴れ昼過ぎからくもり所により雪",
+   "tmax": 8,
+   "tmin": 3,
+   "pop": 20,
+   "advice": "厚手のコート（風が強い）"
   },
   "plans": [
    {
-    "time": "",
-    "title": "クリスマス"
+    "time": "14:00",
+    "title": "Meet your Muse（六本木ヒルズアリーナ）"
    },
    {
-    "time": "",
-    "title": "1030歯医者"
+    "time": "17:00",
+    "title": "ひとひら／その感激と記録 ひとひら×その感激と記録 presents “穴 vol.4” (開場)"
    }
   ],
-  "look": "rain"
+  "look": "off"
  },
  "event": null,
  "room": {
@@ -140,13 +147,5 @@
    }
   ],
   "count": 7
- },
- "stale": [
-  "route",
-  "weather"
- ],
- "errors": [
-  "route: Remote end closed connection without response",
-  "weather: temps unavailable for 2026-12-24"
- ]
+ }
 }
