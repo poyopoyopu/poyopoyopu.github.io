@@ -2825,9 +2825,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 main,nav.top,.hud,.rail,#mapbtn,#mapclose,#mappanel,.mapbtn{display:none!important}
 #fsheet{position:fixed;left:0;right:0;bottom:0;z-index:9;border-radius:18px 18px 0 0;padding:8px 14px calc(env(safe-area-inset-bottom) + 10px);max-height:44vh;display:flex;flex-direction:column;background:rgba(6,14,24,.9);border:1px solid rgba(255,255,255,.12);color:#fff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
 #fsheet *{box-sizing:border-box;min-width:0}
-#ftabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;flex:none}
+#ftabs{display:flex;gap:6px;margin-bottom:2px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;flex:none}
 #ftabs::-webkit-scrollbar{display:none}
-#ftabs button{flex:none;appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:0 13px;min-height:42px;border-radius:999px}
+#ftabs button{flex:1 0 auto;white-space:nowrap;appearance:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:0 9px;min-height:42px;border-radius:999px}
 #ftabs button.on{background:var(--ac);color:#0b1218;border-color:transparent}
 .fbar{display:flex;align-items:center;gap:8px;flex:none}
 #fgrab{appearance:none;border:0;background:none;color:#fff;font:inherit;flex:1;min-height:44px;display:flex;align-items:center;gap:10px;padding:4px 0;text-align:start}
@@ -2861,20 +2861,40 @@ main,nav.top,.hud,.rail,#mapbtn,#mapclose,#mappanel,.mapbtn{display:none!importa
 #fcap .ch{display:flex;justify-content:space-between;align-items:center}#fcap small{opacity:.7;font-size:12px}#fcap b{display:block;font-size:16px;margin:2px 0;color:var(--ac)}#fcap p{margin:0;font-size:13px;line-height:1.5;opacity:.92}
 #fcap button{appearance:none;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font:inherit;font-size:13px;border-radius:999px;padding:4px 12px;min-height:32px}
 body.futour .mapclose{display:none!important}
-#fwboat{top:calc(194px + env(safe-area-inset-top))!important}#fwtower{top:calc(240px + env(safe-area-inset-top))!important}.fwgo[hidden],body.ridemode .fwgo,body:not(.fwmode) #fwoff,body.fwmode .mapyuri,body.fwmode #kback,body.fwmode:not(.fwname) #lab{display:none!important}
+/* v171: 右上のボタンは「昼夜・乗りもの・表示」の3つにまとめ、残りは押したときだけ下に開く。乗っている間は今までどおり */
+#ftools{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#ftools .mapclose{pointer-events:auto}
+body:not(.ridemode) #ftools .mapclose{position:static;min-height:38px}body.ridemode #ftools{display:contents}body.ridemode .fgrp{display:none!important}
+body:not(.ridemode) #ftools:not(.r):not(.one) .gr,body:not(.ridemode) #ftools:not(.s) .gs,#ftools.one #fgr{display:none!important}
+.fgrp::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.fgrp[aria-expanded=true]{background:#fff;color:#0b1218}.fgrp[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-1px}
+body:not(.ridemode) #ftools:not(.one) .gr,body:not(.ridemode) #ftools .gs:not(.on){background:rgba(20,44,66,.94);border-color:var(--ac)}
+/* 音声の帯: 前後の章と章の一覧は、上の4つのタブと同じ働きなので出さない。流している間は「♪ 音声」も隠す */
+#gd-bar #gd-prev,#gd-bar #gd-next,#gd-bar #gd-menu,body.gd-open #fguide{display:none!important}#gd-bar .gd-now .gd-s{overflow:hidden;text-overflow:ellipsis}
+html body.mapmode #tbadge{top:calc(94px + env(safe-area-inset-top))!important;bottom:auto!important}html body.ridemode #tbadge{top:calc(164px + env(safe-area-inset-top))!important}
+.fwgo[hidden],body.ridemode .fwgo,body:not(.fwmode) #fwoff,body.fwmode .mapyuri,body.fwmode #kback,body.fwmode:not(.fwname) #lab{display:none!important}
 #fwoff{top:calc(102px + env(safe-area-inset-top))!important;background:rgba(157,255,106,.92);color:#06140a;border-color:#9dff6a}
 #fwx{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(194px + env(safe-area-inset-top));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:10px}#fwx .mapclose{position:static;display:block}#fwx .mapclose[hidden],body.fwdeck:not(.fwwalk) .mapspd{display:none!important}body:not(.fwmode) #fwx{display:none}
 #fwcap{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:9;max-width:calc(100vw - 184px);padding:8px 13px;border-radius:14px;background:rgba(6,14,24,.86);border:1px solid rgba(255,255,255,.16);color:#fff;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;pointer-events:none}
 #fwcap[hidden]{display:none}#fwcap b{display:block;font-size:16px}#fwcap span{display:block;font-variant-numeric:tabular-nums}#fwcap small{display:block;font-size:12px;opacity:.75;margin-top:2px}
 #fwfade{position:fixed;inset:0;z-index:6;background:#05080c;opacity:0;pointer-events:none;transition:opacity .35s}#fwfade.on{opacity:1}
-@media (orientation:landscape) and (max-height:480px){#fwboat{top:calc(102px + env(safe-area-inset-top))!important;right:calc(max(12px,env(safe-area-inset-right)) + 176px)!important}#fwtower{top:calc(148px + env(safe-area-inset-top))!important;right:calc(max(12px,env(safe-area-inset-right)) + 176px)!important}#fwx{top:calc(102px + env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 96px)}}
+@media (orientation:landscape) and (max-height:480px){#ftools{flex-flow:row wrap;justify-content:flex-end;max-width:560px}#ftools::before{content:"";order:1;flex-basis:100%}#ftools:not(.one) .gr,#ftools .gs{order:2}#fwx{top:calc(102px + env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 96px)}}
 @media(min-width:760px){#fsheet{left:auto;right:16px;bottom:16px;width:390px;border-radius:18px;max-height:calc(100vh - 280px)}#fcap{right:auto;width:440px}}
 </style>`);
 document.body.insertAdjacentHTML('beforeend',`<button class="mapclose fwgo" id="fwboat" type="button" hidden>水上タクシーに乗る</button><button class="mapclose fwgo" id="fwtower" type="button" hidden>1000mタワーに上がる</button><button class="mapclose" id="fwoff" type="button">降りる</button><div id="fwx"></div><div id="fwcap" hidden></div><div id="fwfade"></div><div id="flab"></div><div id="fcap" hidden aria-live="polite"></div>
-<section id="fsheet" aria-label="未来の案"><nav id="ftabs" aria-label="案の切り替え"><button type="button" data-m="0" class="on">今の街</button><button type="button" data-m="1">① 本物の計画</button><button type="button" data-m="2">② SF都市</button><button type="button" data-m="3">③ 時間で変化</button></nav>
-<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button><button type="button" id="fguide" data-guide aria-label="音声ガイド(4章・約3分半)">♪ 音声ガイド</button></div><div id="fsc"></div></section>`);
+<section id="fsheet" aria-label="未来の案"><nav id="ftabs" aria-label="案の切り替え"><button type="button" data-m="0" class="on">今の街</button><button type="button" data-m="1" aria-label="① 本物の計画">① 計画</button><button type="button" data-m="2">② SF都市</button><button type="button" data-m="3" aria-label="③ 時間で変化">③ 変化</button></nav>
+<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button><button type="button" id="fguide" data-guide aria-label="音声ガイド(4章・約3分半)">♪ 音声</button></div><div id="fsc"></div></section>`);
 
-/* ---------- 名札(項目だけ。名所の名前は右上の「名前を出す」) ---------- */
+/* v171: 右上のボタンを1つの列に集める。ボタンそのものと働きは今までのまま */
+{const box=document.createElement('div');box.id='ftools';document.body.append(box);
+ const G=(id,c,t)=>{const b=document.createElement('button');b.className='mapclose fgrp';b.id=id;b.type='button';b.textContent=t;b.setAttribute('aria-expanded','false');b.onclick=()=>open(box.classList.contains(c)?'':c);return b};
+ const gr=G('fgr','r','乗りもの'),gs=G('fgs','s','表示');
+ const open=c=>{for(const[b,k]of[[gr,'r'],[gs,'s']]){box.classList.toggle(k,c===k);b.setAttribute('aria-expanded',String(c===k))}};
+ const put=(id,c)=>{const b=$(id);if(!b)return;if(c)b.classList.add(c);box.append(b);if(c==='gr')b.addEventListener('click',()=>open(''))};
+ put('#mapday');box.append(gr);['#mapyuri','#fwboat','#fwtower'].forEach(i=>put(i,'gr'));box.append(gs);['#maplab','#mapward'].forEach(i=>put(i,'gs'));
+ document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))open('')},true);
+ // 乗れるものが1つだけのときは、まとめずにそのまま出す
+ const one=()=>{if(document.body.classList.contains('ridemode'))open('');else box.classList.toggle('one',$('#fwboat').hidden&&$('#fwtower').hidden)};one();setInterval(one,300)}
+
+/* ---------- 名札(項目だけ。名所の名前は右上の「表示」→「名前を出す」) ---------- */
 const labelsEl=$('#flab');
 const mkL=t=>{const d=document.createElement('div');d.className='flb';d.textContent=t;d.style.display='none';labelsEl.appendChild(d);return d};
 const LABS=[];
