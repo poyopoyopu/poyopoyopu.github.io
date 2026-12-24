@@ -2897,10 +2897,10 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
  t18Update(performance.now());
  {const ph=HAS.value>.5&&DAY.value>.5&&YA.value>=1944;/* v120:1947年の写真を古い年にも貼るようにしたが、台場は1944年より前は今までどおり作り物の台座で見せる(1853年に島がまだらに崩れて見えたため) */FORTS.forEach(f=>{f.slab.visible=f.eg.visible=!ph&&!window.DEM;f.trs.visible=!ph&&!f.trs.userData.off})}
  if(window.FUTF)window.FUTF(dt,t);FOGSYNC(false);comp.render();L2.render(scene,cam);LABOV(t);requestAnimationFrame(frame)}
-window.FUT={scene,cam,R,MAP,S,DAY,labels,demH,things,getT:()=>tMat,getB:()=>bMat};
+window.FUT={PTS,scene,cam,R,MAP,S,DAY,labels,demH,things,getT:()=>tMat,getB:()=>bMat};
 frame();cv.classList.add('on');
 </script>
-<script type="module" src="future/future.js?v=163"></script>
+<script type="module" src="future/future.js?v=171"></script>
 <style>/* v159: 音声ガイドの帯が出ている間は、未来の案のシートを帯の上へ */
 body.gd-open #fsheet{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px}
 </style>
