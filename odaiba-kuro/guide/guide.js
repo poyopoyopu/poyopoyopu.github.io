@@ -185,5 +185,8 @@ body.gd-open .mappanel,body.gd-open #sheet{bottom:calc(66px + env(safe-area-inse
     play: (k) => open(null, k),
     get closed() { return closed; },      // ✕で閉じたあと(ページ側はこのとき勝手に鳴らさない)
     get chapter() { return cur; },
+    // いま鳴らしている章(k)と、その章の中の秒数(t)。まだ鳴らす用意ができていないときは null(未来版のツアーが、話に合わせてカメラを動かすのに使う)
+    get now() { return !audio || !man || want >= 0 || cur < 0 ? null : { k: cur, t: audio.currentTime - man.chapters[cur].start, dur: man.chapters[cur].dur, paused: audio.paused }; },
+    pause() { if (!audio) return; want = -1; audio.pause(); audio.muted = false; },
   };
 })();

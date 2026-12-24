@@ -2948,7 +2948,7 @@ let modeT=0,rySw=2026;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;ryS
 /* v159: 音声ガイド(guide-future/、台本4本)。タブを押すとそのタブの章が流れ、♪で4本続けて流せる。✕で閉じたあとはタブを押しても鳴らさない。
    続けて流しているときは、章が変わると上のタブも合わせて切り替える(ツアー中は切り替えない) */
 $$('#ftabs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;setMode(m);if(window.audioGuide&&!audioGuide.closed)audioGuide.play(m)});
-document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if(k>=0&&k<4&&k!==mode&&!tour&&!FW.on)setMode(k)});
+document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if(tour&&tour.snd&&tour.ok&&k!==mode)stopTour(true);if(k>=0&&k<4&&k!==mode&&!tour&&!FW.on)setMode(k)});
 $('#fgrab').onclick=()=>{sheet.classList.toggle('min');$('#fshs').textContent=sheet.classList.contains('min')?'ひらく':'たたむ'};
 
 /* ---------- ツアー: 見どころをカメラが順に回る。画面に触ると止まる ---------- */
@@ -2970,8 +2970,24 @@ function tourList(m){
   return order.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}))}
  const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','古いビルの建て替え','光の道','光る球の劇場','光の桜','水上タクシーの駅','ドローンショーの台船','しなやかな超高層','ガラスのチューブ','海上都市','1000mタワー','光の輪'];
  return[{name:'2026年 今の街',fact:'ここから年を進めながら回ります',v:MODES[3].view,yr:2026},...pick.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62),yr:i===renew?2054:i===fdome?2073:Math.min(2080,i.y+1)}))]}
+/* v172: 音声ガイドに合わせて回るツアー(依頼「音声とツアーが合ってない」)。at=その章の中で話し始める秒数。
+   guide-future/ch/ の音声の無音の区切り(行の間が約1.1秒、文の間が約0.85秒)を測って決めた。音声を作り直したら、ここも測り直す */
+function tourSnd(m){const I=(at,n,o)=>{const i=byName(n);return{at,name:i.name,fact:i.fact,v:nearV(i.view,.62),...o}},W=(at,name,fact,v,o)=>({at,name,fact,v,...o});
+ if(m===1)return[W(0,'① 本物の計画どおりの未来','東京都の計画にある中身を、決まっている場所に置いた案です。年は計画の目標年',MODES[1].view),
+  I(9.7,'臨海地下鉄'),I(23.3,'自動運転バス レベル4'),I(33.8,'空飛ぶクルマ'),I(48.3,'次世代ソーラー'),I(55,'グリーン水素の工場'),I(61.6,'泳げる海'),
+  W(66.1,'「想定」について','場所が発表されていないものは「想定」と書いています',MODES[1].view)];
+ if(m===2)return[W(0,'② 想像のSF都市','ぜんぶ想像の未来です',MODES[2].view),
+  I(3.9,'光る球の劇場'),I(12.4,'1000mタワー'),I(20.8,'ガラスのチューブ'),I(26.6,'空飛ぶクルマの群れ'),I(32.4,'空に浮かぶ島'),I(36.3,'海上都市'),I(43.8,'光の桜'),I(48.1,'未来の大型客船',{v:byName('未来の大型客船').view}),I(53.1,'ドローンショーの台船'),
+  W(59.3,'② 想像のSF都市','夜にするといちばん映えます',MODES[2].view)];
+ if(m===3)return[W(0,'2026年 今の街','ここから年を進めながら回ります',MODES[3].view,{yr:2026}),
+  W(3.7,'①の計画が順に現れる','今の街に、東京都の計画にある中身が目標の年の順に加わります',MODES[1].view,{yr:2050,sw:6000}),
+  W(10.8,'②の想像が加わる','2055年ごろから、SFの建物が建ち始めます',MODES[2].view,{yr:2056}),
+  I(15.7,'古いビルの建て替え',{yr:2068,sw:11000}),
+  W(28.8,'東京ビッグサイト','名所は残したままです',stopAt(1620,10,30,[330,190,300]),{yr:2070}),
+  W(32.6,'③ 時間で変わる街','下のスライダーで年を動かせます',MODES[3].view,{yr:2080})];
+ return null}
 let tour=null;
-function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=stopTour}
+function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=()=>stopTour()}
 function goStop(i){const s=tour.list[i];tour.i=i;const[p1,t1]=viewTo(s.v);
  tour.p0=cam.position.clone();tour.t0=ctl.target.clone();tour.p1=p1;tour.t1=t1;tour.s=-1;tour.y0=year;tour.y1=s.yr||year;showCap();tourCard()}
 /* v163: ツアーが地点を移るたびに、下の一覧も同じ地点の年代カードへ移して目立たせる(依頼「ツアーとここを合わせてくれ」)。
@@ -2980,20 +2996,29 @@ function tourCard(){const P=PANELS[mode];if(!P)return;P.querySelectorAll('.fit.c
  const it=byName(tour.list[tour.i].name),b=it&&P.querySelector(`.fit[data-i="${ITEMS.indexOf(it)}"]`);
  const go=y=>sc.scrollTo?sc.scrollTo({top:y,behavior:'smooth'}):(sc.scrollTop=y);if(!b){go(0);return}b.classList.add('cur');
  const top=sc.scrollTop+b.getBoundingClientRect().top-sc.getBoundingClientRect().top-sc.clientHeight*.3;go(Math.max(0,top))}
-function startTour(){offRide();flyAnim=null;const list=tourList(mode);if(!list.length)return;tour={list,i:0,min:!sheet.classList.contains('min')};
+function startTour(){offRide();flyAnim=null;const AG=window.audioGuide,snd=!!AG&&!AG.closed&&!!AG.pause&&tourSnd(mode),list=snd||tourList(mode);if(!list.length)return;
+ if(snd)AG.play(mode);else if(AG&&AG.pause)AG.pause();/* 今の街の音声は名所の話ではないので、名所めぐりの間は止める */
+ tour={list,i:0,snd:!!snd,w0:performance.now(),min:!sheet.classList.contains('min')};
  if(tour.min){sheet.classList.add('min');$('#fshs').textContent='ひらく'}
  if(mode===3)playing=false;cap.hidden=false;tourB.textContent='■ 止める';document.body.classList.add('futour');goStop(0)}
-function stopTour(){if(!tour)return;const t=tour;tour=null;tourCard();cap.hidden=true;tourB.textContent='▶ ツアー';document.body.classList.remove('futour');
+function stopTour(keep){if(!tour)return;const t=tour;tour=null;if(t.snd&&!keep&&window.audioGuide)audioGuide.pause();tourCard();cap.hidden=true;tourB.textContent='▶ ツアー';document.body.classList.remove('futour');
  if(t.min){sheet.classList.remove('min');$('#fshs').textContent='たたむ'}syncYear()}
 tourB.onclick=()=>tour?stopTour():startTour();
 FUT.R.domElement.addEventListener('pointerdown',()=>{if(tour)stopTour();flyAnim=null});
-function tourStep(now,dt){if(tour.s<0)tour.s=now;const FLY=3200,HOLD=5200,e=now-tour.s;
+// 話している場所へ移る。音声を止めている間は待ち、✕で閉じたら時間で進める。10秒たっても鳴らないときは、音声なしの全部の場所めぐりに切り替える
+function tourSync(now){const a=audioGuide.now;if(audioGuide.closed){tour.snd=false;return true}
+ if(a&&a.k===mode&&a.t>.2)tour.ok=true;
+ if(!tour.ok){if(now-tour.w0>10000){audioGuide.pause();tour.snd=false;tour.list=tourList(mode);goStop(0)}return true}
+ if(!a||a.k!==mode)return true;if(a.paused&&a.t>a.dur-.8){stopTour(true);return false}
+ let i=0;while(i+1<tour.list.length&&tour.list[i+1].at-1<=a.t)i++;if(i!==tour.i)goStop(i);return true}
+function tourStep(now,dt){if(tour.snd&&!tourSync(now))return;if(tour.s<0)tour.s=now;const FLY=tour.snd?2600:3200,HOLD=5200,e=now-tour.s,SW=tour.snd&&tour.list[tour.i].sw||FLY;
+ if(mode===3&&e<SW&&e>=FLY){const y=Math.round(tour.y0+(tour.y1-tour.y0)*sm(e/SW));if(y!==year){year=y;syncYear()}}
  if(e<FLY){const k=sm(e/FLY);cam.position.lerpVectors(tour.p0,tour.p1,k);ctl.target.lerpVectors(tour.t0,tour.t1,k);
-  if(mode===3){const y=Math.round(tour.y0+(tour.y1-tour.y0)*k);if(y!==year){year=y;syncYear()}}}
- else{if(mode===3&&year!==tour.y1){year=tour.y1;syncYear()}
+  if(mode===3){const y=Math.round(tour.y0+(tour.y1-tour.y0)*sm(e/SW));if(y!==year){year=y;syncYear()}}}
+ else{if(mode===3&&e>=SW&&year!==tour.y1){year=tour.y1;syncYear()}
   const a=dt*.05,dx=cam.position.x-ctl.target.x,dz=cam.position.z-ctl.target.z,c=Math.cos(a),s=Math.sin(a);
   cam.position.x=ctl.target.x+dx*c-dz*s;cam.position.z=ctl.target.z+dx*s+dz*c;
-  if(e>FLY+HOLD){if(tour.i+1<tour.list.length)goStop(tour.i+1);else stopTour()}}
+  if(!tour.snd&&e>FLY+HOLD){if(tour.i+1<tour.list.length)goStop(tour.i+1);else stopTour()}}
  cam.lookAt(ctl.target)}
 
 /* ---------- 今の建物を消す(SFの建物が建つ場所)。kuroの建物の年の表(寿命の終わり)を書き換える ---------- */
