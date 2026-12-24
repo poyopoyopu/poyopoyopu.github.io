@@ -2948,7 +2948,7 @@ let modeT=0,rySw=2026;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;ryS
 /* v159: 音声ガイド(guide-future/、台本4本)。タブを押すとそのタブの章が流れ、♪で4本続けて流せる。✕で閉じたあとはタブを押しても鳴らさない。
    続けて流しているときは、章が変わると上のタブも合わせて切り替える(ツアー中は切り替えない) */
 $$('#ftabs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;setMode(m);if(window.audioGuide&&!audioGuide.closed)audioGuide.play(m)});
-document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if(k>=0&&k<4&&k!==mode&&!tour&&!FW.on)setMode(k)});
+document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if(tour&&tour.snd&&tour.ok&&k!==mode)stopTour(true);if(k>=0&&k<4&&k!==mode&&!tour&&!FW.on)setMode(k)});
 $('#fgrab').onclick=()=>{sheet.classList.toggle('min');$('#fshs').textContent=sheet.classList.contains('min')?'ひらく':'たたむ'};
 
 /* ---------- ツアー: 見どころをカメラが順に回る。画面に触ると止まる ---------- */
@@ -2970,8 +2970,24 @@ function tourList(m){
   return order.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62)}))}
  const pick=['グリーン水素の工場','空飛ぶクルマ','自動運転バス レベル4','次世代ソーラー','臨海地下鉄','泳げる海','古いビルの建て替え','光の道','光る球の劇場','光の桜','水上タクシーの駅','ドローンショーの台船','しなやかな超高層','ガラスのチューブ','海上都市','1000mタワー','光の輪'];
  return[{name:'2026年 今の街',fact:'ここから年を進めながら回ります',v:MODES[3].view,yr:2026},...pick.map(byName).filter(Boolean).map(i=>({name:i.name,fact:i.fact,v:nearV(i.view,.62),yr:i===renew?2054:i===fdome?2073:Math.min(2080,i.y+1)}))]}
+/* v172: 音声ガイドに合わせて回るツアー(依頼「音声とツアーが合ってない」)。at=その章の中で話し始める秒数。
+   guide-future/ch/ の音声の無音の区切り(行の間が約1.1秒、文の間が約0.85秒)を測って決めた。音声を作り直したら、ここも測り直す */
+function tourSnd(m){const I=(at,n,o)=>{const i=byName(n);return{at,name:i.name,fact:i.fact,v:nearV(i.view,.62),...o}},W=(at,name,fact,v,o)=>({at,name,fact,v,...o});
+ if(m===1)return[W(0,'① 本物の計画どおりの未来','東京都の計画にある中身を、決まっている場所に置いた案です。年は計画の目標年',MODES[1].view),
+  I(9.7,'臨海地下鉄'),I(23.3,'自動運転バス レベル4'),I(33.8,'空飛ぶクルマ'),I(48.3,'次世代ソーラー'),I(55,'グリーン水素の工場'),I(61.6,'泳げる海'),
+  W(66.1,'「想定」について','場所が発表されていないものは「想定」と書いています',MODES[1].view)];
+ if(m===2)return[W(0,'② 想像のSF都市','ぜんぶ想像の未来です',MODES[2].view),
+  I(3.9,'光る球の劇場'),I(12.4,'1000mタワー'),I(20.8,'ガラスのチューブ'),I(26.6,'空飛ぶクルマの群れ'),I(32.4,'空に浮かぶ島'),I(36.3,'海上都市'),I(43.8,'光の桜'),I(48.1,'未来の大型客船',{v:byName('未来の大型客船').view}),I(53.1,'ドローンショーの台船'),
+  W(59.3,'② 想像のSF都市','夜にするといちばん映えます',MODES[2].view)];
+ if(m===3)return[W(0,'2026年 今の街','ここから年を進めながら回ります',MODES[3].view,{yr:2026}),
+  W(3.7,'①の計画が順に現れる','今の街に、東京都の計画にある中身が目標の年の順に加わります',MODES[1].view,{yr:2050,sw:6000}),
+  W(10.8,'②の想像が加わる','2055年ごろから、SFの建物が建ち始めます',MODES[2].view,{yr:2056}),
+  I(15.7,'古いビルの建て替え',{yr:2068,sw:11000}),
+  W(28.8,'東京ビッグサイト','名所は残したままです',stopAt(1620,10,30,[330,190,300]),{yr:2070}),
+  W(32.6,'③ 時間で変わる街','下のスライダーで年を動かせます',MODES[3].view,{yr:2080})];
+ return null}
 let tour=null;
-function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=stopTour}
+function showCap(){const s=tour.list[tour.i];cap.innerHTML=`<div class="ch"><small>${tour.i+1} / ${tour.list.length}${s.yr?' ・ '+s.yr+'年':''}</small><button type="button" id="fcapX">止める</button></div><b>${s.name}</b><p>${s.fact}</p>`;$('#fcapX').onclick=()=>stopTour()}
 function goStop(i){const s=tour.list[i];tour.i=i;const[p1,t1]=viewTo(s.v);
  tour.p0=cam.position.clone();tour.t0=ctl.target.clone();tour.p1=p1;tour.t1=t1;tour.s=-1;tour.y0=year;tour.y1=s.yr||year;showCap();tourCard()}
 /* v163: ツアーが地点を移るたびに、下の一覧も同じ地点の年代カードへ移して目立たせる(依頼「ツアーとここを合わせてくれ」)。
@@ -2980,20 +2996,29 @@ function tourCard(){const P=PANELS[mode];if(!P)return;P.querySelectorAll('.fit.c
  const it=byName(tour.list[tour.i].name),b=it&&P.querySelector(`.fit[data-i="${ITEMS.indexOf(it)}"]`);
  const go=y=>sc.scrollTo?sc.scrollTo({top:y,behavior:'smooth'}):(sc.scrollTop=y);if(!b){go(0);return}b.classList.add('cur');
  const top=sc.scrollTop+b.getBoundingClientRect().top-sc.getBoundingClientRect().top-sc.clientHeight*.3;go(Math.max(0,top))}
-function startTour(){offRide();flyAnim=null;const list=tourList(mode);if(!list.length)return;tour={list,i:0,min:!sheet.classList.contains('min')};
+function startTour(){offRide();flyAnim=null;const AG=window.audioGuide,snd=!!AG&&!AG.closed&&!!AG.pause&&tourSnd(mode),list=snd||tourList(mode);if(!list.length)return;
+ if(snd)AG.play(mode);else if(AG&&AG.pause)AG.pause();/* 今の街の音声は名所の話ではないので、名所めぐりの間は止める */
+ tour={list,i:0,snd:!!snd,w0:performance.now(),min:!sheet.classList.contains('min')};
  if(tour.min){sheet.classList.add('min');$('#fshs').textContent='ひらく'}
  if(mode===3)playing=false;cap.hidden=false;tourB.textContent='■ 止める';document.body.classList.add('futour');goStop(0)}
-function stopTour(){if(!tour)return;const t=tour;tour=null;tourCard();cap.hidden=true;tourB.textContent='▶ ツアー';document.body.classList.remove('futour');
+function stopTour(keep){if(!tour)return;const t=tour;tour=null;if(t.snd&&!keep&&window.audioGuide)audioGuide.pause();tourCard();cap.hidden=true;tourB.textContent='▶ ツアー';document.body.classList.remove('futour');
  if(t.min){sheet.classList.remove('min');$('#fshs').textContent='たたむ'}syncYear()}
 tourB.onclick=()=>tour?stopTour():startTour();
 FUT.R.domElement.addEventListener('pointerdown',()=>{if(tour)stopTour();flyAnim=null});
-function tourStep(now,dt){if(tour.s<0)tour.s=now;const FLY=3200,HOLD=5200,e=now-tour.s;
+// 話している場所へ移る。音声を止めている間は待ち、✕で閉じたら時間で進める。10秒たっても鳴らないときは、音声なしの全部の場所めぐりに切り替える
+function tourSync(now){const a=audioGuide.now;if(audioGuide.closed){tour.snd=false;return true}
+ if(a&&a.k===mode&&a.t>.2)tour.ok=true;
+ if(!tour.ok){if(now-tour.w0>10000){audioGuide.pause();tour.snd=false;tour.list=tourList(mode);goStop(0)}return true}
+ if(!a||a.k!==mode)return true;if(a.paused&&a.t>a.dur-.8){stopTour(true);return false}
+ let i=0;while(i+1<tour.list.length&&tour.list[i+1].at-1<=a.t)i++;if(i!==tour.i)goStop(i);return true}
+function tourStep(now,dt){if(tour.snd&&!tourSync(now))return;if(tour.s<0)tour.s=now;const FLY=tour.snd?2600:3200,HOLD=5200,e=now-tour.s,SW=tour.snd&&tour.list[tour.i].sw||FLY;
+ if(mode===3&&e<SW&&e>=FLY){const y=Math.round(tour.y0+(tour.y1-tour.y0)*sm(e/SW));if(y!==year){year=y;syncYear()}}
  if(e<FLY){const k=sm(e/FLY);cam.position.lerpVectors(tour.p0,tour.p1,k);ctl.target.lerpVectors(tour.t0,tour.t1,k);
-  if(mode===3){const y=Math.round(tour.y0+(tour.y1-tour.y0)*k);if(y!==year){year=y;syncYear()}}}
- else{if(mode===3&&year!==tour.y1){year=tour.y1;syncYear()}
+  if(mode===3){const y=Math.round(tour.y0+(tour.y1-tour.y0)*sm(e/SW));if(y!==year){year=y;syncYear()}}}
+ else{if(mode===3&&e>=SW&&year!==tour.y1){year=tour.y1;syncYear()}
   const a=dt*.05,dx=cam.position.x-ctl.target.x,dz=cam.position.z-ctl.target.z,c=Math.cos(a),s=Math.sin(a);
   cam.position.x=ctl.target.x+dx*c-dz*s;cam.position.z=ctl.target.z+dx*s+dz*c;
-  if(e>FLY+HOLD){if(tour.i+1<tour.list.length)goStop(tour.i+1);else stopTour()}}
+  if(!tour.snd&&e>FLY+HOLD){if(tour.i+1<tour.list.length)goStop(tour.i+1);else stopTour()}}
  cam.lookAt(ctl.target)}
 
 /* ---------- 今の建物を消す(SFの建物が建つ場所)。kuroの建物の年の表(寿命の終わり)を書き換える ---------- */
@@ -3283,3 +3308,73 @@ window.FUTF=(dtIn,tIn)=>{
    if(e[0]===e[0]){M.copy(tm.value);at.copy(tg);off.copy(cam.position).sub(tg);ok=on}
    else if(ok)tm.value.copy(M).multiply(A.copy(w.matrixWorld).invert()).multiply(A.makeTranslation(at.x-tg.x,at.y-tg.y,at.z-tg.z)).multiply(w.matrixWorld);else e[0]=k}}}
  FW.TW=TW;FW.WB=WB}
+
+/* ---------- v173: 見た目を変えずに軽くする(依頼「重すぎるからクオリティを落とさずになんとかして」) ----------
+   画面に出ない分だけを描かない。?nolite を付けると前の描き方に戻り、見比べられる。
+   ①木1万本: 場所ごとに分け、画面の外は描かない。画面で小さい木だけ面の少ない形にする
+   ②もう無い建物(写真付きの建物に置き換わった箱など): 三角形の一覧から外す
+   ③地面と土地: 約1.2km四方の区画に分け、見えている区画だけ描く
+   ④1画素に満たない部品、同じ形を並べた部品のうち画面の外のまとまり、映り込みで2画素に満たない部品は描かない
+   描くかどうかは visible ではなく layers で切り替える(visible はほかの所が使っているため)。
+   ⑤映り込みを描くとき、部品の位置の計算を2度しない。スマホで視点がほぼ動いていない間は、映り込みの描き直しを1秒に約20回までにする(波のゆれは毎コマ計算しているので変わらない。1秒30コマより遅いときは今までと同じ2コマに1回)
+   0=画面と映り込み 1=画面だけ 2=映り込みだけ 3=どちらにも描かない */
+if(!/[?&]nolite(&|=|$)/.test(location.search)){
+ const R=FUT.R,scene=FUT.scene,fr=new T.Frustum(),PM=new T.Matrix4(),sp=new T.Sphere(),v=V(0,0,0),m4=new T.Matrix4();
+ cam.layers.enable(1);
+ let water=null;scene.traverse(o=>{if(o.isReflector)water=o});
+ const L=[];// 木と地面の区画
+ const box=(P,I,a,b,k)=>{const lo=V(1e9,1e9,1e9),hi=V(-1e9,-1e9,-1e9);for(let i=a;i<b;i++){v.fromBufferAttribute(P,I[i]).multiplyScalar(k);lo.min(v);hi.max(v)}return new T.Box3(lo,hi).getBoundingSphere(new T.Sphere())};
+ // ③ 三角形の一覧を区画ごとに分ける(頂点はもとのまま共有するので、メモリーは増やさない)。k=シェーダーの中での縮尺
+ const cut=(o,k)=>{const g=o.geometry,P=g.attributes.position;if(o.userData.cut||!P.array||(g.index&&!g.index.array))return;o.userData.cut=1;
+  const n=g.index?g.index.count:P.count,at=i=>g.index?g.index.getX(i):i,B=new Map();
+  for(let t=0;t<n;t+=3){const a=at(t),key=Math.floor(P.getX(a)*k/120)+','+Math.floor(P.getZ(a)*k/120);let q=B.get(key);if(!q)B.set(key,q=[]);q.push(a,at(t+1),at(t+2))}
+  if(B.size<2)return;
+  for(const q of B.values()){const h=new T.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);h.setIndex(q);h.boundingSphere=box(P,q,0,q.length,k);h.boundingSphere.radius+=1;
+   const c=new T.Mesh(h,o.material);c.renderOrder=o.renderOrder;c.castShadow=o.castShadow;c.receiveShadow=o.receiveShadow;c.userData.lite=1;c.layers.set(1);o.add(c)}
+  o.layers.set(3)};
+ // ① 木
+ const trees=im=>{const A=im.instanceMatrix.array,K=im.instanceColor&&im.instanceColor.array;if(!A||!K)return;
+  const src=new T.IcosahedronGeometry(.3,0).attributes.position,ps=[],ix=[],key=new Map();
+  for(let i=0;i<src.count;i++){const q=[src.getX(i),src.getY(i),src.getZ(i)],s=q.map(x=>x.toFixed(4)).join();if(!key.has(s)){key.set(s,ps.length/3);ps.push(...q)}ix.push(key.get(s))}
+  const lo=new T.BufferGeometry(),co=[];for(let i=0;i<ps.length;i+=3){const y=ps[i+1],u=.45+.65*Math.max(0,Math.min(1,(y+.3)/.6));co.push(u,u,u);ps[i]*=1.02;ps[i+1]*=y<0?.7:1.02;ps[i+2]*=1.02}
+  lo.setAttribute('position',new T.Float32BufferAttribute(ps,3));lo.setAttribute('color',new T.Float32BufferAttribute(co,3));lo.setIndex(ix);lo.computeVertexNormals();lo.scale(1,1.1,1);lo.translate(0,.38,0);
+  const B=new Map();for(let i=0;i<im.count;i++){const k=Math.floor(A[i*16+12]/40)+','+Math.floor(A[i*16+14]/40);let q=B.get(k);if(!q)B.set(k,q=[]);q.push(i)}
+  const grp=new T.Group();for(const q of B.values()){const c=new T.InstancedMesh(im.geometry,im.material,q.length),M=c.instanceMatrix.array,Kc=new Float32Array(q.length*3);
+   q.forEach((j,i)=>{for(let e=0;e<16;e++)M[i*16+e]=A[j*16+e];for(let e=0;e<3;e++)Kc[i*3+e]=K[j*3+e]});c.instanceColor=new T.InstancedBufferAttribute(Kc,3);c.computeBoundingSphere();c.castShadow=im.castShadow;c.receiveShadow=im.receiveShadow;c.userData.lite=1;c.layers.set(1);grp.add(c);L.push({c,hi:im.geometry,lo})}
+  im.parent.add(grp);im.layers.set(3)};
+ // ② 建物: 終わりの年が2026年より前の建物の三角形を外す。年の表が書きかわったら作り直す
+ const DB=[];const dead=o=>{const g=o.geometry,b=g.attributes.bid;if(!b||!b.array||!g.index||!g.index.array)return;const h=new T.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);h.boundingSphere=g.boundingSphere;DB.push({o,g,h,b,I:g.index.array,tx:o.material.uniforms.uB.value,ver:-1,holo:o===window.HOLO})};
+ const alive=q=>{const d=q.tx.image.data,I=q.I,out=new Uint32Array(I.length);let n=0;for(let i=0;i<I.length;i+=3){const k=Math.round(q.b.getX(I[i]))*4;if(d[k+1]+.25<=2026||(q.holo&&d[k]+.85<=2026))continue;out[n++]=I[i];out[n++]=I[i+1];out[n++]=I[i+2]}
+  if(q.h.index)q.h.dispose();q.h.setIndex(new T.BufferAttribute(out.slice(0,n),1));q.o.geometry=q.h;q.ver=q.tx.version};
+ // ④ 小さすぎる物
+ let S=[];const glow=m=>m.isMeshBasicMaterial||m.blending!==T.NormalBlending||m.depthWrite===false;
+ const list=()=>{const old=new Map(S.map(e=>[e.o,e]));S=[];scene.traverse(o=>{if(!o.isMesh||o.isReflector||o.userData.lite||o.layers.mask===8&&!old.has(o)||o.isSkinnedMesh)return;const g=o.geometry,bs=g.boundingSphere;if(!bs||!(bs.radius>0))return;
+   const small=!(Array.isArray(o.material)?o.material.some(glow):glow(o.material))&&!o.material.isShaderMaterial;if(!o.isInstancedMesh&&(!o.frustumCulled||!small))return;
+   S.push(old.get(o)||{o,small,ver:-1,t:0,c:V(0,0,0),r:0,u:0})})};
+ const bounds=(e,now)=>{const o=e.o,a=o.instanceMatrix;if(e.ver===a.version&&e.n===o.count||now-e.t<(e.none?150:1500))return;e.t=now;e.dyn=e.ver>=0&&e.ver!==a.version;e.ver=a.version;e.n=o.count;const A=a.array;if(!A){e.r=1e9;return}
+  const lo=V(1e9,1e9,1e9),hi=V(-1e9,-1e9,-1e9);let k=0;for(let i=0;i<o.count;i++){const j=i*16;const s=Math.max(A[j]*A[j]+A[j+1]*A[j+1]+A[j+2]*A[j+2],A[j+4]*A[j+4]+A[j+5]*A[j+5]+A[j+6]*A[j+6],A[j+8]*A[j+8]+A[j+9]*A[j+9]+A[j+10]*A[j+10]);if(s<1e-8)continue;k=Math.max(k,s);v.set(A[j+12],A[j+13],A[j+14]);lo.min(v);hi.max(v)}
+  if(!k){e.r=0;e.u=0;e.none=1;return}e.none=0;const bs=o.geometry.boundingSphere;e.u=(bs.radius+bs.center.length())*Math.sqrt(k);e.c.copy(lo).add(hi).multiplyScalar(.5);e.r=hi.distanceTo(lo)*.5+e.u};
+ let tl=-1e9,n0=0;const LD=[];
+ const step=()=>{const now=performance.now();
+  if(window.TREES&&!TREES.userData.cut){TREES.userData.cut=1;trees(TREES)}
+  if(now-tl>3000){tl=now;list();
+   if(window.TERRAIN)[...TERRAIN.children].forEach(o=>{if(o.isMesh&&!o.userData.lite)cut(o,1)});
+   scene.traverse(o=>{if(o.isMesh&&!o.userData.lite&&!o.userData.cut&&o.geometry.attributes.cls&&o.geometry.index&&o.geometry.index.count>2e5)LD.push(o)});for(const o of LD.splice(0))cut(o,1);
+   if(!DB.length)scene.traverse(o=>{const u=o.isMesh&&o.material.uniforms;if(u&&u.uB&&o.geometry.attributes.bid&&o.geometry.index&&o.geometry.index.count>3e5)dead(o)})}
+  const past=FUT.S.shown<2026;/* 昔の年を見せるときは全部の建物に戻す */for(const q of DB){if(past){if(q.o.geometry!==q.g)q.o.geometry=q.g}else if(q.ver!==q.tx.version)alive(q);else if(q.o.geometry!==q.h)q.o.geometry=q.h}
+  const pr=R.getPixelRatio(),K=innerHeight*pr/Math.tan(cam.fov*PI/360),RK=water?water.getRenderTarget().height/(innerHeight*pr):1;// K/距離=直径が何画素か(半径をかける)
+  PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(PM);
+  for(const q of L){const b=q.c.boundingSphere,d=Math.max(.01,b.center.distanceTo(cam.position)-b.radius),px=.45*K/d,h=q.c.geometry===q.hi;if(h?px<13:px>15)q.c.geometry=h?q.lo:q.hi}
+  for(const e of S){const o=e.o;let c,r,u;if(o.isInstancedMesh){bounds(e,now);if(e.none){o.layers.mask=8;continue}if(e.r>1e8){o.layers.mask=1;continue}const k=o.matrixWorld.getMaxScaleOnAxis();c=v.copy(e.c).applyMatrix4(o.matrixWorld);u=e.u*k;r=e.r*k+(e.dyn?20:0)}
+   else{const b=o.geometry.boundingSphere;if(!b){o.layers.mask=1;continue}/* 形を作り直している途中 */c=v.copy(b.center).applyMatrix4(o.matrixWorld);u=r=b.radius*o.matrixWorld.getMaxScaleOnAxis()}
+   const px=u*K/Math.max(.01,c.distanceTo(cam.position)-r);let a=true,b=true;
+   if(e.small){a=px>.7;b=px*RK>2}
+   if(a&&o.isInstancedMesh){sp.center.copy(c);sp.radius=r;a=fr.intersectsSphere(sp)}
+   o.layers.mask=a&&b?1:a?2:b?4:8}};
+ // ⑤ 前に描いたときから、高さの1%より動くか約0.6度より回ったら描き直す(いつもの2コマに1回)。船に乗っている間は船の側の決まりにまかせる
+ if(water){const w=water,g=w.onBeforeRender,tm=w.material.uniforms.textureMatrix,p0=V(1e9,0,0),d0=V(0,0,0),d1=V(0,0,0),slow=matchMedia('(pointer: coarse)').matches;let t0=0;
+  w.onBeforeRender=function(...a){const au=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;
+   try{cam.getWorldDirection(d1);const still=slow&&!FW.on&&p0.distanceTo(cam.position)<Math.max(.05,Math.abs(cam.position.y)*.01)&&d0.dot(d1)>.99995;
+    const now=performance.now();if(still&&now-t0<45)return;const e=tm&&tm.value.elements,k=e&&e[0];if(e)e[0]=NaN;g.apply(this,a);if(e&&e[0]!==e[0]){if(still)g.apply(this,a);if(e[0]!==e[0]){e[0]=k;return}}
+    t0=now;p0.copy(cam.position);d0.copy(d1)}finally{scene.matrixWorldAutoUpdate=au}}}
+ const f0=scene.onBeforeRender;scene.onBeforeRender=function(r,s,c,...a){f0.call(this,r,s,c,...a);if(c===cam){try{step()}catch(e){if(!n0++)console.error('lite',e)}}else if(c.isPerspectiveCamera)c.layers.enable(2);else{c.layers.enable(1);c.layers.enable(2)}}}
