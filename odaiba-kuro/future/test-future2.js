@@ -1918,7 +1918,7 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'レインボーブリッジ
  const bgm=new T.ShaderMaterial({uniforms:fogU(UNI),fog:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:BVS,
   fragmentShader:`uniform float uT,uN,uW;varying vec3 vN,vV;varying float vD,vY;${FOGP}void main(){float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);
    vec3 c=mix(vec3(.6,.35,1.),vec3(1.,.45,.75),vD);float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.));gl_FragColor=vec4(c*(fr*.22+fw*.1+wf*.16)*uN*(1.-fogK()*.85),1.);}`});
- const m1=new T.Mesh(bg,bm),m2=new T.Mesh(bg,bgm);m1.renderOrder=6;m2.renderOrder=7;g.add(m1,m2);
+ const m1=new T.Mesh(bg,bm),m2=new T.Mesh(bg,bgm);m1.renderOrder=6;m2.renderOrder=7;m1.userData.rh=m2.userData.rh=1;/* v169: 水面には下の「花の房のかたまりと幹」が映るので、枝は映り込みで描かない。花の点が省かれて、裸の枝だけが映っていた */g.add(m1,m2);
  // 花: 枝先のまわりに5枚花びらの点を房にして置く
  const NB=MOB?4200:7600,BP=[],BR=[],BD=[],BC=[];const pool=[];for(const s of SEG)if(s.d>=2)pool.push([s,(s.d===2?1.5:Math.min(s.d-2,3)*Math.min(s.d-2,3))*s.len]);
  let tw=0;for(const q of pool)tw+=q[1];
@@ -2751,7 +2751,7 @@ void main(){vec3 d=normalize(vD);float h=d.y;if(h<-.01)discard;
  const WADD='c+=uFutK*vec3(.92,.9,.82)*(pow(max(dot(reflect(-V,normalize(vec3(-gx*.3,1.,-gz*.3))),uMoonD),0.),70.)*.5+pow(max(dot(R,uMoonD),0.),300.)*.7);';
  /* v136: 夜の海に映る街の灯りを、本物の東京湾の夜景と同じく縦に長くのびた光の帯に。波で水面が細かく傾くので、灯りの映り込みは手前へ向かって細長くのび、横すじに途切れてゆっくり揺れる。
     映り込みの絵を上下に少しずらして2回読み、明るいほうを残す(未来のタブの夜だけ。速いちらつきにならないよう、ゆっくり動かす) */
- const WR0='vec3 rf=texture2DProj(tDiffuse,uv).rgb;',WR1='{float nk=uFutK*(1.-uDay);if(nk>.01){float fa=1.-.6*near,r1=n(vec2(w.x*.04,d*.22-t*.25)),r2=n(vec2(w.z*.04+7.,d*.3+t*.2));vec4 u1=uv,u2=uv;u1.y+=(.012+.05*r1)*fa*uv.w;u2.y-=(.012+.05*r2)*fa*uv.w;vec3 s1=texture2DProj(tDiffuse,u1).rgb,s2=texture2DProj(tDiffuse,u2).rgb;float br=smoothstep(.25,.8,n(vec2(d*1.6-t*.35,w.x*.01)));rf=mix(rf,max(rf,max(s1,s2)*(.55+.35*br)),nk);}}';
+ const WR0='vec3 rf=texture2DProj(tDiffuse,uv).rgb;',WR1='{float nk=uFutK*(1.-uDay)*smoothstep(20.,70.,d);/* v169: 200mより近い水面では重ねない。すぐ近くの船や桜が三重に映っていた */if(nk>.01){float fa=1.-.6*near,r1=n(vec2(w.x*.04,d*.22-t*.25)),r2=n(vec2(w.z*.04+7.,d*.3+t*.2));vec4 u1=uv,u2=uv;u1.y+=(.012+.05*r1)*fa*uv.w;u2.y-=(.012+.05*r2)*fa*uv.w;vec3 s1=texture2DProj(tDiffuse,u1).rgb,s2=texture2DProj(tDiffuse,u2).rgb;float br=smoothstep(.25,.8,n(vec2(d*1.6-t*.35,w.x*.01)));rf=mix(rf,max(rf,max(s1,s2)*(.55+.35*br)),nk);}}';
  let wTry=0;const patchWater=()=>{wTry++;let w=null;FUT.scene.traverse(o=>{if(o.isReflector&&o.material&&o.material.fragmentShader)w=o});if(!w)return false;const m=w.material;
   if(!m.fragmentShader.includes(WA)||!m.fragmentShader.includes(WB)){wTry=99;return false}
   m.fragmentShader=m.fragmentShader.replace(WA,'uniform sampler2D tDiffuse;uniform float t,uDay,uFutK;uniform vec3 uFogC,uMoonD;').replace(WB,WADD+WB);if(m.fragmentShader.split(WR0).length===2)m.fragmentShader=m.fragmentShader.replace(WR0,WR0+WR1);
@@ -3247,4 +3247,12 @@ window.FUTF=(dtIn,tIn)=>{
    scr(at?'ただいま':'つぎは',nm,km,o.ls>.5?'浮上中':'着水中');
    say(`<b>${at?nm+' に停まっています':'次は '+nm}</b><span>${at?`あと約${Math.max(5,Math.ceil(o.wt/5)*5)}秒で出発`:`時速${km}km・あと約${left<1000?Math.round(left/50)*50+'m':(left/1000).toFixed(1)+'km'}`}</span><span>${fl}</span><small>船と客室は想像<br>1本指で見回す${inn?'':'・2本指で寄る'}</small>`)};
   bBoat.addEventListener('click',e=>{e.stopPropagation();if(!start(WB))return;const CY=2*(o.M+wtaxi.DW);o.x=BT[4].x=((wtaxi.DW-8-U.time.value-o.ph*CY)%CY+CY)%CY;/* 同じ道を走るもう1そうも一緒にずらし、桟橋で重ならないようにする */view(true);IN.visible=true;o.hm.geometry=ext;inside(true);vb.hidden=false;vb.textContent='外から見る'});WB.o=o}
+ /* v169: スマホは水面の映り込みを2コマに1回だけ描き直す(軽くするため)。船に乗っていると、飛ばしたコマで映り込みだけ前の場所に残り、二重にちぎれて見えていた。
+    飛ばしたコマでは、前の映り込みの絵を船が進んだ分だけずらして貼る(描く量は増えない) */
+ {let w=null;FUT.scene.traverse(q=>{if(q.isReflector)w=q});const tm=w&&w.material.uniforms.textureMatrix;if(tm){const f=w.onBeforeRender,M=new T.Matrix4(),A=new T.Matrix4(),at=V(0,0,0),off=V(0,0,0),o1=V(0,0,0);let ok=false;
+  w.onBeforeRender=function(...a){const on=FW.on===WB;if(!on&&!ok)return f.apply(this,a);
+   const e=tm.value.elements,k=e[0],jump=!on||!ok||o1.copy(cam.position).sub(tg).distanceTo(off)>.3;/* 乗り降り・視点の切り替えで3mより大きく飛んだコマは、必ず描き直す */
+   e[0]=NaN;f.apply(this,a);if(e[0]!==e[0]&&jump)f.apply(this,a);
+   if(e[0]===e[0]){M.copy(tm.value);at.copy(tg);off.copy(cam.position).sub(tg);ok=on}
+   else if(ok)tm.value.copy(M).multiply(A.copy(w.matrixWorld).invert()).multiply(A.makeTranslation(at.x-tg.x,at.y-tg.y,at.z-tg.z)).multiply(w.matrixWorld);else e[0]=k}}}
  FW.TW=TW;FW.WB=WB}
