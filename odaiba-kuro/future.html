@@ -44,6 +44,20 @@ main,nav.top,.hud,.rail,#mapbtn,.zone,#lskip{display:none!important}
 .lev{font-size:14px;color:var(--ink);min-height:1.5em;margin-top:6px;font-weight:700}
 .lnote{font-size:11px;color:var(--mute);margin-top:4px}
 </style>
+<link rel="preload" href="city.json" as="fetch" crossorigin>
+<link rel="preload" href="city.bin.gz" as="fetch" crossorigin>
+<link rel="preload" href="dem67.json?v=3" as="fetch" crossorigin>
+<link rel="preload" href="dem67.bin.gz?v=3" as="fetch" crossorigin>
+<link rel="preload" href="ground65.json?v=66i" as="fetch" crossorigin>
+<link rel="preload" href="ground65.bin.gz?v=66i" as="fetch" crossorigin>
+<script>
+/* v174: 読み込みを速くする(依頼「読み込みが遅いかな」)。写真付きの建物と橋(11個・約35MB)は1つ読んで組み立ててから次を取りに行っていて、通信が待ち時間だらけだった。
+   組み立ては今までどおり1つずつ、通信だけ先に3つまで進めておく(手元に置くのは多くて3つ分)。?slowload で前の読み方 */
+{const q=new URLSearchParams(location.search),K=['lod2','lod2b','lod2c','lod2f','lod2d','tower','brid-shibaura','lod2g','lod2e','brid-yuri','brid-rainbow','brid-central'],M={};let i=0,held=0;
+const get=k=>{const u=k+'.k.glb?v=79';return fetch(u).then(async r=>{if(!r.ok||!r.body)throw new Error(u+' '+r.status);const n=+r.headers.get('content-length')||0,rd=r.body.getReader(),c=[];let g=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);g+=value.length;if(n&&window.LOAD)LOAD.p(k,Math.min(.95,g/n*.95))}const b=new Uint8Array(g);g=0;while(c.length){const v=c.shift();b.set(v,g);g+=v.length}return b.buffer})};
+const pump=()=>{while(i<K.length&&held<3){const k=K[i++];if(M[k])continue;held++;M[k]=get(k);M[k].catch(()=>{})}};
+if(!['slowload','noktx','kurabe','nolod2','lite'].some(k=>q.has(k))){window.PREGLB={take(k){if(!M[k]){if(!K.includes(k))return null;held++;M[k]=get(k)}const p=M[k];M[k]=Promise.reject(0);M[k].catch(()=>{});const f=()=>{held--;pump()};p.then(f,f);return p}};pump()}}
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -851,12 +865,12 @@ function ktxDiag(){const gl=R.getContext(),el=document.createElement('pre');el.s
 if(KURA){if(document.readyState==='complete')setTimeout(ktxDiag,500);else addEventListener('load',()=>setTimeout(ktxDiag,500))}
 // v80:iPhoneは、写真を画面処理(GPU)に送ったら手元の写真データを捨てる。同じ写真を2か所に持っていて、メモリ不足で3Dが消える原因になっていた
 const KTN=window.KTN=[];function freeTex(g){g.scene.traverse(o=>{const t=o.isMesh&&o.material&&o.material.map;if(!t||t.onUpdate||t.isCompressedTexture)return;t.onUpdate=()=>{const im=t.image;t.onUpdate=null;if(im&&im.close){t.image={width:im.width,height:im.height};im.close()}}})}
-function qL(ld){const f0=ld.loadAsync.bind(ld);const f=KTX?async(u,p)=>{try{ld.setKTX2Loader(await ktx());const g=await f0(u.replace(/\.glb(\?.*)?$/,'.k.glb?v=79'),p);prepKtx(g);return g}catch(e){console.error('ktx2',u,e);KTXD.fail.push(u.split('/').pop()+':'+(e&&e.message||e).toString().slice(0,60))}return f0(u,p)}:f0;
+function qL(ld){const f0=ld.loadAsync.bind(ld);const f=KTX?async(u,p)=>{try{ld.setKTX2Loader(await ktx());const pk=window.PREGLB&&PREGLB.take(u.replace(/\.glb(\?.*)?$/,'')),pb=pk&&await pk.catch(e=>{console.warn('pre',u,e);return null});const g=pb?await ld.parseAsync(pb,''):await f0(u.replace(/\.glb(\?.*)?$/,'.k.glb?v=79'),p);prepKtx(g);return g}catch(e){console.error('ktx2',u,e);KTXD.fail.push(u.split('/').pop()+':'+(e&&e.message||e).toString().slice(0,60))}return f0(u,p)}:f0;
  ld.loadAsync=(u,p)=>{const key=u.split('?')[0].replace(/\.glb$/,'');window.QN=(window.QN||0)+1;
   const r=LQ.then(()=>f(u,e=>{if(e&&e.total)LOAD.p(key,e.loaded/e.total*.95);p&&p(e)})).then(async g=>{if(window.YGCUT&&!Q.has("nogcut")&&!/^brid-(rainbow|yuri)/.test(u))YGCUT(g.scene);// v85:ほかの建物・橋のデータにも高架の床が入っていて、作った軌道と重なって縞模様やすき間になっていたので同じように消す
   if((HALF&&/^(lod2[b-g]|tower|brid-)/.test(u))||Q.has('small'))await halfTex(g);g.scene.traverse(o=>{const t=o.isMesh&&o.material&&o.material.map;if(t&&!t.isCompressedTexture&&!KTN.includes(t))KTN.push(t)});if(IOS)freeTex(g);return g});
   r.then(()=>LOAD.p(key,1),()=>LOAD.p(key,1)).then(()=>{window.QN--});
- LQ=r.catch(()=>{}).then(()=>new Promise(res=>setTimeout(res,IOS?700:150)));return r}}
+ LQ=r.catch(()=>{}).then(()=>window.PREGLB?/* v174: 決まった時間の休みをやめ、読んだ分を1回描いて(写真を画面処理へ渡し、手元の分を捨てて)から次へ */new Promise(res=>{const n=window.DRAWN||0,t0=performance.now();window.DRAWNOW=1;const w=()=>{(window.DRAWN||0)>=n+1||performance.now()-t0>700?setTimeout(res,60):setTimeout(w,20)};setTimeout(w,20)}):new Promise(res=>setTimeout(res,IOS?700:150)));return r}}
 // テクスチャ付き建物(PLATEAU LOD2、台場の中心3メッシュ)の試作。?lod2 のときだけ読む(2026-12-08)
 let tMat=null;
 // v66b:写真付きモデルの建物番号が、灰色の箱(city.bin)の番号とずれている9棟(フジテレビ本社など)。直さないと箱が消えずに重なり、壁に横じまの灰色の面が出る。形の重なりで突き合わせた対応表
@@ -2896,7 +2910,8 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
  {const hn=document.getElementById('mhint');if(hn&&window.ODBMAP&&ODBMAP.on&&!(window.RIDE&&RIDE.on)){const y=S.override??S.year,old=DAY.t<.5&&y<2014,tx=old?'昔の航空写真は右上の「昼にする」で見られます':'1本指で回す・2本指で拡大と移動。建物を押すと、その場所の歴史。下のつまみで年を動かす';if(hn.textContent!==tx){hn.textContent=tx;hn.style.color=old?'#5fe1ff':''}}}
  t18Update(performance.now());
  {const ph=HAS.value>.5&&DAY.value>.5&&YA.value>=1944;/* v120:1947年の写真を古い年にも貼るようにしたが、台場は1944年より前は今までどおり作り物の台座で見せる(1853年に島がまだらに崩れて見えたため) */FORTS.forEach(f=>{f.slab.visible=f.eg.visible=!ph&&!window.DEM;f.trs.visible=!ph&&!f.trs.userData.off})}
- if(window.FUTF)window.FUTF(dt,t);FOGSYNC(false);comp.render();L2.render(scene,cam);LABOV(t);requestAnimationFrame(frame)}
+ if(window.FUTF)window.FUTF(dt,t);/* v174: 読み込み画面で隠れている間は、毎コマ描かずに1秒に1回と、建物を読み終えたときだけ描く(空いた力を読み込みに回す) */
+ const nw=performance.now();if(!window.PREGLB||window.OPENED||(window.OPENED=document.getElementById('loader').classList.contains('out'))||window.DRAWNOW||nw-(window.DRAWT||0)>1000){window.DRAWNOW=0;window.DRAWT=nw;FOGSYNC(false);comp.render();L2.render(scene,cam);LABOV(t);window.DRAWN=(window.DRAWN||0)+1}requestAnimationFrame(frame)}
 window.FUT={PTS,scene,cam,R,MAP,S,DAY,labels,demH,things,getT:()=>tMat,getB:()=>bMat};
 frame();cv.classList.add('on');
 </script>
