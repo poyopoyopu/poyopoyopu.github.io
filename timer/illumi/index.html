@@ -46,7 +46,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,s
 </head>
 <body>
 <div class="dt">
-  <div class="dt-head"><div class="dt-title">イルミタイマー 12/24（木）R4・6人 17:00〜20:00 T2・アリーナ無し</div><div class="dt-clock">現在 <span id="clock">--:--:--</span></div></div>
+  <div class="dt-head"><div class="dt-title">イルミタイマー 12/24（木）R4・6人 17:00〜20:00 </div><div class="dt-clock">現在 <span id="clock">--:--:--</span></div></div>
   <div class="dt-bar"><button id="lockBtn">画面ロック防止オフ</button><button id="soundBtn">音オフ</button></div>
   <div class="dt-note" id="lockNote"></div>
   <div class="dt-sticky">
@@ -59,7 +59,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,s
 </div>
 <script>
 var STOPS=["テレポート①","有明","トヨタアリーナ","セントラル","BY"];
-var EV=[{"run": "③", "stop": 0, "t": "17:12", "mine": 1}, {"run": "③", "stop": 1, "t": "17:18", "mine": 1}, {"run": "③", "stop": 3, "t": "17:30", "mine": 1}, {"run": "③", "stop": 0, "t": "17:36", "mine": 1}, {"run": "③", "stop": 1, "t": "17:42", "mine": 1}, {"run": "③", "stop": 3, "t": "17:54", "mine": 1}, {"run": "③", "stop": 0, "t": "18:00"}, {"run": "③", "stop": 1, "t": "18:06"}, {"run": "③", "stop": 3, "t": "18:18"}, {"run": "③", "stop": 0, "t": "18:24"}, {"run": "③", "stop": 1, "t": "18:30"}, {"run": "③", "stop": 3, "t": "18:42"}, {"run": "③", "stop": 0, "t": "18:48"}, {"run": "③", "stop": 1, "t": "18:54"}, {"run": "③", "stop": 3, "t": "19:06", "mine": 1}, {"run": "③", "stop": 0, "t": "19:12", "mine": 1}, {"run": "③", "stop": 1, "t": "19:18", "mine": 1}, {"run": "③", "stop": 3, "t": "19:30", "mine": 1}, {"run": "③", "stop": 0, "t": "19:36", "mine": 1}, {"run": "③", "stop": 1, "t": "19:42", "mine": 1}, {"run": "③", "stop": 3, "t": "19:54", "mine": 1}, {"run": "③→BY", "stop": 4, "t": "19:59", "arr": 1, "mine": 1}];
+var EV=[{"run": "③", "stop": 0, "t": "17:12", "mine": 1}, {"run": "③", "stop": 1, "t": "17:18", "mine": 1}, {"run": "③", "stop": 2, "t": "17:25", "mine": 1}, {"run": "③", "stop": 3, "t": "17:30", "mine": 1}, {"run": "③", "stop": 0, "t": "17:36", "mine": 1}, {"run": "③", "stop": 1, "t": "17:42", "mine": 1}, {"run": "③", "stop": 2, "t": "17:49", "mine": 1}, {"run": "③", "stop": 3, "t": "17:54", "mine": 1}, {"run": "③", "stop": 0, "t": "18:00"}, {"run": "③", "stop": 1, "t": "18:06"}, {"run": "③", "stop": 2, "t": "18:13"}, {"run": "③", "stop": 3, "t": "18:18"}, {"run": "③", "stop": 0, "t": "18:24"}, {"run": "③", "stop": 1, "t": "18:30"}, {"run": "③", "stop": 2, "t": "18:37"}, {"run": "③", "stop": 3, "t": "18:42"}, {"run": "③", "stop": 0, "t": "18:48"}, {"run": "③", "stop": 1, "t": "18:54"}, {"run": "③", "stop": 2, "t": "19:01", "mine": 1}, {"run": "③", "stop": 3, "t": "19:06", "mine": 1}, {"run": "③", "stop": 0, "t": "19:12", "mine": 1}, {"run": "③", "stop": 1, "t": "19:18", "mine": 1}, {"run": "③", "stop": 2, "t": "19:25", "mine": 1}, {"run": "③", "stop": 3, "t": "19:30", "mine": 1}, {"run": "③", "stop": 0, "t": "19:36", "mine": 1}, {"run": "③", "stop": 1, "t": "19:42", "mine": 1}, {"run": "③", "stop": 2, "t": "19:49", "mine": 1}, {"run": "③", "stop": 3, "t": "19:54", "mine": 1}, {"run": "③→BY", "stop": 4, "t": "19:59", "arr": 1, "mine": 1}];
 var state={sound:false};
 var actx=null,beeped={};
 var lockOn=false,wakeLock=null;
