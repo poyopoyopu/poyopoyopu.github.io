@@ -33,46 +33,51 @@ p{margin:.55em 0}a{color:var(--aqua)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* v175:運転台 */
 .mapcab{top:calc(194px + env(safe-area-inset-top))!important}.mapcab.on{background:rgba(255,170,60,.95);color:#1a0d00;border-color:#ffaa3c}
-/* v210:乗っている間は、下の年のつまみの所に「ながめる/運転する」を出す。運転中は右上の「運転をやめる」でながめるに戻る */
-body:not(.cabmode) .mapcab{display:none!important}
-.rseg{display:none}body.ridemode .mappanel .row{display:none}body.ridemode .rseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:460px;margin:0 auto;padding:4px;border-radius:16px;background:rgba(8,16,28,.92);border:1px solid rgba(255,255,255,.22)}body.ridemode .mappanel .hint{text-align:center;margin-top:8px}
-.rseg button{height:48px;border:0;border-radius:12px;background:transparent;color:#dfe8f2;font:800 16px "Zen Kaku Gothic New",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rseg button.on{background:rgba(157,255,106,.92);color:#06140a}.rseg #rdrive{background:rgba(255,170,60,.95);color:#1a0d00}
-@media(max-height:500px) and (orientation:landscape){body.cabmode #mapcab,body.cabmode .mapyuri,body.cabmode .mapday,body.cabmode .mapnm{top:calc(10px + env(safe-area-inset-top))!important}body.cabmode .mapcab{right:12px}body.cabmode .mapyuri{right:138px}body.cabmode .mapday{right:222px}body.cabmode .mapnm{right:320px}}
+/* v226:乗ったらそのまま自動で走る景色。右上の「運転する」で運転に切り替え(前の「ながめる/運転する」の大きな帯はやめた) */
+body:not(.ridemode) .mapcab{display:none!important}body.ridemode .mappanel .row{display:none}body.ridemode .mappanel .hint{text-align:center;white-space:pre-line;color:#dfe8f2;margin:0}body.ridemode:not(.cabmode) .mapcab{background:rgba(255,170,60,.95);color:#1a0d00;border-color:#ffaa3c}
+#mtools{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#mtools .mapclose{position:static;pointer-events:auto;white-space:nowrap}
+body.cabmode #mtools{flex-direction:row}body.cabmode #mtools .mapclose:not(#mapcab):not(#cabgear),body:not(.cabmode) #cabgear{display:none!important}body.cabmode #mtools .mapclose{padding:9px 13px}#cabgear.on{background:#fff;color:#04121c}
+@media(orientation:landscape) and (max-height:500px){body.ridemode:not(.cabmode) #mtools{flex-flow:row wrap;justify-content:flex-end;max-width:calc(100vw - 180px - env(safe-area-inset-left) - env(safe-area-inset-right))}}
+@media(max-width:374px){body.cabmode .mapclose{font-size:12px!important}}
 #cab{display:none;position:fixed;inset:0;z-index:7;pointer-events:none;font-family:"Zen Kaku Gothic New",sans-serif;color:#e9eef4}
 body.cabmode #cab{display:block}
 body.cabmode .mappanel,body.cabmode .mapspd,body.cabmode .maplab,body.cabmode .mapward,body.cabmode #tbadge{display:none!important}
-body.cabmode .mapcab{top:calc(148px + env(safe-area-inset-top))!important}
-/* v180:運転画面でも駅名などの名前を消せるボタン */
-.mapnm{top:calc(194px + env(safe-area-inset-top))!important}body:not(.cabmode) .mapnm{display:none!important}body.cabmode.nmoff .tag3{display:none!important}
+body.cabmode.nmoff .tag3{display:none!important}
 .cabwin{position:absolute;inset:0;width:100%;height:100%;display:none}body.cabview .cabwin{display:block}
-.cabcon{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:760px;pointer-events:auto;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#2a313b,#161b21 40%,#0f1317);border-radius:18px 18px 0 0;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -10px 30px rgba(0,0,0,.45);touch-action:none;-webkit-user-select:none;user-select:none}
-.cabmsg{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);max-width:92vw;padding:8px 14px;border-radius:12px;background:rgba(6,12,20,.86);border:1px solid rgba(255,255,255,.14);font:700 14px/1.4 "Zen Kaku Gothic New",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s;pointer-events:none}
-.crow1{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
-.cpan{background:linear-gradient(#0b1116,#0d141a);border:1px solid #2c343e;border-radius:10px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6);padding:7px 9px;min-width:0}
-.lb{font:500 11px "Zen Kaku Gothic New",sans-serif;color:#8fa0b2}
-.cnext{display:flex;align-items:baseline;gap:6px;min-width:0}.cnext b{font:800 15px/1.25 "Zen Kaku Gothic New",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cdist{margin-top:3px;display:flex;align-items:baseline;gap:6px}.cdist b{font:800 19px "Inter Tight",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
-.chips{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}.chip{font:700 11px "Zen Kaku Gothic New",sans-serif;padding:2px 7px;border-radius:5px;border:1px solid #3fa35a;color:#7dff9b;background:rgba(40,120,60,.18)}.chip.open{border-color:#ffb43c;color:#ffd27a;background:rgba(160,100,20,.2)}.chip.st{border-color:#5c6b7c;color:#cfd8e2;background:rgba(80,95,110,.2)}
-.cright{display:flex;align-items:center;gap:8px}
-.clims{display:flex;flex-direction:column;gap:1px;min-width:46px}.clims div{display:flex;align-items:baseline;gap:5px}.clims b{font:800 17px "Inter Tight",sans-serif;color:#ffd24a;font-variant-numeric:tabular-nums}.clims b.g{color:#7dff9b}.clims i{font:700 10px "Zen Kaku Gothic New",sans-serif;color:#ffb0a0;font-style:normal;min-height:13px}
-.cspd{flex:1;text-align:center;line-height:1}.cspd b{display:block;font:800 40px "Inter Tight",sans-serif;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(160,210,255,.25)}.cspd span{font:600 11px "Inter Tight",sans-serif;color:#8fa0b2}
-.cnotch{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 15px "Inter Tight",sans-serif;background:#2a3440;border:2px solid #4b5a6a;color:#dfe6ee}.cnotch.p{background:#1d4f9e;border-color:#4d8dff;color:#fff}.cnotch.b{background:#7a1e26;border-color:#e0464f;color:#fff}
-.crow2{display:flex;gap:10px;margin-top:8px;align-items:stretch}
-.clev{position:relative;flex:none;width:58px;height:112px;border-radius:10px;background:linear-gradient(90deg,#0b0f13,#1b222a 50%,#0b0f13);border:1px solid #333d48;cursor:ns-resize;touch-action:none}
-.clev::before{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:6px;margin-left:-3px;border-radius:3px;background:#05080b;box-shadow:inset 0 1px 3px #000}
-.clev .tk{position:absolute;left:6px;font:700 9px "Inter Tight",sans-serif;color:#6f8090;transform:translateY(-50%)}.clev .tk.p{color:#6fa3ff}.clev .tk.b{color:#ff8a8a}
-.clev .ln{position:absolute;right:6px;width:8px;height:1px;background:#4a5562}
-.clev i{position:absolute;left:50%;width:40px;height:16px;margin-left:-20px;border-radius:5px;background:linear-gradient(#5a6676,#2a323c);border:1px solid #8794a4;box-shadow:0 3px 6px rgba(0,0,0,.6);transform:translateY(-50%);transition:top .12s;pointer-events:none}
-.clev .in{position:absolute;inset:8px 0}
+/* 縦向き:下に、数字の帯と操作ボタンだけ。横向き:数字は上の真ん中、操作は左下と右下。どちらも前の景色をふさがない */
+.cabcon{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px 14px;padding:26px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(6,12,20,0),rgba(6,12,20,.86) 30px);touch-action:none;-webkit-user-select:none;user-select:none}
+.chud,.cL,.cR{pointer-events:auto}
+.chud{grid-column:1/3;display:flex;align-items:center;gap:12px;height:52px;padding:0 10px;border-radius:14px;background:rgba(6,12,20,.8);border:1px solid rgba(255,255,255,.16);overflow:hidden;white-space:nowrap}
+.cspd{flex:none;min-width:66px;text-align:right;line-height:1}.cspd b{font:800 34px/1 "Inter Tight",sans-serif;color:#fff;font-variant-numeric:tabular-nums}.cspd span{font:600 10px "Inter Tight",sans-serif;color:#9fb0c2;margin-left:3px}
+.clims{flex:none;min-width:58px;font:500 11px/1.5 "Zen Kaku Gothic New",sans-serif;color:#9fb0c2}.clims b{font:800 15px/1 "Inter Tight",sans-serif;color:#ffd24a;margin-left:4px;font-variant-numeric:tabular-nums}.clims b.g{color:#7dff9b}.clims i{font:800 12px "Inter Tight",sans-serif;color:#ffb0a0;margin-left:2px}
+.cnext{flex:1;min-width:0;font:500 11px/1.5 "Zen Kaku Gothic New",sans-serif;color:#9fb0c2}.cnext div{overflow:hidden;text-overflow:ellipsis}.cnext b{font:800 14px/1.4 "Zen Kaku Gothic New",sans-serif;color:#fff;margin-left:4px}.cnext #cabdist{margin:0 6px 0 0;font-variant-numeric:tabular-nums}
+.chip{font:700 11px "Zen Kaku Gothic New",sans-serif;color:#cfd8e2}.chip.open{color:#ffd27a;margin-right:5px}#cabdoor:not(.open){display:none}
+.cnotch{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 14px "Inter Tight",sans-serif;background:#2a3440;border:2px solid #4b5a6a;color:#dfe6ee}.cnotch.p{background:#1d4f9e;border-color:#4d8dff;color:#fff}.cnotch.b{background:#7a1e26;border-color:#e0464f;color:#fff}
+.cL{display:flex;gap:8px;height:144px}.cR{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:144px}.cR #cabdoorb{grid-column:1/3}
+.clev{position:relative;flex:none;width:54px;border-radius:12px;background:rgba(10,15,20,.86);border:1px solid rgba(255,255,255,.22);cursor:ns-resize;touch-action:none}
+.clev::before{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:6px;margin-left:-3px;border-radius:3px;background:#05080b}
+.clev .tk{position:absolute;left:5px;font:700 9px "Inter Tight",sans-serif;color:#8fa0b2;transform:translateY(-50%)}.clev .tk.p{color:#7fb0ff}.clev .tk.b{color:#ff9a9a}
+.clev .ln{position:absolute;right:5px;width:7px;height:1px;background:#5a6672}
+.clev i{position:absolute;left:50%;width:42px;height:18px;margin-left:-21px;border-radius:6px;background:linear-gradient(#8a97a8,#4a5564);border:1px solid #b6c2d0;box-shadow:0 3px 6px rgba(0,0,0,.6);transform:translateY(-50%);transition:top .12s;pointer-events:none}
+.clev .in{position:absolute;inset:12px 0}
 #cab.ato .clev i{background:linear-gradient(#3a6ab0,#1d3e72);border-color:#7fb0ff}
-.cbtns{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.cbtns button,.crow3 button{font:700 13px "Zen Kaku Gothic New",sans-serif;color:#e9eef4;background:linear-gradient(#3a434e,#232a32);border:1px solid #4a5462;border-radius:10px;padding:0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.cbtns button:active,.crow3 button:active{transform:translateY(1px);filter:brightness(1.2)}
-.cbtns #cabup{background:linear-gradient(#2d5fae,#1b3c70);border-color:#4d8dff}.cbtns #cabdn{background:linear-gradient(#8a3a2a,#5a2218);border-color:#d46a50}.cbtns #cabeb{background:linear-gradient(#c22a36,#7a1219);border-color:#ff5a64}.cbtns #cabhorn{background:linear-gradient(#5a5030,#3a321a);border-color:#b8a050}
-.crow3{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.crow3::-webkit-scrollbar{display:none}.crow3 button{height:32px;flex:none;font-size:12px}
-.cseg{display:flex;flex:none;border:1px solid #4a5462;border-radius:10px;overflow:hidden}.cseg button{border:0;border-radius:0;background:#1d242c;height:30px}.cseg button.on{background:#2f7dff;color:#fff}
-#cab.mini .crow1,#cab.mini .crow2{display:none}
-@media(min-width:700px){.cspd b{font-size:46px}.cbtns button{font-size:14px}}
+.cbtns{flex:1;display:grid;grid-template-rows:repeat(3,1fr);gap:6px}
+.cbtns button,.cR button{font:800 15px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(44,54,66,.86);border:1px solid rgba(255,255,255,.26);border-radius:12px;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none}
+.cbtns button:active,.cR button:active{filter:brightness(1.35)}
+.cbtns #cabup{background:rgba(35,88,176,.88)}.cbtns #cabdn{background:rgba(140,58,36,.88)}.cR #cabeb{background:rgba(176,26,40,.9)}.cR #cabhorn{background:rgba(96,82,34,.88)}.cR .off{opacity:.5}
+#cab .need{box-shadow:0 0 0 3px #ffd24a,0 0 16px rgba(255,210,74,.7)}
+.cabmsg{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:8px 14px;border-radius:12px;background:rgba(6,12,20,.86);border:1px solid rgba(255,255,255,.14);font:700 14px/1.4 "Zen Kaku Gothic New",sans-serif;color:#fff;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+body:has(.cabset.open) #ver{visibility:hidden}@media(max-width:345px){.cnotch{display:none}}
+#cab.mini .cL,#cab.mini .cR{display:none}
+.cabset{display:none;position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right));top:calc(58px + env(safe-area-inset-top));width:min(350px,calc(100vw - 24px));max-height:calc(100% - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:6px 14px;border-radius:16px;background:rgba(8,14,22,.97);border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:auto}.cabset.open{display:grid;grid-template-columns:1fr;column-gap:22px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;font:700 13px "Zen Kaku Gothic New",sans-serif;color:#dfe8f2;white-space:nowrap}
+.cseg{display:flex;flex:none;border:1px solid rgba(255,255,255,.28);border-radius:10px;overflow:hidden}.cseg button{border:0;background:transparent;color:#dfe8f2;font:700 13px "Zen Kaku Gothic New",sans-serif;height:36px;min-width:52px;padding:0 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.cseg button.on{background:#2f7dff;color:#fff}
+@media(orientation:landscape){.cabcon{top:0;max-width:none;display:block;background:none;padding:0;pointer-events:none}
+.chud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(max(12px,env(safe-area-inset-left)) + 150px);right:calc(max(12px,env(safe-area-inset-right)) + 204px);max-width:440px;margin:0 auto;height:44px}
+.cL,.cR{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));height:138px}.cL{left:max(12px,env(safe-area-inset-left));width:172px}.cR{right:max(12px,env(safe-area-inset-right));width:150px}
+.cabmsg{bottom:max(14px,env(safe-area-inset-bottom));max-width:calc(100% - 380px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+.cabset{width:min(660px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)))}.cabset.open{grid-template-columns:1fr 1fr}}
+@media(orientation:landscape) and (max-width:720px){.cnotch{display:none}.chud{gap:8px}}
 body.ridemode #mslider,body.ridemode #mplay{pointer-events:none;opacity:.35}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -157,27 +162,26 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
 <nav class="top" id="nav"><a class="kback" href="https://odaibacrowdforecast.com/" target="_top" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(95,225,255,.95);border:1px solid #5fe1ff;color:#04121c;font-weight:900;font-size:13px;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.35);white-space:nowrap;margin-right:6px;flex:none">← 混雑予報に戻る</a><b>お台場・有明</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
-<div id="ver" aria-label="このページの版 v225">v225</div>
+<div id="ver" aria-label="このページの版 v226">v226</div>
 <div class="hud" aria-live="polite"><div class="yr num" id="yr">2026</div><div class="cap" id="cap">今のお台場</div></div>
 <div class="ld" id="ld" aria-live="polite"></div>
 <button class="mapbtn" id="mapbtn" type="button">地図を見る</button>
 <button class="mapclose" id="mapclose" type="button">ページに戻る</button>
-<button class="mapclose maplab" id="maplab" type="button">名前を出す</button>
+<div id="mtools"><button class="mapclose maplab" id="maplab" type="button">名前を出す</button>
 <button class="mapclose mapday" id="mapday" type="button">昼にする</button>
 <button class="mapclose mapyuri" id="mapyuri" type="button">ゆりかもめに乗る</button>
 <button class="mapclose mapspd" id="mapspd" type="button">早送り</button>
 <button class="mapclose mapward" id="mapward" type="button">区の境目</button>
-<button class="mapclose mapcab" id="mapcab" type="button">運転する</button>
-<button class="mapclose mapnm" id="mapnm" type="button">名前を消す</button>
+<button class="mapclose" id="cabgear" type="button" aria-expanded="false" aria-controls="cabset">設定</button>
+<button class="mapclose mapcab" id="mapcab" type="button">運転する</button></div>
 <div id="cab"><svg class="cabwin" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cwp" x1="0" x2="1"><stop offset="0" stop-color="#0a0d11"/><stop offset="1" stop-color="#1c232b"/></linearGradient><linearGradient id="cwq" x1="1" x2="0"><stop offset="0" stop-color="#0a0d11"/><stop offset="1" stop-color="#1c232b"/></linearGradient><linearGradient id="cwt" y1="0" y2="1" x1="0" x2="0"><stop offset="0" stop-color="#07090c"/><stop offset="1" stop-color="#1a2028"/></linearGradient></defs>
 <path d="M0 0H100V4.2Q50 6.4 0 4.2Z" fill="url(#cwt)"/><path d="M0 0H3.2L1.6 100H0Z" fill="url(#cwp)"/><path d="M100 0H96.8L98.4 100H100Z" fill="url(#cwq)"/></svg>
-<div class="cabcon" id="cabcon"><div class="cabmsg" id="cabmsg"></div>
-<div class="crow1"><div class="cpan"><div class="cnext"><span class="lb">次は</span><b id="cabnext">—</b></div><div class="cdist"><span class="lb">停車位置まで</span><b id="cabdist"></b></div><div class="chips"><span class="chip" id="cabdoor">戸閉</span><span class="chip st" id="cabstate">停車</span></div></div>
-<div class="cpan cright"><div class="clims"><div><span class="lb">制限</span><b id="cablim">60</b></div><div><span class="lb">目安</span><b class="g" id="cabvt">0</b></div><i id="cabahead"></i></div><div class="cspd"><b id="cabspd">0</b><span>km/h</span></div><div class="cnotch" id="cabnotch">N</div></div></div>
-<div class="crow2"><div class="clev" id="cablev" role="slider" aria-label="マスコン(上が加速、下がブレーキ)"><div class="in"><span class="tk p" style="top:0">P4</span><span class="tk" style="top:33.3%">N</span><span class="tk b" style="top:91.7%">B7</span><span class="tk b" style="top:100%">EB</span></div><div class="in" id="cabticks"><span class="ln" style="top:0.00%"></span><span class="ln" style="top:8.33%"></span><span class="ln" style="top:16.67%"></span><span class="ln" style="top:25.00%"></span><span class="ln" style="top:33.33%"></span><span class="ln" style="top:41.67%"></span><span class="ln" style="top:50.00%"></span><span class="ln" style="top:58.33%"></span><span class="ln" style="top:66.67%"></span><span class="ln" style="top:75.00%"></span><span class="ln" style="top:83.33%"></span><span class="ln" style="top:91.67%"></span><span class="ln" style="top:100.00%"></span><i id="cabknob"></i></div></div>
-<div class="cbtns"><button id="cabup" type="button">加速</button><button id="cabn" type="button">惰行</button><button id="cabdn" type="button">減速</button><button id="cabdoorb" type="button">ドア開閉</button><button id="cabhorn" type="button">警笛</button><button id="cabeb" type="button">非常</button></div></div>
-<div class="crow3"><div class="cseg" id="cabmode"><button type="button" data-m="ato">自動</button><button type="button" data-m="help" class="on">手動・補助あり</button><button type="button" data-m="free">補助なし</button></div><button id="cabview" type="button">視点 運転席</button><button id="cabx" type="button">×1</button><button id="cabsnd" type="button">音 オン</button><button id="cabhide" type="button">運転台を隠す</button></div></div></div>
-<div class="mappanel" id="mappanel"><div class="row"><button class="mplay" id="mplay" type="button" aria-label="自動で再生">▶&#xFE0E;</button><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="rseg" role="group" aria-label="ゆりかもめの乗り方"><button type="button" id="rlook" class="on" aria-pressed="true">ながめる</button><button type="button" id="rdrive" aria-pressed="false">運転する</button></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
+<div class="cabcon" id="cabcon"><div class="cabmsg" id="cabmsg" aria-live="polite"></div>
+<div class="chud"><div class="cspd"><b id="cabspd">0</b><span>km/h</span></div><div class="clims"><div>制限<b id="cablim">60</b><i id="cabahead"></i></div><div>目安<b class="g" id="cabvt">0</b></div></div><div class="cnext"><div><span id="cabnl">次は</span><b id="cabnext">—</b></div><div><b id="cabdist"></b><span class="chip" id="cabdoor">戸閉</span><span class="chip" id="cabstate">停車</span></div></div><div class="cnotch" id="cabnotch">N</div></div>
+<div class="cL"><div class="clev" id="cablev" role="slider" aria-label="マスコン(上が加速、下がブレーキ)"><div class="in"><span class="tk p" style="top:0">P4</span><span class="tk" style="top:33.3%">N</span><span class="tk b" style="top:91.7%">B7</span><span class="tk b" style="top:100%">EB</span></div><div class="in" id="cabticks"><span class="ln" style="top:0.00%"></span><span class="ln" style="top:8.33%"></span><span class="ln" style="top:16.67%"></span><span class="ln" style="top:25.00%"></span><span class="ln" style="top:33.33%"></span><span class="ln" style="top:41.67%"></span><span class="ln" style="top:50.00%"></span><span class="ln" style="top:58.33%"></span><span class="ln" style="top:66.67%"></span><span class="ln" style="top:75.00%"></span><span class="ln" style="top:83.33%"></span><span class="ln" style="top:91.67%"></span><span class="ln" style="top:100.00%"></span><i id="cabknob"></i></div></div><div class="cbtns"><button id="cabup" type="button">加速</button><button id="cabn" type="button">惰行</button><button id="cabdn" type="button">減速</button></div></div>
+<div class="cR"><button id="cabdoorb" type="button">ドアを開ける</button><button id="cabhorn" type="button">警笛</button><button id="cabeb" type="button">非常</button></div></div>
+<div class="cabset" id="cabset"><div class="srow"><span>運転</span><div class="cseg" id="cabmode" role="group" aria-label="運転のしかた"><button type="button" data-m="ato">自動</button><button type="button" data-m="help">補助あり</button><button type="button" data-m="free">補助なし</button></div></div><div class="srow"><span>見る場所</span><div class="cseg" id="cabview" role="group" aria-label="見る場所"><button type="button" data-m="cab">運転席</button><button type="button" data-m="roof">屋根の上</button></div></div><div class="srow"><span>進む速さ</span><div class="cseg" id="cabx" role="group" aria-label="進む速さ"><button type="button" data-m="1">×1</button><button type="button" data-m="2">×2</button><button type="button" data-m="4">×4</button></div></div><div class="srow"><span>音</span><div class="cseg" id="cabsnd" role="group" aria-label="音"><button type="button" data-m="1">オン</button><button type="button" data-m="0">オフ</button></div></div><div class="srow"><span>駅などの名前</span><div class="cseg" id="cabnm" role="group" aria-label="駅などの名前"><button type="button" data-m="1">出す</button><button type="button" data-m="0">消す</button></div></div><div class="srow"><span>明るさ</span><div class="cseg" id="cabday" role="group" aria-label="明るさ"><button type="button" data-m="1">昼</button><button type="button" data-m="0">夜</button></div></div><div class="srow"><span>操作ボタン</span><div class="cseg" id="cabhide" role="group" aria-label="操作ボタン"><button type="button" data-m="1">出す</button><button type="button" data-m="0">隠す</button></div></div></div></div>
+<div class="mappanel" id="mappanel"><div class="row"><button class="mplay" id="mplay" type="button" aria-label="自動で再生">▶&#xFE0E;</button><div class="myr" id="myr">2026</div><input type="range" id="mslider" min="0" max="1000" value="1000" aria-label="年"></div><div class="hint" id="mhint">1本指で回す・2本指で拡大と移動。下のつまみで年を動かす</div></div>
 <div class="rail" aria-hidden="true"><i></i><span style="left:0">1850</span><span style="left:15%">1985</span><span style="left:57.5%">2010</span><span style="left:100%">2045</span><b id="dot"></b></div>
 
 <style>
@@ -383,7 +387,7 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <p class="smain">おもな出典は、東京都(港湾局など)・国土交通省・国土地理院・港区・江東区・品川区の公表資料、Project PLATEAUの3D都市モデル、各施設の公式発表。</p>
  <p style="margin:10px 0">ほかの版: <a href="./future.html">未来のお台場・有明(3D・重め)</a> / <a href="./easy.html">かんたん版(3Dなし・軽い)</a> / <a href="https://odaibacrowdforecast.com/">お台場混雑予報に戻る</a></p>
- <p class="smain">このページの版:v225(2026年12月24日更新)</p>
+ <p class="smain">このページの版:v226(2026年12月24日更新)</p>
  <details class="srcall"><summary>出典をすべて見る(<span id="srcn"></span>件)</summary><ol class="src" id="src"></ol></details>
  <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みとスカイツリーの位置と形はイメージ(建物を3Dの本物のデータで表示しているときは、東京タワーと芝浦・海岸・港南のJR線より海側の建物もPLATEAU港区2025年度のデータ。芝浦側は軽くするため壁の模様を粗くしてあり、年のデータが無いのでどの年でも今の姿)。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。取り壊された大江戸温泉物語(2021年閉館)とパレットタウン東側(MEGA WEBなど、2022年に取り壊し)の建物だけ、23区(2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
@@ -2314,7 +2318,7 @@ st.fit=err});
    const ang=Math.atan2(hd.x,hd.z);
    if(hOld){let da=Math.atan2(Math.sin(ang-RIDE.ha),Math.cos(ang-RIDE.ha))*kh;RIDE.ha+=da;tgt.y=prev.y+(tgt.y-prev.y)*k;tmp.subVectors(cam.position,prev).applyAxisAngle(UP,da);cam.position.copy(tgt).add(tmp)}else{RIDE.ha=ang;cam.position.add(tmp.subVectors(tgt,prev))}
    c.target.copy(tgt);prev.copy(tgt);hOld=1;window.RCU&&RCU.value.set(cam.position.x,cam.position.y,cam.position.z,1);
-   const hn=document.getElementById('mhint');const tx=p.at?`${name(p.at)}駅に停車中`+(p.next?`　次は ${name(p.next)}`:''):`次は ${name(p.next)}`;const full='ゆりかもめ　'+tx+'(1本指で見回す・2本指で寄る)';if(!CAB.on&&hn&&hn.textContent!==full)hn.textContent=full};
+   const hn=document.getElementById('mhint');const tx=p.at?`${name(p.at)}駅に停車中`+(p.next?`　次は ${name(p.next)}`:''):`次は ${name(p.next)}`;const full=tx+'\n1本指で見回す・2本指で寄る';if(!CAB.on&&hn&&hn.textContent!==full)hn.textContent=full};
   const off=()=>{if(!RIDE.on)return;CAB.stop(false);RIDE.on=false;window.RCU&&(RCU.value.w=0);ybtn.classList.remove('on');ybtn.textContent='ゆりかもめに乗る';document.body.classList.remove('ridemode');const c=MAP.ctl;c.minDistance=6;c.maxDistance=900;c.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
    tmp.subVectors(cam.position,c.target).setLength(14);cam.position.copy(c.target).add(tmp);c.update();hide(NT)};
   RIDE.off=off;
@@ -2358,7 +2362,7 @@ st.fit=err});
    if(v>lim+.5/KMH||v>vt+2/KMH){CB.bk=BMAX;CB.assist='ATC';return}
    if(CB.tg&&dist<80&&CB.n<=0){const need=v*v/(2*Math.max(dist,.02));if(need>.5*BMAX||(dist<2&&v>.05)){CB.bk=Math.min(BEB,need+Math.max(0,gAcc()));CB.assist='TASC'}}};
   const arrive=()=>{const err=(CB.s-stopS(CB.tg,CB.d))*CB.d*10,a=Math.abs(err),end=err>0&&!nextStop(stopsFor(CB.y),CB.s,CB.d),sg=(err>=0?'+':'')+err.toFixed(2)+' m';
-   if(a<1||end){CB.st='stop';CB.tm=CB.mode==='ato'?1.2:0;say((a<.3?'停止位置ぴったり('+sg+')':a<1?'停止位置 '+sg:'終点を'+err.toFixed(1)+' m行き過ぎ')+(CB.mode==='ato'?'':'。ドア開閉でドアを開ける'),4)}
+   if(a<1||end){CB.st='stop';CB.tm=CB.mode==='ato'?1.2:0;say((a<.3?'停止位置ぴったり('+sg+')':a<1?'停止位置 '+sg:'終点を'+err.toFixed(1)+' m行き過ぎ')+(CB.mode==='ato'?'':'。「ドアを開ける」を押そう'),4)}
    else say(err<0?`停止位置まであと ${(-err).toFixed(1)} m。もう少し前へ`:`停止位置を ${err.toFixed(1)} m行き過ぎ`,4)};
   const depart=()=>{const st=stopsFor(CB.y),k=st.indexOf(CB.tg),nx=k>=0?st[k+CB.d]||null:nextStop(st,CB.s,CB.d);CB.st='run';
    if(!nx){const q=CB.tg;CB.d=-CB.d;CB.s=stopS(q,CB.d);CB.tg=nextStop(st,CB.s,CB.d);chd=null;say(`折り返し。${CB.d>0?'豊洲':'新橋'}方面へ`)}else CB.tg=nx};
@@ -2391,7 +2395,7 @@ st.fit=err});
    if(!CB.drag&&CB.ret){const k=1-Math.exp(-dt/.35);CB.yaw-=CB.yaw*k;CB.pit-=CB.pit*k;if(Math.abs(CB.yaw)+Math.abs(CB.pit)<.002)CB.ret=false}
    proj();const A=chd.a+CB.yaw,P=chd.p-.05+CB.pit;cam.position.copy(eye);c.target.set(eye.x+Math.sin(A)*Math.cos(P)*3,eye.y+Math.sin(P)*3,eye.z+Math.cos(A)*Math.cos(P)*3);window.RCU&&(RCU.value.w=0);/* 先頭の顔(運転席の箱と前面の窓)は目の前をふさぐので、運転席から見る間は描かない */IC.setMatrixAt(NT*2,Z0);ICW.setMatrixAt(NT*2,Z0);/* v176:縦の画面で、足もとに自分の先頭車の青い帯が三角に見えていたので、先頭車の車体も描かない */if(!Q.has('no176')){IB.setMatrixAt(NT*NC,Z0);IW.setMatrixAt(NT*NC,Z0)}};
   // 縦長の画面では下に運転台が来るので、見える窓の真ん中が画面の中心になるようにずらす(横の画角は約62度)
-  const gl=document.getElementById('gl');let vk='';const proj=()=>{const W=gl.clientWidth||innerWidth,H=gl.clientHeight||innerHeight,cn=box.classList.contains('mini')?0:(document.getElementById('cabcon').offsetHeight||0),vis=Math.max(H*.4,H-cn),yc=vis*.5,FH=2*(H-yc),k=W+'_'+H+'_'+cn;if(k===vk)return;vk=k;
+  const gl=document.getElementById('gl');let vk='';const proj=()=>{const W=gl.clientWidth||innerWidth,H=gl.clientHeight||innerHeight,cn=box.classList.contains('mini')||W>H?0:Math.max(0,(document.getElementById('cabcon').offsetHeight||0)-26),vis=Math.max(H*.4,H-cn),yc=vis*.5,FH=2*(H-yc),k=W+'_'+H+'_'+cn;if(k===vk)return;vk=k;
    const hf=(W>H?68:62)*Math.PI/180,vf=2*Math.atan(Math.tan(hf/2)*FH/W);cam.fov=vf*180/Math.PI;cam.aspect=W/FH;cam.setViewOffset(W,FH,0,FH-H,W,H);cam.near=.1;cam.updateProjectionMatrix();const sc=FH*R.getPixelRatio()/(2*Math.tan(vf/2));PTS.forEach(m=>m.uniforms.uScale.value=sc)};
   // ---- 音(すべて合成) ----
   const AU={};
@@ -2413,16 +2417,22 @@ st.fit=err});
   const $=id=>document.getElementById(id),box=$('cab'),lev=$('cablev'),knob=$('cabknob');
   const nl=n=>n>0?'P'+n:n===0?'N':n<=-8?'EB':'B'+(-n);
   let uiT=0;const ui=dt=>{uiT-=dt;if(uiT>0)return;uiT=.08;const k=CB.v*KMH,lim=limAt(CB.s),dist=distTo(),tg=CB.tg;
-   $('cabspd').textContent=Math.round(k);$('cablim').textContent=lim;$('cabvt').textContent=CB.st==='run'?Math.round(pat()*KMH):0;$('cabahead').textContent=CB.ahead?`この先 ${CB.ahead}`:'';
+   $('cabspd').textContent=Math.round(k);$('cablim').textContent=lim;$('cabvt').textContent=CB.st==='run'?Math.round(pat()*KMH):0;$('cabahead').textContent=CB.ahead?`→${CB.ahead}`:'';
    const sh=CB.mode==='ato'&&CB.bk?-Math.max(1,Math.min(7,Math.round(CB.bk/BMAX*7))):CB.assist&&CB.bk?-Math.max(1,Math.min(8,Math.round(CB.bk/BMAX*7))):CB.n;
    const nb=$('cabnotch');nb.textContent=nl(sh);nb.className='cnotch '+(sh>0?'p':sh<0?'b':'');
-   $('cabnext').textContent=tg?name(tg):'—';$('cabdist').textContent=!tg?'':dist>=1000?(dist/1000).toFixed(2)+' km':dist>=30?Math.round(dist)+' m':Math.max(0,dist).toFixed(1)+' m';
+   {const at0=CB.st!=='run';$('cabnl').textContent=at0?'いま':'次は'}$('cabnext').textContent=tg?name(tg):'—';$('cabdist').textContent=!tg||CB.st!=='run'?'':dist>=1000?(dist/1000).toFixed(2)+' km':dist>=30?Math.round(dist)+' m':Math.max(0,dist).toFixed(1)+' m';
    $('cabdoor').textContent=CB.door?'戸開':'戸閉';$('cabdoor').className='chip '+(CB.door?'open':'');
+   {/* 次に押すボタンを黄色い枠で知らせる */const D=$('cabdoorb'),rdy=CB.st==='stop'||CB.st==='dwell'&&-CB.tm>=3,man=CB.mode!=='ato',q=!man?'':rdy?'cabdoorb':CB.st!=='run'?'':k<.3&&CB.n<=0&&dist>1?'cabup':CB.n>=0&&k>pat()*KMH+3?'cabdn':'';D.textContent=CB.door?'ドアを閉める':'ドアを開ける';D.classList.toggle('off',man?!rdy:true);['cabdoorb','cabup','cabdn'].forEach(b=>$(b).classList.toggle('need',b===q))}
    const stt=CB.st==='dwell'?(CB.mode==='ato'?`発車まで ${Math.max(0,Math.ceil(CB.tm))}秒`:'乗り降り中'):CB.st==='close'?'ドアが閉まります':CB.st==='stop'?'停車':CB.assist?CB.assist+'ブレーキ':sh>0?'加速中':sh<0?(k>.3?'減速中':'停車'):k>.3?'惰行':'停車';$('cabstate').textContent=stt;
    $('cabmsg').textContent=CB.mt>0?CB.msg:'';$('cabmsg').style.opacity=CB.mt>0?1:0;
    const i=NOTCH.indexOf(Math.max(-8,Math.min(4,CB.n)));knob.style.top=(i/(NOTCH.length-1)*100)+'%';
    box.classList.toggle('ato',CB.mode==='ato')};
-  const setMode=m=>{CB.mode=m;CB.bk=null;CB.assist='';if(m!=='ato'&&CB.n<-7)CB.n=-7;document.querySelectorAll('#cabmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  // 設定の中の選ぶボタン:今の状態に色を付ける
+  const STT={cabmode:()=>CB.mode,cabview:()=>CB.view,cabx:()=>CB.mult,cabsnd:()=>CB.snd?1:0,cabnm:()=>document.body.classList.contains('nmoff')?0:1,cabday:()=>$('mapday').textContent==='夜にする'?1:0,cabhide:()=>box.classList.contains('mini')?0:1},
+   sync=()=>{for(const i in STT){const v=String(STT[i]());$(i).querySelectorAll('button').forEach(b=>{const o=b.dataset.m===v;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)})}},
+   seg=(i,f)=>$(i).querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(b.dataset.m!==String(STT[i]()))f(b.dataset.m);sync()})),
+   gear=o=>{$('cabset').classList.toggle('open',o);$('cabgear').classList.toggle('on',o);$('cabgear').setAttribute('aria-expanded',o);if(o)sync()};
+  const setMode=m=>{CB.mode=m;CB.bk=null;CB.assist='';if(m!=='ato'&&CB.n<-7)CB.n=-7;sync();
    say(m==='ato'?'自動運転。駅に止まってドアも開け閉めするよ':m==='help'?'手動・補助あり。制限を超えたり止まりそこねそうな時はブレーキを足すよ':'手動・補助なし。全部自分で操作')};
   const manual=()=>{if(CB.mode==='ato'){CB.mode='help';setMode('help');CB.n=0}};
   const setN=n=>{manual();CB.n=Math.max(-8,Math.min(4,n))};
@@ -2431,13 +2441,12 @@ st.fit=err});
    lev.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dn=true;lev.setPointerCapture(e.pointerId);fromY(e)});lev.addEventListener('pointermove',e=>{if(dn)fromY(e)});
    const up=()=>{dn=false};lev.addEventListener('pointerup',up);lev.addEventListener('pointercancel',up)}
   const bt=(id,f)=>$(id).addEventListener('click',e=>{e.stopPropagation();f()});
-  bt('cabup',()=>setN(CB.n<0?0:CB.n+1));bt('cabdn',()=>setN(CB.n>0?0:CB.n<=-7?-7:CB.n-1));bt('cabn',()=>setN(0));bt('cabeb',()=>setN(-8));bt('cabdoorb',()=>{manual();doorTog()});
+  // 加速・減速は、押しつづけると1段ずつ変わっていく
+  const hold=(id,f)=>{let t=0;const b=$(id),of=()=>{clearTimeout(t);t=0};b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();of();f();const r=()=>{f();t=setTimeout(r,220)};t=setTimeout(r,420)});['pointerup','pointercancel','pointerleave'].forEach(k=>b.addEventListener(k,of));b.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)f()});b.addEventListener('contextmenu',e=>e.preventDefault())};
+  hold('cabup',()=>setN(CB.n<0?0:CB.n+1));hold('cabdn',()=>setN(CB.n>0?0:CB.n<=-7?-7:CB.n-1));bt('cabn',()=>setN(0));bt('cabeb',()=>setN(-8));bt('cabdoorb',()=>{manual();doorTog()});
   {const h=$('cabhorn'),on=e=>{e.preventDefault();e.stopPropagation();auInit();horn(true)},of=e=>{horn(false)};h.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>h.addEventListener(t,of))}
-  document.querySelectorAll('#cabmode button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setMode(b.dataset.m)}));
-  bt('cabx',()=>{CB.mult=CB.mult===1?2:CB.mult===2?4:1;$('cabx').textContent='×'+CB.mult});
-  bt('cabsnd',()=>{CB.snd=!CB.snd;auInit();if(AU.m)AU.m.gain.value=CB.snd?.8:0;$('cabsnd').textContent=CB.snd?'音 オン':'音 オフ'});
-  bt('cabview',()=>{CB.view=CB.view==='cab'?'roof':'cab';$('cabview').textContent=CB.view==='cab'?'視点 運転席':'視点 屋根';setView()});
-  bt('cabhide',()=>{box.classList.toggle('mini');$('cabhide').textContent=box.classList.contains('mini')?'運転台を出す':'運転台を隠す'});
+  seg('cabmode',setMode);seg('cabx',v=>{CB.mult=+v});seg('cabsnd',v=>{CB.snd=v==='1';auInit();if(AU.m)AU.m.gain.value=CB.snd?.8:0});seg('cabview',v=>{CB.view=v;setView()});seg('cabhide',v=>{box.classList.toggle('mini',v==='0')});seg('cabday',()=>$('mapday').click());
+  bt('cabgear',()=>gear(!$('cabset').classList.contains('open')));document.getElementById('gl').addEventListener('pointerdown',()=>gear(false));$('cabcon').addEventListener('pointerdown',()=>gear(false),true);
   addEventListener('keydown',e=>{if(!CB.on||e.target.tagName==='INPUT')return;const k=e.key;if(k==='ArrowUp'||k==='w'){setN(CB.n<0?0:CB.n+1)}else if(k==='ArrowDown'||k==='s'){setN(CB.n>0?0:CB.n<=-7?-7:CB.n-1)}else if(k==='n'||k==='0'){setN(0)}else if(k==='e'){setN(-8)}else if(k==='d'){manual();doorTog()}else if(k===' '){auInit();horn(true)}else if(k==='a'){setMode('ato')}else return;e.preventDefault()});
   addEventListener('keyup',e=>{if(CB.on&&e.key===' ')horn(false)});
   // 運転席で見回す(1本指)。ダブルタップで前を向く
@@ -2453,11 +2462,11 @@ st.fit=err});
   CB.start=()=>{if(!RIDE.on)return;auInit();const y=Math.max(1996.2,S.override??S.shown),p=RIDE.cur||RS.pos(RIDE.tau);CB.y=y;CB.s=p.s;CB.d=p.d;
    const p2=RS.pos(RIDE.tau+.1);CB.v=Math.max(0,Math.min(60/KMH,(p2.s-p.s)*p.d/.1*10*(RIDE.fast?1:1)));CB.n=0;CB.bk=null;CB.door=false;CB.yaw=CB.pit=0;
    const st=stopsFor(y);if(p.at){CB.tg=p.at;CB.s=stopS(p.at,p.d);CB.v=0;CB.st='dwell';CB.door=true;CB.tm=CB.mode==='ato'?8:-3}else{CB.tg=nextStop(st,CB.s,CB.d);CB.st='run'}
-   CB.on=true;CB.jt=null;document.body.classList.add('cabmode');$('mapcab').textContent='運転をやめる';$('mapcab').classList.add('on');setMode(CB.mode);if(CB.mode!=='ato')say(CB.door?'「ドア開閉」で閉めて「加速」で発車':'左のレバーか「加速」「減速」で運転',6);setView()};
-  CB.stop=keep=>{if(!CB.on)return;CB.on=false;horn(false);if(AU.mg)AU.mg.gain.value=0,AU.rg.gain.value=0;document.body.classList.remove('cabmode','cabview');$('mapcab').textContent='運転する';$('mapcab').classList.remove('on');
-   const c=MAP.ctl;c.maxPolarAngle=1.48;c.enabled=true;unproj();if(keep&&RIDE.on){RIDE.s=CB.s;RIDE.d=CB.d;RIDE.re(CB.y||(S.override??S.shown));CB.view='roof';setView()}CB.view='cab';$('cabview').textContent='視点 運転席'};
-  {const nb=$('mapnm'),set=v=>{document.body.classList.toggle('nmoff',v);nb.textContent=v?'名前を出す':'名前を消す';try{localStorage.setItem('odbNmOff',v?'1':'')}catch(e){}};let v0=false;try{v0=localStorage.getItem('odbNmOff')==='1'}catch(e){}set(v0);nb.addEventListener('click',e=>{e.stopPropagation();set(!document.body.classList.contains('nmoff'))})}
-  $('mapcab').addEventListener('click',e=>{e.stopPropagation();if(CB.on)CB.stop(true);else CB.start()});bt('rdrive',()=>CB.start());if(Q.has('no175'))$('mapcab').style.display=$('rdrive').style.display='none'}
+   CB.on=true;CB.jt=null;document.body.classList.add('cabmode');$('mapcab').textContent='運転をやめる';$('mapcab').classList.add('on');setMode(CB.mode);if(CB.mode!=='ato')say(CB.door?'「ドアを閉める」→「加速」で発車':'左の「加速」「減速」で運転',6);setView()};
+  CB.stop=keep=>{if(!CB.on)return;CB.on=false;gear(false);horn(false);if(AU.mg)AU.mg.gain.value=0,AU.rg.gain.value=0;document.body.classList.remove('cabmode','cabview');$('mapcab').textContent='運転する';$('mapcab').classList.remove('on');
+   const c=MAP.ctl;c.maxPolarAngle=1.48;c.enabled=true;unproj();if(keep&&RIDE.on){RIDE.s=CB.s;RIDE.d=CB.d;RIDE.re(CB.y||(S.override??S.shown));CB.view='roof';setView()}CB.view='cab'};
+  {const set=v=>{document.body.classList.toggle('nmoff',v);try{localStorage.setItem('odbNmOff',v?'1':'')}catch(e){}};let v0=false;try{v0=localStorage.getItem('odbNmOff')==='1'}catch(e){}set(v0);seg('cabnm',v=>set(v==='0'))}
+  $('mapcab').addEventListener('click',e=>{e.stopPropagation();if(CB.on)CB.stop(true);else CB.start()});if(Q.has('no175'))$('mapcab').style.display='none'}
  // v176:ゆりかもめの線路ぎわ。乗っている間だけ、電車の後ろ150m〜前500mに、走行路・真ん中の白い板・案内レール・電車線・側壁・中央の通路と手すり・レインボーブリッジ前後の白い鉄骨の囲い(柱・金網・格子の屋根)を出す。
  // 形・色・区間の境目は、ウィキメディア・コモンズの前面展望の動画「Yurikamome Line (Shimbashi to Toyosu) Train POV.webm」(鐘建坪、2025年8月16日、CC BY 4.0)を見て合わせた。寸法は画面の見え方からの目安。
  // 重さ対策:5m分の部品を1組だけ作り、線路の位置の表(25cmおき、約0.2MB)を見て画面側で並べる。全線分の形は持たない。?no176 で出さない
