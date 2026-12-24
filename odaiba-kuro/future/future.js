@@ -3308,3 +3308,73 @@ window.FUTF=(dtIn,tIn)=>{
    if(e[0]===e[0]){M.copy(tm.value);at.copy(tg);off.copy(cam.position).sub(tg);ok=on}
    else if(ok)tm.value.copy(M).multiply(A.copy(w.matrixWorld).invert()).multiply(A.makeTranslation(at.x-tg.x,at.y-tg.y,at.z-tg.z)).multiply(w.matrixWorld);else e[0]=k}}}
  FW.TW=TW;FW.WB=WB}
+
+/* ---------- v173: 見た目を変えずに軽くする(依頼「重すぎるからクオリティを落とさずになんとかして」) ----------
+   画面に出ない分だけを描かない。?nolite を付けると前の描き方に戻り、見比べられる。
+   ①木1万本: 場所ごとに分け、画面の外は描かない。画面で小さい木だけ面の少ない形にする
+   ②もう無い建物(写真付きの建物に置き換わった箱など): 三角形の一覧から外す
+   ③地面と土地: 約1.2km四方の区画に分け、見えている区画だけ描く
+   ④1画素に満たない部品、同じ形を並べた部品のうち画面の外のまとまり、映り込みで2画素に満たない部品は描かない
+   描くかどうかは visible ではなく layers で切り替える(visible はほかの所が使っているため)。
+   ⑤映り込みを描くとき、部品の位置の計算を2度しない。スマホで視点がほぼ動いていない間は、映り込みの描き直しを1秒に約20回までにする(波のゆれは毎コマ計算しているので変わらない。1秒30コマより遅いときは今までと同じ2コマに1回)
+   0=画面と映り込み 1=画面だけ 2=映り込みだけ 3=どちらにも描かない */
+if(!/[?&]nolite(&|=|$)/.test(location.search)){
+ const R=FUT.R,scene=FUT.scene,fr=new T.Frustum(),PM=new T.Matrix4(),sp=new T.Sphere(),v=V(0,0,0),m4=new T.Matrix4();
+ cam.layers.enable(1);
+ let water=null;scene.traverse(o=>{if(o.isReflector)water=o});
+ const L=[];// 木と地面の区画
+ const box=(P,I,a,b,k)=>{const lo=V(1e9,1e9,1e9),hi=V(-1e9,-1e9,-1e9);for(let i=a;i<b;i++){v.fromBufferAttribute(P,I[i]).multiplyScalar(k);lo.min(v);hi.max(v)}return new T.Box3(lo,hi).getBoundingSphere(new T.Sphere())};
+ // ③ 三角形の一覧を区画ごとに分ける(頂点はもとのまま共有するので、メモリーは増やさない)。k=シェーダーの中での縮尺
+ const cut=(o,k)=>{const g=o.geometry,P=g.attributes.position;if(o.userData.cut||!P.array||(g.index&&!g.index.array))return;o.userData.cut=1;
+  const n=g.index?g.index.count:P.count,at=i=>g.index?g.index.getX(i):i,B=new Map();
+  for(let t=0;t<n;t+=3){const a=at(t),key=Math.floor(P.getX(a)*k/120)+','+Math.floor(P.getZ(a)*k/120);let q=B.get(key);if(!q)B.set(key,q=[]);q.push(a,at(t+1),at(t+2))}
+  if(B.size<2)return;
+  for(const q of B.values()){const h=new T.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);h.setIndex(q);h.boundingSphere=box(P,q,0,q.length,k);h.boundingSphere.radius+=1;
+   const c=new T.Mesh(h,o.material);c.renderOrder=o.renderOrder;c.castShadow=o.castShadow;c.receiveShadow=o.receiveShadow;c.userData.lite=1;c.layers.set(1);o.add(c)}
+  o.layers.set(3)};
+ // ① 木
+ const trees=im=>{const A=im.instanceMatrix.array,K=im.instanceColor&&im.instanceColor.array;if(!A||!K)return;
+  const src=new T.IcosahedronGeometry(.3,0).attributes.position,ps=[],ix=[],key=new Map();
+  for(let i=0;i<src.count;i++){const q=[src.getX(i),src.getY(i),src.getZ(i)],s=q.map(x=>x.toFixed(4)).join();if(!key.has(s)){key.set(s,ps.length/3);ps.push(...q)}ix.push(key.get(s))}
+  const lo=new T.BufferGeometry(),co=[];for(let i=0;i<ps.length;i+=3){const y=ps[i+1],u=.45+.65*Math.max(0,Math.min(1,(y+.3)/.6));co.push(u,u,u);ps[i]*=1.02;ps[i+1]*=y<0?.7:1.02;ps[i+2]*=1.02}
+  lo.setAttribute('position',new T.Float32BufferAttribute(ps,3));lo.setAttribute('color',new T.Float32BufferAttribute(co,3));lo.setIndex(ix);lo.computeVertexNormals();lo.scale(1,1.1,1);lo.translate(0,.38,0);
+  const B=new Map();for(let i=0;i<im.count;i++){const k=Math.floor(A[i*16+12]/40)+','+Math.floor(A[i*16+14]/40);let q=B.get(k);if(!q)B.set(k,q=[]);q.push(i)}
+  const grp=new T.Group();for(const q of B.values()){const c=new T.InstancedMesh(im.geometry,im.material,q.length),M=c.instanceMatrix.array,Kc=new Float32Array(q.length*3);
+   q.forEach((j,i)=>{for(let e=0;e<16;e++)M[i*16+e]=A[j*16+e];for(let e=0;e<3;e++)Kc[i*3+e]=K[j*3+e]});c.instanceColor=new T.InstancedBufferAttribute(Kc,3);c.computeBoundingSphere();c.castShadow=im.castShadow;c.receiveShadow=im.receiveShadow;c.userData.lite=1;c.layers.set(1);grp.add(c);L.push({c,hi:im.geometry,lo})}
+  im.parent.add(grp);im.layers.set(3)};
+ // ② 建物: 終わりの年が2026年より前の建物の三角形を外す。年の表が書きかわったら作り直す
+ const DB=[];const dead=o=>{const g=o.geometry,b=g.attributes.bid;if(!b||!b.array||!g.index||!g.index.array)return;const h=new T.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);h.boundingSphere=g.boundingSphere;DB.push({o,g,h,b,I:g.index.array,tx:o.material.uniforms.uB.value,ver:-1,holo:o===window.HOLO})};
+ const alive=q=>{const d=q.tx.image.data,I=q.I,out=new Uint32Array(I.length);let n=0;for(let i=0;i<I.length;i+=3){const k=Math.round(q.b.getX(I[i]))*4;if(d[k+1]+.25<=2026||(q.holo&&d[k]+.85<=2026))continue;out[n++]=I[i];out[n++]=I[i+1];out[n++]=I[i+2]}
+  if(q.h.index)q.h.dispose();q.h.setIndex(new T.BufferAttribute(out.slice(0,n),1));q.o.geometry=q.h;q.ver=q.tx.version};
+ // ④ 小さすぎる物
+ let S=[];const glow=m=>m.isMeshBasicMaterial||m.blending!==T.NormalBlending||m.depthWrite===false;
+ const list=()=>{const old=new Map(S.map(e=>[e.o,e]));S=[];scene.traverse(o=>{if(!o.isMesh||o.isReflector||o.userData.lite||o.layers.mask===8&&!old.has(o)||o.isSkinnedMesh)return;const g=o.geometry,bs=g.boundingSphere;if(!bs||!(bs.radius>0))return;
+   const small=!(Array.isArray(o.material)?o.material.some(glow):glow(o.material))&&!o.material.isShaderMaterial;if(!o.isInstancedMesh&&(!o.frustumCulled||!small))return;
+   S.push(old.get(o)||{o,small,ver:-1,t:0,c:V(0,0,0),r:0,u:0})})};
+ const bounds=(e,now)=>{const o=e.o,a=o.instanceMatrix;if(e.ver===a.version&&e.n===o.count||now-e.t<(e.none?150:1500))return;e.t=now;e.dyn=e.ver>=0&&e.ver!==a.version;e.ver=a.version;e.n=o.count;const A=a.array;if(!A){e.r=1e9;return}
+  const lo=V(1e9,1e9,1e9),hi=V(-1e9,-1e9,-1e9);let k=0;for(let i=0;i<o.count;i++){const j=i*16;const s=Math.max(A[j]*A[j]+A[j+1]*A[j+1]+A[j+2]*A[j+2],A[j+4]*A[j+4]+A[j+5]*A[j+5]+A[j+6]*A[j+6],A[j+8]*A[j+8]+A[j+9]*A[j+9]+A[j+10]*A[j+10]);if(s<1e-8)continue;k=Math.max(k,s);v.set(A[j+12],A[j+13],A[j+14]);lo.min(v);hi.max(v)}
+  if(!k){e.r=0;e.u=0;e.none=1;return}e.none=0;const bs=o.geometry.boundingSphere;e.u=(bs.radius+bs.center.length())*Math.sqrt(k);e.c.copy(lo).add(hi).multiplyScalar(.5);e.r=hi.distanceTo(lo)*.5+e.u};
+ let tl=-1e9,n0=0;const LD=[];
+ const step=()=>{const now=performance.now();
+  if(window.TREES&&!TREES.userData.cut){TREES.userData.cut=1;trees(TREES)}
+  if(now-tl>3000){tl=now;list();
+   if(window.TERRAIN)[...TERRAIN.children].forEach(o=>{if(o.isMesh&&!o.userData.lite)cut(o,1)});
+   scene.traverse(o=>{if(o.isMesh&&!o.userData.lite&&!o.userData.cut&&o.geometry.attributes.cls&&o.geometry.index&&o.geometry.index.count>2e5)LD.push(o)});for(const o of LD.splice(0))cut(o,1);
+   if(!DB.length)scene.traverse(o=>{const u=o.isMesh&&o.material.uniforms;if(u&&u.uB&&o.geometry.attributes.bid&&o.geometry.index&&o.geometry.index.count>3e5)dead(o)})}
+  const past=FUT.S.shown<2026;/* 昔の年を見せるときは全部の建物に戻す */for(const q of DB){if(past){if(q.o.geometry!==q.g)q.o.geometry=q.g}else if(q.ver!==q.tx.version)alive(q);else if(q.o.geometry!==q.h)q.o.geometry=q.h}
+  const pr=R.getPixelRatio(),K=innerHeight*pr/Math.tan(cam.fov*PI/360),RK=water?water.getRenderTarget().height/(innerHeight*pr):1;// K/距離=直径が何画素か(半径をかける)
+  PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(PM);
+  for(const q of L){const b=q.c.boundingSphere,d=Math.max(.01,b.center.distanceTo(cam.position)-b.radius),px=.45*K/d,h=q.c.geometry===q.hi;if(h?px<13:px>15)q.c.geometry=h?q.lo:q.hi}
+  for(const e of S){const o=e.o;let c,r,u;if(o.isInstancedMesh){bounds(e,now);if(e.none){o.layers.mask=8;continue}if(e.r>1e8){o.layers.mask=1;continue}const k=o.matrixWorld.getMaxScaleOnAxis();c=v.copy(e.c).applyMatrix4(o.matrixWorld);u=e.u*k;r=e.r*k+(e.dyn?20:0)}
+   else{const b=o.geometry.boundingSphere;if(!b){o.layers.mask=1;continue}/* 形を作り直している途中 */c=v.copy(b.center).applyMatrix4(o.matrixWorld);u=r=b.radius*o.matrixWorld.getMaxScaleOnAxis()}
+   const px=u*K/Math.max(.01,c.distanceTo(cam.position)-r);let a=true,b=true;
+   if(e.small){a=px>.7;b=px*RK>2}
+   if(a&&o.isInstancedMesh){sp.center.copy(c);sp.radius=r;a=fr.intersectsSphere(sp)}
+   o.layers.mask=a&&b?1:a?2:b?4:8}};
+ // ⑤ 前に描いたときから、高さの1%より動くか約0.6度より回ったら描き直す(いつもの2コマに1回)。船に乗っている間は船の側の決まりにまかせる
+ if(water){const w=water,g=w.onBeforeRender,tm=w.material.uniforms.textureMatrix,p0=V(1e9,0,0),d0=V(0,0,0),d1=V(0,0,0),slow=matchMedia('(pointer: coarse)').matches;let t0=0;
+  w.onBeforeRender=function(...a){const au=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;
+   try{cam.getWorldDirection(d1);const still=slow&&!FW.on&&p0.distanceTo(cam.position)<Math.max(.05,Math.abs(cam.position.y)*.01)&&d0.dot(d1)>.99995;
+    const now=performance.now();if(still&&now-t0<45)return;const e=tm&&tm.value.elements,k=e&&e[0];if(e)e[0]=NaN;g.apply(this,a);if(e&&e[0]!==e[0]){if(still)g.apply(this,a);if(e[0]!==e[0]){e[0]=k;return}}
+    t0=now;p0.copy(cam.position);d0.copy(d1)}finally{scene.matrixWorldAutoUpdate=au}}}
+ const f0=scene.onBeforeRender;scene.onBeforeRender=function(r,s,c,...a){f0.call(this,r,s,c,...a);if(c===cam){try{step()}catch(e){if(!n0++)console.error('lite',e)}}else if(c.isPerspectiveCamera)c.layers.enable(2);else{c.layers.enable(1);c.layers.enable(2)}}}
