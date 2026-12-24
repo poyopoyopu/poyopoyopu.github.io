@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-24T06:27:05+09:00",
- "updated_label": "12/24 06:27",
+ "updated_at": "2026-12-24T17:27:26+09:00",
+ "updated_label": "12/24 17:27",
  "date": "2026-12-24",
  "date_label": "12/24（木）",
  "shift": {
@@ -31,9 +31,7 @@
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": [
-     "≠ME GRAND CONCERT"
-    ]
+    "events": []
    },
    {
     "short": "Zepp",
@@ -54,12 +52,7 @@
   "pop": 20,
   "advice": "長袖＋薄手の上着（朝晩は冷える・傘を忘れずに）（風が強い）"
  },
- "plans": [
-  {
-   "time": "12:00",
-   "title": "Claudeの無料リセットを使う(25日16:59まで)"
-  }
- ],
+ "plans": [],
  "look": "rain",
  "tomorrow": {
   "date": "2026-12-25",
@@ -94,9 +87,9 @@
   "weather": {
    "text": "くもり朝から夕方雨",
    "tmax": 9,
-   "tmin": 5,
+   "tmin": 6,
    "pop": 90,
-   "advice": "厚手のコート（傘を忘れずに）"
+   "advice": "厚手のコート（傘を忘れずに）（風が強い）"
   },
   "plans": [
    {
@@ -147,5 +140,13 @@
    }
   ],
   "count": 7
- }
+ },
+ "stale": [
+  "route",
+  "weather"
+ ],
+ "errors": [
+  "route: Remote end closed connection without response",
+  "weather: temps unavailable for 2026-12-24"
+ ]
 }

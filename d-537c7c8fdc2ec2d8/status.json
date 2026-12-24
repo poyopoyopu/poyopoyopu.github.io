@@ -1,17 +1,17 @@
 {
- "updated_at_epoch": 1798061348,
+ "updated_at_epoch": 1798100985,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.11,
-  "load5": 0.09,
-  "load15": 0.1,
+  "load1": 0.3,
+  "load5": 0.39,
+  "load15": 0.18,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7600,
-   "available_mb": 398,
-   "used_pct": 95
+   "used_mb": 6784,
+   "available_mb": 1214,
+   "used_pct": 85
   },
   "disk_home": {
    "total_gb": 161.0,
@@ -19,8 +19,8 @@
    "free_gb": 88.8,
    "used_pct": 45
   },
-  "boot_epoch": 1798059427,
-  "uptime_hours": 0.5
+  "boot_epoch": 1798100753,
+  "uptime_hours": 0.1
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -29,7 +29,7 @@
  "pages": {
   "ok": true,
   "http": 200,
-  "ai_usage_updated_at": "2026-12-19T13:28:10+09:00"
+  "ai_usage_updated_at": "2026-12-24T08:45:52+09:00"
  },
  "jobs": {
   "jobs": [
@@ -42,20 +42,12 @@
     "last_status": "succeeded"
    },
    {
-    "id": "aflac-draw-retry-20261224",
-    "title": "アフラック抽選 12/24分 再試行",
-    "schedule": "2026-12-24 15:28（1回）",
-    "group": "暮らし",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "ai-usage-collect",
     "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
     "last_run_epoch": 1798061212,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -70,14 +62,6 @@
     "title": "あら恋 Dubbing17 一般発売前日の声かけ",
     "schedule": "2027-01-08 11:07（1回）",
     "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "art-ab-review-20261224",
-    "title": "ART 3ライン輪番ABテスト 30日復盤",
-    "schedule": "2026-12-24 09:58（1回）",
-    "group": "ART",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -102,7 +86,7 @@
     "title": "最高の記事28選 1日1本ダイジェスト",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797983426,
+    "last_run_epoch": 1798069826,
     "last_status": "succeeded"
    },
    {
@@ -120,22 +104,6 @@
     "group": "基盤",
     "last_run_epoch": 1798037092,
     "last_status": "succeeded"
-   },
-   {
-    "id": "chiikawa-christmas-listing-20261224",
-    "title": "ちいかわ2個目 クリスマス出品の声かけ",
-    "schedule": "2026-12-24 09:07（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "claude-reset-ticket-reminder",
-    "title": "Claude上限リセットの声かけ",
-    "schedule": "2026-12-24 12:14（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "daft-punk-lego-watch",
@@ -163,8 +131,8 @@
    },
    {
     "id": "famima-coupon-daily-draw",
-    "title": "無料クーポンX毎日抽選（深夜・ファミマ他）",
-    "schedule": "毎日 04:51",
+    "title": "無料クーポンX毎日抽選（朝・ファミマ他）",
+    "schedule": "毎日 07:39",
     "group": "暮らし",
     "last_run_epoch": 1798055471,
     "last_status": "failed"
@@ -219,8 +187,8 @@
    },
    {
     "id": "hyogaki-integrated-post-20261224",
-    "title": "氷河期おじさん 統合案ポスト1（12/24）",
-    "schedule": "2026-12-24 20:00（1回）",
+    "title": "氷河期おじさん 統合案ポスト1（12/25へ変更）",
+    "schedule": "2026-12-25 20:00（1回）",
     "group": "note",
     "last_run_epoch": null,
     "last_status": null
@@ -270,7 +238,7 @@
     "title": "行きたいマップ 新着候補の通知（月・木）",
     "schedule": "毎週月曜・木曜 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1797810626,
+    "last_run_epoch": 1798069826,
     "last_status": "succeeded"
    },
    {
@@ -290,12 +258,20 @@
     "last_status": null
    },
    {
+    "id": "lottery-remind-aeon-storm-20261224",
+    "title": "締切前日リマインド：イオン ストームエメラルダ",
+    "schedule": "2026-12-24 20:00（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "lottery-watch-daily",
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797979477,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798065877,
+    "last_status": "failed"
    },
    {
     "id": "memory-audit-weekly",
@@ -358,7 +334,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1797979828,
+    "last_run_epoch": 1798066228,
     "last_status": "succeeded"
    },
    {
@@ -374,13 +350,13 @@
     "title": "Museメール確認（毎日）",
     "schedule": "毎日 09:44",
     "group": "基盤",
-    "last_run_epoch": 1797986691,
+    "last_run_epoch": 1798073091,
     "last_status": "succeeded"
    },
    {
-    "id": "muu-video-light-test",
-    "title": "ムーちゃん動画 軽い型の試作1本",
-    "schedule": "2026-12-24 10:44（1回）",
+    "id": "muu-santa-post-20261225",
+    "title": "サンタ帽ムーちゃん クリスマス投稿（12/25朝）",
+    "schedule": "2026-12-25 08:44（1回）",
     "group": "note",
     "last_run_epoch": null,
     "last_status": null
@@ -414,7 +390,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1797990958,
+    "last_run_epoch": 1798076660,
     "last_status": "succeeded"
    },
    {
@@ -454,8 +430,8 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1798059564,
-    "last_status": "running"
+    "last_run_epoch": 1798062831,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -494,8 +470,8 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1797979477,
-    "last_status": "failed"
+    "last_run_epoch": 1798065877,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-pr-premerge-check-1044",
@@ -512,14 +488,6 @@
     "group": "お台場",
     "last_run_epoch": 1797986661,
     "last_status": "succeeded"
-   },
-   {
-    "id": "old-funnel-check-20261224",
-    "title": "旧導線 月1回確認（12/24）",
-    "schedule": "2026-12-24 11:00（1回）",
-    "group": "note",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "otsu4-progress-watch",
@@ -542,15 +510,15 @@
     "title": "悩み×アフィ案件 毎朝巡回（X・知恵袋）",
     "schedule": "毎日 08:44",
     "group": "ASP",
-    "last_run_epoch": null,
-    "last_status": null
+    "last_run_epoch": 1798069442,
+    "last_status": "failed"
    },
    {
     "id": "prolific-invite-watch",
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1797987498,
+    "last_run_epoch": 1798073898,
     "last_status": "succeeded"
    },
    {
@@ -622,7 +590,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1797976608,
+    "last_run_epoch": 1798063008,
     "last_status": "succeeded"
    },
    {
@@ -646,19 +614,19 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（夕方）",
     "schedule": "毎日 17:27",
     "group": "基盤",
-    "last_run_epoch": 1798014439,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798100839,
+    "last_status": "running"
    },
    {
     "id": "xing-kitaimatupu-refresh",
     "title": "行きたいマップ 更新",
     "schedule": "毎週月曜・木曜 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1797808201,
+    "last_run_epoch": 1798067401,
     "last_status": "succeeded"
    }
   ],
-  "count": 78,
-  "snapshot_epoch": 1798061346
+  "count": 74,
+  "snapshot_epoch": 1798100968
  }
 }
