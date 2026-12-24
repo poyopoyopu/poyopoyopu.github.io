@@ -133,6 +133,8 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 .rail b{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--pink);box-shadow:0 0 16px var(--pink)}
 .rail span{position:absolute;top:-4px;font:500 11px "Inter Tight";color:var(--mute);transform:translateX(-50%)}
 @media(max-width:600px){.rail{display:none}.hud{bottom:10px}.hud .cap{max-width:90vw;font-size:13px}}
+/* v224:今の版の番号。どの画面でも左上の同じ場所 */
+#ver{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 6px);top:calc(62px + env(safe-area-inset-top));z-index:8;pointer-events:none;font:700 12px/1 sans-serif;letter-spacing:.04em;color:#fff;opacity:.8;text-shadow:0 0 3px #000,0 1px 4px #000}
 </style>
 <style>
 #loader{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 40%,#0b2742,#040c16 70%);transition:opacity 1s,visibility 1s}
@@ -155,6 +157,7 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
 <nav class="top" id="nav"><a class="kback" href="https://odaibacrowdforecast.com/" target="_top" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(95,225,255,.95);border:1px solid #5fe1ff;color:#04121c;font-weight:900;font-size:13px;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.35);white-space:nowrap;margin-right:6px;flex:none">← 混雑予報に戻る</a><b>お台場・有明</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
+<div id="ver" aria-label="このページの版 v224">v224</div>
 <div class="hud" aria-live="polite"><div class="yr num" id="yr">2026</div><div class="cap" id="cap">今のお台場</div></div>
 <div class="ld" id="ld" aria-live="polite"></div>
 <button class="mapbtn" id="mapbtn" type="button">地図を見る</button>
@@ -380,6 +383,7 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <p class="smain">おもな出典は、東京都(港湾局など)・国土交通省・国土地理院・港区・江東区・品川区の公表資料、Project PLATEAUの3D都市モデル、各施設の公式発表。</p>
  <p style="margin:10px 0">ほかの版: <a href="./future.html">未来のお台場・有明(3D・重め)</a> / <a href="./easy.html">かんたん版(3Dなし・軽い)</a> / <a href="https://odaibacrowdforecast.com/">お台場混雑予報に戻る</a></p>
+ <p class="smain">このページの版:v224(2026年12月24日更新)</p>
  <details class="srcall"><summary>出典をすべて見る(<span id="srcn"></span>件)</summary><ol class="src" id="src"></ol></details>
  <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みとスカイツリーの位置と形はイメージ(建物を3Dの本物のデータで表示しているときは、東京タワーと芝浦・海岸・港南のJR線より海側の建物もPLATEAU港区2025年度のデータ。芝浦側は軽くするため壁の模様を粗くしてあり、年のデータが無いのでどの年でも今の姿)。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。取り壊された大江戸温泉物語(2021年閉館)とパレットタウン東側(MEGA WEBなど、2022年に取り壊し)の建物だけ、23区(2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
