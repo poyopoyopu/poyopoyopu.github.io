@@ -2881,7 +2881,7 @@ html body.mapmode #tbadge{top:calc(94px + env(safe-area-inset-top))!important;bo
 </style>`);
 document.body.insertAdjacentHTML('beforeend',`<button class="mapclose fwgo" id="fwboat" type="button" hidden>水上タクシーに乗る</button><button class="mapclose fwgo" id="fwtower" type="button" hidden>1000mタワーに上がる</button><button class="mapclose" id="fwoff" type="button">降りる</button><div id="fwx"></div><div id="fwcap" hidden></div><div id="fwfade"></div><div id="flab"></div><div id="fcap" hidden aria-live="polite"></div>
 <section id="fsheet" aria-label="未来の案"><nav id="ftabs" aria-label="案の切り替え"><button type="button" data-m="0" class="on">今の街</button><button type="button" data-m="1" aria-label="① 本物の計画">① 計画</button><button type="button" data-m="2">② SF都市</button><button type="button" data-m="3" aria-label="③ 時間で変化">③ 変化</button></nav>
-<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button><button type="button" id="fguide" data-guide aria-label="音声ガイド(4章・約3分半)">♪ 音声</button></div><div id="fsc"></div></section>`);
+<div class="fbar"><button type="button" id="fgrab"><b id="fsh">今の街</b><span id="fshs">たたむ</span></button><button type="button" id="ftour">▶ ツアー</button><button type="button" id="fguide" aria-label="この画面の音声ガイドを聞く">♪ 音声</button></div><div id="fsc"></div></section>`);
 
 /* v171: 右上のボタンを1つの列に集める。ボタンそのものと働きは今までのまま */
 {const box=document.createElement('div');box.id='ftools';document.body.append(box);
@@ -2945,10 +2945,11 @@ let flyAnim=null;const FW=window.FWALK={on:null,off(){},step(){}};// v165: 1000m
 function offRide(){if(FW.on){FW.off();return}if(document.body.classList.contains('ridemode')){const b=$('#mapyuri');if(b)b.click()}}
 function fly(v){offRide();const[p1,t1]=viewTo(v);flyAnim={p0:cam.position.clone(),t0:ctl.target.clone(),p1,t1,s:performance.now()}}
 let modeT=0,rySw=2026;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;rySw=2026;$$('#ftabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===i));if(i===3)year=2026;playing=i===3;render();fly(MODES[i].view)}
-/* v159: 音声ガイド(guide-future/、台本4本)。タブを押すとそのタブの章が流れ、♪で4本続けて流せる。✕で閉じたあとはタブを押しても鳴らさない。
-   続けて流しているときは、章が変わると上のタブも合わせて切り替える(ツアー中は切り替えない) */
-$$('#ftabs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;setMode(m);if(window.audioGuide&&!audioGuide.closed)audioGuide.play(m)});
-document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if(tour&&tour.snd&&tour.ok&&k!==mode)stopTour(true);if(k>=0&&k<4&&k!==mode&&!tour&&!FW.on)setMode(k)});
+/* v159: 音声ガイド(guide-future/、台本4本)。v175: タブを押しただけでは鳴らさない(依頼「押すと再生始めるのは無しにして」)。
+   ♪で今のタブの章を鳴らす。鳴らしている間に別のタブを押したら、止めて帯をしまう。章の終わりで▶を押すと次の章へ続き、章が変わると上のタブも合わせて切り替える(ツアー中は切り替えない) */
+$$('#ftabs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m,ch=m!==mode;setMode(m);const bar=$('#gd-bar');if(ch&&bar&&!bar.hidden){audioGuide.pause();bar.hidden=true;document.body.classList.remove('gd-open')}});
+$('#fguide').onclick=()=>{if(window.audioGuide)audioGuide.play(mode)};
+document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if($('#gd-bar').hidden)return;/* 用意ができる前に別のタブへ移った */if(tour&&tour.snd&&tour.ok&&k!==mode)stopTour(true);if(k>=0&&k<4&&k!==mode&&!tour&&!FW.on)setMode(k)});
 $('#fgrab').onclick=()=>{sheet.classList.toggle('min');$('#fshs').textContent=sheet.classList.contains('min')?'ひらく':'たたむ'};
 
 /* ---------- ツアー: 見どころをカメラが順に回る。画面に触ると止まる ---------- */
