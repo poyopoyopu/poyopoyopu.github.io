@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>イルミタイマー 12/24</title>
+<title>イルミタイマー 12/25</title>
 <style>
 :root{--bg:#f4f4f6;--surface:#ffffff;--muted-bg:#ececf0;--text:#1c1c1e;--muted:#6b6b70;--border:#d8d8de;--accent:#0a6cff;--on-accent:#ffffff;--soon:#d7263d;--mine:#ffe9a8}
 @media (prefers-color-scheme: dark){:root{--bg:#101012;--surface:#1e1e22;--muted-bg:#2a2a30;--text:#f2f2f5;--muted:#a1a1a8;--border:#3a3a42;--accent:#3d8bff;--on-accent:#ffffff;--soon:#ff4d5e;--mine:#5a4a12}}
@@ -46,7 +46,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,s
 </head>
 <body>
 <div class="dt">
-  <div class="dt-head"><div class="dt-title">イルミタイマー 12/24（木）R4・6人 17:00〜20:00 </div><div class="dt-clock">現在 <span id="clock">--:--:--</span></div></div>
+  <div class="dt-head"><div class="dt-title">イルミタイマー 12/25（金）R4・6人 17:00〜20:00 </div><div class="dt-clock">現在 <span id="clock">--:--:--</span></div></div>
   <div class="dt-bar"><button id="lockBtn">画面ロック防止オフ</button><button id="soundBtn">音オフ</button></div>
   <div class="dt-note" id="lockNote"></div>
   <div class="dt-sticky">
@@ -59,7 +59,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,s
 </div>
 <script>
 var STOPS=["テレポート①","有明","トヨタアリーナ","セントラル","BY"];
-var EV=[{"run": "③", "stop": 0, "t": "17:12", "mine": 1}, {"run": "③", "stop": 1, "t": "17:18", "mine": 1}, {"run": "③", "stop": 2, "t": "17:25", "mine": 1}, {"run": "③", "stop": 3, "t": "17:30", "mine": 1}, {"run": "③", "stop": 0, "t": "17:36", "mine": 1}, {"run": "③", "stop": 1, "t": "17:42", "mine": 1}, {"run": "③", "stop": 2, "t": "17:49", "mine": 1}, {"run": "③", "stop": 3, "t": "17:54", "mine": 1}, {"run": "③", "stop": 0, "t": "18:00"}, {"run": "③", "stop": 1, "t": "18:06"}, {"run": "③", "stop": 2, "t": "18:13"}, {"run": "③", "stop": 3, "t": "18:18"}, {"run": "③", "stop": 0, "t": "18:24"}, {"run": "③", "stop": 1, "t": "18:30"}, {"run": "③", "stop": 2, "t": "18:37"}, {"run": "③", "stop": 3, "t": "18:42"}, {"run": "③", "stop": 0, "t": "18:48"}, {"run": "③", "stop": 1, "t": "18:54"}, {"run": "③", "stop": 2, "t": "19:01", "mine": 1}, {"run": "③", "stop": 3, "t": "19:06", "mine": 1}, {"run": "③", "stop": 0, "t": "19:12", "mine": 1}, {"run": "③", "stop": 1, "t": "19:18", "mine": 1}, {"run": "③", "stop": 2, "t": "19:25", "mine": 1}, {"run": "③", "stop": 3, "t": "19:30", "mine": 1}, {"run": "③", "stop": 0, "t": "19:36", "mine": 1}, {"run": "③", "stop": 1, "t": "19:42", "mine": 1}, {"run": "③", "stop": 2, "t": "19:49", "mine": 1}, {"run": "③", "stop": 3, "t": "19:54", "mine": 1}, {"run": "③→BY", "stop": 4, "t": "19:59", "arr": 1, "mine": 1}];
+var EV=[{"run": "①", "stop": 3, "t": "17:21"}, {"run": "①", "stop": 0, "t": "17:28", "mine": 1}, {"run": "①", "stop": 1, "t": "17:35", "mine": 1}, {"run": "①", "stop": 2, "t": "17:42", "mine": 1}, {"run": "①", "stop": 3, "t": "17:49", "mine": 1}, {"run": "①", "stop": 0, "t": "17:56"}, {"run": "③", "stop": 3, "t": "18:31"}, {"run": "③", "stop": 0, "t": "18:38", "mine": 1}, {"run": "③", "stop": 1, "t": "18:45", "mine": 1}, {"run": "③", "stop": 2, "t": "18:52", "mine": 1}, {"run": "③", "stop": 3, "t": "18:59", "mine": 1}, {"run": "③", "stop": 0, "t": "19:06"}, {"run": "④", "stop": 3, "t": "19:06"}, {"run": "④", "stop": 0, "t": "19:13", "mine": 1}, {"run": "④", "stop": 1, "t": "19:20", "mine": 1}, {"run": "④", "stop": 2, "t": "19:27", "mine": 1}, {"run": "④", "stop": 3, "t": "19:34", "mine": 1}, {"run": "④", "stop": 0, "t": "19:41", "mine": 1}, {"run": "④", "stop": 1, "t": "19:48", "mine": 1}, {"run": "④", "stop": 2, "t": "19:55", "mine": 1}, {"run": "④", "stop": 3, "t": "20:02", "mine": 1}, {"run": "④→BY", "stop": 4, "t": "20:08", "arr": 1, "mine": 1}];
 var state={sound:false};
 var actx=null,beeped={};
 var lockOn=false,wakeLock=null;
