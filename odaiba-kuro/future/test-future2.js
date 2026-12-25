@@ -2985,7 +2985,7 @@ main,nav.top,.hud,.rail,#mapbtn,#mapclose,#mappanel,.mapbtn{display:none!importa
 body.futour .mapclose{display:none!important}
 /* v171: 右上のボタンは「昼夜・乗りもの・表示」の3つにまとめ、残りは押したときだけ下に開く。乗っている間は今までどおり */
 #ftools{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#ftools .mapclose{pointer-events:auto}
-body:not(.ridemode) #ftools .mapclose{position:static;min-height:38px}body.ridemode #ftools{display:contents}body.ridemode .fgrp{display:none!important}
+#ftools .mapclose{position:static;min-height:38px}body.ridemode:not(.fwmode) #ftools #mapyuri,body.epmode #ftools #mapep{order:-1}body:is(.flymode,.fwmode) :is(#mapsta,#mapcab,#mapep),body.chmode #mapyuri,body.cabmode #ftools .mapclose:not(#mapcab):not(#cabgear),body.cabmode #fsheet,body.cabmode #kback,body.cabmode #flab{display:none!important}body.cabmode #ftools{flex-direction:row}body.cabmode #ftools .mapclose{padding:9px 13px}body.ridemode .fgrp{display:none!important}
 body:not(.ridemode) #ftools:not(.r):not(.one) .gr,body:not(.ridemode) #ftools:not(.s) .gs,#ftools.one #fgr{display:none!important}
 .fgrp::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.fgrp[aria-expanded=true]{background:#fff;color:#0b1218}.fgrp[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-1px}
 body:not(.ridemode) #ftools:not(.one) .gr,body:not(.ridemode) #ftools .gs:not(.on){background:rgba(20,44,66,.94);border-color:var(--ac)}
@@ -3028,10 +3028,10 @@ document.body.insertAdjacentHTML('beforeend',`<button class="mapclose fwgo" id="
  const gr=G('fgr','r','乗りもの'),gs=G('fgs','s','表示');
  const open=c=>{for(const[b,k]of[[gr,'r'],[gs,'s']]){box.classList.toggle(k,c===k);b.setAttribute('aria-expanded',String(c===k))}};
  const put=(id,c)=>{const b=$(id);if(!b)return;if(c)b.classList.add(c);box.append(b);if(c==='gr')b.addEventListener('click',()=>open(''))};
- put('#mapday');box.append(gr);['#mapyuri','#fwboat','#fwtower','#fwpark'].forEach(i=>put(i,'gr'));box.append(gs);['#maplab','#mapward'].forEach(i=>put(i,'gs'));
+ put('#mapday');box.append(gr);['#mapyuri','#mapep','#fwboat','#fwtower','#fwpark'].forEach(i=>put(i,'gr'));box.append(gs);['#maplab','#mapward'].forEach(i=>put(i,'gs'));
  document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))open('')},true);
  // 乗れるものが1つだけのときは、まとめずにそのまま出す
- const one=()=>{if(document.body.classList.contains('ridemode'))open('');else box.classList.toggle('one',$('#fwboat').hidden&&$('#fwtower').hidden&&$('#fwpark').hidden)};one();setInterval(one,300)}
+ const one=()=>{if(document.body.classList.contains('ridemode'))open('');else box.classList.toggle('one',document.body.classList.contains('chmode')&&$('#fwboat').hidden&&$('#fwtower').hidden&&$('#fwpark').hidden)};one();setInterval(one,300)}
 
 /* ---------- 名札(項目だけ。名所の名前は右上の「表示」→「名前を出す」) ---------- */
 const labelsEl=$('#flab');
@@ -3049,7 +3049,7 @@ const SRC=[['東京ベイeSGプロジェクト Version2.0(東京都、2025年3�
  ['SD-05のビッグサイトでの飛行(Aviation Wire、2026年2月)','https://www.aviationwire.jp/?p=338682']];
 const SF_SRC=[['②光る球の劇場の寸法(ラスベガスのSphere)','https://en.wikipedia.org/wiki/Sphere_(venue)'],['PLATEAU 3D都市モデル(国土交通省)','https://www.mlit.go.jp/plateau/']];
 const MODES=[
- {name:'今の街',ac:'#ffffff',txt:'いま作り込んでいるお台場そのものです(PLATEAUの写真付きの建物、国土地理院の地形と航空写真、ゆりかもめ、アクアシンフォニーなど)。右上のボタンで名前・昼夜・ゆりかもめの乗車ができます。上のタブを押すと、この街から未来の案に変わります。',view:[[-2300,1150,2100],[150,0,-150]]},
+ {name:'今の街',ac:'#ffffff',txt:'いま作り込んでいるお台場そのものです(PLATEAUの写真付きの建物、国土地理院の地形と航空写真、ゆりかもめ、アクアシンフォニーなど)。右上のボタンで名前・昼夜・ゆりかもめやイーパレットの乗車ができます。上のタブを押すと、この街から未来の案に変わります。',view:[[-2300,1150,2100],[150,0,-150]]},
  {name:'① 本物の計画どおりの未来',ac:'#3fe0b0',txt:'今の街はそのままに、東京都の「東京ベイeSGプロジェクト」と臨海地下鉄の計画にある中身を、決まっている場所に置いた案です。年は計画の目標年。場所が発表されていないものは「想定」と書いています。項目を押すとその場所へ飛びます。',view:[[-1500,1700,2000],[1000,0,-400]]},
  {name:'② 想像のSF都市',ac:'#62d8ff',txt:'今の街から始めて、倉庫や低い建物の跡にSFの建物が建った想像の姿です。今ある名所(ビッグサイト・テレコムセンターなど)は残し、フジテレビ本社ビルの跡には光る球の劇場が建ちます。超高層どうしをガラスのチューブが結び、空飛ぶクルマの群れが流れ、西の海には輪の都市、空には島が浮かびます。古いビルは新しいビルに建て替わります。夜にするといちばん映えます。',view:[[-1700,700,2700],[800,250,-100]]},
  {name:'③ 時間で変わる街',ac:'#ffc04a',txt:'スライダーで年を動かすと、今の街から①の計画が順に現れ、2055年ごろからは②の想像が加わります。SFの建物が建つ場所の今の建物は、その年に消えます。今の街の建物は、建った年が古いものから順に新しいビルへ建て替わっていきます(芝浦から始まり、2060年代には台場・青海・有明へ)。',view:[[-2400,1500,2400],[400,100,-200]]},
@@ -3081,7 +3081,7 @@ const toU=a=>V(a[0]*.1,a[1]*.1,a[2]*.1);
 function viewTo([p,t]){const t1=toU(t),p1=toU(p);if(innerWidth<innerHeight)p1.sub(t1).multiplyScalar(1.3).add(t1);return[p1,t1]}
 let flyAnim=null;const FW=window.FWALK={on:null,off(){},step(){}};// v165: 1000mタワーに上がる・水上タクシーに乗る(中身はいちばん下)
 
-function offRide(){if(FW.on){FW.off();return}if(document.body.classList.contains('ridemode')){const b=$('#mapyuri');if(b)b.click()}}
+function offRide(){if(FW.on){FW.off();return}if(window.EPR&&EPR.on){EPR.off();return}if(document.body.classList.contains('ridemode')){const b=$('#mapyuri');if(b)b.click()}}
 function fly(v){offRide();const[p1,t1]=viewTo(v);flyAnim={p0:cam.position.clone(),t0:ctl.target.clone(),p1,t1,s:performance.now()}}
 let modeT=0,rySw=2026;function setMode(i){if(tour)stopTour();mode=i;modeT=-1;rySw=2026;$$('#ftabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===i));if(i===3)year=2026;playing=i===3;render();fly(MODES[i].view)}
 /* v159: 音声ガイド(guide-future/、台本4本)。v175: タブを押しただけでは鳴らさない(依頼「押すと再生始めるのは無しにして」)。
@@ -3250,7 +3250,7 @@ window.FUTF=(dtIn,tIn)=>{
 {const b=$('#mapbtn');if(b&&!MAP.on)b.click();FUT.S.override=2026.9;render();
  const v=viewTo(MODES[0].view);cam.position.copy(v[0]);ctl.target.copy(v[1]);ctl.update()}
 
-/* ---------- v98: ②SF都市だけ「空飛ぶクルマに乗る」(①③と今の街はゆりかもめのまま) ----------
+/* ---------- v98: ②SF都市だけ「空飛ぶクルマに乗る」(①と今の街はゆりかもめ。v184: ③では乗るボタンを出さない) ----------
    1機に乗って、光の輪5つをくぐり、1000mタワーのまわりを高さ約850mまで回り上がって、海上都市の上を回って戻る(1周約15km、巡航は時速約100kmで約9分、想像) */
 {const ybtn=$('#mapyuri'),sbtn=$('#mapspd');
  /* v99: 光の輪5つ(北の海3つ・台場の上・青海の南)の真ん中をくぐり、超高層・浮かぶ島・空中の道路・チューブから35m以上離れる高めの道に作り直す(高さ約220〜850m、1周約15km) */
@@ -3281,15 +3281,15 @@ window.FUTF=(dtIn,tIn)=>{
  const props=fc.children.filter(o=>o.userData.prop);
  const FLY={on:false,u:0,ha:0},P=V(0,0,0),Q=V(0,0,0),tgt=V(0,0,0),prev=V(0,0,0),tmp=V(0,0,0),UP=V(0,1,0);let lt=0,spd=0,roll=0,hd0=null;
  const where=()=>{let n=NAMES[0][1];for(const[u,s]of NAMES)if(FLY.u>=u)n=s;return n};
- function on(){const R=window.RIDE;if(!R)return;window.ODB_PSTOP&&ODB_PSTOP();FLY.on=true;FLY.u=0;FLY.t=0;spd=0;roll=0;hd0=null;
-  FLY.rs=R.step;FLY.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.fast=false;window.RCU&&(RCU.value.w=0);fc.visible=true;rail.visible=true;
+ function on(){const R=window.RIDE;if(!R)return;window.ODB_PSTOP&&ODB_PSTOP();FLY.on=true;document.body.classList.add('flymode');FLY.u=0;FLY.t=0;spd=0;roll=0;hd0=null;
+  FLY.rs=R.step;FLY.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.alt=true;R.fast=false;window.RCU&&(RCU.value.w=0);fc.visible=true;rail.visible=true;
   curve.getPointAt(0,P);curve.getPointAt(.002,Q);tgt.copy(P).multiplyScalar(.1);prev.copy(tgt);tmp.subVectors(Q,P).setY(0).normalize();FLY.ha=Math.atan2(tmp.x,tmp.z);
   cam.position.copy(tgt).addScaledVector(tmp,-2.2).addScaledVector(UP,.7);ctl.target.copy(tgt);ctl.minDistance=.6;ctl.maxDistance=30;ctl.enablePan=false;cam.near=.2;cam.updateProjectionMatrix();ctl.update();
   ybtn.classList.add('on');ybtn.textContent='降りる';document.body.classList.add('ridemode');if(sbtn)sbtn.textContent='早送り';lt=performance.now();requestAnimationFrame(step)}
- function off(){if(!FLY.on)return;FLY.on=false;const R=window.RIDE;R.on=false;R.step=FLY.rs;R.re=FLY.rr;fc.visible=false;rail.visible=false;
+ function off(){if(!FLY.on)return;FLY.on=false;document.body.classList.remove('flymode');const R=window.RIDE;R.on=R.alt=false;R.step=FLY.rs;R.re=FLY.rr;fc.visible=false;rail.visible=false;
   ybtn.classList.remove('on');ybtn.textContent='空飛ぶクルマに乗る';document.body.classList.remove('ridemode');ctl.minDistance=6;ctl.maxDistance=900;ctl.enablePan=true;cam.near=1;cam.updateProjectionMatrix();
   tmp.subVectors(cam.position,ctl.target).setLength(40);cam.position.copy(ctl.target).add(tmp);ctl.update()}
- function step(now){if(!FLY.on)return;const R=window.RIDE;if(!R.on){FLY.on=false;fc.visible=false;rail.visible=false;R.step=FLY.rs;R.re=FLY.rr;return}// 地図を閉じたときなど、もとの仕組みが降ろした
+ function step(now){if(!FLY.on)return;const R=window.RIDE;if(!R.on){FLY.on=false;document.body.classList.remove('flymode');fc.visible=false;rail.visible=false;R.alt=false;R.step=FLY.rs;R.re=FLY.rr;return}// 地図を閉じたときなど、もとの仕組みが降ろした
   requestAnimationFrame(step);const dt=Math.min(.05,(now-lt)/1000);lt=now;
   // 出発はゆっくり、あとは時速約100km(早送りは4倍)
   FLY.t+=dt;const v=28*(R.fast?4:1)*Math.min(1,.25+FLY.t/6);spd+=(v-spd)*Math.min(1,dt*1.5);FLY.u=(FLY.u+spd*dt/LEN)%1;rail.material.uniforms.uU.value=FLY.u;
@@ -3301,17 +3301,18 @@ window.FUTF=(dtIn,tIn)=>{
   tgt.copy(P).multiplyScalar(.1);tgt.y+=.12;const k=1-Math.exp(-dt/.5);let da=Math.atan2(Math.sin(ang-FLY.ha),Math.cos(ang-FLY.ha))*k;FLY.ha+=da;
   tmp.subVectors(cam.position,prev).applyAxisAngle(UP,da);cam.position.copy(tgt).add(tmp);ctl.target.copy(tgt);prev.copy(tgt);
   const hn=$('#mhint'),tx=`空飛ぶクルマ　高さ約${Math.round(P.y/10)*10}m　${where()}のあたり(1本指で見回す・2本指で寄る)`;if(hn&&hn.textContent!==tx)hn.textContent=tx}
- // ②のときだけゆりかもめのボタンを横取りする(ほかのタブではもとのまま)
+ // ②のときだけゆりかもめのボタンを横取りする(今の街と①ではもとのまま)
  document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#mapyuri'))return;
   if(FLY.on){e.stopPropagation();e.preventDefault();off();return}
-  if(mode===2&&!(window.RIDE&&RIDE.on)){e.stopPropagation();e.preventDefault();on()}},true);
- setInterval(()=>{if(FLY.on||(window.RIDE&&RIDE.on)||!ybtn)return;const t=mode===2?'空飛ぶクルマに乗る':'ゆりかもめに乗る';if(ybtn.textContent!==t)ybtn.textContent=t},400)}
+  if(mode>=2&&!(window.RIDE&&RIDE.on)){if(mode===3||window.EPR&&EPR.on){e.stopPropagation();e.preventDefault();return}e.stopPropagation();e.preventDefault();on()}},true);
+ setInterval(()=>{document.body.classList.toggle('chmode',mode===3);if(FLY.on||(window.RIDE&&RIDE.on)||!ybtn)return;const t=mode===2?'空飛ぶクルマに乗る':'ゆりかもめに乗る';if(ybtn.textContent!==t)ybtn.textContent=t},400)}
 
 /* ---------- v165: 1000mタワーの展望台に上がる・水上タクシーに乗る(②と、③でそれが建ったあと) ----------
    塔: 今ある縦の骨のあいだを通るガラス張りのエレベーターで上がり、今ある3段の屋外デッキ(350・620・880m)に出る。
    船: 今走っているお台場行きの1そうに乗り、客室(または外)からレインボーブリッジの下を通る。
    エレベーター・客室のつくりは想像 */
-$('#ftools').append($('#fwoff'),$('#mapspd'));/* v181: 右上のボタンは、乗っている間も同じ列に並べる */
+/* v184: イーパレットに乗っている間は、計器が見えるように下の説明をたたむ(降りたら戻す) */{let ep=false,was=false;new MutationObserver(()=>{const e=document.body.classList.contains('epmode');if(e===ep)return;ep=e;const sh=$('#fsheet');if(e){was=!sh.classList.contains('min');if(was)$('#fgrab').click()}else if(was&&sh.classList.contains('min'))$('#fgrab').click()}).observe(document.body,{attributes:true,attributeFilter:['class']})}
+$('#ftools').append($('#fwoff'),...['#mapepv','#mapspd','#mapsta','#mapcab','#cabgear'].map($).filter(Boolean));/* v181: 右上のボタンは、乗っている間も同じ列に並べる */
 {const sbtn=$('#mapspd'),bBoat=$('#fwboat'),bTow=$('#fwtower'),bPark=$('#fwpark'),bOff=$('#fwoff'),box2=$('#fwx'),capF=$('#fwcap'),fade=$('#fwfade');
  const mkB=(t,f)=>{const b=document.createElement('button');b.className='mapclose';b.type='button';b.textContent=t;b.hidden=true;b.addEventListener('click',e=>{e.stopPropagation();f()});box2.append(b);return b};
  // 部品をひとつの形にまとめる道具(影は色に焼き込む)
@@ -3332,9 +3333,9 @@ $('#ftools').append($('#fwoff'),$('#mapspd'));/* v181: 右上のボタンは、�
  const lens=()=>{const w=innerWidth,h=innerHeight,a=w/h,I=FW.on&&inn;cam.fov=I?Math.min(80,2*Math.atan(Math.tan((a>1?80:58)*PI/360)/a)*180/PI):f0;cam.near=FW.on?(I?FW.on.nr:.1):1;cam.updateProjectionMatrix();
   const s=h*FUT.R.getPixelRatio()/(2*Math.tan(cam.fov*PI/360));for(const m of FUT.PTS)m.uniforms.uScale.value=s};
  const view=i=>{inn=i;ctl.minDistance=inn?ID:.6;ctl.maxDistance=inn?ID:14;ctl.rotateSpeed=(inn?-.55:1)*rs0;ctl.minPolarAngle=inn?.45:.2;ctl.maxPolarAngle=inn?2.35:1.5;first=true;lens()};
- const start=who=>{const R=window.RIDE;if(!R||R.on||FW.on)return false;flyAnim=null;if(tour)stopTour();playing=false;syncYear();window.ODB_PSTOP&&ODB_PSTOP();f0=cam.fov;rs0=ctl.rotateSpeed;FW.on=who;FW.rs=R.step;FW.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.fast=false;ctl.enablePan=false;
+ const start=who=>{const R=window.RIDE;if(!R||R.on||FW.on||window.EPR&&EPR.on)return false;flyAnim=null;if(tour)stopTour();playing=false;syncYear();window.ODB_PSTOP&&ODB_PSTOP();f0=cam.fov;rs0=ctl.rotateSpeed;FW.on=who;FW.rs=R.step;FW.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.alt=true;R.fast=false;ctl.enablePan=false;
   wasOpen=!sheet.classList.contains('min');if(wasOpen)$('#fgrab').click();sbtn.textContent='早送り';document.body.classList.add('ridemode','fwmode');capF.hidden=false;return true};
- FW.off=()=>{if(!FW.on)return;const w=FW.on,R=window.RIDE;FW.on=null;R.on=false;R.step=FW.rs;R.re=FW.rr;window.RCU&&(RCU.value.w=0);for(const b of box2.children)b.hidden=true;
+ FW.off=()=>{if(!FW.on)return;const w=FW.on,R=window.RIDE;FW.on=null;R.on=R.alt=false;R.step=FW.rs;R.re=FW.rr;window.RCU&&(RCU.value.w=0);for(const b of box2.children)b.hidden=true;
   document.body.classList.remove('ridemode','fwmode','fwname','fwdeck','fwwalk','fwpark');capF.hidden=true;fade.classList.remove('on');if(wasOpen&&!lowV.matches&&sheet.classList.contains('min'))$('#fgrab').click();
   ctl.minDistance=6;ctl.maxDistance=900;ctl.enablePan=true;ctl.rotateSpeed=rs0;ctl.minPolarAngle=0;ctl.maxPolarAngle=1.48;lens();
   of.subVectors(cam.position,ctl.target);of.y=Math.max(of.y,Math.hypot(of.x,of.z)*.45);of.setLength(w===WB?24:70);cam.position.copy(ctl.target).add(of);ctl.update();w.end()};
@@ -3653,12 +3654,13 @@ if(!/[?&]nolite(&|=|$)/.test(location.search)){
    q.forEach((j,i)=>{for(let e=0;e<16;e++)M[i*16+e]=A[j*16+e];for(let e=0;e<3;e++)Kc[i*3+e]=K[j*3+e]});c.instanceColor=new T.InstancedBufferAttribute(Kc,3);c.computeBoundingSphere();c.castShadow=im.castShadow;c.receiveShadow=im.receiveShadow;c.userData.lite=1;c.layers.set(1);grp.add(c);L.push({c,hi:im.geometry,lo})}
   im.parent.add(grp);im.layers.set(3)};
  // ② 建物: 終わりの年が2026年より前の建物の三角形を外す。年の表が書きかわったら作り直す
- const DB=[];const dead=o=>{const g=o.geometry,b=g.attributes.bid;if(!b||!b.array||!g.index||!g.index.array)return;const h=new T.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);h.boundingSphere=g.boundingSphere;DB.push({o,g,h,b,I:g.index.array,tx:o.material.uniforms.uB.value,ver:-1,holo:o===window.HOLO})};
+ const DB=[];const dead=o=>{const g=o.geometry,b=g.attributes.bid;if(!b||!b.array||!g.index||!g.index.array)return;const h=new T.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);h.boundingSphere=g.boundingSphere;o.userData.g0=g;/* v184: 土台があとから元の形を削れるように */DB.push({o,g,h,b,I:g.index.array,tx:o.material.uniforms.uB.value,ver:-1,holo:o===window.HOLO})};
  const alive=q=>{const d=q.tx.image.data,I=q.I,out=new Uint32Array(I.length);let n=0;for(let i=0;i<I.length;i+=3){const k=Math.round(q.b.getX(I[i]))*4;if(d[k+1]+.25<=2026||(q.holo&&d[k]+.85<=2026))continue;out[n++]=I[i];out[n++]=I[i+1];out[n++]=I[i+2]}
   if(q.h.index)q.h.dispose();q.h.setIndex(new T.BufferAttribute(out.slice(0,n),1));q.o.geometry=q.h;q.ver=q.tx.version};
  // ④ 小さすぎる物
+ /* v184: 元の街のたくさん並ぶ物と大きな部品は、土台(v251・v252)の軽量化が受け持つ。こちらで表示を切り替えると、二重に描いたり消えたりする */const N251=/[?&]no251(&|=|$)/.test(location.search),inF=o=>{for(let p=o;p;p=p.parent)if(p.name==='future'||p.name==='future-sky')return true;return false},own=o=>!N251&&(o.name==='cull251'||(o.layers.mask>>>0)===2147483648||!inF(o)&&(o.isInstancedMesh&&o.geometry.attributes.position&&(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*o.instanceMatrix.count>=18000||o.children.some(c=>c.name==='cull251')));
  let S=[];const glow=m=>m.isMeshBasicMaterial||m.blending!==T.NormalBlending||m.depthWrite===false;
- const list=()=>{const old=new Map(S.map(e=>[e.o,e]));S=[];scene.traverse(o=>{if(!o.isMesh||o.isReflector||o.userData.lite||o.userData.split||o.layers.mask===8&&!old.has(o)||o.isSkinnedMesh)return;const g=o.geometry,bs=g.boundingSphere;if(!bs||!(bs.radius>0))return;
+ const list=()=>{const old=new Map(S.map(e=>[e.o,e]));S=[];scene.traverse(o=>{if(!o.isMesh||o.isReflector||own(o)||o.userData.lite||o.userData.split||o.layers.mask===8&&!old.has(o)||o.isSkinnedMesh)return;const g=o.geometry,bs=g.boundingSphere;if(!bs||!(bs.radius>0))return;
    const small=!(Array.isArray(o.material)?o.material.some(glow):glow(o.material))&&!o.material.isShaderMaterial;if(!o.isInstancedMesh&&(!o.frustumCulled||!small))return;
    S.push(old.get(o)||{o,small,ver:-1,t:0,c:V(0,0,0),r:0,u:0})})};
  const bounds=(e,now)=>{const o=e.o,a=o.instanceMatrix;if(e.ver===a.version&&e.n===o.count||now-e.t<(e.none?150:1500))return;e.t=now;e.dyn=e.ver>=0&&e.ver!==a.version;e.ver=a.version;e.n=o.count;const A=a.array;if(!A){e.r=1e9;return}if(!o.geometry.boundingSphere){e.r=1e9;e.ver=-1;e.t=0;return}/* 形を作り直している途中。次のコマで見直す */
@@ -3693,7 +3695,7 @@ if(!/[?&]nolite(&|=|$)/.test(location.search)){
   if(MINE.has(o.geometry))o.geometry=g;SP.push({o,g,kids,v:o.instanceMatrix.version,cv:o.instanceColor?o.instanceColor.version:0,n:o.count});o.userData.split=1;o.layers.mask=8;tl=-1e9};
  const join=()=>{for(let i=SP.length;i--;){const q=SP[i],o=q.o;if(o.instanceMatrix.version===q.v&&o.count===q.n&&o.geometry===q.g&&(!o.instanceColor||o.instanceColor.version===q.cv))continue;/* あとから並びが変わったら、もとの1つに戻す */for(const c of q.kids){o.remove(c);c.dispose()}o.userData.split=0;o.userData.part=1;o.layers.mask=1;SP.splice(i,1);tl=-1e9}};
  const near=(e,now)=>{const o=e.o,A=o.instanceMatrix.array;if(o.count>1500||!A)return null;if(e.nt&&now-e.nt<120&&e.nc.distanceToSquared(cam.position)<1)return e.nd;e.nt=now;(e.nc||(e.nc=V(0,0,0))).copy(cam.position);v.copy(cam.position).applyMatrix4(m4.copy(o.matrixWorld).invert());let m=1e18;for(let i=0;i<o.count;i++){const j=i*16,x=A[j+12]-v.x,y=A[j+13]-v.y,z=A[j+14]-v.z,d=x*x+y*y+z*z;if(d<m)m=d}return e.nd=Math.sqrt(m)*o.matrixWorld.getMaxScaleOnAxis()-(e.dyn?2:1)};
- let tl=-1e9,n0=0;const LD=[];
+ let tl=-1e9,n0=0,cutOK=0;const LD=[];
  /* ⑪ v183: 動きが重い端末だけ、自分で気づいて段階的に軽くする(依頼「iPhoneSE2だと重い」)。速い端末は0のままで、見た目は変わらない。?q=0〜3 で段を固定、?fps で速さを表示
     1=昼は光のにじみ(もともと昼は5%)を切る・映り込みの描き直しを半分に・映り込みに小さい物を入れない / 2=形の粗さを倍まで / 3=絵の細かさを縦横8割に・小さすぎる物を早めに省く・縁のなめらか処理を4→2 */
  const gvS=new URLSearchParams(location.search),gvF=gvS.has('q')?Math.max(0,Math.min(3,+gvS.get('q')||0)):-1;let gvQ=0,gvL=0,gvT=0;const gvD=[];
@@ -3704,18 +3706,18 @@ if(!/[?&]nolite(&|=|$)/.test(location.search)){
   /* 約2.5秒ごとに真ん中の値で見る。1・2は見た目がほぼ同じなので早めに(1秒48枚未満)、3は1秒28枚未満のときだけ(省電力モードは30枚なので入らない) */const m=gvD.sort((a,b)=>a-b)[gvD.length>>1];gvD.length=0;gvT=now;if(fpsE)fpsE.textContent='1秒に'+Math.round(1000/m)+'枚・計算'+(gvC/Math.max(1,gvK)).toFixed(1)+'ミリ秒・段'+gvQ,gvC=gvK=0;if(gvF<0&&gvQ<3&&m>(gvQ<2?21:36))setQ(gvQ+1)};let gvB=null;if(gvF>0)setQ(gvF);else if(gvF<0&&Math.min(screen.width,screen.height)<=375&&devicePixelRatio<=2&&matchMedia('(pointer: coarse)').matches)setQ(1);/* iPhone SEの大きさは1から始める */
  let gvC=0,gvK=0;if(fpsE&&FUT.comp){const c=FUT.comp,f=c.render;c.render=function(...a){const t=performance.now();const x=f.apply(this,a);gvC+=performance.now()-t;gvK++;return x}}
  const step=()=>{const now=performance.now();gov(now);rtF();
-  if(window.TREES&&!TREES.userData.cut){TREES.userData.cut=1;trees(TREES)}
+  if(N251&&window.TREES&&!TREES.userData.cut){TREES.userData.cut=1;trees(TREES)}
   if(now-tl>3000){tl=now;list();
    if(window.TERRAIN)[...TERRAIN.children].forEach(o=>{if(o.isMesh&&!o.userData.lite)cut(o,1)});
    scene.traverse(o=>{if(o.isMesh&&!o.userData.lite&&!o.userData.cut&&o.geometry.attributes.cls&&o.geometry.index&&o.geometry.index.count>2e5)LD.push(o)});for(const o of LD.splice(0))cut(o,1);
    if(!DB.length)scene.traverse(o=>{const u=o.isMesh&&o.material.uniforms;if(u&&u.uB&&o.geometry.attributes.bid&&o.geometry.index&&o.geometry.index.count>3e5)dead(o)})}
-  const past=FUT.S.shown<2026;/* 昔の年を見せるときは全部の建物に戻す */for(const q of DB){if(past){if(q.o.geometry!==q.g)q.o.geometry=q.g}else if(q.ver!==q.tx.version)alive(q);else if(q.o.geometry!==q.h)q.o.geometry=q.h}
+  if(!cutOK&&window.TRK176CUT&&TRK176CUT.city){cutOK=1;for(const q of DB)q.ver=-1}/* v184: 線路に重なる古い高架が元の形から削られたら、軽い形も作り直す */const past=FUT.S.shown<2026;/* 昔の年を見せるときは全部の建物に戻す */for(const q of DB){if(past){if(q.o.geometry!==q.g)q.o.geometry=q.g}else if(q.ver!==q.tx.version)alive(q);else if(q.o.geometry!==q.h)q.o.geometry=q.h}
   const pr=R.getPixelRatio(),K=innerHeight*pr/Math.tan(cam.fov*PI/360),RK=water?water.getRenderTarget().height/(innerHeight*pr):1;// K/距離=直径が何画素か(半径をかける)
   PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(PM);built=0;join();
   if(water){const y=water.position.y;fr2.setFromProjectionMatrix(PM.multiply(MR.set(1,0,0,0,0,-1,0,2*y,0,0,1,0,0,0,0,1)))}
   for(const q of L){const b=q.c.boundingSphere,d=Math.max(.01,b.center.distanceTo(cam.position)-b.radius),px=.45*K/d,h=q.c.geometry===q.hi;if(h?px<13:px>15)q.c.geometry=h?q.lo:q.hi}
   for(const q of TL){const b=q.c.boundingSphere||q.hi.boundingSphere,d=b.center.distanceTo(cam.position)-b.radius,h=q.c.geometry===q.hi;if(window.LODOFF)q.c.geometry=q.hi;else if(h?d>52:d<48)q.c.geometry=h?q.lo:q.hi}
-  for(const e of S){const o=e.o;let c,r,u;if(o.isInstancedMesh){bounds(e,now);if(e.none){o.layers.mask=8;continue}if(e.r>1e8){o.layers.mask=1;continue}const k=o.matrixWorld.getMaxScaleOnAxis();c=v.copy(e.c).applyMatrix4(o.matrixWorld);u=e.u*k;r=e.r*k+(e.dyn?20:0)}
+  for(const e of S){const o=e.o;let c,r,u;if((o.layers.mask>>>0)===2147483648)continue;if(o.isInstancedMesh){bounds(e,now);if(e.none){o.layers.mask=8;continue}if(e.r>1e8){o.layers.mask=1;continue}const k=o.matrixWorld.getMaxScaleOnAxis();c=v.copy(e.c).applyMatrix4(o.matrixWorld);u=e.u*k;r=e.r*k+(e.dyn?20:0)}
    else{const b=o.geometry.boundingSphere;if(!b){o.layers.mask=1;continue}/* 形を作り直している途中 */c=v.copy(b.center).applyMatrix4(o.matrixWorld);u=r=b.radius*o.matrixWorld.getMaxScaleOnAxis()}
    const px=u*K/Math.max(.01,c.distanceTo(cam.position)-r);let a=true,b=true;
    if(e.small){a=px>(gvQ>2?2:.7);b=px*RK>(NOLOD||window.LODOFF?2:gvQ?10:4)}
