@@ -488,9 +488,9 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
   const NG=32,gm=new T.InstancedMesh(gG,cMat(),NG);for(let i=0;i<NG;i++)gm.setColorAt(i,PAL[i%PAL.length]);gm.castShadow=true;wg.add(gm);
   const gn=new T.InstancedMesh(new T.BoxGeometry(2.2,.75,2.2),glow(0xffd9a0,.0),NG);wg.add(gn);NIGHT.push([gn,.5]);
   const O=new T.Object3D();
-  let wA=wh.geometry,wB;const w0=XP.wh={thin(v){/* 乗っている間は、窓のすぐ外の輪の骨を細くする */if(v&&!wB){wB=mkW(.2);wB.computeBoundingSphere()}wh.geometry=v?wB:wA},x0,HB,z0,th,R:WR-.2,NG,wi:-1,wo:0,r0:0};
+  let wA=wh.geometry,wB;const w0=XP.wh={thin(v){/* 乗っている間は、窓のすぐ外の輪の骨を細くする */if(v&&!wB){wB=mkW(.2);wB.computeBoundingSphere()}wh.geometry=v?wB:wA;w0.dm=v?.1:1/* v187: 乗っている間は、窓のすぐ外の電飾を落とす。にじみが重なって、夜の外が真っ白だった */},x0,HB,z0,th,R:WR-.2,NG,wi:-1,wo:0,r0:0};
   PK.push(t=>{const r0=w0.r0=-(t+w0.wo)*PI*2/600;wh.rotation.z=r0;for(let i=0;i<NG;i++){const a=r0+i/NG*PI*2;O.position.set(Math.cos(a)*(WR-.2),Math.sin(a)*(WR-.2),0);O.scale.setScalar(i===w0.wi?1e-4:1);/* 自分が乗っている1台は、中が見えるゴンドラに替える */O.updateMatrix();gm.setMatrixAt(i,O.matrix);O.position.y-=2.2;O.updateMatrix();gn.setMatrixAt(i,O.matrix)}
-   gm.instanceMatrix.needsUpdate=gn.instanceMatrix.needsUpdate=true;if(U.night.value>.05){rl.material.color.setHSL((t*.04)%1,.75,.62);sl.material.color.setHSL((t*.04+.5)%1,.8,.6)}})}
+   gm.instanceMatrix.needsUpdate=gn.instanceMatrix.needsUpdate=true;if(U.night.value>.05){const dm=w0.dm||1;rl.material.color.setHSL((t*.04)%1,.75,.62).multiplyScalar(dm);sl.material.color.setHSL((t*.04+.5)%1,.8,.6).multiplyScalar(dm)}})}
  /* v180: ジェットコースターを大型に作り替え(依頼「凄いやつに作り込んで」「未来なんだから非現実的でOK」)。1周約2.8km。光の発射台でドームの屋根を抜けて空へ、途中でレールが途切れて宙を飛び、空の宙返り、
     海へまっさかさま、海中のガラスのトンネル、水面を割ってドームへ戻り、丘・ひねり2連続・光のトンネルを通って駅へ(形も数字もすべて想像) */
  {plaza(0,-60,6);PZG.push(new T.CylinderGeometry(17,17.8,7,56).translate(X+PZ[1][0],PZ[1][3]+.29-3.5,Z+PZ[1][1]));
@@ -732,7 +732,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
   const hm=new T.ShaderMaterial({uniforms:fogU(UNI),fog:true,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:VS,
    fragmentShader:`uniform float uT,uN;varying vec3 vN,vV,vP;${FOGP}
     float ln(float f,float k){float w=fwidth(f);return 1.-min(abs(fract(f-.5)-.5)/max(w*k,1e-4),1.);}
-    void main(){float xn=clamp((50.-vP.x)/100.,0.,1.),fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.7);
+    void main(){float xn=clamp((50.-vP.x)/100.,0.,1.),fr=pow(max(1.-abs(dot(normalize(vN),normalize(vV))),0.),1.7);
      vec3 c=mix(mix(vec3(.38,.95,1.),vec3(.16,.5,1.),smoothstep(.05,.5,xn)),vec3(.58,.38,1.),smoothstep(.5,.98,xn));
      float gr=max(ln(vP.x/3.4,1.1)*.55,ln(atan(vP.y,vP.z)/6.2832*28.,1.1)*.4);
      float gv=step(vP.y,-1.5)*ln(vP.z*.85,1.2)*.75*(1.-smoothstep(.12,.46,xn));
@@ -744,7 +744,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
      vec3 col=c*(.75+.5*fr)+vec3(.75,1.,1.)*(gr*.35+gv*.4+fw*.45+bnd*.3);gl_FragColor=vec4(mix(col*(1.-uN*.12),fogC(),fk*.55),a*(1.-fk*.7));}`});
   // 夜のかがやき: 縁と流れる光だけを足す
   const hg=new T.ShaderMaterial({uniforms:fogU(UNI),fog:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:VS,
-   fragmentShader:`uniform float uT,uN;varying vec3 vN,vV,vP;${FOGP}void main(){float xn=clamp((50.-vP.x)/100.,0.,1.),fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.4);
+   fragmentShader:`uniform float uT,uN;varying vec3 vN,vV,vP;${FOGP}void main(){float xn=clamp((50.-vP.x)/100.,0.,1.),fr=pow(max(1.-abs(dot(normalize(vN),normalize(vV))),0.),2.4);
      vec3 c=mix(mix(vec3(.4,.95,1.),vec3(.2,.55,1.),smoothstep(.05,.5,xn)),vec3(.62,.4,1.),smoothstep(.5,.98,xn));
      float fw=pow(.5+.5*sin(vP.x*.32+uT*2.),8.);gl_FragColor=vec4(c*(fr*.55+fw*.14)*uN*(1.-fogK()*.85),1.);}`});
   const wg=new T.Group();wg.scale.setScalar(WS);const wm1=new T.Mesh(wg2,hm),wm2=new T.Mesh(wg2,hg);wm1.renderOrder=6;wm2.renderOrder=7;wg.add(wm1,wm2);wg.rotation.order='YXZ';g.add(wg);
@@ -2033,13 +2033,13 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'レインボーブリッジ
  // 枝の本体: 色を重ねて描く(昼も紅紫に見える)。根元から枝先へ流れる光、のぼる光の波、横の走査線
  const bm=new T.ShaderMaterial({uniforms:fogU(UNI),fog:true,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:BVS,
   fragmentShader:`uniform float uT,uN,uW;varying vec3 vN,vV;varying float vD,vY;${FOGP}
-   void main(){float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.5);vec3 c=mix(vec3(.55,.28,.86),vec3(1.,.42,.7),smoothstep(.1,.9,vD));
+   void main(){float fr=pow(max(1.-abs(dot(normalize(vN),normalize(vV))),0.),1.5);vec3 c=mix(vec3(.55,.28,.86),vec3(1.,.42,.7),smoothstep(.1,.9,vD));
     float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.)),sc=.85+.15*sin(vY*1.6-uT*3.);
     float a=clamp((.3+fr*.6)*sc+fw*.3+wf*.45,0.,1.)*mix(.58,.62,uN),fk=fogK();
-    gl_FragColor=vec4(mix((c*(.8+.5*fr)+vec3(1.,.86,.95)*(fw*.35+wf*.5))*(1.-uN*.45),fogC(),fk*.55),a*(1.-fk*.7));}`});
+    gl_FragColor=vec4(mix((c*(.8+.5*fr)+vec3(1.,.86,.95)*(fw*.35+wf*.5))*(1.-uN*.45)*mix(1.,mix(.38,1.,smoothstep(8.,60.,length(vV))),uN),fogC(),fk*.55),a*(1.-fk*.7));}`});
  const bgm=new T.ShaderMaterial({uniforms:fogU(UNI),fog:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:BVS,
-  fragmentShader:`uniform float uT,uN,uW;varying vec3 vN,vV;varying float vD,vY;${FOGP}void main(){float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);
-   vec3 c=mix(vec3(.6,.35,1.),vec3(1.,.45,.75),vD);float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.));gl_FragColor=vec4(c*(fr*.22+fw*.1+wf*.16)*uN*(1.-fogK()*.85),1.);}`});
+  fragmentShader:`uniform float uT,uN,uW;varying vec3 vN,vV;varying float vD,vY;${FOGP}void main(){float fr=pow(max(1.-abs(dot(normalize(vN),normalize(vV))),0.),2.2);
+   vec3 c=mix(vec3(.6,.35,1.),vec3(1.,.45,.75),vD);float fw=pow(.5+.5*sin(vD*36.-uT*2.4),10.),wf=exp(-pow((vD-uW)*8.,2.));gl_FragColor=vec4(c*(fr*.22+fw*.1+wf*.16)*uN*mix(.38,1.,smoothstep(8.,60.,length(vV)))*(1.-fogK()*.85),1.);}`});
  const m1=new T.Mesh(bg,bm),m2=new T.Mesh(bg,bgm);m1.renderOrder=6;m2.renderOrder=7;m1.userData.rh=m2.userData.rh=1;/* v169: 水面には下の「花の房のかたまりと幹」が映るので、枝は映り込みで描かない。花の点が省かれて、裸の枝だけが映っていた */g.add(m1,m2);
  // 花: 枝先のまわりに5枚花びらの点を房にして置く
  const NB=MOB?4200:7600,BP=[],BR=[],BD=[],BC=[];const pool=[];for(const s of SEG)if(s.d>=2)pool.push([s,(s.d===2?1.5:Math.min(s.d-2,3)*Math.min(s.d-2,3))*s.len]);
@@ -2054,7 +2054,7 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'レインボーブリッジ
   vertexShader:`uniform float uT,uW,uPx,uN;attribute float aR,aD,aC;varying vec3 vC;varying float vA,vR;${FOGV}void main(){vec3 p=position;${SW}p.y+=sin(uT*.8+aR*6.)*.5;
    float wf=exp(-pow((aD-uW)*7.,2.));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
    gl_PointSize=clamp((3.6+2.4*aR)*(1.+.25*wf)*.1*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),1.,18.);
-   vC=aC<.12?vec3(1.,.93,.96):mix(vec3(1.,.76,.87),vec3(.98,.42,.66),aC);float sp=step(.975,aR)*(.5+.5*sin(uT*3.+aR*90.));vC=mix(vC,vec3(1.,.92,.97),wf*.5)*(mix(1.,.5,uN)+wf*mix(.25,.12,uN)+sp*uN*.9);
+   vC=aC<.12?vec3(1.,.93,.96):mix(vec3(1.,.76,.87),vec3(.98,.42,.66),aC);float sp=step(.975,aR)*(.5+.5*sin(uT*3.+aR*90.));vC=mix(vC,vec3(1.,.92,.97),wf*.5)*(mix(1.,.5,uN)+wf*mix(.25,.12,uN)+sp*uN*.9)*mix(1.,mix(.62,1.,smoothstep(8.,60.,-mv.z)),uN);
    vA=(.75+.25*sin(uT*2.+aR*40.))*(1.+wf*.25);vR=aR*6.2832;${FOGVS}}`,
   fragmentShader:`uniform float uN;varying vec3 vC;varying float vA,vR;${FL}${FOGP}void main(){vec2 c=gl_PointCoord-.5;float s=sh(c,vR);if(s<.02)discard;float r=length(c)*2.,fk=fogK();
    gl_FragColor=vec4(mix(vC*mix(.78,1.,smoothstep(0.,.35,r)),fogC(),fk*.5),clamp(s*vA*mix(.6,.55,uN)*(1.-fk*.7),0.,1.));}`});
@@ -2063,8 +2063,8 @@ const sakura=item({p:2,y:2064,name:'光の桜',fact:'レインボーブリッジ
  {const GP=[];for(const s of SEG)if(s.d===5){const b=s.pts[s.pts.length-1];GP.push(b.x,b.y+3,b.z)}
   const gb=new T.BufferGeometry();gb.setAttribute('position',new T.Float32BufferAttribute(GP,3));
   const gp=new T.Points(gb,new T.ShaderMaterial({uniforms:{...UNI,uS:{value:dotTex}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:`uniform float uPx;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(4.*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),2.,90.);}`,
-   fragmentShader:'uniform sampler2D uS;uniform float uN,uB;void main(){float a=texture2D(uS,gl_PointCoord).a*uN*(.22+.25*uB);gl_FragColor=vec4(vec3(1.,.45,.72)*a,1.);}'}));
+   vertexShader:`uniform float uPx;varying float vNr;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vNr=mix(.15,1.,smoothstep(8.,60.,-mv.z));/* v187: 船で近くを通ると光が重なって白く飛んでいた */gl_Position=projectionMatrix*mv;gl_PointSize=clamp(4.*projectionMatrix[1][1]*uPx*.5/max(-mv.z,1.),2.,90.);}`,
+   fragmentShader:'uniform sampler2D uS;uniform float uN,uB;varying float vNr;void main(){float a=texture2D(uS,gl_PointCoord).a*uN*(.22+.25*uB)*vNr;gl_FragColor=vec4(vec3(1.,.45,.72)*a,1.);}'}));
   gp.renderOrder=5}
  // 舞う花びら: 花の位置から浜のほうへ流れて落ちる(くるくる回り、裏返る)
  const PET=`varying vec3 vC;varying float vA,vR,vF;void main(){vec2 c=gl_PointCoord-.5;float cs=cos(vR),sn=sin(vR);c=vec2(c.x*cs-c.y*sn,c.x*sn+c.y*cs);c.x/=max(vF,.25);
@@ -3700,7 +3700,7 @@ if(!/[?&]nolite(&|=|$)/.test(location.search)){
     1=昼は光のにじみ(もともと昼は5%)を切る・映り込みの描き直しを半分に・映り込みに小さい物を入れない / 2=形の粗さを倍まで / 3=絵の細かさを縦横8割に・小さすぎる物を早めに省く・縁のなめらか処理を4→2 */
  const gvS=new URLSearchParams(location.search),gvF=gvS.has('q')?Math.max(0,Math.min(3,+gvS.get('q')||0)):-1;let gvQ=0,gvL=0,gvT=0;const gvD=[];
  const setQ=n=>{gvQ=n;FW.lite.q=n;if(n>=3&&FUT.comp&&!FW.lite.pr){const p=FW.lite.pr=R.getPixelRatio(),k=Math.max(1,p*.8);if(k<p){R.setPixelRatio(k);FUT.comp.setPixelRatio(k);for(const m of FUT.PTS)m.uniforms.uScale.value*=k/p}for(const t of[FUT.comp.renderTarget1,FUT.comp.renderTarget2])if(t.samples>2){t.dispose();t.samples=2}}};FW.lite.setQ=setQ;
- const fpsE=gvS.has('fps')?document.body.appendChild(Object.assign(document.createElement('div'),{id:'fpsv',style:'position:fixed;left:12px;top:calc(150px + env(safe-area-inset-top));z-index:99999;padding:4px 8px;border-radius:8px;background:#000b;color:#fff;font:14px sans-serif;pointer-events:none'})):null;
+ const fpsE=gvS.has('fps')?document.body.appendChild(Object.assign(document.createElement('div'),{id:'fpsv',style:'position:fixed;left:6px;top:46%;opacity:.8;z-index:99999;padding:4px 8px;border-radius:8px;background:#000b;color:#fff;font:11px sans-serif;pointer-events:none'})):null;
  const gov=now=>{const d=now-gvL;gvL=now;if(FUT.bloom){const on=!(gvQ>=1&&DAY.value>.98);if(gvB===null)gvB=FUT.bloom.enabled;FUT.bloom.enabled=gvB&&on}
   if(!window.OPENED||!FW.lite.done||d>400||document.hidden){gvD.length=0;gvT=now;return}gvD.push(d);if(now-gvT<2500||gvD.length<12)return;
   /* 約2.5秒ごとに真ん中の値で見る。1・2は見た目がほぼ同じなので早めに(1秒48枚未満)、3は1秒28枚未満のときだけ(省電力モードは30枚なので入らない) */const m=gvD.sort((a,b)=>a-b)[gvD.length>>1];gvD.length=0;gvT=now;if(fpsE)fpsE.textContent='1秒に'+Math.round(1000/m)+'枚・計算'+(gvC/Math.max(1,gvK)).toFixed(1)+'ミリ秒・段'+gvQ+'・失敗'+FUT.R.info.programs.filter(p=>p.diagnostics&&!p.diagnostics.runnable).length/* v185: 端末の上限などで作れなかった塗り方の数 */,gvC=gvK=0;if(gvF<0&&gvQ<3&&m>(gvQ<2?21:36))setQ(gvQ+1)};let gvB=null;if(gvF>0)setQ(gvF);else if(gvF<0&&Math.min(screen.width,screen.height)<=375&&devicePixelRatio<=2&&matchMedia('(pointer: coarse)').matches)setQ(1);/* iPhone SEの大きさは1から始める */
