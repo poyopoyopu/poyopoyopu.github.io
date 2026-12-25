@@ -1470,7 +1470,7 @@ const ring=item({p:2,y:2072,sub:1,name:'海に浮かぶ輪の都市',fact:'有�
    float edge=smoothstep(0.,.012,y)*smoothstep(1.,.988,y);
    float fr=1.-smoothstep(.004,.01,min(y,1.-y));
    diffuseColor.rgb=mix(diffuseColor.rgb*.35,vec3(.9,.92,.94),fr);
-   totalEmissiveRadiance+=a*1.55*edge*uLOn*mix(.75,1.6,uNight);}`)};
+   /* v188: 夜は明るい所を頭打ちにする。前は白い絵の時に周りまで真っ白になった(依頼) */vec3 e=a*1.55*mix(.75,.6,uNight);{float pk=max(e.r,max(e.g,e.b)),cp=pk<.25?pk:.25+.22*(1.-exp(-(pk-.25)/.22));e*=mix(1.,cp/max(pk,1e-4),min(1.,uNight/.6));}totalEmissiveRadiance+=e*edge*uLOn;}`)};
  const wm=new T.MeshStandardMaterial({color:C('#f1f3f2'),roughness:.35,metalness:.1,side:T.DoubleSide});
  const pm=new T.MeshStandardMaterial({color:C('#56744a'),roughness:.95,side:T.DoubleSide});
  /* 植え込みの面: 芝・低木の茂み・土の見える所がまだらに混ざる(のっぺりした一色にしない) */
@@ -1499,7 +1499,7 @@ const ring=item({p:2,y:2072,sub:1,name:'海に浮かぶ輪の都市',fact:'有�
      float rip=sin(r*1.9+sin(an*410.)*1.6-uT*1.7)*.5+sin(r*.73-an*230.+uT*1.1)*.5;float brk=smoothstep(-.35,.6,rip);vec3 col=vec3(0.);
      if(vW.z<.5){float sd=${RW.toFixed(1)}-r,y=sd*tn/vW.y;
       if(y<1.){float u=vW.x/uSpan+rip*.004,fu=fract(u);if(mod(floor(u),2.)>.5)fu=1.-fu;vec3 a=texture(uL,vec2(.003+fu*.994,.01+clamp(y+rip*.03,0.,1.)*.98),2.).rgb;if(uLD>.5)a=pow(a,vec3(2.2))*(uLD>1.5?.68:1.);
-       col+=a*1.55*uLOn*mix(.75,1.6,uN)*(.22+1.2*F)*brk*smoothstep(1.,.85,y)*mix(.35,1.,uN);}
+       vec3 e=a*1.55*mix(.75,.6,uN);{float pk=max(e.r,max(e.g,e.b)),cp=pk<.25?pk:.25+.22*(1.-exp(-(pk-.25)/.22));e*=mix(1.,cp/max(pk,1e-4),min(1.,uN/.6));}col+=e*uLOn*mix(1.,.6,uN)*(.22+1.2*F)*brk*smoothstep(1.,.85,y)*mix(.35,1.,uN);}
       col+=vec3(1.,.7,.42)*uN*.3*exp(-(r-${ri.toFixed(1)})/16.)*(.5+.5*brk);}
      else{float sd=r-${o1.toFixed(1)};col+=vec3(1.,.68,.4)*uN*(.12+.9*F)*exp(-sd/30.)*brk*(.55+.45*sin(an*260.));}
      gl_FragColor=vec4(col*(1.-fogK()*.85),1.);}`}));
@@ -1797,9 +1797,9 @@ vec3 scn(int k,vec3 d,float t){
    float lat=asin(clamp(d.y,-1.,1.))*${R.toFixed(1)},lon=atan(d.z,d.x)*${R.toFixed(1)}*sqrt(max(1.-d.y*d.y,.02));
    vec2 q=vec2(lon,lat)/.6;vec2 f=fract(q)-.5;float w=max(fwidth(q.x),fwidth(q.y));
    float puck=mix(smoothstep(.36,.2,length(f)),.55,clamp(w*1.5-.2,0.,1.));
-   float br=mix(.75,1.7,uNight)*mix(.55,1.,puck);
+   float br=mix(.75,.8,uNight)*mix(.55,1.,puck);
    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6,puck);
-   totalEmissiveRadiance+=c*br;}`)};
+   vec3 e=c*br;{float pk=max(e.r,max(e.g,e.b)),cp=pk<.25?pk:.25+.22*(1.-exp(-(pk-.25)/.22));e*=mix(1.,cp/max(pk,1e-4),min(1.,uNight/.6));}totalEmissiveRadiance+=e;}`)};
  const sp=new T.Mesh(new T.SphereGeometry(R,128,72,0,PI*2,0,cut),m);sp.position.set(SPH.x,cy,SPH.z);sp.castShadow=true;g.add(sp);
  // 土台: 低い黒い基壇と、ぐるりの入口(暖かい光のガラス)、まわりの広場
  const rb=Math.sqrt(R*R-Math.pow(SPH.y+5.5-cy,2));
