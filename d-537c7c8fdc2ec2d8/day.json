@@ -1,13 +1,11 @@
 {
- "updated_at": "2026-12-25T17:27:38+09:00",
- "updated_label": "12/25 17:27",
- "date": "2026-12-25",
- "date_label": "12/25（金）",
+ "updated_at": "2026-12-26T06:27:01+09:00",
+ "updated_label": "12/26 06:27",
+ "date": "2026-12-26",
+ "date_label": "12/26（土）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "14:00",
-   "no": "3"
+   "kind": "off"
   },
   "tomorrow": {
    "kind": "off"
@@ -15,14 +13,14 @@
   "next_off": {
    "date": "2026-12-26",
    "label": "12/26（土）",
-   "in_days": 1
+   "in_days": 0
   }
  },
  "route": {
   "kind": "run",
   "code": "?",
   "name": "",
-  "time": "17:00–20:00",
+  "time": "17:00–22:00",
   "shuttle": false
  },
  "venues": {
@@ -30,14 +28,12 @@
    {
     "short": "トヨタアリーナ",
     "events": [
-     "≒JOY 全国ツアー2026「この夏 全部 全部 僕にください」"
+     "東京サンロッカーズ vs 茨城ロボッツ"
     ]
    },
    {
     "short": "Zepp",
-    "events": [
-     "女王蜂 単独公演『アヴちゃん聖誕祭2026～COSMIC GAL～』"
-    ]
+    "events": []
    },
    {
     "short": "SGC",
@@ -46,26 +42,22 @@
   ]
  },
  "weather": {
-  "text": "雨夜くもり",
-  "tmax": 8,
-  "tmin": 5,
-  "pop": 10,
-  "advice": "厚手のコート（傘を忘れずに）"
+  "text": "晴れ昼過ぎからくもり所により雪",
+  "tmax": 7,
+  "tmin": 2,
+  "pop": 20,
+  "advice": "厚手のコート（風が強い）"
  },
  "plans": [
   {
-   "time": "",
-   "title": "クリスマス"
-  },
-  {
-   "time": "",
-   "title": "1030歯医者"
+   "time": "17:00",
+   "title": "ひとひら／その感激と記録 ひとひら×その感激と記録 presents “穴 vol.4” (開場)"
   }
  ],
- "look": "rain",
+ "look": "off",
  "tomorrow": {
-  "date": "2026-12-26",
-  "date_label": "12/26（土）",
+  "date": "2026-12-27",
+  "date_label": "12/27（日）",
   "route": {
    "kind": "run",
    "code": "?",
@@ -92,21 +84,26 @@
    ]
   },
   "weather": {
-   "text": "晴れ昼過ぎからくもり所により雪",
+   "text": "晴れ",
    "tmax": 8,
-   "tmin": 2,
-   "pop": 20,
-   "advice": "厚手のコート（風が強い）"
+   "tmin": 0,
+   "pop": 10,
+   "advice": "厚手のコート（朝晩は冷える）"
   },
   "plans": [
    {
-    "time": "17:00",
-    "title": "ひとひら／その感激と記録 ひとひら×その感激と記録 presents “穴 vol.4” (開場)"
+    "time": "",
+    "title": "flows"
    }
   ],
   "look": "off"
  },
- "event": null,
+ "event": {
+  "type": "mission",
+  "title": "今日のミッション",
+  "body": "近所の、入ったことのない店に1軒入ってみる",
+  "short": "近所の、入ったことのない店に1軒入ってみる"
+ },
  "room": {
   "away": false,
   "status": "おうちにいるよ",
