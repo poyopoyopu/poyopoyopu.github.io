@@ -600,7 +600,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
   for(const[x,z,c]of[[-.35,-1.6,'#3d5a7a'],[.35,.2,'#b5654a'],[-.3,.2,'#e0d6c2']]){bL.push([new T.CylinderGeometry(.17,.15,.62,6).translate(x,1.05,z),c],[new T.SphereGeometry(.12,8,6).translate(x,1.48,z),'#c99a7a'])}
   const NB=5,bt=new T.InstancedMesh(mergeC(bL),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.1}),NB),Ob=new T.Object3D();bt.frustumCulled=false;g.add(bt);
   const BA=[...Array(NB)].map((_,i)=>[i*1.26+.3,i&1?1:-1]);
-  XP.carT=carT;fdome.tick=t=>{carT(t);BA.forEach(([a0,d],i)=>{const a=a0+d*t*.0082,r=122+d*1.6;Ob.position.set(X+Math.cos(a)*r,WL-.2+Math.sin(t*1.3+i)*.04,Z+Math.sin(a)*r);Ob.rotation.set(0,-a+(d>0?0:PI),Math.sin(t*.9+i*2)*.02);Ob.updateMatrix();bt.setMatrixAt(i,Ob.matrix)});bt.instanceMatrix.needsUpdate=true}}
+  Object.assign(XP,{carT,STP,cx:0});fdome.tick=t=>{carT(t+XP.cx);BA.forEach(([a0,d],i)=>{const a=a0+d*t*.0082,r=122+d*1.6;Ob.position.set(X+Math.cos(a)*r,WL-.2+Math.sin(t*1.3+i)*.04,Z+Math.sin(a)*r);Ob.rotation.set(0,-a+(d>0?0:PI),Math.sin(t*.9+i*2)*.02);Ob.updateMatrix();bt.setMatrixAt(i,Ob.matrix)});bt.instanceMatrix.needsUpdate=true}}
  // 細い骨組みのガラスのドーム(ひし形の細い線)。昼は空を映し、夜は内側が暖かく灯る
  const DR=RL+6,DY=.5;const dg=new T.SphereGeometry(DR,72,28,0,PI*2,0,PI/2);
  /* v99: 中の街が見えにくかったので、ガラスを澄ませる(色と映り込みを弱め、ほぼ透明に。骨組みの線も細く薄く) */
@@ -3102,6 +3102,7 @@ function busU(r,t){const S=busSch(r),L=r.len;if(!S.seg)return(t*6/L)%1;const tau
  let tl=tau-g.t0-S.D,d=0;if(tl>0){const{vp,ta,tk,Lk}=g,a=S.ac;if(tl<ta)d=.5*a*tl*tl;else if(tl<tk-ta)d=.5*a*ta*ta+vp*(tl-ta);else{const tr=Math.max(0,tk-tl);d=Lk-.5*a*tr*tr}}
  return(((g.s0+d)/L)%1+1)%1}
 function placeAlong(curve,len,u,off,ob){curve.getPointAt(u,Pa);curve.getPointAt(Math.min(1,u+2/len),Pb);const dx=Pb.x-Pa.x,dz=Pb.z-Pa.z,l=Math.hypot(dx,dz)||1;ob.position.set(Pa.x-dz/l*off,Pa.y,Pa.z+dx/l*off);ob.lookAt(Pb.x-dz/l*off,Pb.y,Pb.z+dx/l*off);ob.updateMatrix()}
+const CARH=new T.Matrix4().makeScale(1e-4,1e-4,1e-4);
 window.FUTF=(dtIn,tIn)=>{
  const now=performance.now(),dt=Math.max(0,Math.min(.05,dtIn||0));
  if(modeT<0)modeT=now;
@@ -3125,7 +3126,7 @@ window.FUTF=(dtIn,tIn)=>{
  window.FSHIPK=cship.k;
  // 自動運転バス(①のレベル4で、今走っている分に10台足す)
  {const nb=Math.round(10*bus.k);for(let i=0;i<nb;i++){const r=CB[i<4?0:1],na=i<4?4:6,ii=i<4?i:i-4;const u=busU(r,t+(ii/na+(i<4?.03:.11))*busT(r));placeAlong(r.c,r.len,u,0,Ob);for(const m of ePal.parts)m.setMatrixAt(i,Ob.matrix);if(i===4)bus.lab.set(Ob.position.x,Ob.position.y+7,Ob.position.z)}
-  const nc=fdome.k>.9?fdome.cars.length:0;for(let i=0;i<nc;i++)for(const m of ePal.parts)m.setMatrixAt(nb+i,fdome.cars[i].m);
+  const nc=fdome.k>.9?fdome.cars.length:0;for(let i=0;i<nc;i++)for(const m of ePal.parts)m.setMatrixAt(nb+i,fdome.cars[i].in?CARH:fdome.cars[i].m);/* 乗っている1台は、車内のある形に替える */
   for(const m of ePal.parts){m.count=nb+nc;m.instanceMatrix.needsUpdate=true}}
  if(FW.on)FW.step(dt);
  // 夜の光
@@ -3361,6 +3362,19 @@ window.FUTF=(dtIn,tIn)=>{
      for(const z of[-.72,.22]){for(const k of[-1,1]){q.push(B(k*.36,.66,z,.6,.16,.5,'#3f4a52'),[new T.BoxGeometry(.58,.72,.12).rotateX(-.16).translate(k*.36,1.02,z-.27),'#3f4a52'],[new T.TubeGeometry(new T.CatmullRomCurve3([V(k*.36-.2,.62,z+.48),V(k*.36-.18,1.02,z+.40),V(k*.36+.18,1.02,z+.40),V(k*.36+.2,.62,z+.48)]),14,.026,7),'#cfd6da'])}}
      for(const z of[-.8,.8])q.push([new T.CylinderGeometry(.18,.18,1.5,12).rotateZ(PI/2).translate(0,.25,z),'#3a3f45']);
      const g0=mergeC(q),o=K.co.cm,m=new T.InstancedMesh(g0,K.cMat(),o.count);m.instanceMatrix=o.instanceMatrix;m.instanceColor=o.instanceColor;m.frustumCulled=false;m.castShadow=true;D.add(m);far.push(o)}}
+   // v178: 自動運転車の車内(想像): 前と左右の大きな窓、右の前向きの席、うしろの長いす、つかまり棒、前の案内画面。前=+z・左=+x
+   {const G=new T.Group(),q=[],W='#e9ebea',F='#30383e',S5='#3f6f86',R2=(x,y,z,w,h,d,c,r0=.03,rx=0)=>q.push([new RoundedBoxGeometry(w,h,d,2,r0).rotateX(rx).translate(x,y,z),c]),B=(x,y,z,w,h,d,c)=>q.push([new T.BoxGeometry(w,h,d).translate(x,y,z),c]);
+    B(0,.38,0,2.0,.06,4.8,'#6d7276');B(0,2.42,0,2.0,.06,4.8,W);
+    for(const k of[-1,1]){B(k*.55,2.38,0,.09,.03,4.1,'#fff4dc');B(k*.98,2.27,0,.08,.28,4.8,W);/* 角と途中の柱 */for(const z of[-2.36,2.36])R2(k*.95,1.6,z,.13,1.3,.13,W)}
+    /* 窓の下の壁: 右は通し、左はドア(床近くまでガラス)のところをあける */B(-.99,.71,0,.06,.64,4.8,W);B(-.95,1.05,0,.05,.05,4.8,F);B(.99,.71,-1.27,.06,.64,2.26,W);B(.95,1.05,-1.27,.05,.05,2.26,F);B(.99,.71,1.84,.06,.64,1.12,W);B(.95,1.05,1.84,.05,.05,1.12,F);
+    for(const z of[-.12,1.26])B(.98,1.3,z,.07,1.8,.07,F);B(.98,1.3,.57,.04,1.8,.05,F);B(.98,2.16,.57,.07,.08,1.4,F);B(-.98,1.62,-.95,.07,1.2,.08,W);
+    for(const k of[-1,1]){B(0,.74,k*2.42,2.0,.7,.06,W);B(0,1.09,k*2.38,1.9,.05,.05,F);B(0,2.27,k*2.40,2.0,.28,.08,W)}
+    /* 前の台と画面 */R2(0,.86,2.16,1.7,.34,.42,'#d5d9da',.07);R2(-.02,1.24,2.14,.66,.42,.05,'#14191d',.02,-.12);
+    /* 席 */const seat=(x,z)=>{R2(x,.80,z,.46,.12,.46,S5,.05);R2(x,1.16,z-.25,.46,.66,.10,S5,.05,-.12);R2(x,1.55,z-.30,.26,.18,.09,S5,.04,-.12);B(x,.57,z,.10,.36,.30,F)};seat(-.62,.92);seat(-.62,-.32);for(const x of[-.62,0,.62])seat(x,-1.95);
+    for(const[x,z]of[[.72,-.35],[.72,1.5]])q.push([new T.CylinderGeometry(.018,.018,1.98,10).translate(x,1.4,z),'#e8b53a']);for(const k of[-1,1])q.push([new T.CylinderGeometry(.016,.016,3.7,8).rotateX(PI/2).translate(k*.72,2.17,-.2),'#cfd6da']);for(let i=0;i<5;i++){const z=-1.5+i*.6;q.push([new T.TorusGeometry(.055,.011,6,16).translate(-.72,1.93,z),'#f4f4f1'],[new T.CylinderGeometry(.006,.006,.18,5).translate(-.72,2.08,z),'#59636d'])}
+    const cv=canvas(384,240,x=>{x.fillStyle='#0d2430';x.fillRect(0,0,384,240);x.strokeStyle='#7fdcff';x.lineWidth=10;x.beginPath();x.ellipse(96,128,58,58,0,0,PI*2);x.stroke();x.fillStyle='#ffd166';for(const a of[.42,PI-.42]){x.beginPath();x.arc(96+58*Math.cos(a),128+58*Math.sin(a),11,0,PI*2);x.fill()}x.fillStyle='#fff';x.font='800 36px "Hiragino Sans","Noto Sans JP",sans-serif';x.fillText('自動運転中',178,112);x.font='600 25px "Hiragino Sans","Noto Sans JP",sans-serif';x.fillText('園内ひとまわり',178,158)});
+    const sc=new T.Mesh(new T.PlaneGeometry(.60,.36).rotateY(PI).rotateX(-.12).translate(-.02,1.24,2.108),new T.MeshBasicMaterial({map:cv}));
+    const mt=glowN(new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.05,side:T.DoubleSide}),.22);G.add(new T.Mesh(mergeC(q),mt),sc);G.matrixAutoUpdate=false;G.visible=false;D.add(G);D.bus=G;G.userData.sc=sc.material}
    // 街灯: 台と、笠のついた灯り。灯りのあいだの電線
    {const L=K.LP,c=mergeC([[new T.CylinderGeometry(.2,.26,.5,12).translate(0,.25,0),'#3c4a4e'],[new T.CylinderGeometry(.055,.085,4.4,10).translate(0,2.6,0),'#3c4a4e'],[new T.CylinderGeometry(.05,.2,.16,12).translate(0,4.86,0),'#3c4a4e'],[new T.ConeGeometry(.3,.2,14).translate(0,5.38,0),'#3c4a4e']]),l=new T.InstancedMesh(c,new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.3}),L.length),bl=new T.InstancedMesh(new T.SphereGeometry(.19,14,10).translate(0,5.12,0),glowN(new T.MeshStandardMaterial({color:C('#fff1d4'),roughness:.4}),.9),L.length),M=new T.Matrix4(),w=[];
     L.forEach(([x,y,z],i)=>{M.makeTranslation(X+x,grd0(x,z)-.05,Z+z);l.setMatrixAt(i,M);bl.setMatrixAt(i,M);const b=L[i+1];if(b&&Math.hypot(b[0]-x,b[2]-z)<=14)for(let k=0;k<8;k++)for(const f of[k/8,(k+1)/8])w.push(X+x+(b[0]-x)*f,y+4.86+(b[1]-y)*f-5.2*f*(1-f),Z+z+(b[2]-z)*f)});l.castShadow=true;D.add(l,bl);far.push(K.lp);
@@ -3390,10 +3404,10 @@ window.FUTF=(dtIn,tIn)=>{
    for(const q of K.solid)if(Math.abs(q[0]-x)<q[2]&&Math.abs(q[1]-z)<q[2]&&Math.hypot(q[0]-x,q[1]-z)<q[2])return false;
    for(const c of fdome.cars){const dx=x-Math.cos(c.a)*K.LR,dz=z-Math.sin(c.a)*K.LR,f=-dx*Math.sin(c.a)+dz*Math.cos(c.a),s=dx*Math.cos(c.a)+dz*Math.sin(c.a);if(Math.abs(f)<3.1&&Math.abs(s)<1.6)return false}return true};
   /* 立つ場所(水路ぞいの座標u,v)と、見る先 */
-  const SPT=[['観覧車','直径約52m。1周約10分でゆっくり回る',0,25,0,56,-.42],['メリーゴーラウンド','白い馬24頭。夜は屋根の電球が灯る',54,20.5,70,25,-.08],['空中ブランコ','高さ約14mのかさが回り、24の座席がふくらむ',-43,20,-60,30,-.25],['落ちる塔','高さ約55m。ゆっくり上がって一気に落ちる',-47,-19.5,-70,-25,-.5],['ジェットコースター','1周約330m、いちばん高い所は約35m',3,-24,-14,-58,-.3]].map(([n,f,u,v,a,b,p])=>{let[x,z]=at(u,v);const[tx,tz]=at(a,b);if(!free(x,z))o:for(let r=1;r<9;r++)for(let k=0;k<16;k++){const q=k/8*PI,nx=x+Math.cos(q)*r,nz=z+Math.sin(q)*r;if(free(nx,nz)){x=nx;z=nz;break o}}return{n,f,x,z,tx,tz,an:Math.atan2(tx-x,tz-z),pit:p}});
+  const SPT=[['観覧車','直径約52m。1周約10分でゆっくり回る',0,25,0,56,-.42],['メリーゴーラウンド','白い馬24頭。夜は屋根の電球が灯る',54,20.5,70,25,-.08],['空中ブランコ','高さ約14mのかさが回り、24の座席がふくらむ',-43,20,-60,30,-.25],['落ちる塔','高さ約55m。ゆっくり上がって一気に落ちる',-47,-19.5,-70,-25,-.5],['ジェットコースター','1周約330m、いちばん高い所は約35m',3,-24,-14,-58,-.3],['自動運転車','のりば。園内の丸い道をひとまわりする',102.6*Math.cos(.35),102.6*Math.sin(.35),99*Math.cos(.44),99*Math.sin(.44),.02]].map(([n,f,u,v,a,b,p])=>{let[x,z]=at(u,v);const[tx,tz]=at(a,b);if(!free(x,z))o:for(let r=1;r<9;r++)for(let k=0;k<16;k++){const q=k/8*PI,nx=x+Math.cos(q)*r,nz=z+Math.sin(q)*r;if(free(nx,nz)){x=nx;z=nz;break o}}return{n,f,x,z,tx,tz,an:Math.atan2(tx-x,tz-z),pit:p}});
   let st='',cur=0,q=0,an=0,hold=false,auto=false,t0=0,ph=0,ey=0,pit=0;const me=[0,0],eye=V(0,0,0),dir=V(0,0,0);
   /* v177: 5つの乗り物に乗る(依頼「乗り物にも乗れるようにして」)。席の位置と向きは、動いている乗り物そのものから毎コマとる */
-  const rb=mkB('',()=>{if(st==='walk')board(cur);else if(st==='ride')jump(rd)}),up=V(0,0,0),fwd=V(0,0,0),last=V(0,0,0),tilt=new T.Quaternion();let rd=0,rt=0,sp=0;
+  const rb=mkB('',()=>{if(st==='walk'){const i=pick();if(i>=0)board(i)}else if(st==='ride')jump(rd)}),up=V(0,0,0),fwd=V(0,0,0),last=V(0,0,0),tilt=new T.Quaternion();let rd=0,rt=0,sp=0;
   const T2=t=>`時速約${Math.round(t*3.6)}km`,flat=()=>Math.atan2(fwd.x,fwd.z);
   const RS=[
    {pit:.28,on(){const w=K.wh;w.wi=((Math.round((-PI/2-w.r0)/(PI*2/w.NG))%w.NG)+w.NG)%w.NG;w.thin(true);D.cab.visible=true;D.cab.userData.paint.color.copy(K.PAL[w.wi%K.PAL.length])},off(){K.wh.wi=-1;K.wh.thin(false);D.cab.visible=false},
@@ -3401,14 +3415,20 @@ window.FUTF=(dtIn,tIn)=>{
    {pit:.05,on(){},off(){},pose(){const w=K.me5,a=U.time.value*.45,c=Math.cos(a),n=Math.sin(a),y=w.y0+Math.sin(U.time.value*1.6)*.35;fwd.set(-n,0,c);/* 棒が真正面に来ないよう、少し外へ体を寄せる */eye.set(w.x0+c*6.79+n*.32,y+2.62,w.z0+n*6.79-c*.32);return false},cap:()=>'　'+T2(sp)},
    {pit:.10,on(){},off(){},pose(){const w=K.sw,m=w.sp2;m.updateWorldMatrix(true,false);const c=Math.cos(w.ag),n=Math.sin(w.ag);up.set(-n,c,0);eye.set(6.2+w.CL*n,-.5-w.CL*c,-.04).addScaledVector(up,.80).applyMatrix4(m.matrixWorld).multiplyScalar(10);up.transformDirection(m.matrixWorld).lerp(UP,.5).normalize();/* 酔わないよう、傾きは実際の半分くらい */fwd.set(0,0,1).transformDirection(m.matrixWorld);return true},cap:()=>'　'+T2(sp)},
    {pit:.12,on(){const w=K.tw;w.to=((38-w.t)%42+42)%42},off(){},pose(){const w=K.tw,b=D.tb;eye.set(w.x0+Math.cos(b)*4.66,w.sr.position.y+.50,w.z0+Math.sin(b)*4.66);fwd.set(Math.cos(b),0,Math.sin(b));return false},cap:()=>'　'+T2(sp)},
-   {pit:.10,on(){K.co.go()},off(){},pose(){const w=K.co;up.set(0,1,0).applyQuaternion(w.q);fwd.set(0,0,1).applyQuaternion(w.q);eye.set(0,1.62,.30).applyQuaternion(w.q).add(w.p);return true},cap:()=>'　'+T2(K.co.v)}];
+   {pit:.10,on(){K.co.go()},off(){},pose(){const w=K.co;up.set(0,1,0).applyQuaternion(w.q);fwd.set(0,0,1).applyQuaternion(w.q);eye.set(0,1.62,.30).applyQuaternion(w.q).add(w.p);return true},cap:()=>'　'+T2(K.co.v)},
+   /* v178: 園内の自動運転車(依頼「自動運転車にも乗れるようにして」)。のりばで押すと車が来て、走っている車のそばなら、その車に乗る */
+   {pit:.05,on(){const Cs=fdome.cars,A=Math.atan2(me[1],me[0]),w=a=>Math.abs(Math.atan2(Math.sin(a-A),Math.cos(a-A)));let c=w(Cs[0].a)<w(Cs[1].a)?Cs[0]:Cs[1];if(!(carD(c)<9)){const q=w(K.STP[0])<w(K.STP[1])?K.STP[0]:K.STP[1],o=Cs[0]===c?Cs[1]:Cs[0];c.a=q;c.ls=q;c.v=0;c.w=5;o.a=q+PI;o.v=0;o.w=0;o.ls=null;K.carT(U.time.value+K.cx)}K.car=c;c.in=true;D.bus.visible=true},
+    off(){const c=K.car;c.in=false;D.bus.visible=false;c.v=0;c.w=Math.max(c.w,3)},
+    pose(dt){const c=K.car;if(window.RIDE.fast)K.cx+=dt*3;D.bus.matrix.copy(c.m);D.bus.userData.sc.color.setScalar(.28+.72*DAY.value);D.bus.matrixWorldNeedsUpdate=true;fwd.set(0,0,1).transformDirection(c.m);eye.set(-.52,1.68,1.02).applyMatrix4(c.m);return false},txt:()=>K.car.w>0?'のりばに止まっています':T2(K.car.v)+'で園内をひとまわり',sm:'車はe-Palette、車内は想像'}];
+  const carD=c=>Math.hypot(Math.cos(c.a)*K.LR-me[0],Math.sin(c.a)*K.LR-me[1]),carN=()=>fdome.cars.some(c=>carD(c)<9)||K.STP.some(a=>Math.hypot(Math.cos(a)*101-me[0],Math.sin(a)*101-me[1])<10),
+   pick=()=>carN()?5:cur<5&&Math.hypot(SPT[cur].tx-me[0],SPT[cur].tz-me[1])<36?cur:-1;
   const quit=()=>{if(st==='ride')RS[rd].off();ID=.03;hr=0;PW.nr=.012};
   const board=i=>{st='fade';hold=auto=false;setW();btn();fade.classList.add('on');setTimeout(()=>{if(FW.on!==PW)return;rd=i;rt=0;sp=0;K.me=null;RS[i].on();st='ride';ID=.006;hr=14;PW.nr=.02;view(true);setW();btn();fade.classList.remove('on')},380)};
   const nx=mkB('つぎの乗り物へ',()=>{if(st==='walk')jump((cur+1)%SPT.length)});
-  const btn=()=>{const w=st==='walk',s=SPT[cur],n=w&&Math.hypot(s.tx-me[0],s.tz-me[1])<36,h=!(n||st==='ride'),t=st==='ride'?'地上に降りる':s.n+'に乗る';if(rb.hidden!==h)rb.hidden=h;if(!h&&rb.textContent!==t)rb.textContent=t;if(nx.hidden===w)nx.hidden=!w;document.body.classList.toggle('fwseat',st==='ride')};
-  const setW=()=>{const w=hold||auto;stepB.classList.toggle('on',w);stepB.textContent=auto?'止まる':'押している間 歩く';const f=st==='walk'||st==='ride'&&rd===0;document.body.classList.toggle('fwfast',f);if(!f&&window.RIDE.fast){window.RIDE.fast=false;sbtn.textContent='早送り'}};
+  const btn=()=>{const w=st==='walk',i=w?pick():-1,n=i>=0,h=!(n||st==='ride'),t=st==='ride'?'地上に降りる':n?SPT[i].n+'に乗る':'';if(rb.hidden!==h)rb.hidden=h;if(!h&&rb.textContent!==t)rb.textContent=t;if(nx.hidden===w)nx.hidden=!w;document.body.classList.toggle('fwseat',st==='ride')};
+  const setW=()=>{const w=hold||auto;stepB.classList.toggle('on',w);stepB.textContent=auto?'止まる':'押している間 歩く';const f=st==='walk'||st==='ride'&&(rd===0||rd===5);document.body.classList.toggle('fwfast',f);if(!f&&window.RIDE.fast){window.RIDE.fast=false;sbtn.textContent='早送り'}};
   const place=i=>{const s=SPT[i];cur=i;me[0]=s.x;me[1]=s.z;an=s.an;pit=s.pit;first=true;ey=grd(s.x,s.z)};
-  const jump=i=>{const was=st==='ride';if(!was)st='fade';hold=auto=false;fade.classList.add('on');if(was)rb.hidden=true;else{setW();btn()}setTimeout(()=>{if(FW.on!==PW)return;if(was){quit();view(true)}place(i);st='walk';setW();btn();fade.classList.remove('on')},380)};
+  const jump=i=>{const was=st==='ride';if(!was)st='fade';hold=auto=false;fade.classList.add('on');if(was)rb.hidden=true;else{setW();btn()}setTimeout(()=>{if(FW.on!==PW)return;let cp=null;if(was){if(rd===5){/* 車が今いる所の、道のわきに降りる */const a=K.car.a;for(let r=0;r<40&&!cp;r++)for(const g of[1,-1]){const q=a+g*r*.01,x=Math.cos(q)*103,z=Math.sin(q)*103;if(free(x,z)){cp=[x,z,Math.atan2(Math.cos(a)*99-x,Math.sin(a)*99-z)];break}}}quit();view(true)}place(i);if(cp){me[0]=cp[0];me[1]=cp[1];an=cp[2];pit=.02;ey=grd(cp[0],cp[1])}st='walk';setW();btn();fade.classList.remove('on')},380)};
   stepB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(st!=='walk')return;if(auto){auto=false;t0=0}else{hold=true;t0=performance.now();try{stepB.setPointerCapture(e.pointerId)}catch(_){}}setW()});
   for(const k of['pointerup','pointercancel','lostpointercapture'])stepB.addEventListener(k,()=>{if(hold){hold=false;/* 軽く1回押したときは、もう一度押すまで歩き続ける */if(k==='pointerup'&&performance.now()-t0<260)auto=true;setW()}});
   stepB.addEventListener('contextmenu',e=>e.preventDefault());
@@ -3419,7 +3439,7 @@ window.FUTF=(dtIn,tIn)=>{
     say('<b>海上都市の遊園地</b><span>降りています</span><small>想像の遊園地<br>1本指で見回す</small>');if(q>=1){me[0]=s.x;me[1]=s.z;an=s.an;ey=grd(s.x,s.z);st='walk';setW();btn()}return}
    ePal.glM.emissiveIntensity=(1-DAY.value)*.16;
    if(st==='ride'){rt+=dt;const s=RS[rd],t=s.pose(dt);if(t)tilt.setFromUnitVectors(UP,up);if(first)last.copy(eye);else if(dt>1e-4)sp+=(last.distanceTo(eye)/dt-sp)*Math.min(1,dt*4);last.copy(eye);look(eye,flat(),dt,t?tilt:null,2,s.pit);
-    const n=SPT[rd],h=Math.max(0,eye.y-grd(n.tx,n.tz)-.0);say(`<b>${n.n}</b><span>高さ約${Math.round(h)}m${s.cap()}</span><small>想像の乗り物<br>1本指で見回す</small>`);return}
+    const n=SPT[rd],h=Math.max(0,eye.y-grd(n.tx,n.tz)-.0);say(`<b>${n.n}</b><span>${s.txt?s.txt():`高さ約${Math.round(h)}m${s.cap()}`}</span><small>${s.sm||'想像の乗り物'}<br>1本指で見回す</small>`);return}
    if(st!=='walk')return;
    if(hold||auto){cam.getWorldDirection(dir);dir.y=0;dir.normalize();let L=1.7*F*dt;const n=Math.ceil(L/.3);L/=n;for(let i=0;i<n;i++){const go=(a)=>{const c=Math.cos(a),s=Math.sin(a),x=me[0]+(dir.x*c-dir.z*s)*L*c,z=me[1]+(dir.x*s+dir.z*c)*L*c;if(!free(x,z))return false;me[0]=x;me[1]=z;return true};/* ぶつかったら、わきへ滑る */if(!go(0)&&!go(.6)&&!go(-.6)&&!go(1.2)&&!go(-1.2))break;ph+=L}}
    const gy1=grd(me[0],me[1]);ey+=(gy1-ey)*(1-Math.exp(-dt*9));eye.set(X+me[0],ey+1.62+Math.abs(Math.sin(ph*2.1))*.03,Z+me[1]);look(eye,an,dt,null,2,pit);K.me=me;plant(me[0],me[1]);
