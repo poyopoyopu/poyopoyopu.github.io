@@ -3421,7 +3421,7 @@ window.FUTF=(dtIn,tIn)=>{
     off(){const c=K.car;c.in=false;D.bus.visible=false;c.v=0;c.w=Math.max(c.w,3)},
     pose(dt){const c=K.car;if(window.RIDE.fast)K.cx+=dt*3;D.bus.matrix.copy(c.m);D.bus.userData.sc.color.setScalar(.28+.72*DAY.value);D.bus.matrixWorldNeedsUpdate=true;fwd.set(0,0,1).transformDirection(c.m);eye.set(-.52,1.68,1.02).applyMatrix4(c.m);return false},txt:()=>K.car.w>0?'のりばに止まっています':T2(K.car.v)+'で園内をひとまわり',sm:'車はe-Palette、車内は想像'}];
   const carD=c=>Math.hypot(Math.cos(c.a)*K.LR-me[0],Math.sin(c.a)*K.LR-me[1]),carN=()=>fdome.cars.some(c=>carD(c)<9)||K.STP.some(a=>Math.hypot(Math.cos(a)*101-me[0],Math.sin(a)*101-me[1])<10),
-   pick=()=>carN()?5:cur<5&&Math.hypot(SPT[cur].tx-me[0],SPT[cur].tz-me[1])<36?cur:-1;
+   pick=()=>carN()?5:cur<5&&(Math.hypot(SPT[cur].tx-me[0],SPT[cur].tz-me[1])<36||Math.hypot(SPT[cur].x-me[0],SPT[cur].z-me[1])<16)?cur:-1/* v179: ジェットコースターの前は中心から約38mで、ボタンが出ていなかった */;
   const quit=()=>{if(st==='ride')RS[rd].off();ID=.03;hr=0;PW.nr=.012};
   const board=i=>{st='fade';hold=auto=false;setW();btn();fade.classList.add('on');setTimeout(()=>{if(FW.on!==PW)return;rd=i;rt=0;sp=0;K.me=null;RS[i].on();st='ride';ID=.006;hr=14;PW.nr=.02;view(true);setW();btn();fade.classList.remove('on')},380)};
   const nx=mkB('つぎの乗り物へ',()=>{if(st==='walk')jump((cur+1)%SPT.length)});
@@ -3435,7 +3435,7 @@ window.FUTF=(dtIn,tIn)=>{
   const show=v=>{D.visible=v;PW.hm.visible=v;for(const m of D.near)m.visible=v;for(const m of far)m.visible=!v;/* 電球と車の窓は、すぐ近くで見るとまぶしすぎるので控えめに */K.lb.material.size=v?.04:.13;if(!v)ePal.glM.emissiveIntensity=(1-DAY.value)*.6};
   PW.end=()=>{quit();bOff.textContent='降りる';st='';hold=auto=false;K.me=null;setW();document.body.classList.remove('fwfast','fwseat');show(false);fly(fdome.view)};
   PW.step=dt=>{if(fdome.k<.5){FW.off();return}const F=window.RIDE.fast?3:1;
-   if(st==='land'){q=Math.min(1,q+dt/5.5);const s=SPT[0],k=1-Math.pow(1-q,3),y=grd(s.x,s.z)+1.62;eye.set(X+s.x-Math.sin(s.an)*42*(1-k),y+46*(1-k),Z+s.z-Math.cos(s.an)*42*(1-k));look(eye,s.an,dt,null,2,first?.5:undefined);
+   if(st==='land'){/* v179: 最初に降りるのはジェットコースターの前(依頼「ジェットコースターが1番乗りたい」) */q=Math.min(1,q+dt/5.5);const s=SPT[4],k=1-Math.pow(1-q,3),y=grd(s.x,s.z)+1.62;eye.set(X+s.x-Math.sin(s.an)*42*(1-k),y+46*(1-k),Z+s.z-Math.cos(s.an)*42*(1-k));look(eye,s.an,dt,null,2,first?.5:undefined);
     say('<b>海上都市の遊園地</b><span>降りています</span><small>想像の遊園地<br>1本指で見回す</small>');if(q>=1){me[0]=s.x;me[1]=s.z;an=s.an;ey=grd(s.x,s.z);st='walk';setW();btn()}return}
    ePal.glM.emissiveIntensity=(1-DAY.value)*.16;
    if(st==='ride'){rt+=dt;const s=RS[rd],t=s.pose(dt);if(t)tilt.setFromUnitVectors(UP,up);if(first)last.copy(eye);else if(dt>1e-4)sp+=(last.distanceTo(eye)/dt-sp)*Math.min(1,dt*4);last.copy(eye);look(eye,flat(),dt,t?tilt:null,2,s.pit);
@@ -3445,7 +3445,7 @@ window.FUTF=(dtIn,tIn)=>{
    const gy1=grd(me[0],me[1]);ey+=(gy1-ey)*(1-Math.exp(-dt*9));eye.set(X+me[0],ey+1.62+Math.abs(Math.sin(ph*2.1))*.03,Z+me[1]);look(eye,an,dt,null,2,pit);K.me=me;plant(me[0],me[1]);
    let b=null,bd=1e9;for(const s of SPT){const d=Math.hypot(s.tx-me[0],s.tz-me[1]);if(d<bd){bd=d;b=s}}cur=SPT.indexOf(b);btn();const cd1=Math.min(...fdome.cars.map(c=>Math.hypot(Math.cos(c.a)*K.LR-me[0],Math.sin(c.a)*K.LR-me[1])));
    say(cd1<16?'<b>園内の自動運転車</b><span>時速約10km。人がいると止まる</span><small>車はe-Palette、園内の道は想像</small>':`<b>${b.n}</b><span>${bd<45?b.f:'ここから約'+Math.round(bd/10)*10+'m'}</span><small>想像の遊園地<br>1本指で見回す</small>`)};
-  bPark.addEventListener('click',e=>{e.stopPropagation();if(!start(PW))return;fade.classList.add('on');st='wait';ID=.03;hr=0;view(true);bOff.textContent='空へ戻る';document.body.classList.add('fwpark');setTimeout(()=>{if(FW.on!==PW)return;if(!D)build();show(true);gx=1e9;plant(SPT[0].x,SPT[0].z);q=0;st='land';first=true;fade.classList.remove('on')},400)});
+  bPark.addEventListener('click',e=>{e.stopPropagation();if(!start(PW))return;fade.classList.add('on');st='wait';ID=.03;hr=0;view(true);bOff.textContent='空へ戻る';document.body.classList.add('fwpark');setTimeout(()=>{if(FW.on!==PW)return;if(!D)build();show(true);gx=1e9;plant(SPT[4].x,SPT[4].z);q=0;st='land';first=true;fade.classList.remove('on')},400)});
   PW.st=()=>({st,cur,me:[...me],ey});PW.set=(x,z,a,p)=>{me[0]=x;me[1]=z;an=a;pit=p;first=true;ey=grd(x,z);st='walk'};PW.free=free;PW.spt=SPT;PW.board=board;PW.adv=(n,d)=>{for(let i=0;i<n;i++){U.time.value+=d;fdome.tick(U.time.value);PW.step(d)}};/* 確認用: 園内だけ時計を進める */PW.cars=fdome.cars;PW.K=K;FW.PW=PW}
 
  /* ----- 水上タクシー ----- */
