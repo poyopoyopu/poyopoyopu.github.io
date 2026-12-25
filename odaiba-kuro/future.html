@@ -132,6 +132,8 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 .lbar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin:22px 0 10px}
 .lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),#fff);box-shadow:0 0 12px var(--aqua);transition:width .3s}
 .lmsg{font-size:13px;color:var(--mute);min-height:1.4em}
+/* v181: 横向きのスマホで、読み込み画面の題名と進み具合が切れていたので、左に地図・右に文字を並べる */
+@media (orientation:landscape) and (max-height:480px){.lw{width:min(660px,90vw)}.lw:has(#lmap:not([hidden])){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-content:center;text-align:left}.lw:has(#lmap:not([hidden]))>*{grid-column:2}.lw #lmap:not([hidden]){grid-column:1;grid-row:1/9;width:auto;height:min(230px,76vh);margin:0;align-self:center}#loader .lt{font-size:clamp(24px,8.6vh,32px)}#lmap:not([hidden])~.ly{font-size:clamp(38px,15vh,56px)}.lbar{margin:10px 0 6px}}
 #lskip{margin-top:18px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 </style>
 <div id="loader" role="status" aria-live="polite"><div class="lw"><div class="lt">未来のお台場・有明</div><div class="ls">今の街から、未来の街へ</div><canvas id="lmap" width="376" height="384" hidden aria-hidden="true"></canvas><div class="ly num" id="lyr">2026</div><div class="lev" id="lev"></div><div class="lnote" id="lnote" hidden>光った所がその年にできたもの。緑は都の計画、青は想像</div><div class="lbar"><i id="lbar"></i></div><div class="lmsg" id="lmsg">3Dエンジンを準備中</div><button id="lskip" hidden>3Dを待たずに読む</button></div></div>
@@ -2915,7 +2917,7 @@ function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.
 window.FUT={PTS,scene,cam,R,MAP,S,DAY,labels,demH,things,getT:()=>tMat,getB:()=>bMat};
 frame();cv.classList.add('on');
 </script>
-<script type="module" src="future/future.js?v=180"></script>
+<script type="module" src="future/future.js?v=181"></script>
 <style>/* v159: 音声ガイドの帯が出ている間は、未来の案のシートを帯の上へ */
 body.gd-open #fsheet{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px}
 </style>

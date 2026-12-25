@@ -453,7 +453,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
  const bch=new T.Mesh(new T.CylinderGeometry(RL+1,RL+30,WL+1.6,120,1,true),new T.MeshStandardMaterial({color:C('#ddd0ae'),roughness:.95,side:T.DoubleSide}));bch.position.set(X,(WL+1.6)/2-1.4,Z);g.add(bch);
  const flo=new T.Mesh(new T.TorusGeometry(RL+30,3.2,10,120).rotateX(PI/2),new T.MeshStandardMaterial({color:C('#eef1f2'),roughness:.4}));flo.scale.y=.6;flo.position.set(X,-.6,Z);g.add(flo);
  foamRing(g,X,Z,RL+33.1,2.6,1);// v116: 浮きのまわりの水ぎわの泡
- /* v101: 家のかわりに遊園地(想像)。水路でわけた4つの島に、観覧車・ジェットコースター・メリーゴーラウンド・落ちる塔・空中ブランコ。水路ぞいの道に屋台と電球の飾り。夜は乗り物が灯る */
+ /* v101: 家のかわりに遊園地(想像)。水路でわけた4つの島に、観覧車・ジェットコースター・メリーゴーラウンド・空中ブランコ。水路ぞいの道に屋台と電球の飾り。夜は乗り物が灯る */
  const lr=(s=>()=>(s=s*16807%2147483647)/2147483647)(20601),lrr=(a,b)=>a+(b-a)*lr();
  const DX=Math.cos(AC),DZ=Math.sin(AC),NX=-DZ,NZ=DX,at=(u,v)=>[u*DX+v*NX,u*DZ+v*NZ];// u=まっすぐな水路ぞい、v=水路から横へ
  const Mx=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=V(0,0,0),S=V(1,1,1),spots=[],RD=[],PK=[];
@@ -578,7 +578,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
      }`})))}
-  const HM=Math.round(Math.max(...PT.map(p=>p.y))/10)*10,VM=Math.round(Math.max(...VT)*3.6/10)*10;XP.coT=`1周約${(LT/1000).toFixed(1)}km、高さ約${HM}m・最高 時速約${VM}km。空へ飛び出し、海の中をくぐる`;
+  const HM=Math.round(Math.max(...PT.map(p=>p.y))/10)*10,VM=Math.round(Math.max(...VT)*3.6/10)*10;XP.coT=`空へ飛び出し、海の中をくぐる。1周約${(LT/1000).toFixed(1)}km`;
   /* 駅: 両側のホーム、弓なりの屋根、看板 */
   {const s=new T.Group();s.position.set(X+at(0,-60)[0],PZ[1][3],Z+at(0,-60)[1]);s.rotation.y=-AC;g.add(s);const q=[],B=(x,y,z,w,h,d,c)=>q.push([new T.BoxGeometry(w,h,d).translate(x,y,z),c]);
    B(-4,.3,3.1,32,4,3.9,'#d9d3c6');B(-4,.3,-2.7,32,4,3.1,'#d9d3c6');for(const k of[1.24,-1.24])B(-4,2.32,k,32,.05,.16,'#f0b445');
@@ -621,17 +621,7 @@ const fdome=item({p:2,y:2060,name:'海上都市',fact:'有明の南東の海に�
   rot.add(bulbs(BP,0xffd590,.16,1));const O=new T.Object3D();
   XP.me5={x0,y0,z0};
   PK.push(t=>{rot.rotation.y=-t*.45;/* v177: 馬が後ろ向きに進んでいたので、頭の向きへ回す */for(let i=0;i<NHs;i++){const a=i/NHs*PI*2,r=i&1?4.2:6.6;O.position.set(Math.cos(a)*r,Math.sin(t*1.6+i*1.3)*.35,Math.sin(a)*r);O.rotation.y=-a;O.updateMatrix();hm2.setMatrixAt(i,O.matrix)}hm2.instanceMatrix.needsUpdate=true})}
- /* 落ちる塔(フリーフォール): 高さ約55m。座席の輪がゆっくり上がり、てっぺんで止まって一気に落ちる。夜は柱の光が下から上へ流れる */
- {const[x0,y0,z0]=plaza(-70,-25,9),H=52;
-  g.add(new T.Mesh(mergeC([[new T.CylinderGeometry(1.7,2.1,H,12).translate(0,H/2,0),'#f3f4f1'],[new T.CylinderGeometry(2.6,2.6,3,16).translate(0,H+1.5,0),'#e2574c'],[new T.ConeGeometry(1.2,5,10).translate(0,H+5.5,0),'#f3f4f1'],
-   [new T.CylinderGeometry(4.5,5.5,2.2,20).translate(0,1.1,0),'#cfd3d6']]).translate(x0,y0,z0),new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.35})));
-  const fl=new T.Mesh(new T.CylinderGeometry(1.76,1.76,H-6,12,1,true).translate(x0,y0+3+(H-6)/2,z0),new T.ShaderMaterial({uniforms:{uT:U.time,uN:U.night},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'uniform float uT,uN;varying vec2 vU;void main(){float s=step(.8,fract(vU.x*12.));float f=fract(vU.y*3.-uT*.5);float a=s*(.25+.9*smoothstep(.75,1.,f));gl_FragColor=vec4(vec3(.55,.85,1.)*a*uN,1.);}'}));g.add(fl);
-  const sr=new T.Mesh(mergeC([[new T.CylinderGeometry(4.2,4.2,1.8,24,1,true),'#e2574c'],[new T.CylinderGeometry(4.2,2.4,.4,24).translate(0,-.9,0),'#3a3f45'],[new T.TorusGeometry(4.3,.2,4,32).rotateX(PI/2).translate(0,.9,0),'#f0b445']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3,side:T.DoubleSide}));
-  sr.position.set(x0,y0+3,z0);g.add(sr);
-  const w1=XP.tw={x0,y0,z0,sr,to:0,t:0};
-  PK.push(t=>{w1.t=t;const c=(t+w1.to)%42;let h;if(c<24)h=3+(H-10-3)*(c/24);else if(c<27)h=H-10;else if(c<30.6){/* v155: 前は自由落下のまま下の高さでいきなり止まっていた(時速約100kmから一瞬で0)。本物の落ちる塔と同じく、自由落下のあと下の区間でブレーキをかけて約3Gで減速して止まる(ブレーキの強さは推定) */const k=c-27,D=H-14,df=D*.75,tf=Math.sqrt(df/4.9),v=9.8*tf,ab=29.4,tb=v/ab;h=k<tf?H-10-4.9*k*k:k<tf+tb?H-10-df-(v*(k-tf)-ab/2*(k-tf)*(k-tf)):4}else if(c<33)h=4-(c-30.6)/2.4;else h=3;sr.position.y=y0+Math.max(3,h)})}
+ plaza(-70,-25,9);/* v181: 落ちる塔は外した(依頼「これは要らないかな　1000の塔があるし」)。小さな広場だけ残す */
  /* 空中ブランコ: まん中の柱(高さ約14m)のかさが回り、24の座席が外へふくらむ。かさは少し傾いて波のように揺れる */
  {const[x0,y0,z0]=plaza(-60,30,11),sw=new T.Group();sw.position.set(x0,y0,z0);g.add(sw);
   sw.add(new T.Mesh(mergeC([[new T.CylinderGeometry(.9,1.3,14,12).translate(0,7,0),'#f3f4f1'],[new T.CylinderGeometry(3.4,3.8,1.2,20).translate(0,.6,0),'#cfd3d6']]),new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3})));
@@ -3008,9 +2998,25 @@ html body.mapmode #tbadge{top:calc(94px + env(safe-area-inset-top))!important;bo
 #fwcap{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:9;max-width:calc(100vw - 184px);padding:8px 13px;border-radius:14px;background:rgba(6,14,24,.86);border:1px solid rgba(255,255,255,.16);color:#fff;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;pointer-events:none}
 #fwstep{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));z-index:9;min-width:210px;min-height:64px;border-radius:999px;border:2px solid #9dff6a;background:rgba(6,14,24,.86);color:#fff;font:700 18px/1.2 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}#fwstep.on{background:#9dff6a;color:#06140a}body:not(.fwpark) #fwstep,body.fwseat #fwstep{display:none}body.fwpark:not(.fwfast) .mapspd{display:none!important}
 #fwcap[hidden]{display:none}#fwcap b{display:block;font-size:16px}#fwcap span{display:block;font-variant-numeric:tabular-nums}#fwcap small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+/* v181: 乗る・歩く間の見やすさ。使わない下のメニューは隠し、右上=戻る・夜・名前、下=歩く・乗る に分ける。文字の上に何も重ねない */
+body.fwmode #fsheet,body.fwmode:not(.fwname) #flab{display:none!important}
+body.fwmode #ftools{display:flex!important;max-width:none}body.fwmode #ftools .mapclose{position:static!important}body.fwmode #ftools #fwoff{order:-1;background:rgba(6,14,24,.92);color:#b6ff8f;border-color:#9dff6a}
+body.fwmode #fwx{--b:calc(max(16px,env(safe-area-inset-bottom)) + 4px);top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:var(--b);flex-flow:row wrap-reverse;justify-content:center;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}
+body.fwpark:not(.fwseat) #fwx{bottom:calc(var(--b) + 76px)}#fwstep{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 4px)}
+#fwx .mapclose{min-height:48px;font-size:16px;padding:8px 20px;border-radius:999px;background:rgba(6,14,24,.92);border-color:rgba(255,255,255,.45)}#fwx .fwpri{background:#5fe1ff;color:#04121c;border-color:#5fe1ff}
+body.fwmode.gd-open #fwx{bottom:calc(var(--b) + 76px)}body.gd-open #fwstep{bottom:calc(var(--b,20px) + 76px)}body.gd-open.fwpark:not(.fwseat) #fwx{bottom:calc(var(--b) + 152px)}
+#fwcap{background:rgba(6,14,24,.92);max-width:calc(100vw - 152px)}#fwcap small{opacity:.85}
 #fwfade{position:fixed;inset:0;z-index:6;background:#05080c;opacity:0;pointer-events:none;transition:opacity .35s}#fwfade.on{opacity:1}
-@media (orientation:landscape) and (max-height:480px){#ftools{flex-flow:row wrap;justify-content:flex-end;max-width:560px}#ftools::before{content:"";order:1;flex-basis:100%}#ftools:not(.one) .gr,#ftools .gs{order:2}#fwx{top:calc(102px + env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 96px)}}
-@media(min-width:760px){#fsheet{left:auto;right:16px;bottom:16px;width:390px;border-radius:18px;max-height:calc(100vh - 280px)}#fcap{right:auto;width:440px}}
+@media (orientation:landscape) and (max-height:480px){#ftools{flex-flow:row wrap;justify-content:flex-end;max-width:560px}#ftools::before{content:"";order:1;flex-basis:100%}#ftools:not(.one) .gr,#ftools .gs{order:2}#fwx{top:calc(102px + env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 96px)}
+ /* 横向き: 右上は1列に並べ、下は左に「歩く」右に「乗る」 */
+ body.fwmode #ftools{flex-flow:row-reverse nowrap;gap:8px}body.fwmode #ftools::before{display:none}body.fwmode #ftools .mapclose{order:0;padding:8px 13px}
+ body.fwmode #fwcap{max-width:min(320px,calc(100vw - 390px))}
+ body.fwmode #fwx,body.fwpark:not(.fwseat) #fwx{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));bottom:var(--b);max-width:calc(100vw - 270px);flex-flow:row-reverse wrap-reverse;justify-content:flex-start}
+ #fwstep{left:max(14px,env(safe-area-inset-left));transform:none;min-width:200px;min-height:52px;font-size:17px}
+ body.gd-open.fwmode #fwx,body.gd-open.fwpark:not(.fwseat) #fwx{bottom:calc(var(--b) + 76px)}
+ /* 下のメニューは1列にして、景色を広く見せる */
+ #fsheet{flex-flow:row wrap;align-items:center;column-gap:12px;padding:5px max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 5px) max(12px,env(safe-area-inset-left));max-height:62vh}#ftabs{flex:1 1 300px;margin:0}#fsheet .fbar{flex:none;margin:0}#fsh{display:none}#fsc{flex:1 1 100%;max-height:calc(62vh - 62px)}}
+@media(min-width:760px) and (min-height:481px){#fsheet{left:auto;right:16px;bottom:16px;width:390px;border-radius:18px;max-height:calc(100vh - 280px)}#fcap{right:auto;width:440px}}
 </style>`);
 document.body.insertAdjacentHTML('beforeend',`<button class="mapclose fwgo" id="fwboat" type="button" hidden>水上タクシーに乗る</button><button class="mapclose fwgo" id="fwtower" type="button" hidden>1000mタワーに上がる</button><button class="mapclose fwgo" id="fwpark" type="button" hidden>遊園地に降りる</button><button id="fwstep" type="button">押している間 歩く</button><button class="mapclose" id="fwoff" type="button">降りる</button><div id="fwx"></div><div id="fwcap" hidden></div><div id="fwfade"></div><div id="flab"></div><div id="fcap" hidden aria-live="polite"></div>
 <section id="fsheet" aria-label="未来の案"><nav id="ftabs" aria-label="案の切り替え"><button type="button" data-m="0" class="on">今の街</button><button type="button" data-m="1" aria-label="① 本物の計画">① 計画</button><button type="button" data-m="2">② SF都市</button><button type="button" data-m="3" aria-label="③ 時間で変化">③ 変化</button></nav>
@@ -3084,6 +3090,8 @@ $$('#ftabs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m,ch=m!==mode;s
 $('#fguide').onclick=()=>{if(window.audioGuide)audioGuide.play(mode)};
 document.addEventListener('gd-chapter',e=>{const k=e.detail.k;if($('#gd-bar').hidden)return;/* 用意ができる前に別のタブへ移った */if(tour&&tour.snd&&tour.ok&&k!==mode)stopTour(true);if(k>=0&&k<4&&k!==mode&&!tour&&!FW.on)setMode(k)});
 $('#fgrab').onclick=()=>{sheet.classList.toggle('min');$('#fshs').textContent=sheet.classList.contains('min')?'ひらく':'たたむ'};
+/* v181: 横向きのスマホは高さが足りないので、下の説明はたたんで始める(「ひらく」で読める) */
+const lowV=matchMedia('(orientation:landscape) and (max-height:480px)'),fold=()=>{if(lowV.matches&&!sheet.classList.contains('min'))$('#fgrab').click()};fold();lowV.addEventListener('change',fold);
 
 /* ---------- ツアー: 見どころをカメラが順に回る。画面に触ると止まる ---------- */
 const tourB=$('#ftour'),cap=$('#fcap');
@@ -3299,6 +3307,7 @@ window.FUTF=(dtIn,tIn)=>{
    塔: 今ある縦の骨のあいだを通るガラス張りのエレベーターで上がり、今ある3段の屋外デッキ(350・620・880m)に出る。
    船: 今走っているお台場行きの1そうに乗り、客室(または外)からレインボーブリッジの下を通る。
    エレベーター・客室のつくりは想像 */
+$('#ftools').append($('#fwoff'),$('#mapspd'));/* v181: 右上のボタンは、乗っている間も同じ列に並べる */
 {const sbtn=$('#mapspd'),bBoat=$('#fwboat'),bTow=$('#fwtower'),bPark=$('#fwpark'),bOff=$('#fwoff'),box2=$('#fwx'),capF=$('#fwcap'),fade=$('#fwfade');
  const mkB=(t,f)=>{const b=document.createElement('button');b.className='mapclose';b.type='button';b.textContent=t;b.hidden=true;b.addEventListener('click',e=>{e.stopPropagation();f()});box2.append(b);return b};
  // 部品をひとつの形にまとめる道具(影は色に焼き込む)
@@ -3322,7 +3331,7 @@ window.FUTF=(dtIn,tIn)=>{
  const start=who=>{const R=window.RIDE;if(!R||R.on||FW.on)return false;flyAnim=null;if(tour)stopTour();playing=false;syncYear();window.ODB_PSTOP&&ODB_PSTOP();f0=cam.fov;rs0=ctl.rotateSpeed;FW.on=who;FW.rs=R.step;FW.rr=R.re;R.step=()=>{};R.re=()=>{};R.on=true;R.fast=false;ctl.enablePan=false;
   wasOpen=!sheet.classList.contains('min');if(wasOpen)$('#fgrab').click();sbtn.textContent='早送り';document.body.classList.add('ridemode','fwmode');capF.hidden=false;return true};
  FW.off=()=>{if(!FW.on)return;const w=FW.on,R=window.RIDE;FW.on=null;R.on=false;R.step=FW.rs;R.re=FW.rr;window.RCU&&(RCU.value.w=0);for(const b of box2.children)b.hidden=true;
-  document.body.classList.remove('ridemode','fwmode','fwname','fwdeck','fwwalk','fwpark');capF.hidden=true;fade.classList.remove('on');if(wasOpen&&sheet.classList.contains('min'))$('#fgrab').click();
+  document.body.classList.remove('ridemode','fwmode','fwname','fwdeck','fwwalk','fwpark');capF.hidden=true;fade.classList.remove('on');if(wasOpen&&!lowV.matches&&sheet.classList.contains('min'))$('#fgrab').click();
   ctl.minDistance=6;ctl.maxDistance=900;ctl.enablePan=true;ctl.rotateSpeed=rs0;ctl.minPolarAngle=0;ctl.maxPolarAngle=1.48;lens();
   of.subVectors(cam.position,ctl.target);of.y=Math.max(of.y,Math.hypot(of.x,of.z)*.45);of.setLength(w===WB?24:70);cam.position.copy(ctl.target).add(of);ctl.update();w.end()};
  /* 目の位置p(m)と、進む向きan。指で回した向きは保ったまま、向きの変化だけ一緒に回す。tiltは船の傾き */
@@ -3385,7 +3394,7 @@ window.FUTF=(dtIn,tIn)=>{
    else if(st==='out'||st==='deck'){const r1=DK[lv].r-.7,k=st==='deck'?1:sm(q),r=rg+(r1-rg)*k,a=st==='deck'?ph:ph0+(ph-ph0)*sm(Math.min(1,k*1.6));eye.set(SP.x+Math.cos(a)*r,SP.y+DK[lv].f+1.6+(st==='out'||walk?Math.abs(Math.sin(U.time.value*5.2))*.025:0),SP.z+Math.sin(a)*r);look(eye,AN(a),dt)}
    if(st==='fade')return;
    if((st==='out'||st==='deck')!==(TW.nr>.06)){TW.nr=TW.nr>.06?.05:.1;lens()}/* 遠くまで見えるので、手前の描き始めをできるだけ離す(遠くの海と陸がちらつかない) */
-   say(st==='deck'?`<b>${DK[lv].h}mの展望台</b>${front(eye)}<small>塔もデッキも想像<br>1本指で見回す</small>`:st==='cab'?`<b>${to>h?'上へ':'下へ'}　${DK[lv].h}mの展望台</b><span>高さ ${Math.round(h)}m・時速${Math.round(v*3.6)}km</span><small>エレベーターは想像<br>1本指で見回す</small>`:`<b>${DK[lv].h}mの展望台</b><span>デッキに出ます</span><small>1本指で見回す</small>`)};
+   say(st==='deck'?`<b>${DK[lv].h}mの展望台</b>${front(eye)}<small>塔もデッキも想像・1本指で見回す</small>`:st==='cab'?`<b>${to>h?'上へ':'下へ'}　${DK[lv].h}mの展望台</b><span>高さ ${Math.round(h)}m・時速${Math.round(v*3.6)}km</span><small>エレベーターは想像・1本指で見回す</small>`:`<b>${DK[lv].h}mの展望台</b><span>デッキに出ます</span><small>1本指で見回す</small>`)};
   bTow.addEventListener('click',e=>{e.stopPropagation();if(!start(TW))return;st='';lv=0;say('<b>1000mタワー</b><span>エレベーターに乗ります</span>');go(0)});TW.st=()=>({st,lv,h,v,ph,q});TW.dk=DK}
 
  /* ----- v176: 海上都市の遊園地に降りて歩く(依頼「遊園地も降り立って見たい」) -----
@@ -3445,10 +3454,6 @@ window.FUTF=(dtIn,tIn)=>{
      for(let i=0;i<24;i++){const a=i/24*PI*2,ca=Math.cos(a),sa=Math.sin(a),p=V(ca*(6.2+w.CL*n),-.5-w.CL*e,sa*(6.2+w.CL*n)),u=V(-n*ca,e,-n*sa),f=V(-sa,0,ca),d=u.clone().cross(f),cl=i%3?'#f0b445':'#e2574c';M.makeBasis(d,u,f).setPosition(p);const L=(g0,k)=>q.push([g0.applyMatrix4(M),k]);
       L(new T.BoxGeometry(.56,.06,.44),cl);L(new T.BoxGeometry(.56,.42,.05).translate(0,.26,-.22),cl);for(const k of[-1,1]){L(new T.CylinderGeometry(.012,.012,w.CL-.3,5).translate(k*.29,(w.CL-.3)/2+.3,0),'#c9ccce');L(K.beam(V(k*.29,.32,0),V(k*.29,.0,.2),.012,5),'#c9ccce');L(K.beam(V(k*.29,.32,0),V(k*.29,.0,-.2),.012,5),'#c9ccce')}L(new T.CylinderGeometry(.02,.02,.6,7).rotateZ(PI/2).translate(0,.3,.22),'#59636d')}
      const m=new T.Mesh(mergeC(q),sm2());m.castShadow=true;m.visible=false;w.sp2.add(m);D.near.push(m);far.push(w.m)}
-    /* 落ちる塔: 外を向いた12の席と、肩からおろす安全バー。1つは園のまん中を向く */
-    {const w=K.tw,q=[],b0=D.tb=Math.atan2(-(w.z0-Z),-(w.x0-X));for(let i=0;i<12;i++){const b=b0+i/12*PI*2,L=(g0,k)=>q.push([g0.rotateY(PI/2-b).translate(Math.cos(b)*4.2,0,Math.sin(b)*4.2),k]);
-      L(new T.BoxGeometry(.62,1.25,.1).translate(0,.22,.10),'#2f3a42');L(new T.BoxGeometry(.56,.1,.5).translate(0,-.32,.42),'#2f3a42');L(new T.BoxGeometry(.4,.3,.08).translate(0,.72,.13),'#f0b445');for(const k of[-1,1]){L(new T.TubeGeometry(new T.CatmullRomCurve3([V(k*.2,.75,.16),V(k*.2,.55,.52),V(k*.19,.2,.72),V(k*.15,-.05,.68)]),12,.045,7),'#f0b445')}L(new T.CylinderGeometry(.035,.035,.42,8).rotateZ(PI/2).translate(0,.0,.72),'#59636d')}
-     const m=new T.Mesh(mergeC(q),sm2());m.visible=false;w.sr.add(m);D.near.push(m)}
     /* ジェットコースターの車: 前後2列の席、低い横板、丸い鼻先、ひざの安全バー */
     {const q=[B(0,.42,0,1.5,.1,2.4,'#2a2d33'),...[-1,1].map(k=>[new RoundedBoxGeometry(.14,.62,2.5,2,.06).translate(k*.78,.72,0),'#ffffff']),[new T.SphereGeometry(1,18,10,0,PI*2,0,PI/2).scale(.84,.5,.42).translate(0,.52,1.18),'#ffffff'],B(0,.7,1.12,1.5,.5,.12,'#ffffff'),B(0,.72,-1.2,1.6,.62,.1,'#ffffff')];
      for(const z of[-.72,.22]){for(const k of[-1,1]){q.push(B(k*.36,.66,z,.6,.16,.5,'#3f4a52'),[new T.BoxGeometry(.58,.72,.12).rotateX(-.16).translate(k*.36,1.02,z-.27),'#3f4a52'],[new T.TubeGeometry(new T.CatmullRomCurve3([V(k*.36-.2,.62,z+.48),V(k*.36-.18,1.02,z+.40),V(k*.36+.18,1.02,z+.40),V(k*.36+.2,.62,z+.48)]),14,.026,7),'#cfd6da'])}}
@@ -3493,54 +3498,56 @@ window.FUTF=(dtIn,tIn)=>{
   const Mg=new T.Matrix4(),Qg=new T.Quaternion(),Pg=V(0,0,0),Sg=V(1,1,1),Yg=V(0,1,0);
   const plant=(x,z)=>{if(Math.hypot(x-gx,z-gz)<1.5)return;gx=x;gz=z;let n=0;const c=.36,R=14,i0=Math.floor(x/c),j0=Math.floor(z/c),m=Math.ceil(R/c);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++){const a=i0+i,b=j0+j,h=hs(a,b),px=(a+h)*c,pz=(b+hs(b,a+3))*c,d=Math.hypot(px-x,pz-z);if(d>R||d>5&&h*1.6<(d-5)/9.5||n>=4600||onP(px,pz)||Math.hypot(px,pz)>172)continue;const s=.8+hs(a+9,b)*.7;Mg.compose(Pg.set(X+px,gy(px,pz)-.01,Z+pz),Qg.setFromAxisAngle(Yg,h*6.28),Sg.set(s,s*(1-.5*Math.max(0,(d-9)/5.5)),s));grass.setMatrixAt(n++,Mg)}grass.count=n;grass.instanceMatrix.needsUpdate=true};
   // 通れない所
-  K.solid=[...K.SL.map(([x,z])=>[x,z,2.1]),...K.TP,...K.LP.map(([x,,z])=>[x,z,.45]),...(K.posts||[]),...[[70,25,10.3],[-70,-25,6.2],[-60,30,4.5]].map(([u,v,r])=>[...at(u,v),r])];
+  K.solid=[...K.SL.map(([x,z])=>[x,z,2.1]),...K.TP,...K.LP.map(([x,,z])=>[x,z,.45]),...(K.posts||[]),...[[70,25,10.3],[-60,30,4.5]].map(([u,v,r])=>[...at(u,v),r])];
   const free=(x,z)=>{if(Math.hypot(x,z)>171)return false;const u=x*DX+z*DZ,v=-x*DZ+z*DX;if(Math.abs(u)<17.3&&Math.abs(v-56)<7.6)return false;
    if(cd(x,z)<9.3&&!BR.some(b=>{const dx=x-b.x,dz=z-b.z;return Math.abs(dx*b.ax+dz*b.az)<b.H+.6&&Math.abs(dz*b.ax-dx*b.az)<b.w/2-.3}))return false;
    for(const q of K.solid)if(Math.abs(q[0]-x)<q[2]&&Math.abs(q[1]-z)<q[2]&&Math.hypot(q[0]-x,q[1]-z)<q[2])return false;
    for(const c of fdome.cars){const dx=x-Math.cos(c.a)*K.LR,dz=z-Math.sin(c.a)*K.LR,f=-dx*Math.sin(c.a)+dz*Math.cos(c.a),s=dx*Math.cos(c.a)+dz*Math.sin(c.a);if(Math.abs(f)<3.1&&Math.abs(s)<1.6)return false}return true};
   /* 立つ場所(水路ぞいの座標u,v)と、見る先 */
-  const SPT=[['観覧車','直径約52m。1周約10分でゆっくり回る',0,25,0,56,-.42],['メリーゴーラウンド','白い馬24頭。夜は屋根の電球が灯る',54,20.5,70,25,-.08],['空中ブランコ','高さ約14mのかさが回り、24の座席がふくらむ',-43,20,-60,30,-.25],['落ちる塔','高さ約55m。ゆっくり上がって一気に落ちる',-47,-19.5,-70,-25,-.5],['ジェットコースター',fdome.pk.coT,3,-24,-14,-58,-.3],['自動運転車','のりば。園内の丸い道をひとまわりする',102.6*Math.cos(.35),102.6*Math.sin(.35),99*Math.cos(.44),99*Math.sin(.44),.02]].map(([n,f,u,v,a,b,p])=>{let[x,z]=at(u,v);const[tx,tz]=at(a,b);if(!free(x,z))o:for(let r=1;r<9;r++)for(let k=0;k<16;k++){const q=k/8*PI,nx=x+Math.cos(q)*r,nz=z+Math.sin(q)*r;if(free(nx,nz)){x=nx;z=nz;break o}}return{n,f,x,z,tx,tz,an:Math.atan2(tx-x,tz-z),pit:p}});
+  const SPT=[['観覧車','直径約52m。1周約10分でゆっくり回る',0,25,0,56,-.42],['メリーゴーラウンド','白い馬24頭。夜は屋根の電球が灯る',54,20.5,70,25,-.08],['空中ブランコ','高さ約14mのかさが回り、24の座席がふくらむ',-43,20,-60,30,-.25],['ジェットコースター',fdome.pk.coT,3,-24,-14,-58,-.3],['自動運転車','のりば。園内の丸い道をひとまわりする',102.6*Math.cos(.35),102.6*Math.sin(.35),99*Math.cos(.44),99*Math.sin(.44),.02]].map(([n,f,u,v,a,b,p])=>{let[x,z]=at(u,v);const[tx,tz]=at(a,b);if(!free(x,z))o:for(let r=1;r<9;r++)for(let k=0;k<16;k++){const q=k/8*PI,nx=x+Math.cos(q)*r,nz=z+Math.sin(q)*r;if(free(nx,nz)){x=nx;z=nz;break o}}return{n,f,x,z,tx,tz,an:Math.atan2(tx-x,tz-z),pit:p}});
   let st='',cur=0,q=0,an=0,hold=false,auto=false,t0=0,ph=0,ey=0,pit=0;const me=[0,0],eye=V(0,0,0),dir=V(0,0,0);
   /* v177: 5つの乗り物に乗る(依頼「乗り物にも乗れるようにして」)。席の位置と向きは、動いている乗り物そのものから毎コマとる */
-  const rb=mkB('',()=>{if(st==='walk'){const i=pick();if(i>=0)board(i)}else if(st==='ride')jump(rd)}),up=V(0,0,0),fwd=V(0,0,0),last=V(0,0,0),tilt=new T.Quaternion();let rd=0,rt=0,sp=0;
+  const rb=mkB('',()=>{if(st==='walk'){const i=pick();if(i>=0)board(i)}else if(st==='ride')jump(rd)}),up=V(0,0,0),fwd=V(0,0,0),last=V(0,0,0),tilt=new T.Quaternion();rb.classList.add('fwpri');let rd=0,rt=0,sp=0;
   const T2=t=>`時速約${Math.round(t*3.6)}km`,flat=()=>Math.atan2(fwd.x,fwd.z);
   const RS=[
    {pit:.28,on(){const w=K.wh;w.wi=((Math.round((-PI/2-w.r0)/(PI*2/w.NG))%w.NG)+w.NG)%w.NG;w.thin(true);D.cab.visible=true;D.cab.userData.paint.color.copy(K.PAL[w.wi%K.PAL.length])},off(){K.wh.wi=-1;K.wh.thin(false);D.cab.visible=false},
     pose(dt){const w=K.wh;if(window.RIDE.fast)w.wo+=dt*9;const a=w.r0+w.wi/w.NG*PI*2,q=Math.cos(a)*w.R,y=w.HB+Math.sin(a)*w.R,c=Math.cos(w.th),n=Math.sin(w.th);D.cab.position.set(w.x0+q*c,y,w.z0-q*n);D.cab.rotation.y=w.th;eye.set(w.x0+q*c-n*.38,y-2.30,w.z0-q*n-c*.38);fwd.set(-n,0,-c);return false},cap:()=>''},
    {pit:.05,on(){},off(){},pose(){const w=K.me5,a=U.time.value*.45,c=Math.cos(a),n=Math.sin(a),y=w.y0+Math.sin(U.time.value*1.6)*.35;fwd.set(-n,0,c);/* 棒が真正面に来ないよう、少し外へ体を寄せる */eye.set(w.x0+c*6.79+n*.32,y+2.62,w.z0+n*6.79-c*.32);return false},cap:()=>'　'+T2(sp)},
    {pit:.10,on(){},off(){},pose(){const w=K.sw,m=w.sp2;m.updateWorldMatrix(true,false);const c=Math.cos(w.ag),n=Math.sin(w.ag);up.set(-n,c,0);eye.set(6.2+w.CL*n,-.5-w.CL*c,-.04).addScaledVector(up,.80).applyMatrix4(m.matrixWorld).multiplyScalar(10);up.transformDirection(m.matrixWorld).lerp(UP,.5).normalize();/* 酔わないよう、傾きは実際の半分くらい */fwd.set(0,0,1).transformDirection(m.matrixWorld);return true},cap:()=>'　'+T2(sp)},
-   {pit:.12,on(){const w=K.tw;w.to=((38-w.t)%42+42)%42},off(){},pose(){const w=K.tw,b=D.tb;eye.set(w.x0+Math.cos(b)*4.66,w.sr.position.y+.50,w.z0+Math.sin(b)*4.66);fwd.set(Math.cos(b),0,Math.sin(b));return false},cap:()=>'　'+T2(sp)},
    {pit:.10,on(){K.co.go();K.co.seat=true},off(){K.co.seat=false},pose(){const w=K.co;tilt.copy(w.q);tilt.full=true;eye.set(0,1.62,.30).applyQuaternion(w.q).add(w.p);return 2},txt:h=>(K.co.wait>0?'まもなく出発':K.co.nm())+`<br>${K.co.p.y<-1?'水深':'高さ'}約${Math.abs(Math.round(K.co.p.y))}m　`+T2(K.co.v)},
    /* v178: 園内の自動運転車(依頼「自動運転車にも乗れるようにして」)。のりばで押すと車が来て、走っている車のそばなら、その車に乗る */
    {pit:.05,on(){const Cs=fdome.cars,A=Math.atan2(me[1],me[0]),w=a=>Math.abs(Math.atan2(Math.sin(a-A),Math.cos(a-A)));let c=w(Cs[0].a)<w(Cs[1].a)?Cs[0]:Cs[1];if(!(carD(c)<9)){const q=w(K.STP[0])<w(K.STP[1])?K.STP[0]:K.STP[1],o=Cs[0]===c?Cs[1]:Cs[0];c.a=q;c.ls=q;c.v=0;c.w=5;o.a=q+PI;o.v=0;o.w=0;o.ls=null;K.carT(U.time.value+K.cx)}K.car=c;c.in=true;D.bus.visible=true},
     off(){const c=K.car;c.in=false;D.bus.visible=false;c.v=0;c.w=Math.max(c.w,3)},
     pose(dt){const c=K.car;if(window.RIDE.fast)K.cx+=dt*3;D.bus.matrix.copy(c.m);D.bus.userData.sc.color.setScalar(.28+.72*DAY.value);D.bus.matrixWorldNeedsUpdate=true;fwd.set(0,0,1).transformDirection(c.m);eye.set(-.52,1.68,1.02).applyMatrix4(c.m);return false},txt:()=>K.car.w>0?'のりばに止まっています':T2(K.car.v)+'で園内をひとまわり',sm:'車はe-Palette、車内は想像'}];
   const carD=c=>Math.hypot(Math.cos(c.a)*K.LR-me[0],Math.sin(c.a)*K.LR-me[1]),carN=()=>fdome.cars.some(c=>carD(c)<9)||K.STP.some(a=>Math.hypot(Math.cos(a)*101-me[0],Math.sin(a)*101-me[1])<10),
-   pick=()=>carN()?5:cur<5&&(Math.hypot(SPT[cur].tx-me[0],SPT[cur].tz-me[1])<36||Math.hypot(SPT[cur].x-me[0],SPT[cur].z-me[1])<16)?cur:-1/* v179: ジェットコースターの前は中心から約38mで、ボタンが出ていなかった */;
+   pick=()=>carN()?4:cur<4&&(Math.hypot(SPT[cur].tx-me[0],SPT[cur].tz-me[1])<36||Math.hypot(SPT[cur].x-me[0],SPT[cur].z-me[1])<16)?cur:-1/* v179: ジェットコースターの前は中心から約38mで、ボタンが出ていなかった */;
   const quit=()=>{if(st==='ride')RS[rd].off();ID=.03;hr=0;PW.nr=.012};
   const board=i=>{st='fade';hold=auto=false;setW();btn();fade.classList.add('on');setTimeout(()=>{if(FW.on!==PW)return;rd=i;rt=0;sp=0;K.me=null;RS[i].on();st='ride';ID=.006;hr=14;PW.nr=.02;view(true);setW();btn();fade.classList.remove('on')},380)};
   const nx=mkB('つぎの乗り物へ',()=>{if(st==='walk')jump((cur+1)%SPT.length)});
   const btn=()=>{const w=st==='walk',i=w?pick():-1,n=i>=0,h=!(n||st==='ride'),t=st==='ride'?'地上に降りる':n?SPT[i].n+'に乗る':'';if(rb.hidden!==h)rb.hidden=h;if(!h&&rb.textContent!==t)rb.textContent=t;if(nx.hidden===w)nx.hidden=!w;document.body.classList.toggle('fwseat',st==='ride')};
-  const setW=()=>{const w=hold||auto;stepB.classList.toggle('on',w);stepB.textContent=auto?'止まる':'押している間 歩く';const f=st==='walk'||st==='ride'&&(rd===0||rd===5);document.body.classList.toggle('fwfast',f);if(!f&&window.RIDE.fast){window.RIDE.fast=false;sbtn.textContent='早送り'}};
+  const setW=()=>{const w=hold||auto;stepB.classList.toggle('on',w);stepB.textContent=auto?'止まる':'押している間 歩く';const f=st==='walk'||st==='ride'&&(rd===0||rd===4);document.body.classList.toggle('fwfast',f);if(!f&&window.RIDE.fast){window.RIDE.fast=false;sbtn.textContent='早送り'}};
   const place=i=>{const s=SPT[i];cur=i;me[0]=s.x;me[1]=s.z;an=s.an;pit=s.pit;first=true;ey=grd(s.x,s.z)};
-  const jump=i=>{const was=st==='ride';if(!was)st='fade';hold=auto=false;fade.classList.add('on');if(was)rb.hidden=true;else{setW();btn()}setTimeout(()=>{if(FW.on!==PW)return;let cp=null;if(was){if(rd===5){/* 車が今いる所の、道のわきに降りる */const a=K.car.a;for(let r=0;r<40&&!cp;r++)for(const g of[1,-1]){const q=a+g*r*.01,x=Math.cos(q)*103,z=Math.sin(q)*103;if(free(x,z)){cp=[x,z,Math.atan2(Math.cos(a)*99-x,Math.sin(a)*99-z)];break}}}quit();view(true)}place(i);if(cp){me[0]=cp[0];me[1]=cp[1];an=cp[2];pit=.02;ey=grd(cp[0],cp[1])}st='walk';setW();btn();fade.classList.remove('on')},380)};
+  let lk=null;const jump=i=>{const was=st==='ride';if(!was)st='fade';hold=auto=false;fade.classList.add('on');if(was)rb.hidden=true;else{setW();btn()}setTimeout(()=>{if(FW.on!==PW)return;let cp=null;if(was){if(rd===4){/* 車が今いる所の、道のわきに降りる */const a=K.car.a;for(let r=0;r<40&&!cp;r++)for(const g of[1,-1]){const q=a+g*r*.01,x=Math.cos(q)*103,z=Math.sin(q)*103;if(free(x,z)){cp=[x,z,Math.atan2(Math.cos(a)*99-x,Math.sin(a)*99-z)];break}}}quit();view(true)}place(i);if(cp){me[0]=cp[0];me[1]=cp[1];an=cp[2];pit=.02;ey=grd(cp[0],cp[1])}st='walk';setW();btn();fade.classList.remove('on')},380)};
   stepB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(st!=='walk')return;if(auto){auto=false;t0=0}else{hold=true;t0=performance.now();try{stepB.setPointerCapture(e.pointerId)}catch(_){}}setW()});
   for(const k of['pointerup','pointercancel','lostpointercapture'])stepB.addEventListener(k,()=>{if(hold){hold=false;/* 軽く1回押したときは、もう一度押すまで歩き続ける */if(k==='pointerup'&&performance.now()-t0<260)auto=true;setW()}});
   stepB.addEventListener('contextmenu',e=>e.preventDefault());
   const show=v=>{D.visible=v;PW.hm.visible=v;for(const m of D.near)m.visible=v;for(const m of far)m.visible=!v;/* 電球と車の窓は、すぐ近くで見るとまぶしすぎるので控えめに */K.lb.material.size=v?.04:.13;K.lb2.material.size=v?.045:.13;if(!v)ePal.glM.emissiveIntensity=(1-DAY.value)*.6};
   PW.end=()=>{quit();bOff.textContent='降りる';st='';hold=auto=false;K.me=null;setW();document.body.classList.remove('fwfast','fwseat');show(false);fly(fdome.view)};
   PW.step=dt=>{if(fdome.k<.5){FW.off();return}const F=window.RIDE.fast?3:1;
-   if(st==='land'){/* v179: 最初に降りるのはジェットコースターの前(依頼「ジェットコースターが1番乗りたい」) */q=Math.min(1,q+dt/5.5);const s=SPT[4],k=1-Math.pow(1-q,3),y=grd(s.x,s.z)+1.62;eye.set(X+s.x-Math.sin(s.an)*42*(1-k),y+46*(1-k),Z+s.z-Math.cos(s.an)*42*(1-k));look(eye,s.an,dt,null,2,first?.5:undefined);
-    say('<b>海上都市の遊園地</b><span>降りています</span><small>想像の遊園地<br>1本指で見回す</small>');if(q>=1){me[0]=s.x;me[1]=s.z;an=s.an;ey=grd(s.x,s.z);st='walk';setW();btn()}return}
+   if(st==='land'){/* v179: 最初に降りるのはジェットコースターの前(依頼「ジェットコースターが1番乗りたい」) */q=Math.min(1,q+dt/5.5);const s=SPT[3],k=1-Math.pow(1-q,3),y=grd(s.x,s.z)+1.62;eye.set(X+s.x-Math.sin(s.an)*42*(1-k),y+46*(1-k),Z+s.z-Math.cos(s.an)*42*(1-k));
+    /* v181: 降りたあとも足元を向いたままだったので、降りながらジェットコースターを見上げる。途中で指で見回したら、そのまま任せる */
+    if(first)lk=null;else{of.subVectors(cam.position,pv);const h=Math.hypot(of.x,of.z)||1e-6,L=of.length(),e=Math.atan2(of.y,h);if(lk===null)lk=e;if(lk!==false&&Math.abs(e-lk)>.02)lk=false;if(lk!==false){const w=Math.max(0,q-.3)/.7,n=e+(Math.atan(s.pit)-e)*(1-Math.exp(-dt*5*w));of.set(of.x/h*Math.cos(n)*L,Math.sin(n)*L,of.z/h*Math.cos(n)*L);cam.position.copy(pv).add(of);lk=n}}
+    look(eye,s.an,dt,null,2,first?.5:undefined);
+    say('<b>海上都市の遊園地</b><span>降りています</span><small>想像の遊園地・1本指で見回す</small>');if(q>=1){me[0]=s.x;me[1]=s.z;an=s.an;ey=grd(s.x,s.z);st='walk';setW();btn()}return}
    ePal.glM.emissiveIntensity=(1-DAY.value)*.16;
    if(st==='ride'){rt+=dt;const s=RS[rd],t=s.pose(dt);if(t===true){tilt.full=false;tilt.setFromUnitVectors(UP,up)}if(first)last.copy(eye);else if(dt>1e-4)sp+=(last.distanceTo(eye)/dt-sp)*Math.min(1,dt*4);last.copy(eye);look(eye,flat(),dt,t?tilt:null,2,s.pit);
-    const n=SPT[rd],h=Math.max(0,eye.y-grd(n.tx,n.tz)-.0);say(`<b>${n.n}</b><span>${s.txt?s.txt(h):`高さ約${Math.round(h)}m${s.cap()}`}</span><small>${s.sm||'想像の乗り物'}<br>1本指で見回す</small>`);return}
+    const n=SPT[rd],h=Math.max(0,eye.y-grd(n.tx,n.tz)-.0);say(`<b>${n.n}</b><span>${s.txt?s.txt(h):`高さ約${Math.round(h)}m${s.cap()}`}</span><small>${s.sm||'想像の乗り物'}・1本指で見回す</small>`);return}
    if(st!=='walk')return;
    if(hold||auto){cam.getWorldDirection(dir);dir.y=0;dir.normalize();let L=1.7*F*dt;const n=Math.ceil(L/.3);L/=n;for(let i=0;i<n;i++){const go=(a)=>{const c=Math.cos(a),s=Math.sin(a),x=me[0]+(dir.x*c-dir.z*s)*L*c,z=me[1]+(dir.x*s+dir.z*c)*L*c;if(!free(x,z))return false;me[0]=x;me[1]=z;return true};/* ぶつかったら、わきへ滑る */if(!go(0)&&!go(.6)&&!go(-.6)&&!go(1.2)&&!go(-1.2))break;ph+=L}}
    const gy1=grd(me[0],me[1]);ey+=(gy1-ey)*(1-Math.exp(-dt*9));eye.set(X+me[0],ey+1.62+Math.abs(Math.sin(ph*2.1))*.03,Z+me[1]);look(eye,an,dt,null,2,pit);K.me=me;plant(me[0],me[1]);
    let b=null,bd=1e9;for(const s of SPT){const d=Math.hypot(s.tx-me[0],s.tz-me[1]);if(d<bd){bd=d;b=s}}cur=SPT.indexOf(b);btn();const cd1=Math.min(...fdome.cars.map(c=>Math.hypot(Math.cos(c.a)*K.LR-me[0],Math.sin(c.a)*K.LR-me[1])));
-   say(cd1<16?'<b>園内の自動運転車</b><span>時速約10km。人がいると止まる</span><small>車はe-Palette、園内の道は想像</small>':`<b>${b.n}</b><span>${bd<45?b.f:'ここから約'+Math.round(bd/10)*10+'m'}</span><small>想像の遊園地<br>1本指で見回す</small>`)};
-  bPark.addEventListener('click',e=>{e.stopPropagation();if(!start(PW))return;fade.classList.add('on');st='wait';ID=.03;hr=0;view(true);bOff.textContent='空へ戻る';document.body.classList.add('fwpark');setTimeout(()=>{if(FW.on!==PW)return;if(!D)build();show(true);gx=1e9;plant(SPT[4].x,SPT[4].z);q=0;st='land';first=true;fade.classList.remove('on')},400)});
+   say(cd1<16?'<b>園内の自動運転車</b><span>時速約10km。人がいると止まる</span><small>車はe-Palette、園内の道は想像</small>':`<b>${b.n}</b><span>${bd<45?b.f:'ここから約'+Math.round(bd/10)*10+'m'}</span><small>想像の遊園地・1本指で見回す</small>`)};
+  bPark.addEventListener('click',e=>{e.stopPropagation();if(!start(PW))return;fade.classList.add('on');st='wait';ID=.03;hr=0;view(true);bOff.textContent='空へ戻る';document.body.classList.add('fwpark');setTimeout(()=>{if(FW.on!==PW)return;if(!D)build();show(true);gx=1e9;plant(SPT[3].x,SPT[3].z);q=0;st='land';first=true;fade.classList.remove('on')},400)});
   PW.st=()=>({st,cur,me:[...me],ey});PW.set=(x,z,a,p)=>{me[0]=x;me[1]=z;an=a;pit=p;first=true;ey=grd(x,z);st='walk'};PW.free=free;PW.spt=SPT;PW.board=board;PW.adv=(n,d)=>{for(let i=0;i<n;i++){U.time.value+=d;fdome.tick(U.time.value);PW.step(d)}};/* 確認用: 園内だけ時計を進める */PW.cars=fdome.cars;PW.K=K;FW.PW=PW}
 
  /* ----- 水上タクシー ----- */
@@ -3588,7 +3595,7 @@ window.FUTF=(dtIn,tIn)=>{
    if(inn){eye.set(E0.z,E0.y,-E0.x);eye.applyMatrix4(b.matrix)}else{eye.copy(b.position);eye.y=2.4}const yaw=b.rotation.y,an=yaw+PI/2;qy.setFromAxisAngle(UP,yaw);ti.copy(b.quaternion).multiply(qy.invert());look(eye,an,dt,ti,2.2,-.05);tint(inM.material,.46);
    const s=o.st,go2=s===1,at=s===0||s===2,nm=at?NM[s/2]:NM[go2?1:0],km=Math.round(o.v*3.6),left=Math.max(0,go2?o.L-o.s:o.s),fl=o.ls>.5?'船体が浮いて走っています':at?(o.tn>0&&o.tn<1?'向きを変えています':'乗り降りしています'):'船体を水につけて走っています';
    scr(at?'ただいま':'つぎは',nm,km,o.ls>.5?'浮上中':'着水中');
-   say(`<b>${at?nm+' に停まっています':'次は '+nm}</b><span>${at?`あと約${Math.max(5,Math.ceil(o.wt/5)*5)}秒で出発`:`時速${km}km・あと約${left<1000?Math.round(left/50)*50+'m':(left/1000).toFixed(1)+'km'}`}</span><span>${fl}</span><small>船と客室は想像<br>1本指で見回す${inn?'':'・2本指で寄る'}</small>`)};
+   say(`<b>${at?nm+' に停まっています':'次は '+nm}</b><span>${at?`あと約${Math.max(5,Math.ceil(o.wt/5)*5)}秒で出発`:`時速${km}km・あと約${left<1000?Math.round(left/50)*50+'m':(left/1000).toFixed(1)+'km'}`}</span><span>${fl}</span><small>船と客室は想像・1本指で見回す${inn?'':'・2本指で寄る'}</small>`)};
   bBoat.addEventListener('click',e=>{e.stopPropagation();if(!start(WB))return;const CY=2*(o.M+wtaxi.DW);o.x=BT[4].x=((wtaxi.DW-8-U.time.value-o.ph*CY)%CY+CY)%CY;/* 同じ道を走るもう1そうも一緒にずらし、桟橋で重ならないようにする */view(true);IN.visible=true;o.hm.geometry=ext;o.nl.geometry=nlR;inside(true);vb.hidden=false;vb.textContent='外から見る'});WB.o=o}
  /* v169: スマホは水面の映り込みを2コマに1回だけ描き直す(軽くするため)。船に乗っていると、飛ばしたコマで映り込みだけ前の場所に残り、二重にちぎれて見えていた。
     飛ばしたコマでは、前の映り込みの絵を船が進んだ分だけずらして貼る(描く量は増えない) */
