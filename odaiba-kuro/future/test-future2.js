@@ -3550,7 +3550,7 @@ if(!/[?&]nolite(&|=|$)/.test(location.search)){
  // ⑤ 前に描いたときから、高さの1%より動くか約0.6度より回ったら描き直す(いつもの2コマに1回)。船に乗っている間は船の側の決まりにまかせる
  if(water){const w=water,g=w.onBeforeRender,tm=w.material.uniforms.textureMatrix,p0=V(1e9,0,0),d0=V(0,0,0),d1=V(0,0,0),slow=matchMedia('(pointer: coarse)').matches;let t0=0;
   w.onBeforeRender=function(...a){const au=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;
-   try{cam.getWorldDirection(d1);const still=slow&&(!FW.on||FW.on===FW.PW)&&p0.distanceTo(cam.position)<Math.max(.05,Math.abs(cam.position.y)*.01)&&d0.dot(d1)>.99995;
-    const now=performance.now();if(still&&now-t0<(FW.on?200:45))return;/* 遊園地を歩くあいだ、海は遠くに細く見えるだけなので間をあける */const e=tm&&tm.value.elements,k=e&&e[0];if(e)e[0]=NaN;g.apply(this,a);if(e&&e[0]!==e[0]){if(still)g.apply(this,a);if(e[0]!==e[0]){e[0]=k;return}}
+   try{cam.getWorldDirection(d1);const still=slow&&(FW.on?FW.on===FW.PW:p0.distanceTo(cam.position)<Math.max(.05,Math.abs(cam.position.y)*.01)&&d0.dot(d1)>.99995);
+    const now=performance.now();if(still&&now-t0<(FW.on?200:45))return;/* 遊園地にいるあいだ(乗り物も)、海は遠くに細く見えるだけなので間をあける */const e=tm&&tm.value.elements,k=e&&e[0];if(e)e[0]=NaN;g.apply(this,a);if(e&&e[0]!==e[0]){if(still)g.apply(this,a);if(e[0]!==e[0]){e[0]=k;return}}
     t0=now;p0.copy(cam.position);d0.copy(d1)}finally{scene.matrixWorldAutoUpdate=au}}}
  const f0=scene.onBeforeRender;scene.onBeforeRender=function(r,s,c,...a){f0.call(this,r,s,c,...a);if(c===cam){try{step()}catch(e){if(!n0++)console.error('lite',e)}}else if(c.isPerspectiveCamera)c.layers.enable(2);else{c.layers.enable(1);c.layers.enable(2)}}}
