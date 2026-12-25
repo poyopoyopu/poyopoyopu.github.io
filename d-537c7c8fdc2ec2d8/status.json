@@ -1,16 +1,16 @@
 {
- "updated_at_epoch": 1798147705,
+ "updated_at_epoch": 1798187381,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.14,
-  "load5": 0.1,
-  "load15": 0.09,
+  "load1": 0.24,
+  "load5": 0.28,
+  "load15": 0.13,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7583,
-   "available_mb": 415,
+   "used_mb": 7573,
+   "available_mb": 425,
    "used_pct": 95
   },
   "disk_home": {
@@ -19,8 +19,8 @@
    "free_gb": 88.8,
    "used_pct": 45
   },
-  "boot_epoch": 1798145530,
-  "uptime_hours": 0.6
+  "boot_epoch": 1798186733,
+  "uptime_hours": 0.2
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -38,7 +38,7 @@
     "title": "アフィリエイトASP週次チェック（金曜）",
     "schedule": "毎週金曜 10:44",
     "group": "ASP",
-    "last_run_epoch": 1797558247,
+    "last_run_epoch": 1798163047,
     "last_status": "succeeded"
    },
    {
@@ -47,7 +47,7 @@
     "schedule": "毎日 06:26",
     "group": "基盤",
     "last_run_epoch": 1798147612,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -86,7 +86,7 @@
     "title": "最高の記事28選 1日1本ダイジェスト",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1798069826,
+    "last_run_epoch": 1798156226,
     "last_status": "succeeded"
    },
    {
@@ -126,7 +126,7 @@
     "title": "無料クーポンX毎日抽選（朝・ファミマ他）",
     "schedule": "毎日 07:39",
     "group": "暮らし",
-    "last_run_epoch": 1798055471,
+    "last_run_epoch": 1798151990,
     "last_status": "failed"
    },
    {
@@ -250,12 +250,20 @@
     "last_status": null
    },
    {
+    "id": "lottery-remind-mugiwara-odaiba-20261226",
+    "title": "抽選締切前日リマインド 麦わらストアお台場店",
+    "schedule": "2026-12-26 20:00（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "lottery-watch-daily",
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798065877,
-    "last_status": "failed"
+    "last_run_epoch": 1798152277,
+    "last_status": "succeeded"
    },
    {
     "id": "memory-audit-weekly",
@@ -310,15 +318,15 @@
     "title": "モニター・懸賞 定期巡回（週2回・自動応募）",
     "schedule": "毎週火曜・金曜 10:33",
     "group": "暮らし",
-    "last_run_epoch": 1797903183,
-    "last_status": "failed"
+    "last_run_epoch": 1798162383,
+    "last_status": "succeeded"
    },
    {
     "id": "morning-brief-daily",
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1798066228,
+    "last_run_epoch": 1798152628,
     "last_status": "succeeded"
    },
    {
@@ -334,16 +342,8 @@
     "title": "Museメール確認（毎日）",
     "schedule": "毎日 09:44",
     "group": "基盤",
-    "last_run_epoch": 1798073091,
+    "last_run_epoch": 1798159481,
     "last_status": "succeeded"
-   },
-   {
-    "id": "muu-santa-post-20261225",
-    "title": "サンタ帽ムーちゃん クリスマス投稿（12/25朝）",
-    "schedule": "2026-12-25 08:44（1回）",
-    "group": "note",
-    "last_run_epoch": null,
-    "last_status": null
    },
    {
     "id": "nisa-topix-first-purchase-check-20270215",
@@ -374,7 +374,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1798076660,
+    "last_run_epoch": 1798163060,
     "last_status": "succeeded"
    },
    {
@@ -414,8 +414,8 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1798145977,
-    "last_status": "running"
+    "last_run_epoch": 1798149749,
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -454,7 +454,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798065877,
+    "last_run_epoch": 1798152277,
     "last_status": "succeeded"
    },
    {
@@ -478,7 +478,7 @@
     "title": "ドリル・台本 進捗見張り（月・水・金）",
     "schedule": "毎週月曜・水曜・金曜 09:44",
     "group": "ドリル",
-    "last_run_epoch": 1797986699,
+    "last_run_epoch": 1798159481,
     "last_status": "succeeded"
    },
    {
@@ -490,19 +490,11 @@
     "last_status": null
    },
    {
-    "id": "pain-point-affiliate-daily",
-    "title": "悩み×アフィ案件 毎朝巡回（X・知恵袋）",
-    "schedule": "毎日 08:44",
-    "group": "ASP",
-    "last_run_epoch": 1798069442,
-    "last_status": "failed"
-   },
-   {
     "id": "prolific-invite-watch",
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1798073898,
+    "last_run_epoch": 1798160298,
     "last_status": "succeeded"
    },
    {
@@ -546,6 +538,14 @@
     "last_status": null
    },
    {
+    "id": "toe-festival-lottery-20270115",
+    "title": "toeフェス抽選開始の声かけ",
+    "schedule": "2027-01-15 11:50（1回）",
+    "group": "リマインド",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "trooper-resale-remind-20270220",
     "title": "Trooper Salute 2枚 出品声かけ（公演1か月前）",
     "schedule": "2027-01-21 20:00（1回）",
@@ -574,7 +574,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1798063008,
+    "last_run_epoch": 1798149749,
     "last_status": "succeeded"
    },
    {
@@ -598,7 +598,7 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（夕方）",
     "schedule": "毎日 17:27",
     "group": "基盤",
-    "last_run_epoch": 1798100839,
+    "last_run_epoch": 1798187239,
     "last_status": "running"
    },
    {
@@ -611,6 +611,6 @@
    }
   ],
   "count": 72,
-  "snapshot_epoch": 1798147698
+  "snapshot_epoch": 1798187336
  }
 }
