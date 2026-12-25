@@ -3694,7 +3694,16 @@ if(!/[?&]nolite(&|=|$)/.test(location.search)){
  const join=()=>{for(let i=SP.length;i--;){const q=SP[i],o=q.o;if(o.instanceMatrix.version===q.v&&o.count===q.n&&o.geometry===q.g&&(!o.instanceColor||o.instanceColor.version===q.cv))continue;/* あとから並びが変わったら、もとの1つに戻す */for(const c of q.kids){o.remove(c);c.dispose()}o.userData.split=0;o.userData.part=1;o.layers.mask=1;SP.splice(i,1);tl=-1e9}};
  const near=(e,now)=>{const o=e.o,A=o.instanceMatrix.array;if(o.count>1500||!A)return null;if(e.nt&&now-e.nt<120&&e.nc.distanceToSquared(cam.position)<1)return e.nd;e.nt=now;(e.nc||(e.nc=V(0,0,0))).copy(cam.position);v.copy(cam.position).applyMatrix4(m4.copy(o.matrixWorld).invert());let m=1e18;for(let i=0;i<o.count;i++){const j=i*16,x=A[j+12]-v.x,y=A[j+13]-v.y,z=A[j+14]-v.z,d=x*x+y*y+z*z;if(d<m)m=d}return e.nd=Math.sqrt(m)*o.matrixWorld.getMaxScaleOnAxis()-(e.dyn?2:1)};
  let tl=-1e9,n0=0;const LD=[];
- const step=()=>{const now=performance.now();rtF();
+ /* ⑪ v183: 動きが重い端末だけ、自分で気づいて段階的に軽くする(依頼「iPhoneSE2だと重い」)。速い端末は0のままで、見た目は変わらない。?q=0〜3 で段を固定、?fps で速さを表示
+    1=昼は光のにじみ(もともと昼は5%)を切る・映り込みの描き直しを半分に・映り込みに小さい物を入れない / 2=形の粗さを倍まで / 3=絵の細かさを縦横8割に・小さすぎる物を早めに省く・縁のなめらか処理を4→2 */
+ const gvS=new URLSearchParams(location.search),gvF=gvS.has('q')?Math.max(0,Math.min(3,+gvS.get('q')||0)):-1;let gvQ=0,gvL=0,gvT=0;const gvD=[];
+ const setQ=n=>{gvQ=n;FW.lite.q=n;if(n>=3&&FUT.comp&&!FW.lite.pr){const p=FW.lite.pr=R.getPixelRatio(),k=Math.max(1,p*.8);if(k<p){R.setPixelRatio(k);FUT.comp.setPixelRatio(k);for(const m of FUT.PTS)m.uniforms.uScale.value*=k/p}for(const t of[FUT.comp.renderTarget1,FUT.comp.renderTarget2])if(t.samples>2){t.dispose();t.samples=2}}};FW.lite.setQ=setQ;
+ const fpsE=gvS.has('fps')?document.body.appendChild(Object.assign(document.createElement('div'),{id:'fpsv',style:'position:fixed;left:8px;bottom:8px;z-index:99999;padding:4px 8px;border-radius:8px;background:#000b;color:#fff;font:14px sans-serif;pointer-events:none'})):null;
+ const gov=now=>{const d=now-gvL;gvL=now;if(FUT.bloom){const on=!(gvQ>=1&&DAY.value>.98);if(gvB===null)gvB=FUT.bloom.enabled;FUT.bloom.enabled=gvB&&on}
+  if(!window.OPENED||!FW.lite.done||d>400||document.hidden){gvD.length=0;gvT=now;return}gvD.push(d);if(now-gvT<2500||gvD.length<12)return;
+  /* 約2.5秒ごとに真ん中の値で見る。1・2は見た目がほぼ同じなので早めに(1秒48枚未満)、3は1秒28枚未満のときだけ(省電力モードは30枚なので入らない) */const m=gvD.sort((a,b)=>a-b)[gvD.length>>1];gvD.length=0;gvT=now;if(fpsE)fpsE.textContent='1秒に'+Math.round(1000/m)+'枚・計算'+(gvC/Math.max(1,gvK)).toFixed(1)+'ミリ秒・段'+gvQ,gvC=gvK=0;if(gvF<0&&gvQ<3&&m>(gvQ<2?21:36))setQ(gvQ+1)};let gvB=null;if(gvF>0)setQ(gvF);else if(gvF<0&&Math.min(screen.width,screen.height)<=375&&devicePixelRatio<=2&&matchMedia('(pointer: coarse)').matches)setQ(1);/* iPhone SEの大きさは1から始める */
+ let gvC=0,gvK=0;if(fpsE&&FUT.comp){const c=FUT.comp,f=c.render;c.render=function(...a){const t=performance.now();const x=f.apply(this,a);gvC+=performance.now()-t;gvK++;return x}}
+ const step=()=>{const now=performance.now();gov(now);rtF();
   if(window.TREES&&!TREES.userData.cut){TREES.userData.cut=1;trees(TREES)}
   if(now-tl>3000){tl=now;list();
    if(window.TERRAIN)[...TERRAIN.children].forEach(o=>{if(o.isMesh&&!o.userData.lite)cut(o,1)});
@@ -3709,17 +3718,17 @@ if(!/[?&]nolite(&|=|$)/.test(location.search)){
   for(const e of S){const o=e.o;let c,r,u;if(o.isInstancedMesh){bounds(e,now);if(e.none){o.layers.mask=8;continue}if(e.r>1e8){o.layers.mask=1;continue}const k=o.matrixWorld.getMaxScaleOnAxis();c=v.copy(e.c).applyMatrix4(o.matrixWorld);u=e.u*k;r=e.r*k+(e.dyn?20:0)}
    else{const b=o.geometry.boundingSphere;if(!b){o.layers.mask=1;continue}/* 形を作り直している途中 */c=v.copy(b.center).applyMatrix4(o.matrixWorld);u=r=b.radius*o.matrixWorld.getMaxScaleOnAxis()}
    const px=u*K/Math.max(.01,c.distanceTo(cam.position)-r);let a=true,b=true;
-   if(e.small){a=px>.7;b=px*RK>(NOLOD||window.LODOFF?2:4)}
+   if(e.small){a=px>(gvQ>2?2:.7);b=px*RK>(NOLOD||window.LODOFF?2:gvQ?10:4)}
    if(a&&o.isInstancedMesh){sp.center.copy(c);sp.radius=r;a=fr.intersectsSphere(sp)}
    if(window.LODOFF){if(MINE.has(o.geometry)){o.geometry=e.hi;e.lv=0}}/* 確認用: 途中で切って見比べる */else if(!NOLOD){if(b&&o.isInstancedMesh&&water){sp.center.copy(c);sp.radius=r;b=fr2.intersectsSphere(sp)}
-    if(a||b){let d=c.distanceTo(cam.position)-r;if(o.isInstancedMesh){const q=near(e,now);if(q!==null)d=q-u;if(!e.sp&&e.small&&e.ver===0&&now-(e.t0||(e.t0=now))>1500)split(e)}if(o.userData.split)continue;lod(e,(o.isInstancedMesh?e.w*o.matrixWorld.getMaxScaleOnAxis():u)*K*.5/Math.max(.01,d))}}
+    if(a||b){let d=c.distanceTo(cam.position)-r;if(o.isInstancedMesh){const q=near(e,now);if(q!==null)d=q-u;if(!e.sp&&e.small&&e.ver===0&&now-(e.t0||(e.t0=now))>1500)split(e)}if(o.userData.split)continue;lod(e,(o.isInstancedMesh?e.w*o.matrixWorld.getMaxScaleOnAxis():u)*K*(gvQ>1?.25:.5)/Math.max(.01,d))}}
    o.layers.mask=a&&b?1:a?2:b?4:8}};
  /* ⑩ v182: 昼の海では、映り込みは水の色に最大22%しか混ざらず、波でも大きくゆがむ。昼だけ映り込みの絵を縦横6割・縁のなめらか処理なしにする(夜は光がはっきり映るので元のまま) */
  const rtD=water&&!NOLOD?{w:water.getRenderTarget().width,h:water.getRenderTarget().height,s:water.getRenderTarget().samples,d:0}:null;const rtF=()=>{if(!rtD)return;const d=DAY.value>.98&&!window.LODOFF&&!(FW.on&&FW.on===FW.WB)?1:0;/* 船の上は水面がすぐ目の前なので元のまま */if(d===rtD.d)return;rtD.d=d;const t=water.getRenderTarget(),k=d?.6:1;t.dispose();t.samples=d?0:rtD.s;t.setSize(Math.round(rtD.w*k),Math.round(rtD.h*k))};
  // ⑤ 前に描いたときから、高さの1%より動くか約0.6度より回ったら描き直す(いつもの2コマに1回)。船に乗っている間は船の側の決まりにまかせる
- if(water){const w=water,g=w.onBeforeRender,tm=w.material.uniforms.textureMatrix,p0=V(1e9,0,0),d0=V(0,0,0),d1=V(0,0,0),slow=matchMedia('(pointer: coarse)').matches;let t0=0;
+ if(water){let gvN=0;const w=water,g=w.onBeforeRender,tm=w.material.uniforms.textureMatrix,p0=V(1e9,0,0),d0=V(0,0,0),d1=V(0,0,0),slow=matchMedia('(pointer: coarse)').matches;let t0=0;
   w.onBeforeRender=function(...a){const au=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;
    try{cam.getWorldDirection(d1);const still=slow&&(FW.on?FW.on===FW.PW:p0.distanceTo(cam.position)<Math.max(.05,Math.abs(cam.position.y)*.01)&&d0.dot(d1)>.99995);
-    const now=performance.now();if(still&&now-t0<(FW.on?200:45))return;/* 遊園地にいるあいだ(乗り物も)、海は遠くに細く見えるだけなので間をあける */const e=tm&&tm.value.elements,k=e&&e[0];if(e)e[0]=NaN;g.apply(this,a);if(e&&e[0]!==e[0]){if(still)g.apply(this,a);if(e[0]!==e[0]){e[0]=k;return}}
+    if(gvQ&&!still&&(gvN++&2))return;/* ⑪ */const now=performance.now();if(still&&now-t0<(FW.on?200:45))return;/* 遊園地にいるあいだ(乗り物も)、海は遠くに細く見えるだけなので間をあける */const e=tm&&tm.value.elements,k=e&&e[0];if(e)e[0]=NaN;g.apply(this,a);if(e&&e[0]!==e[0]){if(still)g.apply(this,a);if(e[0]!==e[0]){e[0]=k;return}}
     t0=now;p0.copy(cam.position);d0.copy(d1)}finally{scene.matrixWorldAutoUpdate=au}}}
  const f0=scene.onBeforeRender;scene.onBeforeRender=function(r,s,c,...a){f0.call(this,r,s,c,...a);if(c===cam){try{step()}catch(e){if(!n0++)console.error('lite',e)}}else if(c.isPerspectiveCamera)c.layers.enable(2);else{c.layers.enable(1);c.layers.enable(2)}}}
