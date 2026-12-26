@@ -1,18 +1,20 @@
 {
- "updated_at": "2026-12-26T17:27:25+09:00",
- "updated_label": "12/26 17:27",
- "date": "2026-12-26",
- "date_label": "12/26（土）",
+ "updated_at": "2026-12-27T06:27:09+09:00",
+ "updated_label": "12/27 06:27",
+ "date": "2026-12-27",
+ "date_label": "12/27（日）",
  "shift": {
   "today": {
    "kind": "off"
   },
   "tomorrow": {
-   "kind": "off"
+   "kind": "work",
+   "start": "14:30",
+   "no": "8"
   },
   "next_off": {
-   "date": "2026-12-26",
-   "label": "12/26（土）",
+   "date": "2026-12-27",
+   "label": "12/27（日）",
    "in_days": 0
   }
  },
@@ -42,40 +44,35 @@
   ]
  },
  "weather": {
-  "text": "くもり所により雪",
+  "text": "晴れ",
   "tmax": 8,
-  "tmin": 2,
-  "pop": 20,
-  "advice": "厚手のコート（風が強い）"
+  "tmin": 8,
+  "pop": 0,
+  "advice": "厚手のコート"
  },
  "plans": [
   {
-   "time": "17:00",
-   "title": "ひとひら／その感激と記録 ひとひら×その感激と記録 presents “穴 vol.4” (開場)"
+   "time": "",
+   "title": "flows"
   }
  ],
  "look": "off",
  "tomorrow": {
-  "date": "2026-12-27",
-  "date_label": "12/27（日）",
-  "route": {
-   "kind": "run",
-   "code": "?",
-   "name": "",
-   "time": "17:00–22:00",
-   "shuttle": false
-  },
+  "date": "2026-12-28",
+  "date_label": "12/28（月）",
   "venues": {
    "venues": [
     {
      "short": "トヨタアリーナ",
      "events": [
-      "東京サンロッカーズ vs 茨城ロボッツ"
+      "Sammy presents NEW HORIZON FEST 2026"
      ]
     },
     {
      "short": "Zepp",
-     "events": []
+     "events": [
+      "ふぉ～ゆ～ ENTA!9 4U.Zepp in de SHOW"
+     ]
     },
     {
      "short": "SGC",
@@ -85,25 +82,15 @@
   },
   "weather": {
    "text": "晴れ",
-   "tmax": 8,
-   "tmin": 1,
-   "pop": 10,
-   "advice": "厚手のコート"
+   "tmax": 10,
+   "tmin": 0,
+   "pop": 0,
+   "advice": "厚手のコート（朝晩は冷える）（風が強い）"
   },
-  "plans": [
-   {
-    "time": "",
-    "title": "flows"
-   }
-  ],
-  "look": "off"
+  "plans": [],
+  "look": "coat"
  },
- "event": {
-  "type": "mission",
-  "title": "今日のミッション",
-  "body": "近所の、入ったことのない店に1軒入ってみる",
-  "short": "近所の、入ったことのない店に1軒入ってみる"
- },
+ "event": null,
  "room": {
   "away": false,
   "status": "おうちにいるよ",
@@ -140,5 +127,8 @@
    }
   ],
   "count": 7
- }
+ },
+ "errors": [
+  "tomorrow.route: Remote end closed connection without response"
+ ]
 }
