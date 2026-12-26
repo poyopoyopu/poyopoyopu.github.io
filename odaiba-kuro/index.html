@@ -165,7 +165,7 @@ nav.top a.on{background:rgba(95,225,255,.16);color:var(--aqua)}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="lab"></div>
 <nav class="top" id="nav"><a class="kback" href="https://odaibacrowdforecast.com/" target="_top" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(95,225,255,.95);border:1px solid #5fe1ff;color:#04121c;font-weight:900;font-size:13px;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.35);white-space:nowrap;margin-right:6px;flex:none">← 混雑予報に戻る</a><b>お台場・有明</b><a href="#past">過去</a><a href="#closures">閉館</a><a href="#now">現在</a><a href="#open">開業</a><a href="#lenses">切り口</a><a href="#future">未来</a><a href="#lifespan">寿命</a><a href="#sources">出典</a></nav>
-<div id="ver" aria-label="このページの版 v254">v254</div>
+<div id="ver" aria-label="このページの版 v255">v255</div>
 <div class="hud" aria-live="polite"><div class="yr num" id="yr">2026</div><div class="cap" id="cap">今のお台場</div></div>
 <div class="ld" id="ld" aria-live="polite"></div>
 <button class="mapbtn" id="mapbtn" type="button">地図を見る</button>
@@ -395,7 +395,7 @@ input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--pink)}
  <p>公開情報をもとにした個人の調べもの(2026年12月8日時点)。論評記事は事実と分けて扱い、一次資料で確認できなかったことは「未確認」と書いている。</p>
  <p class="smain">おもな出典は、東京都(港湾局など)・国土交通省・国土地理院・港区・江東区・品川区の公表資料、Project PLATEAUの3D都市モデル、各施設の公式発表。</p>
  <p style="margin:10px 0">ほかの版: <a href="./future.html">未来のお台場・有明(3D・重め)</a> / <a href="./easy.html">かんたん版(3Dなし・軽い)</a> / <a href="https://odaibacrowdforecast.com/">お台場混雑予報に戻る</a></p>
- <p class="smain">このページの版:v254(2026年12月26日更新)</p>
+ <p class="smain">このページの版:v255(2026年12月26日更新)</p>
  <details class="srcall"><summary>出典をすべて見る(<span id="srcn"></span>件)</summary><ol class="src" id="src"></ol></details>
  <p class="note">青く透けて見える建物は、その年にはまだ建っていない「これから建つ」建物。地平線の街並みとスカイツリーの位置と形はイメージ(建物を3Dの本物のデータで表示しているときは、東京タワーと芝浦・海岸・港南のJR線より海側の建物もPLATEAU港区2025年度のデータ。芝浦側は軽くするため壁の模様を粗くしてあり、年のデータが無いのでどの年でも今の姿)。3Dの建物・橋は、国土交通省 Project PLATEAU「3D都市モデル」港区・江東区(2025年度、2021年調査)のCityGML(建物・橋・道路・土地利用)を加工して作成。陸地の形は土地利用モデルから作り、港区・江東区の外側の陸地はイメージ。取り壊された大江戸温泉物語(2021年閉館)とパレットタウン東側(MEGA WEBなど、2022年に取り壊し)の建物だけ、23区(2016年調査)のデータから補った。建物が現れる順番は、フジテレビ・ビッグサイト・パレットタウン・ダイバーシティ・有明アリーナ・有明ガーデンなど一部を除き演出。台場・観覧車・都市博・チームラボなど、データにないものは位置と形をイメージで足している。</p>
 </div></footer>
@@ -1210,7 +1210,7 @@ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAtt
   // v105:有明の運河の道路橋。PLATEAUの橋の箱(高さ6.4〜10m、上面と端の壁が坂の上に横棒のように突き出ていた)は、作った道路橋と重なるので描かない(ゆりかもめの柱と高架は残す)
   {const K=window.AKB,w=new THREE.Vector3();const f=o=>{if(!o.isMesh||!o.geometry.index)return;o.updateMatrixWorld();const g=o.geometry,P=g.attributes.position,ix=g.index.array,keep=[];let n=0;for(let i=0;i<ix.length;i+=3){let all=true,sd=0,so=0;for(let k=0;k<3;k++){w.fromBufferAttribute(P,ix[i+k]).applyMatrix4(o.matrixWorld);const dx=w.x-K.O[0],dz=w.z-K.O[1];sd+=(dx*K.A[0]+dz*K.A[1])*10/3;so+=(dx*K.N[0]+dz*K.N[1])*10/3;if(w.y<.55||w.y>1.02)all=false}if(all&&sd>-5&&sd<335&&Math.abs(so)<24.5){n++;continue}keep.push(ix[i],ix[i+1],ix[i+2])}if(n){g.setIndex(keep);window.AKBN=(window.AKBN||0)+n}};window.AKBCUT=()=>window.ODBS.traverse(o=>{if(o.material&&o.material.uniforms&&o.material.uniforms.uYB)f(o)})}}
  ge.scene.updateMatrixWorld(true);{const v=new THREE.Vector3();ge.scene.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);occ.add(Math.floor(v.x/4)+','+Math.floor(v.z/4))}})}
- city.add(ge.scene,gb.scene);window.LOD2E=ge.scene;FX9(ge.scene,[[177.84,178.07,1.9,2.4,-265.72,-265.05,2,1.6]]);window.BRIDY=gb.scene;if(window.SKYCUTF)SKYCUTF();window.AKBCUT();
+ city.add(ge.scene,gb.scene);window.LOD2E=ge.scene;if(!Q.has('no255')){/* v255:有明アリーナは別に作った形を出すので、元データの箱(オフィス風の窓)を消す */const a=[155.887,-152.581],U=[.83194,-.55487],W=[.55076,.83466],v=new THREE.Vector3();let n=0;ge.scene.updateMatrixWorld(true);ge.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const P=o.geometry.attributes.position,ix=o.geometry.index.array;let k=0;for(let t=0;t<ix.length;t+=3){let ok=true;for(let j=0;j<3&&ok;j++){v.fromBufferAttribute(P,ix[t+j]).applyMatrix4(o.matrixWorld);const x=v.x-a[0],z=v.z-a[1],p=x*U[0]+z*U[1],q=x*W[0]+z*W[1];ok=p>-.15&&p<12.3&&q>-.15&&q<16.95&&v.y>.4&&v.y<4.4}if(ok){ix[t+1]=ix[t];ix[t+2]=ix[t];k++}}if(k)o.geometry.index.needsUpdate=true;n+=k});window.AR255CUT=n}FX9(ge.scene,[[177.84,178.07,1.9,2.4,-265.72,-265.05,2,1.6]]);window.BRIDY=gb.scene;if(window.SKYCUTF)SKYCUTF();window.AKBCUT();
 }
 // 芝浦・海岸・港南(JR線より海側、7メッシュ4,591棟)と東京タワー(PLATEAU 港区2025年度、ムーちゃん作 lod2d.glb・tower.glb)。lod2cの後に裏で読む(v64、2026-12-09)
 // テクスチャは明るくした後(lod2と同じ)。LOD1だけの建物(テクスチャなし)は灰色#8B9094で、夜は窓明かりを少し灯す。芝浦側には年のデータが無いので、ざっくり1970年から出す(v65.1、それ以前は消す)
@@ -4432,6 +4432,82 @@ const MAP={on:false,ctl:new OrbitControls(cam,cv),prevFocus:''};window.ODBMAP=MA
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{np=Math.max(0,np-1);dn=null});
   cls.addEventListener('click',close);window.ODBHIST={PL,pick,close}}
  cls.addEventListener('click',()=>{if(!MAP.on)return;window.ODB_PSTOP&&ODB_PSTOP();MAP.on=false;DAY.t=DAY0;if(DAY0){t18Off();loadAer()}else aerOff();db.textContent=DAY0?'夜にする':'昼にする';c.enabled=false;cam.near=4;cam.updateProjectionMatrix();S.override=null;S.focus=MAP.prevFocus;document.body.classList.remove('mapmode');document.documentElement.classList.remove('mapmode')});}
+if(!Q.has('no255')){/* v255:有明アリーナ。輪郭(約121×132m)と高さ(地面から約37m)はPLATEAU、屋根の反り・壁の傾き・ガラスの帯の高さは東京都の公式写真(2019年)から撮影位置を計算して測った値。デッキと芝生の形は国土地理院の全国最新写真(工事中)。色、板の割り付け、階段・柱・屋上の設備の数は写真を見た目安。写真そのものは使っていない */
+const G=new THREE.Group(),A0=[155.887,-152.581],U=[.83194,-.55487],W=[.55076,.83466],L1=12.12,L2=13.156,GY=.516,DY=1.13;
+const P=(u,v,y)=>[A0[0]+u*U[0]+v*W[0],y,A0[1]+u*U[1]+v*W[1]];
+const hR=(u,v)=>{const s=u/L1,t=v/L2;return 4.24-2.28*s*(1-s)-.8*t*(1-t)};// 屋根の上の面。短い辺の真ん中で5.7m、長い辺の真ん中で2m下がる
+const IN=y=>.155+(3.93-y)*.232;// 壁の傾き(約13度)。高さyで、屋根の端からどれだけ内側か
+const mk=()=>{const p=[],c=[],t=[],q=new THREE.Color();const tri=(a,b,d,k,ua,ub,ud)=>{q.set(k);for(const[x,m]of[[a,ua],[b,ub],[d,ud]]){p.push(...x);c.push(q.r,q.g,q.b);t.push(...(m||[0,0]))}};
+ return{tri,quad:(a,b,d,e,k,m=[])=>{tri(a,b,d,k,m[0],m[1],m[2]);tri(a,d,e,k,m[0],m[2],m[3])},end:()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(t,2));g.computeVertexNormals();return g}}};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const S=mk(),WL=mk(),GL=mk(),RF=mk(),GN=mk(),SH=mk(),DKM=mk(),GB=mk(),GV=mk();const UV4=(a,b,c,d)=>[[a,d],[a,c],[b,c],[b,d]];
+const F=[{n:'NW',L:L1,e:(d,i)=>[L1-d,i]},{n:'SW',L:L2,e:(d,i)=>[i,d]},{n:'SE',L:L1,e:(d,i)=>[d,L2-i]},{n:'NE',L:L2,e:(d,i)=>[L1-i,L2-d]}];
+{const nu=24,nv=12;for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u0=L1*i/nu,u1=L1*(i+1)/nu,v0=L2*j/nv,v1=L2*(j+1)/nv,f=(u,v)=>P(u,v,hR(u,v));RF.quad(f(u0,v0),f(u0,v1),f(u1,v1),f(u1,v0),0xffffff,[[u0/L1,v0/L2],[u0/L1,v1/L2],[u1/L1,v1/L2],[u1/L1,v0/L2]])}}
+for(const f of F){const n=24,at=(d,i,y)=>{const[u,v]=f.e(d,i);return P(u,v,y)},hh=d=>hR(...f.e(d,0)),cl=(d,i)=>Math.min(Math.max(d,i),f.L-i);
+ for(let k=0;k<n;k++){const a=f.L*k/n,b=f.L*(k+1)/n,ha=hh(a),hb=hh(b);
+  S.quad(at(a,0,ha+.012),at(a,0,ha-.085),at(b,0,hb-.085),at(b,0,hb+.012),0xf2f3f2);
+  const I=.13;DKM.quad(at(a,0,ha-.085),at(cl(a,I),I,ha-.14),at(cl(b,I),I,hb-.14),at(b,0,hb-.085),0x6b7276);
+  const ya=ha-.3,yb=hb-.3,ia=IN(ya),ib=IN(yb);DKM.quad(at(cl(a,I),I,ha-.14),at(cl(a,ia),ia,ya),at(cl(b,ib),ib,yb),at(cl(b,I),I,hb-.14),0x3a4146)}
+ const Y1=1.95,m=24,pt=(d,y)=>{const i=IN(y),D=i+(f.L-2*i)*(d/f.L);return[at(D,i,y),[D/2.4,y/2.4]]},q4=(M,a,b,y0a,y0b,y1a,y1b,uv)=>{const r=[pt(a,y1a),pt(a,y0a),pt(b,y0b),pt(b,y1b)];M.quad(r[0][0],r[1][0],r[2][0],r[3][0],0xffffff,uv||r.map(q=>q[1]))};
+ for(let k=0;k<m;k++){const a=f.L*k/m,b=f.L*(k+1)/m;q4(WL,a,b,Y1,Y1,hh(a)-.3,hh(b)-.3)}
+ // ガラスの範囲(辺に沿った場所)。斜めに切れる端は写真のとおり白い板を重ねる
+ const R={NW:[0,L1],SW:[0,11.3],NE:[1.9,L2]}[f.n];
+ if(!R)q4(WL,0,f.L,DY,DY,Y1,Y1);else{if(R[0]>0)q4(WL,0,R[0],DY,DY,Y1,Y1);if(R[1]<f.L)q4(WL,R[1],f.L,DY,DY,Y1,Y1);
+  const n2=12;for(let k=0;k<n2;k++){const a=R[0]+(R[1]-R[0])*k/n2,b=R[0]+(R[1]-R[0])*(k+1)/n2;q4(GL,a,b,DY,DY,Y1,Y1,UV4(a/13.2,b/13.2,0,1))}
+  const pO=(d,y,o)=>{const i=IN(y)-o,D=i+(f.L-2*i)*(d/f.L);return at(D,i,y)};
+  if(f.n==='SW')S.quad(pO(11.3,Y1,.02),pO(11.05,DY,.02),pO(11.3,DY,.02),pO(11.75,Y1,.02),0xe4e7e8);if(f.n==='NE')S.quad(pO(1.5,Y1,.02),pO(1.9,DY,.02),pO(2.25,DY,.02),pO(1.95,Y1,.02),0x8a9296);
+  // 入口:張り出したひさしと、出入口の白い枠
+  const E={NW:[4.1,8.2],SW:[4.2,7.6],NE:[5.2,9.4]}[f.n];S.quad(pO(E[0],1.47,.0),pO(E[0],1.45,.22),pO(E[1],1.45,.22),pO(E[1],1.47,0),0xe9ebeb);S.quad(pO(E[0],1.45,.22),pO(E[0],1.41,.22),pO(E[1],1.41,.22),pO(E[1],1.45,.22),0xd4d8d9);
+  for(let k=0;k<4;k++){const d=E[0]+(E[1]-E[0])*(k+.5)/4;for(const s of[-.24,.24])S.quad(pO(d+s-.02,1.42,.05),pO(d+s-.02,DY,.05),pO(d+s+.02,DY,.05),pO(d+s+.02,1.42,.05),0xeceeee)}}
+ // 壁ぎわの影(デッキの上)
+ {const i=IN(DY);for(const[a,b]of[[i,f.L-i]])SH.quad(at(a,i,DY+.006),at(a-.75,i-.75,DY+.006),at(b+.75,i-.75,DY+.006),at(b,i,DY+.006),0x0b1014,UV4(0,1,0,1))}}
+const fan=(M,poly,y,k,sc)=>THREE.ShapeUtils.triangulateShape(poly.map(q=>new THREE.Vector2(...q)),[]).forEach(t=>{const Y=typeof y==='function'?y:()=>y,z=t.map(i=>poly[i]);M.tri(...z.map(q=>P(q[0],q[1],Y(...q))),k,...z.map(q=>[q[0]/(sc||1),q[1]/(sc||1)]))});
+const side=(poly,y0,y1,k,skip)=>{const n=poly.length;for(let i=0;i<n;i++){if(skip&&skip.includes(i))continue;const a=poly[i],b=poly[(i+1)%n];S.quad(P(...a,y1),P(...a,y0),P(...b,y0),P(...b,y1),k)}};
+const box=(M,u0,u1,v0,v1,y0,y1,k)=>{const q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];M.quad(P(...a,y1),P(...a,y0),P(...b,y0),P(...b,y1),k)}M.quad(P(u0,v0,y1),P(u0,v1,y1),P(u1,v1,y1),P(u1,v0,y1),k)};
+// 周りのデッキ(2階の高さ)。上の白い帯と、その下の少し暗い壁
+const X0=L1+.45,DK=[[-2,-1.17],[X0,-1.17],[X0,13.2],[11.35,13.2],[11.35,17.2],[-1.2,17.6],[-1.2,12.7],[-.35,6],[-.35,.85],[-2,.85]];
+side(DK,DY-.2,DY+.07,0xf0f1f0);side(DK,GY-.06,DY-.2,0xd3d6d6);fan(DKM,DK,DY,0xb4b8b8);
+for(let i=0;i<DK.length;i++){const a=DK[i],b=DK[(i+1)%DK.length];GB.quad(P(...a,DY+.17),P(...a,DY+.07),P(...b,DY+.07),P(...b,DY+.17),0x39424a)}
+// 北西のデッキの下:横に長い開口と、上がる階段2本
+{const v=-1.18;for(const[a,b,y0,y1]of[[.2,1.5,.58,.95],[2.0,3.0,.54,.95],[3.5,7.3,.72,.95]]){GL.quad(P(b,v,y1),P(b,v,y0),P(a,v,y0),P(a,v,y1),0xb8b8b8,UV4(.3+a*.035,.3+b*.035,.02,.42))}
+ for(const[a,b]of[[8.9,7.6],[11.9,10.7]]){const n=10;for(let k=0;k<n;k++){const u=a+(b-a)*k/n,w=a+(b-a)*(k+1)/n,y=GY+.04+(DY-GY-.04)*(k+1)/n;S.quad(P(u,-1.42,y),P(u,-1.18,y),P(w,-1.18,y),P(w,-1.42,y),k&1?0xa7acad:0xbdc1c1)}S.quad(P(a,-1.43,GY+.12),P(a,-1.43,GY),P(b,-1.43,GY),P(b,-1.43,DY+.08),0xe9ebeb)}}
+// 北東:白い台形の壁と、その間を親水公園へ下りる階段。下は芝生の土手
+const N=6,PW=12.6/N;for(let i=0;i<N;i++){const a=-.95+i*PW+.28,b=a+PW-.56,x1=X0+.34,yb=.78;
+ S.quad(P(X0,a,DY+.07),P(x1,a-.08,yb),P(x1,b+.08,yb),P(X0,b,DY+.07),0xf4f5f4);S.tri(P(X0,a,DY+.07),P(X0,a-.08,yb),P(x1,a-.08,yb),0xc9cdcd);S.tri(P(X0,b,DY+.07),P(x1,b+.08,yb),P(X0,b+.08,yb),0xc9cdcd);
+ GN.quad(P(x1,a-.08,yb),P(X0+1.15,a-.08,.555),P(X0+1.15,b+.08,.555),P(x1,b+.08,yb),0xffffff,[[0,0],[1,0],[1,1.6],[0,1.6]]);
+ if(i<N-1){const s0=b+.08,s1=b+.48,n=14,uA=X0-.02,uB=X0+1.12;for(let k=0;k<n;k++){const u0=uA+(uB-uA)*k/n,u1=uA+(uB-uA)*(k+1)/n,h=(DY-.55)/n,y=DY-h*k;S.quad(P(u0,s0,y),P(u1,s0,y),P(u1,s1,y),P(u0,s1,y),0xc6cacb);S.quad(P(u1,s0,y),P(u1,s0,y-h),P(u1,s1,y-h),P(u1,s1,y),0x8f9698)}
+  for(const s of[s0,s1]){S.quad(P(uA,s,DY+.05),P(uA,s,.5),P(uB,s,.5),P(uB,s,.6),0xe6e9e9);GB.quad(P(uA,s,DY+.16),P(uA,s,DY+.05),P(uB,s,.6),P(uB,s,.71),0x39424a)}}}
+// 南東:サブアリーナの低い棟。薄い屋根、壁面緑化、北東はガラスと細い柱
+{const u0=1.5,u1=10.35,v0=12.3,v1=16.3,y=1.94;S.quad(P(u0,v0,y),P(u0,v0,DY),P(u0,v1,DY),P(u0,v1,y),0xdfe3e5);DKM.quad(P(u0,v1,y),P(u0,v1,DY),P(u1,v1,DY),P(u1,v1,y),0x3c4348);
+ GV.quad(P(u0+.12,v1+.03,y-.1),P(u0+.12,v1+.03,DY+.04),P(u1-.12,v1+.03,DY+.04),P(u1-.12,v1+.03,y-.1),0xffffff,[[0,1],[0,0],[6,0],[6,1]]);
+ GL.quad(P(u1,v1,y),P(u1,v1,DY),P(u1,13.0,DY),P(u1,13.0,y),0xffffff,UV4(.3,.58,0,1));for(let k=0;k<=6;k++){const v=13.05+k*.6;box(S,10.72,10.76,v,v+.04,DY,1.96,0xd9dddf)}
+ // 1階:デッキの下の引っ込んだガラス
+ for(let k=0;k<7;k++){const a=2.6+k*1.2;GL.quad(P(a,17.36-.027*a,DY-.24),P(a,17.36-.027*a,.56),P(a+.95,17.33-.027*a,.56),P(a+.95,17.33-.027*a,DY-.24),0xffffff,UV4(.36+k*.03,.39+k*.03,0,.5))}
+ for(let k=0;k<3;k++){const v=13.9+k*1.05;GL.quad(P(11.37,v,DY-.24),P(11.37,v,.56),P(11.37,v+.85,.56),P(11.37,v+.85,DY-.24),0xffffff,UV4(.4+k*.03,.44+k*.03,0,.5))}
+ const R=[[1.0,12.4],[10.95,12.4],[10.95,16.78],[1.0,16.78]];side(R,1.965,2.03,0xf2f3f2,[0]);fan(DKM,R,1.965,0x9ba2a5);fan(S,R,2.03,0xb9c0c2);
+ for(let k=0;k<11;k++){const a=1.5+k*.83;S.quad(P(a,13.3,2.06),P(a,16.0,2.06),P(a+.5,16.0,2.15),P(a+.5,13.3,2.15),0x39475a);S.quad(P(a+.5,13.3,2.15),P(a+.5,16,2.15),P(a+.5,16,2.03),P(a+.5,13.3,2.03),0x98a0a4)}}
+// 南東の舗装した広場(アスファルト)
+{const Y=(u,v)=>v>19?.475:.555;fan(DKM,[[-.6,17.75],[11.7,17.4],[11.7,19],[-.6,19]],.553,0x7f8486);fan(DKM,[[-.6,19],[11.7,19],[11.2,20.4],[1,20.4]],Y,0x7f8486)}
+// 水辺の芝生(航空写真から)
+{const pq=(x,y)=>{const a=150+x/41.2-A0[0],b=-165+y/41.2-A0[1];return[a*U[0]+b*U[1],a*W[0]+b*W[1]]},Y=(u,v)=>v<-1.2&&u<11.5?.575+(v+1.2)*.036:.565-(u-13.4)*.035;
+ for(const q of[[[285,300],[525,125],[558,152],[310,335],[285,330]],[[82,428],[165,370],[205,384],[125,478],[100,470]],[[676,88],[704,56],[730,110],[902,318],[868,325],[725,170]],[[925,432],[962,420],[1172,735],[1135,770],[1040,620]]])fan(GN,q.map(a=>pq(...a)),Y,0xe6ecdf,1.2)}
+const noise=(x,w,h,n,f)=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<n;i++){x.fillStyle=f(r());x.fillRect(r()*w,r()*h,2+r()*5,2+r()*5)}};
+const TW=cv(512,512,(x,w,h)=>{const r=h/20;for(let j=0;j<20;j++)for(let i=-1;i<4;i++){const s=(j*53)%128,l=i*128+s,g=222+(((i+4)%4*7+j*13)&7)*2;x.fillStyle=`rgb(${g},${g+3},${g+5})`;x.fillRect(l,j*r,128,r);x.fillStyle='rgba(70,82,92,.42)';x.fillRect(l,j*r+r-3,128,3);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(l,j*r,128,2);x.fillStyle='rgba(90,100,108,.3)';x.fillRect(l,j*r,1.5,r)}});
+const TR=cv(512,256,(x,w,h)=>{x.scale(.5,.5);w*=2;h*=2;x.fillStyle='#a3b1b1';x.fillRect(0,0,w,h);for(let i=0;i<64;i++){x.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(40,60,64,.05)';x.fillRect(i*16,0,16,h);x.fillStyle='rgba(50,66,70,.2)';x.fillRect(i*16,0,1.5,h)}const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.5,'rgba(30,50,56,.2)');g.addColorStop(1,'rgba(255,255,255,.1)');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(225,228,224,.5)';x.fillRect(w/2-3,0,6,h);x.strokeStyle='rgba(230,236,236,.55)';x.lineWidth=5;x.strokeRect(9,9,w-18,h-18)});
+const TG=cv(256,256,(x,w,h)=>{x.fillStyle='#869c6e';x.fillRect(0,0,w,h);noise(x,w,h,900,r=>`rgba(${r>.5?'176,186,112':'78,104,52'},.28)`)});
+// ガラス:昼は空の映り込みと、うすく見える中の床と柱。夜は中央の広間の明かりが帯のまま外へもれる
+const gl=l=>cv(1024,128,(x,w,h)=>{x.scale(.5,1);w*=2;if(!l){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#7f98a3');g.addColorStop(.42,'#55707b');g.addColorStop(.5,'#3f565f');g.addColorStop(1,'#4f646b');x.fillStyle=g;x.fillRect(0,0,w,h);const k=x.createLinearGradient(0,0,w,0);[[.18,0],[.28,.34],[.7,.34],[.82,0]].forEach(([p,a])=>k.addColorStop(p,`rgba(226,184,128,${a})`));x.fillStyle=k;x.fillRect(0,8,w,h*.4);x.fillRect(0,h*.55,w,h*.45)}
+ else{x.fillStyle='#07090c';x.fillRect(0,0,w,h);const k=x.createLinearGradient(0,0,w,0);[[0,.1],[.14,.16],[.24,.8],[.5,.95],[.74,.8],[.86,.16],[1,.1]].forEach(([p,a])=>k.addColorStop(p,`rgba(255,190,112,${a})`));x.fillStyle=k;x.fillRect(0,0,w,h);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(.44,'rgba(0,0,0,.45)');g.addColorStop(.52,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.2)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+ x.fillStyle=l?'rgba(0,0,0,.35)':'rgba(120,128,130,.45)';for(let i=0;i<16;i++)x.fillRect(i*128+58,0,12,h);x.fillStyle=l?'rgba(0,0,0,.55)':'rgba(38,48,54,.75)';for(let i=0;i<=64;i++)x.fillRect(i*32-1,0,2,h);x.fillRect(0,h*.47,w,5);x.fillRect(0,0,w,4)});
+const TV=cv(256,128,(x,w,h)=>{x.fillStyle='#4c5528';x.fillRect(0,0,w,h);noise(x,w,h,1500,r=>r<.3?'rgba(34,38,26,.6)':r<.62?'rgba(104,120,48,.6)':r<.85?'rgba(138,140,62,.55)':'rgba(170,140,72,.5)');x.fillStyle='rgba(20,24,20,.28)';for(let i=0;i<32;i++)x.fillRect(i*8,0,1,h)});
+const D2=THREE.DoubleSide,LM=o=>new THREE.MeshLambertMaterial({vertexColors:true,side:D2,...o}),PO={polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},mS=LM({}),mD=LM({emissive:0x2a3034}),mW=LM({map:TW}),mR=LM({map:TR}),mN=LM({map:TG,...PO}),mV=LM({map:TV,emissive:0xffffff,emissiveMap:TV}),mB=LM({transparent:true,opacity:.45,depthWrite:false}),mG=new THREE.MeshPhongMaterial({map:gl(0),specular:0x9fb4c0,shininess:40,emissive:0xffffff,emissiveMap:gl(1),side:D2,...PO}),
+ mH=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:D2,map:cv(4,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.clearRect(0,0,w,h);x.fillStyle=g;x.fillRect(0,0,w,h)}),...PO});
+mW.color.setScalar(1.32);mS.color.setScalar(1.15);
+[[S,mS],[DKM,mD],[WL,mW],[RF,mR],[GN,mN],[GL,mG],[GB,mB],[SH,mH],[GV,mV]].forEach(([m,t])=>{const o=new THREE.Mesh(m.end(),t);o.geometry.computeBoundingSphere();G.add(o)});city.add(G);window.ARIAKE255=G;
+let t0=0;things.push({f:y=>{G.visible=y>=2019.95;const n=1-DAY.value;mG.emissiveIntensity=.03+n*1.05;mD.emissiveIntensity=.15+DAY.value*.85;mV.emissiveIntensity=.04+DAY.value*.55;
+ // 階段の前の園路の上に立っていた木(公園の木のデータ)をよける
+ if(!t0&&window.TREE208){t0=1;const Z=new THREE.Matrix4().makeScale(0,0,0);let n=0;TREE208[3].forEach(m=>{const e=m.elements,x=e[12]-A0[0],z=e[14]-A0[1],u=x*U[0]+z*U[1],v=x*W[0]+z*W[1];if(u>12.4&&u<15&&v>-1&&v<12){m.copy(Z);n++}});window.AR255TREE=n}}});
+}
 function frame(){const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime,y=S.shown;
  if(DAY.value!==DAY.t){DAY.value+=(DAY.t-DAY.value)*Math.min(1,dt*2.5);if(Math.abs(DAY.t-DAY.value)<.003)DAY.value=DAY.t;const d=DAY.value;BG.copy(BGN).lerp(BGD,d);scene.fog.color.copy(BG);water.material.uniforms.uDay.value=d;water.material.uniforms.uFogC.value.copy(BG);FOGSYNC(true);bloom.strength=1.05-1.0*d;R.toneMappingExposure=1.05-.12*d;hemi.intensity=.6+1.2*d;moon.intensity=.7+1.4*d;hemi.color.copy(HEMN).lerp(HEMD,d);hemi.groundColor.copy(GRN).lerp(GRD,d);moon.color.copy(MOONN).lerp(SUND,d);EMI.forEach(m=>m.emissiveIntensity=m.userData.ei*(1-.85*d));if(window.STARS)STARS.material.opacity=.75*(1-d);}
  water.material.uniforms.t.value=t;if(bMat){bMat.uniforms.uY.value=y;bMat.uniforms.uT.value=t}if(tMat)tMat.uniforms.uY.value=y;LD.value=Math.min(1.5,LD.value*.9+Math.abs(y-(window._ldY??y))*30);window._ldY=y;YA.value=GY<2022?2026.9:y;if(hMat){hMat.uniforms.uH.value=sm(1986,1990,y);if(window.HOLO)HOLO.visible=hMat.uniforms.uH.value>.001&&!OFF('noholo')}things.forEach(o=>{try{o.f(y,t,dt)}catch(e){if(!o.err){o.err=1;console.error(e)}}});/* v85d:1つの部品でエラーが出ても、ほかの部品と画面は動かし続ける */fx.uniforms.t.value=t;// v86:前の版はこの命令がコメントの続きになって動いていなかった
