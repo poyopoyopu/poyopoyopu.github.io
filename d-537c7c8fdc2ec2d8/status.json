@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1798234125,
+ "updated_at_epoch": 1798273709,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.24,
-  "load5": 0.1,
-  "load15": 0.08,
+  "load1": 0.93,
+  "load5": 0.46,
+  "load15": 0.18,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7717,
-   "available_mb": 281,
-   "used_pct": 96
+   "used_mb": 6550,
+   "available_mb": 1448,
+   "used_pct": 82
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 72.3,
-   "free_gb": 88.6,
+   "used_gb": 72.4,
+   "free_gb": 88.5,
    "used_pct": 45
   },
-  "boot_epoch": 1798232331,
-  "uptime_hours": 0.5
+  "boot_epoch": 1798273569,
+  "uptime_hours": 0.0
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -47,7 +47,7 @@
     "schedule": "毎日 06:26",
     "group": "基盤",
     "last_run_epoch": 1798234012,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -86,7 +86,7 @@
     "title": "最高の記事28選 1日1本ダイジェスト",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1798156226,
+    "last_run_epoch": 1798242626,
     "last_status": "succeeded"
    },
    {
@@ -126,7 +126,7 @@
     "title": "無料クーポンX毎日抽選（朝・ファミマ他）",
     "schedule": "毎日 07:39",
     "group": "暮らし",
-    "last_run_epoch": 1798151990,
+    "last_run_epoch": 1798238390,
     "last_status": "failed"
    },
    {
@@ -226,10 +226,10 @@
     "last_status": "succeeded"
    },
    {
-    "id": "ippo-campaign-apply-remind-20261226",
-    "title": "IPPOキャンペーン応募ボタンの声かけ",
-    "schedule": "2026-12-26 09:58（1回）",
-    "group": "リマインド",
+    "id": "jleague-emutto-x-apply",
+    "title": "エムット Jリーグ応援キャンペーン X応募",
+    "schedule": "2027-01-04 10:05（1回）",
+    "group": "暮らし",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -254,7 +254,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798152277,
+    "last_run_epoch": 1798238677,
     "last_status": "succeeded"
    },
    {
@@ -318,7 +318,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1798152628,
+    "last_run_epoch": 1798239028,
     "last_status": "succeeded"
    },
    {
@@ -334,7 +334,7 @@
     "title": "Museメール確認（毎日）",
     "schedule": "毎日 09:44",
     "group": "基盤",
-    "last_run_epoch": 1798159481,
+    "last_run_epoch": 1798245878,
     "last_status": "succeeded"
    },
    {
@@ -354,19 +354,11 @@
     "last_status": null
    },
    {
-    "id": "no-buses-ticket-issue-20261226",
-    "title": "No Buses 発券開始の声かけ（12/26）",
-    "schedule": "2026-12-26 10:05（1回）",
-    "group": "リマインド",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "note-draft-daily",
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1798163060,
+    "last_run_epoch": 1798249447,
     "last_status": "succeeded"
    },
    {
@@ -407,7 +399,7 @@
     "schedule": "毎日 06:00",
     "group": "お台場",
     "last_run_epoch": 1798232364,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -446,7 +438,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798152277,
+    "last_run_epoch": 1798238677,
     "last_status": "succeeded"
    },
    {
@@ -486,7 +478,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1798160298,
+    "last_run_epoch": 1798246698,
     "last_status": "succeeded"
    },
    {
@@ -566,7 +558,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1798149749,
+    "last_run_epoch": 1798235808,
     "last_status": "succeeded"
    },
    {
@@ -590,8 +582,8 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（夕方）",
     "schedule": "毎日 17:27",
     "group": "基盤",
-    "last_run_epoch": 1798187239,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798273639,
+    "last_status": "running"
    },
    {
     "id": "xing-kitaimatupu-refresh",
@@ -602,7 +594,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 71,
-  "snapshot_epoch": 1798234118
+  "count": 70,
+  "snapshot_epoch": 1798273703
  }
 }
