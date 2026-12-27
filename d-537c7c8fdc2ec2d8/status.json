@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1798360241,
+ "updated_at_epoch": 1798406898,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.48,
-  "load5": 0.26,
-  "load15": 0.22,
+  "load1": 0.33,
+  "load5": 0.54,
+  "load15": 0.65,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7797,
-   "available_mb": 201,
-   "used_pct": 97
+   "used_mb": 7575,
+   "available_mb": 423,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
    "used_gb": 73.3,
-   "free_gb": 87.5,
+   "free_gb": 87.6,
    "used_pct": 46
   },
-  "boot_epoch": 1798357668,
-  "uptime_hours": 0.7
+  "boot_epoch": 1798403425,
+  "uptime_hours": 1.0
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -46,8 +46,8 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1798320412,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798406812,
+    "last_status": "running"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -70,7 +70,7 @@
     "title": "ART PLAYGROUND SNS週3投稿（Threads＋Instagram・火木日夜）",
     "schedule": "毎週火曜・木曜・日曜 20:44",
     "group": "ART",
-    "last_run_epoch": 1798113103,
+    "last_run_epoch": 1798371872,
     "last_status": "succeeded"
    },
    {
@@ -94,7 +94,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1798296279,
+    "last_run_epoch": 1798382680,
     "last_status": "succeeded"
    },
    {
@@ -120,14 +120,6 @@
     "group": "ドリル",
     "last_run_epoch": null,
     "last_status": null
-   },
-   {
-    "id": "famima-coupon-daily-draw",
-    "title": "無料クーポンX毎日抽選（朝・ファミマ他）",
-    "schedule": "毎日 07:39",
-    "group": "暮らし",
-    "last_run_epoch": 1798324790,
-    "last_status": "failed"
    },
    {
     "id": "google-addendum-review-20270115",
@@ -190,7 +182,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1798282346,
+    "last_run_epoch": 1798368746,
     "last_status": "succeeded"
    },
    {
@@ -238,7 +230,7 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1798302198,
+    "last_run_epoch": 1798388598,
     "last_status": "succeeded"
    },
    {
@@ -246,7 +238,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1798293209,
+    "last_run_epoch": 1798379609,
     "last_status": "succeeded"
    },
    {
@@ -326,7 +318,7 @@
     "title": "note週次チェック（数字の振り返り）",
     "schedule": "毎週日曜 19:44",
     "group": "note",
-    "last_run_epoch": 1797763496,
+    "last_run_epoch": 1798368277,
     "last_status": "succeeded"
    },
    {
@@ -350,15 +342,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1798329987,
-    "last_status": "failed"
+    "last_run_epoch": 1798405168,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1798281848,
+    "last_run_epoch": 1798371412,
     "last_status": "succeeded"
    },
    {
@@ -462,7 +454,7 @@
     "title": "サイドチャット週次整理（日曜夜）",
     "schedule": "毎週日曜 22:02",
     "group": "基盤",
-    "last_run_epoch": 1797771735,
+    "last_run_epoch": 1798376535,
     "last_status": "succeeded"
    },
    {
@@ -518,15 +510,15 @@
     "title": "運行管理ドリル 種まき（IG/Threads）",
     "schedule": "毎日 18:44",
     "group": "ドリル",
-    "last_run_epoch": 1798278241,
-    "last_status": "failed"
+    "last_run_epoch": 1798364647,
+    "last_status": "succeeded"
    },
    {
     "id": "unko-drill-sns-weekly-check",
     "title": "運行管理ドリル SNS週次検証（日曜21時）",
     "schedule": "毎週日曜 21:00",
     "group": "ドリル",
-    "last_run_epoch": 1797767827,
+    "last_run_epoch": 1798372627,
     "last_status": "succeeded"
    },
    {
@@ -546,7 +538,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 64,
-  "snapshot_epoch": 1798360228
+  "count": 63,
+  "snapshot_epoch": 1798406891
  }
 }

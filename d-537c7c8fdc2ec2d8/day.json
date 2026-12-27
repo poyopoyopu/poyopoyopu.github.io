@@ -1,21 +1,23 @@
 {
- "updated_at": "2026-12-27T17:28:44+09:00",
- "updated_label": "12/27 17:28",
- "date": "2026-12-27",
- "date_label": "12/27（日）",
+ "updated_at": "2026-12-28T06:27:02+09:00",
+ "updated_label": "12/28 06:27",
+ "date": "2026-12-28",
+ "date_label": "12/28（月）",
  "shift": {
   "today": {
-   "kind": "off"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "14:30",
    "no": "8"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "14:00",
+   "no": "3"
+  },
   "next_off": {
-   "date": "2026-12-27",
-   "label": "12/27（日）",
-   "in_days": 0
+   "date": "2027-01-01",
+   "label": "1/1（金）",
+   "in_days": 4
   }
  },
  "route": {
@@ -30,12 +32,14 @@
    {
     "short": "トヨタアリーナ",
     "events": [
-     "東京サンロッカーズ vs 茨城ロボッツ"
+     "Sammy presents NEW HORIZON FEST 2026"
     ]
    },
    {
     "short": "Zepp",
-    "events": []
+    "events": [
+     "ふぉ～ゆ～ ENTA!9 4U.Zepp in de SHOW"
+    ]
    },
    {
     "short": "SGC",
@@ -45,35 +49,28 @@
  },
  "weather": {
   "text": "晴れ",
-  "tmax": 8,
-  "tmin": 0,
+  "tmax": 11,
+  "tmin": 11,
   "pop": 0,
-  "advice": "厚手のコート（朝晩は冷える）"
+  "advice": "上着必須（ジャケット・コート）（風が強い）"
  },
- "plans": [
-  {
-   "time": "",
-   "title": "flows"
-  }
- ],
- "look": "off",
+ "plans": [],
+ "look": "coat",
  "tomorrow": {
-  "date": "2026-12-28",
-  "date_label": "12/28（月）",
+  "date": "2026-12-29",
+  "date_label": "12/29（火）",
   "route": {
    "kind": "run",
    "code": "?",
    "name": "",
-   "time": "17:00–20:00",
+   "time": "17:00–22:00",
    "shuttle": false
   },
   "venues": {
    "venues": [
     {
      "short": "トヨタアリーナ",
-     "events": [
-      "Sammy presents NEW HORIZON FEST 2026"
-     ]
+     "events": []
     },
     {
      "short": "Zepp",
@@ -83,16 +80,18 @@
     },
     {
      "short": "SGC",
-     "events": []
+     "events": [
+      "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演）"
+     ]
     }
    ]
   },
   "weather": {
    "text": "晴れ",
-   "tmax": 10,
+   "tmax": 12,
    "tmin": 2,
    "pop": 0,
-   "advice": "厚手のコート（朝晩は冷える）（風が強い）"
+   "advice": "上着必須（ジャケット・コート）（朝晩は冷える）"
   },
   "plans": [],
   "look": "coat"
@@ -134,5 +133,11 @@
    }
   ],
   "count": 7
- }
+ },
+ "stale": [
+  "route"
+ ],
+ "errors": [
+  "route: IncompleteRead(7071 bytes read)"
+ ]
 }
