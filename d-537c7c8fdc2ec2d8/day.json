@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-27T06:27:09+09:00",
- "updated_label": "12/27 06:27",
+ "updated_at": "2026-12-27T17:28:44+09:00",
+ "updated_label": "12/27 17:28",
  "date": "2026-12-27",
  "date_label": "12/27（日）",
  "shift": {
@@ -46,9 +46,9 @@
  "weather": {
   "text": "晴れ",
   "tmax": 8,
-  "tmin": 8,
+  "tmin": 0,
   "pop": 0,
-  "advice": "厚手のコート"
+  "advice": "厚手のコート（朝晩は冷える）"
  },
  "plans": [
   {
@@ -60,6 +60,13 @@
  "tomorrow": {
   "date": "2026-12-28",
   "date_label": "12/28（月）",
+  "route": {
+   "kind": "run",
+   "code": "?",
+   "name": "",
+   "time": "17:00–20:00",
+   "shuttle": false
+  },
   "venues": {
    "venues": [
     {
@@ -83,7 +90,7 @@
   "weather": {
    "text": "晴れ",
    "tmax": 10,
-   "tmin": 0,
+   "tmin": 2,
    "pop": 0,
    "advice": "厚手のコート（朝晩は冷える）（風が強い）"
   },
@@ -127,8 +134,5 @@
    }
   ],
   "count": 7
- },
- "errors": [
-  "tomorrow.route: Remote end closed connection without response"
- ]
+ }
 }
