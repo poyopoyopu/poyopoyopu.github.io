@@ -1,39 +1,37 @@
 {
- "updated_at": "2026-12-28T17:38:14+09:00",
- "updated_label": "12/28 17:38",
- "date": "2026-12-28",
- "date_label": "12/28（月）",
+ "updated_at": "2026-12-29T06:27:15+09:00",
+ "updated_label": "12/29 06:27",
+ "date": "2026-12-29",
+ "date_label": "12/29（火）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "14:30",
-   "no": "8"
-  },
-  "tomorrow": {
    "kind": "work",
    "start": "14:00",
    "no": "3"
   },
+  "tomorrow": {
+   "kind": "work",
+   "start": "14:00",
+   "no": "4"
+  },
   "next_off": {
    "date": "2027-01-01",
    "label": "1/1（金）",
-   "in_days": 4
+   "in_days": 3
   }
  },
  "route": {
   "kind": "run",
   "code": "?",
   "name": "",
-  "time": "17:00–20:00",
+  "time": "17:00–22:00",
   "shuttle": false
  },
  "venues": {
   "venues": [
    {
     "short": "トヨタアリーナ",
-    "events": [
-     "Sammy presents NEW HORIZON FEST 2026"
-    ]
+    "events": []
    },
    {
     "short": "Zepp",
@@ -43,22 +41,24 @@
    },
    {
     "short": "SGC",
-    "events": []
+    "events": [
+     "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演）"
+    ]
    }
   ]
  },
  "weather": {
   "text": "晴れ",
-  "tmax": 10,
-  "tmin": 2,
+  "tmax": 13,
+  "tmin": 13,
   "pop": 0,
-  "advice": "厚手のコート（朝晩は冷える）（風が強い）"
+  "advice": "上着必須（ジャケット・コート）"
  },
  "plans": [],
  "look": "coat",
  "tomorrow": {
-  "date": "2026-12-29",
-  "date_label": "12/29（火）",
+  "date": "2026-12-30",
+  "date_label": "12/30（水）",
   "route": {
    "kind": "run",
    "code": "?",
@@ -87,11 +87,11 @@
    ]
   },
   "weather": {
-   "text": "晴れ",
-   "tmax": 11,
+   "text": "晴れ夕方からくもり",
+   "tmax": 10,
    "tmin": 4,
-   "pop": 0,
-   "advice": "上着必須（ジャケット・コート）"
+   "pop": 10,
+   "advice": "厚手のコート（風が強い）"
   },
   "plans": [],
   "look": "coat"
