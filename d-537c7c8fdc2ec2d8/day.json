@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-28T06:27:02+09:00",
- "updated_label": "12/28 06:27",
+ "updated_at": "2026-12-28T17:38:14+09:00",
+ "updated_label": "12/28 17:38",
  "date": "2026-12-28",
  "date_label": "12/28（月）",
  "shift": {
@@ -24,7 +24,7 @@
   "kind": "run",
   "code": "?",
   "name": "",
-  "time": "17:00–22:00",
+  "time": "17:00–20:00",
   "shuttle": false
  },
  "venues": {
@@ -49,10 +49,10 @@
  },
  "weather": {
   "text": "晴れ",
-  "tmax": 11,
-  "tmin": 11,
+  "tmax": 10,
+  "tmin": 2,
   "pop": 0,
-  "advice": "上着必須（ジャケット・コート）（風が強い）"
+  "advice": "厚手のコート（朝晩は冷える）（風が強い）"
  },
  "plans": [],
  "look": "coat",
@@ -88,10 +88,10 @@
   },
   "weather": {
    "text": "晴れ",
-   "tmax": 12,
-   "tmin": 2,
+   "tmax": 11,
+   "tmin": 4,
    "pop": 0,
-   "advice": "上着必須（ジャケット・コート）（朝晩は冷える）"
+   "advice": "上着必須（ジャケット・コート）"
   },
   "plans": [],
   "look": "coat"
@@ -133,11 +133,5 @@
    }
   ],
   "count": 7
- },
- "stale": [
-  "route"
- ],
- "errors": [
-  "route: IncompleteRead(7071 bytes read)"
- ]
+ }
 }
