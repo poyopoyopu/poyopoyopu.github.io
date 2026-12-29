@@ -1,26 +1,26 @@
 {
- "updated_at_epoch": 1798493328,
+ "updated_at_epoch": 1798532906,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.36,
-  "load5": 0.48,
-  "load15": 0.25,
+  "load1": 0.71,
+  "load5": 0.41,
+  "load15": 0.45,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7014,
-   "available_mb": 984,
-   "used_pct": 88
+   "used_mb": 7803,
+   "available_mb": 194,
+   "used_pct": 98
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 73.6,
-   "free_gb": 87.3,
+   "used_gb": 73.9,
+   "free_gb": 87.0,
    "used_pct": 46
   },
-  "boot_epoch": 1798493029,
-  "uptime_hours": 0.1
+  "boot_epoch": 1798526596,
+  "uptime_hours": 1.8
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -47,7 +47,7 @@
     "schedule": "毎日 06:26",
     "group": "基盤",
     "last_run_epoch": 1798493212,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -86,7 +86,7 @@
     "title": "最高の記事28選 1日1本ダイジェスト",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1798415426,
+    "last_run_epoch": 1798501826,
     "last_status": "succeeded"
    },
    {
@@ -118,14 +118,6 @@
     "title": "資格ドリル SC再チェック（コンテンツがないクエリ・一回限り）",
     "schedule": "2027-02-22 09:58（1回）",
     "group": "ドリル",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "gadget-card-20261229-1130",
-    "title": "端末カード 12/29出発前",
-    "schedule": "2026-12-29 11:30（1回）",
-    "group": "基盤",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -302,7 +294,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798411477,
+    "last_run_epoch": 1798497877,
     "last_status": "succeeded"
    },
    {
@@ -350,7 +342,7 @@
     "title": "モニター・懸賞 定期巡回（週2回・自動応募）",
     "schedule": "毎週火曜・金曜 10:33",
     "group": "暮らし",
-    "last_run_epoch": 1798162383,
+    "last_run_epoch": 1798507983,
     "last_status": "succeeded"
    },
    {
@@ -358,7 +350,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1798411828,
+    "last_run_epoch": 1798498228,
     "last_status": "succeeded"
    },
    {
@@ -374,7 +366,7 @@
     "title": "Museメール確認（毎日）",
     "schedule": "毎日 09:44",
     "group": "基盤",
-    "last_run_epoch": 1798418691,
+    "last_run_epoch": 1798505091,
     "last_status": "succeeded"
    },
    {
@@ -398,7 +390,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1798422247,
+    "last_run_epoch": 1798508660,
     "last_status": "succeeded"
    },
    {
@@ -431,7 +423,7 @@
     "schedule": "毎日 06:00",
     "group": "お台場",
     "last_run_epoch": 1798493075,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -454,7 +446,7 @@
     "title": "お台場サイト GA4週次数字チェック（Windsor経由）",
     "schedule": "毎週火曜 09:44",
     "group": "お台場",
-    "last_run_epoch": 1797900252,
+    "last_run_epoch": 1798505052,
     "last_status": "succeeded"
    },
    {
@@ -470,7 +462,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798411477,
+    "last_run_epoch": 1798497877,
     "last_status": "succeeded"
    },
    {
@@ -510,7 +502,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1798419498,
+    "last_run_epoch": 1798505898,
     "last_status": "succeeded"
    },
    {
@@ -590,7 +582,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1798408637,
+    "last_run_epoch": 1798495008,
     "last_status": "succeeded"
    },
    {
@@ -614,8 +606,8 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（夕方）",
     "schedule": "毎日 17:27",
     "group": "基盤",
-    "last_run_epoch": 1798446439,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798532839,
+    "last_status": "running"
    },
    {
     "id": "xing-kitaimatupu-refresh",
@@ -626,7 +618,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 74,
-  "snapshot_epoch": 1798493320
+  "count": 73,
+  "snapshot_epoch": 1798532899
  }
 }
