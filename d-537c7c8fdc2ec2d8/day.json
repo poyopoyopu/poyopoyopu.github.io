@@ -1,23 +1,23 @@
 {
- "updated_at": "2026-12-29T17:27:31+09:00",
- "updated_label": "12/29 17:27",
- "date": "2026-12-29",
- "date_label": "12/29（火）",
+ "updated_at": "2026-12-30T06:26:59+09:00",
+ "updated_label": "12/30 06:26",
+ "date": "2026-12-30",
+ "date_label": "12/30（水）",
  "shift": {
   "today": {
    "kind": "work",
    "start": "14:00",
-   "no": "3"
+   "no": "4"
   },
   "tomorrow": {
    "kind": "work",
-   "start": "14:00",
-   "no": "4"
+   "start": "14:30",
+   "no": "8"
   },
   "next_off": {
    "date": "2027-01-01",
    "label": "1/1（金）",
-   "in_days": 3
+   "in_days": 2
   }
  },
  "route": {
@@ -48,17 +48,17 @@
   ]
  },
  "weather": {
-  "text": "晴れ",
-  "tmax": 11,
+  "text": "晴れ夕方からくもり",
+  "tmax": 9,
   "tmin": 4,
-  "pop": 0,
-  "advice": "上着必須（ジャケット・コート）"
+  "pop": 10,
+  "advice": "厚手のコート"
  },
  "plans": [],
  "look": "coat",
  "tomorrow": {
-  "date": "2026-12-30",
-  "date_label": "12/30（水）",
+  "date": "2026-12-31",
+  "date_label": "12/31（木）",
   "route": {
    "kind": "run",
    "code": "?",
@@ -75,28 +75,39 @@
     {
      "short": "Zepp",
      "events": [
-      "ふぉ～ゆ～ ENTA!9 4U.Zepp in de SHOW"
+      "鈴木愛理 LIVE PARTY No Live, No Life 大晦日SP～もうすぐ除夜の鐘が鳴るっ！～"
      ]
     },
     {
      "short": "SGC",
      "events": [
-      "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演）"
+      "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演・大千秋楽）"
      ]
     }
    ]
   },
   "weather": {
-   "text": "晴れ夕方からくもり",
-   "tmax": 10,
-   "tmin": 4,
-   "pop": 10,
-   "advice": "厚手のコート（風が強い）"
+   "text": "くもり夜雨",
+   "tmax": 12,
+   "tmin": 3,
+   "pop": 70,
+   "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）（風が強い）"
   },
-  "plans": [],
-  "look": "coat"
+  "plans": [
+   {
+    "time": "",
+    "title": "大晦日"
+   }
+  ],
+  "look": "rain"
  },
- "event": null,
+ "event": {
+  "type": "drop",
+  "image": "drop_race",
+  "title": "競馬場のムーちゃん",
+  "body": "馬券を握ってこの笑顔。当たる気しかしない顔してる",
+  "short": "当たる気しかしない顔"
+ },
  "room": {
   "away": false,
   "status": "おうちにいるよ",
