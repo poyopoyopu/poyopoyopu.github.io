@@ -1,25 +1,25 @@
 {
- "updated_at_epoch": 1798619371,
+ "updated_at_epoch": 1798666097,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.43,
-  "load5": 0.34,
-  "load15": 0.27,
+  "load1": 0.29,
+  "load5": 0.19,
+  "load15": 0.11,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7684,
-   "available_mb": 314,
-   "used_pct": 96
+   "used_mb": 7629,
+   "available_mb": 369,
+   "used_pct": 95
   },
   "disk_home": {
    "total_gb": 161.0,
-   "used_gb": 77.0,
-   "free_gb": 83.9,
+   "used_gb": 77.2,
+   "free_gb": 83.7,
    "used_pct": 48
   },
-  "boot_epoch": 1798618682,
+  "boot_epoch": 1798665346,
   "uptime_hours": 0.2
  },
  "tools": {
@@ -46,8 +46,8 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1798579612,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798666012,
+    "last_status": "running"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -94,7 +94,7 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1798555492,
+    "last_run_epoch": 1798641892,
     "last_status": "succeeded"
    },
    {
@@ -114,9 +114,25 @@
     "last_status": "succeeded"
    },
    {
+    "id": "drill-sc-index-watch-jan2027",
+    "title": "資格ドリル 検索登録数の見張り（1月）",
+    "schedule": "毎週月曜 09:44",
+    "group": "ドリル",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "drill-sc-recheck-20270222",
     "title": "資格ドリル SC再チェック（コンテンツがないクエリ・一回限り）",
     "schedule": "2027-02-22 09:58（1回）",
+    "group": "ドリル",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "exam-apply-closed-20270121",
+    "title": "exam申請案内を受付終了に更新（PR作成）",
+    "schedule": "2027-01-21 09:58（1回）",
     "group": "ドリル",
     "last_run_epoch": null,
     "last_status": null
@@ -226,14 +242,6 @@
     "last_status": null
    },
    {
-    "id": "hyogaki-integrated-review-20261230",
-    "title": "氷河期おじさん 統合案7日判定（12/30）",
-    "schedule": "2026-12-30 20:30（1回）",
-    "group": "note",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "hyogaki-integrated-review-20270106",
     "title": "氷河期おじさん 統合案2週間判定（1/6）",
     "schedule": "2027-01-06 20:30（1回）",
@@ -246,7 +254,7 @@
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1798541546,
+    "last_run_epoch": 1798627946,
     "last_status": "succeeded"
    },
    {
@@ -302,7 +310,7 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1798561398,
+    "last_run_epoch": 1798647798,
     "last_status": "succeeded"
    },
    {
@@ -310,7 +318,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1798552409,
+    "last_run_epoch": 1798638809,
     "last_status": "succeeded"
    },
    {
@@ -414,15 +422,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1798585402,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798665395,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1798541094,
+    "last_run_epoch": 1798627461,
     "last_status": "succeeded"
    },
    {
@@ -582,7 +590,7 @@
     "title": "運行管理ドリル 種まき（IG/Threads）",
     "schedule": "毎日 18:44",
     "group": "ドリル",
-    "last_run_epoch": 1798537447,
+    "last_run_epoch": 1798623847,
     "last_status": "succeeded"
    },
    {
@@ -599,7 +607,7 @@
     "schedule": "毎日 17:27",
     "group": "基盤",
     "last_run_epoch": 1798619239,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "xing-kitaimatupu-refresh",
@@ -610,7 +618,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 72,
-  "snapshot_epoch": 1798619362
+  "count": 73,
+  "snapshot_epoch": 1798666088
  }
 }

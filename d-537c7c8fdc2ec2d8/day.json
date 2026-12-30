@@ -1,23 +1,19 @@
 {
- "updated_at": "2026-12-30T17:27:25+09:00",
- "updated_label": "12/30 17:27",
- "date": "2026-12-30",
- "date_label": "12/30（水）",
+ "updated_at": "2026-12-31T06:26:57+09:00",
+ "updated_label": "12/31 06:26",
+ "date": "2026-12-31",
+ "date_label": "12/31（木）",
  "shift": {
   "today": {
-   "kind": "work",
-   "start": "14:00",
-   "no": "4"
+   "kind": "unknown"
   },
   "tomorrow": {
-   "kind": "work",
-   "start": "14:30",
-   "no": "8"
+   "kind": "off"
   },
   "next_off": {
    "date": "2027-01-01",
    "label": "1/1（金）",
-   "in_days": 2
+   "in_days": 1
   }
  },
  "route": {
@@ -36,34 +32,43 @@
    {
     "short": "Zepp",
     "events": [
-     "ふぉ～ゆ～ ENTA!9 4U.Zepp in de SHOW"
+     "鈴木愛理 LIVE PARTY No Live, No Life 大晦日SP～もうすぐ除夜の鐘が鳴るっ！～"
     ]
    },
    {
     "short": "SGC",
     "events": [
-     "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演）"
+     "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演・大千秋楽）"
     ]
    }
   ]
  },
  "weather": {
-  "text": "晴れ夜くもり",
+  "text": "くもり夜雨",
   "tmax": 10,
   "tmin": 4,
-  "pop": 10,
-  "advice": "厚手のコート"
+  "pop": 80,
+  "advice": "厚手のコート（傘を忘れずに）（風が強い）"
  },
- "plans": [],
- "look": "coat",
+ "plans": [
+  {
+   "time": "",
+   "title": "大晦日"
+  },
+  {
+   "time": "",
+   "title": "自宅待機（運休）"
+  }
+ ],
+ "look": "rain",
  "tomorrow": {
-  "date": "2026-12-31",
-  "date_label": "12/31（木）",
+  "date": "2027-01-01",
+  "date_label": "1/1（金）",
   "route": {
    "kind": "run",
-   "code": "?",
-   "name": "",
-   "time": "17:00–22:00",
+   "code": "ATLAS",
+   "name": "特別運航便",
+   "time": "",
    "shuttle": false
   },
   "venues": {
@@ -74,40 +79,30 @@
     },
     {
      "short": "Zepp",
-     "events": [
-      "鈴木愛理 LIVE PARTY No Live, No Life 大晦日SP～もうすぐ除夜の鐘が鳴るっ！～"
-     ]
+     "events": []
     },
     {
      "short": "SGC",
-     "events": [
-      "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演・大千秋楽）"
-     ]
+     "events": []
     }
    ]
   },
   "weather": {
-   "text": "くもり夜雨",
-   "tmax": 10,
-   "tmin": 3,
-   "pop": 70,
-   "advice": "厚手のコート（傘を忘れずに）（風が強い）"
+   "text": "晴れ時々くもり未明雨",
+   "tmax": 14,
+   "tmin": 2,
+   "pop": 50,
+   "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）（風が強い）"
   },
   "plans": [
    {
     "time": "",
-    "title": "大晦日"
+    "title": "元日"
    }
   ],
-  "look": "rain"
+  "look": "off"
  },
- "event": {
-  "type": "drop",
-  "image": "drop_race",
-  "title": "競馬場のムーちゃん",
-  "body": "馬券を握ってこの笑顔。当たる気しかしない顔してる",
-  "short": "当たる気しかしない顔"
- },
+ "event": null,
  "room": {
   "away": false,
   "status": "おうちにいるよ",
