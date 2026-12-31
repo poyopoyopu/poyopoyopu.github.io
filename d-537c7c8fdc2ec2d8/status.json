@@ -1,17 +1,17 @@
 {
- "updated_at_epoch": 1798666097,
+ "updated_at_epoch": 1798705725,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.29,
-  "load5": 0.19,
-  "load15": 0.11,
+  "load1": 0.25,
+  "load5": 0.12,
+  "load15": 0.08,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7629,
-   "available_mb": 369,
-   "used_pct": 95
+   "used_mb": 7473,
+   "available_mb": 525,
+   "used_pct": 93
   },
   "disk_home": {
    "total_gb": 161.0,
@@ -19,8 +19,8 @@
    "free_gb": 83.7,
    "used_pct": 48
   },
-  "boot_epoch": 1798665346,
-  "uptime_hours": 0.2
+  "boot_epoch": 1798702985,
+  "uptime_hours": 0.8
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -47,7 +47,7 @@
     "schedule": "毎日 06:26",
     "group": "基盤",
     "last_run_epoch": 1798666012,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -86,7 +86,7 @@
     "title": "最高の記事28選 1日1本ダイジェスト",
     "schedule": "毎日 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1798588226,
+    "last_run_epoch": 1798674626,
     "last_status": "succeeded"
    },
    {
@@ -134,14 +134,6 @@
     "title": "exam申請案内を受付終了に更新（PR作成）",
     "schedule": "2027-01-21 09:58（1回）",
     "group": "ドリル",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
-    "id": "gadget-card-20261231-1200",
-    "title": "端末カード 12/31出発前",
-    "schedule": "2026-12-31 12:00（1回）",
-    "group": "基盤",
     "last_run_epoch": null,
     "last_status": null
    },
@@ -250,6 +242,22 @@
     "last_status": null
    },
    {
+    "id": "hyogaki-newyear-20270101",
+    "title": "氷河期おじさん 新年挨拶投稿（1/1）",
+    "schedule": "2027-01-01 09:00（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
+    "id": "hyogaki-newyear-eve-20261231",
+    "title": "氷河期おじさん 年末挨拶投稿（12/31）",
+    "schedule": "2026-12-31 20:00（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "hyogaki-seeding-daily",
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
@@ -258,11 +266,19 @@
     "last_status": "succeeded"
    },
    {
+    "id": "hyogaki-x-linkless-review-20270118",
+    "title": "氷河期おじさん Xリンクなし実験判定（1/18）",
+    "schedule": "2027-01-18 20:30（1回）",
+    "group": "note",
+    "last_run_epoch": null,
+    "last_status": null
+   },
+   {
     "id": "ikitai-map-new-items-notify",
     "title": "行きたいマップ 新着候補の通知（月・木）",
     "schedule": "毎週月曜・木曜 08:50",
     "group": "暮らし",
-    "last_run_epoch": 1798415426,
+    "last_run_epoch": 1798674626,
     "last_status": "succeeded"
    },
    {
@@ -294,7 +310,7 @@
     "title": "ネット抽選チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798584277,
+    "last_run_epoch": 1798670677,
     "last_status": "succeeded"
    },
    {
@@ -350,7 +366,7 @@
     "title": "モーニングブリーフ（引き継ぎ）",
     "schedule": "毎日 07:50",
     "group": "基盤",
-    "last_run_epoch": 1798584628,
+    "last_run_epoch": 1798671028,
     "last_status": "succeeded"
    },
    {
@@ -366,7 +382,7 @@
     "title": "Museメール確認（毎日）",
     "schedule": "毎日 09:44",
     "group": "基盤",
-    "last_run_epoch": 1798591491,
+    "last_run_epoch": 1798677891,
     "last_status": "succeeded"
    },
    {
@@ -390,7 +406,7 @@
     "title": "note下書きの毎日生産（在庫補充）",
     "schedule": "毎日 10:44",
     "group": "note",
-    "last_run_epoch": 1798595060,
+    "last_run_epoch": 1798681460,
     "last_status": "succeeded"
    },
    {
@@ -423,7 +439,7 @@
     "schedule": "毎日 06:00",
     "group": "お台場",
     "last_run_epoch": 1798665395,
-    "last_status": "running"
+    "last_status": "succeeded"
    },
    {
     "id": "odaiba-forecast-evening-preview",
@@ -462,7 +478,7 @@
     "title": "お台場限定品チェック（朝）",
     "schedule": "毎日 07:44",
     "group": "見張り",
-    "last_run_epoch": 1798584277,
+    "last_run_epoch": 1798670677,
     "last_status": "succeeded"
    },
    {
@@ -502,7 +518,7 @@
     "title": "Prolific招待メール見張り",
     "schedule": "毎日 09:58",
     "group": "暮らし",
-    "last_run_epoch": 1798592298,
+    "last_run_epoch": 1798678698,
     "last_status": "succeeded"
    },
    {
@@ -582,7 +598,7 @@
     "title": "運行管理ドリル「今日の1問」毎日投稿（朝7時）",
     "schedule": "毎日 07:00",
     "group": "ドリル",
-    "last_run_epoch": 1798585402,
+    "last_run_epoch": 1798667808,
     "last_status": "succeeded"
    },
    {
@@ -606,19 +622,19 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（夕方）",
     "schedule": "毎日 17:27",
     "group": "基盤",
-    "last_run_epoch": 1798619239,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798705639,
+    "last_status": "running"
    },
    {
     "id": "xing-kitaimatupu-refresh",
     "title": "行きたいマップ 更新",
     "schedule": "毎週月曜・木曜 08:10",
     "group": "暮らし",
-    "last_run_epoch": 1798413001,
+    "last_run_epoch": 1798672201,
     "last_status": "succeeded"
    }
   ],
-  "count": 73,
-  "snapshot_epoch": 1798666088
+  "count": 75,
+  "snapshot_epoch": 1798705721
  }
 }
