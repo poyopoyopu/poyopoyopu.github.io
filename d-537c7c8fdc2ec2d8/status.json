@@ -1,16 +1,16 @@
 {
- "updated_at_epoch": 1798705725,
+ "updated_at_epoch": 1798752486,
  "vm": {
   "name": "ムーちゃんのVM（Museの作業マシン）",
   "hostname": "htch-runtime",
   "cpus": 4,
-  "load1": 0.25,
-  "load5": 0.12,
-  "load15": 0.08,
+  "load1": 0.27,
+  "load5": 0.23,
+  "load15": 0.16,
   "memory": {
    "total_mb": 7998,
-   "used_mb": 7473,
-   "available_mb": 525,
+   "used_mb": 7407,
+   "available_mb": 591,
    "used_pct": 93
   },
   "disk_home": {
@@ -19,8 +19,8 @@
    "free_gb": 83.7,
    "used_pct": 48
   },
-  "boot_epoch": 1798702985,
-  "uptime_hours": 0.8
+  "boot_epoch": 1798751936,
+  "uptime_hours": 0.2
  },
  "tools": {
   "claude_code": "2.1.354 (Claude Code)",
@@ -46,8 +46,8 @@
     "title": "合体ウィジェット・ダッシュボード数字収集（毎朝）",
     "schedule": "毎日 06:26",
     "group": "基盤",
-    "last_run_epoch": 1798666012,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798752412,
+    "last_status": "running"
    },
    {
     "id": "aoyama-catalog-monthly-check",
@@ -70,7 +70,7 @@
     "title": "ART PLAYGROUND SNS週3投稿（Threads＋Instagram・火木日夜）",
     "schedule": "毎週火曜・木曜・日曜 20:44",
     "group": "ART",
-    "last_run_epoch": 1798544672,
+    "last_run_epoch": 1798717472,
     "last_status": "succeeded"
    },
    {
@@ -94,7 +94,23 @@
     "title": "会話ログを毎晩Driveへ保存",
     "schedule": "毎日 23:44",
     "group": "基盤",
-    "last_run_epoch": 1798641892,
+    "last_run_epoch": 1798728292,
+    "last_status": "succeeded"
+   },
+   {
+    "id": "compiled-memory-nightly",
+    "title": "長期記憶compiled 夜間固定化",
+    "schedule": "毎日 02:59",
+    "group": "基盤",
+    "last_run_epoch": 1798739963,
+    "last_status": "succeeded"
+   },
+   {
+    "id": "compiled-memory-space-refresh",
+    "title": "長期記憶compiled スペース更新",
+    "schedule": "毎日 03:37",
+    "group": "基盤",
+    "last_run_epoch": 1798742231,
     "last_status": "succeeded"
    },
    {
@@ -250,19 +266,11 @@
     "last_status": null
    },
    {
-    "id": "hyogaki-newyear-eve-20261231",
-    "title": "氷河期おじさん 年末挨拶投稿（12/31）",
-    "schedule": "2026-12-31 20:00（1回）",
-    "group": "note",
-    "last_run_epoch": null,
-    "last_status": null
-   },
-   {
     "id": "hyogaki-seeding-daily",
     "title": "氷河期おじさん 種まき（IG/Threads）",
     "schedule": "毎日 19:52",
     "group": "note",
-    "last_run_epoch": 1798627946,
+    "last_run_epoch": 1798714346,
     "last_status": "succeeded"
    },
    {
@@ -326,7 +334,7 @@
     "title": "記憶バックアップ安全網（深夜の再送チェック）",
     "schedule": "毎日 01:23",
     "group": "基盤",
-    "last_run_epoch": 1798647798,
+    "last_run_epoch": 1798734198,
     "last_status": "succeeded"
    },
    {
@@ -334,7 +342,7 @@
     "title": "記憶のGitHubバックアップ（毎晩）",
     "schedule": "毎日 22:53",
     "group": "基盤",
-    "last_run_epoch": 1798638809,
+    "last_run_epoch": 1798725209,
     "last_status": "succeeded"
    },
    {
@@ -438,15 +446,15 @@
     "title": "お台場混雑予報 原稿（毎朝6時）",
     "schedule": "毎日 06:00",
     "group": "お台場",
-    "last_run_epoch": 1798665395,
-    "last_status": "succeeded"
+    "last_run_epoch": 1798751976,
+    "last_status": "running"
    },
    {
     "id": "odaiba-forecast-evening-preview",
     "title": "お台場混雑予報 翌日予報の前日配信（夜19:44）",
     "schedule": "毎日 19:44",
     "group": "お台場",
-    "last_run_epoch": 1798627461,
+    "last_run_epoch": 1798713861,
     "last_status": "succeeded"
    },
    {
@@ -606,7 +614,7 @@
     "title": "運行管理ドリル 種まき（IG/Threads）",
     "schedule": "毎日 18:44",
     "group": "ドリル",
-    "last_run_epoch": 1798623847,
+    "last_run_epoch": 1798710247,
     "last_status": "succeeded"
    },
    {
@@ -634,7 +642,7 @@
     "last_status": "succeeded"
    }
   ],
-  "count": 75,
-  "snapshot_epoch": 1798705721
+  "count": 76,
+  "snapshot_epoch": 1798752480
  }
 }

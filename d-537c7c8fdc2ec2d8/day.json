@@ -1,11 +1,11 @@
 {
- "updated_at": "2026-12-31T17:27:25+09:00",
- "updated_label": "12/31 17:27",
- "date": "2026-12-31",
- "date_label": "12/31（木）",
+ "updated_at": "2027-01-01T06:26:58+09:00",
+ "updated_label": "01/01 06:26",
+ "date": "2027-01-01",
+ "date_label": "1/1（金）",
  "shift": {
   "today": {
-   "kind": "unknown"
+   "kind": "off"
   },
   "tomorrow": {
    "kind": "off"
@@ -13,14 +13,14 @@
   "next_off": {
    "date": "2027-01-01",
    "label": "1/1（金）",
-   "in_days": 1
+   "in_days": 0
   }
  },
  "route": {
   "kind": "run",
-  "code": "?",
-  "name": "",
-  "time": "17:00–22:00",
+  "code": "ATLAS",
+  "name": "特別運航便",
+  "time": "",
   "shuttle": false
  },
  "venues": {
@@ -31,39 +31,31 @@
    },
    {
     "short": "Zepp",
-    "events": [
-     "鈴木愛理 LIVE PARTY No Live, No Life 大晦日SP～もうすぐ除夜の鐘が鳴るっ！～"
-    ]
+    "events": []
    },
    {
     "short": "SGC",
-    "events": [
-     "十周年記念特別公演 舞台『刀剣乱舞』陽伝 月と太陽と星々よ（東京凱旋公演・大千秋楽）"
-    ]
+    "events": []
    }
   ]
  },
  "weather": {
-  "text": "くもり夜雨",
-  "tmax": 8,
-  "tmin": 3,
-  "pop": 80,
-  "advice": "厚手のコート（傘を忘れずに）"
+  "text": "晴れ昼過ぎまで時々くもり所により昼過ぎから夕方雨で雷を伴う",
+  "tmax": 15,
+  "tmin": 2,
+  "pop": 20,
+  "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）（風が強い）"
  },
  "plans": [
   {
    "time": "",
-   "title": "大晦日"
-  },
-  {
-   "time": "",
-   "title": "自宅待機（運休）"
+   "title": "元日"
   }
  ],
- "look": "rain",
+ "look": "off",
  "tomorrow": {
-  "date": "2027-01-01",
-  "date_label": "1/1（金）",
+  "date": "2027-01-02",
+  "date_label": "1/2（土）",
   "route": {
    "kind": "run",
    "code": "ATLAS",
@@ -88,16 +80,16 @@
    ]
   },
   "weather": {
-   "text": "晴れ時々くもり未明雨",
-   "tmax": 15,
+   "text": "晴れ",
+   "tmax": 9,
    "tmin": 2,
-   "pop": 50,
-   "advice": "上着必須（ジャケット・コート）（朝晩は冷える・傘を忘れずに）（風が強い）"
+   "pop": 0,
+   "advice": "厚手のコート（風が強い）"
   },
   "plans": [
    {
     "time": "",
-    "title": "元日"
+    "title": "銀行休業日"
    }
   ],
   "look": "off"
